@@ -7548,6 +7548,12 @@ abstract class AppLocalizations {
   /// **'Company info saved successfully'**
   String get companyInfoSavedSuccessMessage;
 
+  /// No description provided for @companyInfoInvalidUpiIdMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid UPI ID “{upiId}”: a UPI ID must not contain &, ?, # or spaces.'**
+  String companyInfoInvalidUpiIdMessage(String upiId);
+
   /// No description provided for @companyInfoImageTooLargeMessage.
   ///
   /// In en, this message translates to:
