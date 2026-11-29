@@ -521,7 +521,7 @@ class _UserManagementScreenV2State extends ConsumerState<UserManagementScreenV2>
               icon: const Icon(Icons.delete_forever),
               label: Text(l10n.actionDelete, style: const TextStyle(fontSize: 15)),
               onPressed: () async {
-                await ref.read(authRepositoryProvider).deleteUserSafely(user.id);
+                await ref.read(authRepositoryProvider).deleteUserSafely(user.id, actingUser: widget.currentUser);
                 if (!context.mounted) return;
                 Navigator.of(context).pop();
                 _showSnackBar(l10n.userMgmtDeletedMessage, Colors.orange);
@@ -794,7 +794,7 @@ class _UserManagementScreenV2State extends ConsumerState<UserManagementScreenV2>
     try {
       final auth = ref.read(authRepositoryProvider);
       for (final id in ids) {
-        await auth.deleteUserSafely(id);
+        await auth.deleteUserSafely(id, actingUser: widget.currentUser);
       }
       if (!mounted) return;
       _showSnackBar(l10n.userMgmtBulkDeletedMessage(ids.length), Colors.orange);
