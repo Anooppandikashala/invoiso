@@ -4,6 +4,7 @@ import 'package:invoiso/domain/invoice_calculator.dart';
 import 'package:invoiso/domain/payment_receipt_numbers.dart';
 import 'package:invoiso/models/invoice.dart';
 import 'package:invoiso/models/invoice_payment.dart';
+import 'package:invoiso/models/user.dart';
 import 'package:invoiso/utils/app_date.dart';
 import 'package:invoiso/utils/app_logger.dart';
 import 'database_helper.dart';
@@ -251,8 +252,16 @@ class PaymentService {
   }
 
   // ─────────────────────────────────────────────
-  // Delete a single payment (admin action — hard delete)
-  static Future<void> deletePayment(String paymentId) async {
+  // Delete a single payment (admin action — hard delete). Phase-1
+  // service-layer admin check (M2): throws [StateError] for a non-admin
+  // actor before touching the database. The UI gate stays in place as well.
+  static Future<void> deletePayment(
+    String paymentId, {
+    required User actingUser,
+  }) async {
+    if (!actingUser.isAdmin()) {
+      throw StateError('Admin only');
+    }
     final db = await _dbHelper.database;
     await db
         .delete('invoice_payments', where: 'id = ?', whereArgs: [paymentId]);
