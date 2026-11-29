@@ -539,7 +539,7 @@ pw.MultiPage buildGridClassicTemplate(
                   children: [
                     totalsRow(
                         'Subtotal',
-                        '$currencySymbol ${AmountFormat.money(invoice.totalDiscount > 0 ? invoice.grossSubtotal : invoice.subtotal)}'),
+                        '$currencySymbol ${AmountFormat.money(invoice.totalDiscount > 0 || invoice.invoiceDiscountAmount > 0 ? invoice.grossSubtotal : invoice.subtotal)}'),
                     if (invoice.totalDiscount > 0)
                       totalsRow('Discount',
                           '-$currencySymbol ${AmountFormat.money(invoice.taxableDiscount)}'),

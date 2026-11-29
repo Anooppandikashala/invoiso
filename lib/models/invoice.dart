@@ -36,7 +36,7 @@ class Invoice {
   List<AdditionalCost>
       additionalCosts; // e.g. Shipping, Packaging (untaxed unless marked taxable)
   double previousBalance;
-  InvoiceDiscountType invoiceDiscountType; // invoice-level discount, applied after tax
+  InvoiceDiscountType invoiceDiscountType; // invoice-level discount, applied to the taxable value before tax
   double invoiceDiscountValue;
   bool hideInvoiceNumber; // hide real invoice number in PDF output only
   String? customInvoiceNumber; // shown instead of invoiceNumber in PDF when hideInvoiceNumber is true
@@ -146,12 +146,21 @@ class Invoice {
         invoiceDiscountValue: invoiceDiscountValue,
       );
 
-  /// Per-line taxable base / tax in this invoice's tax mode (same as totals).
-  List<InvoiceLineAmount> get lineAmounts => [
-        for (final item in items)
-          item._amountsForInvoice(
-              taxMode: taxMode, globalTaxRatePercent: taxRate * 100),
-      ];
+  /// Per-line taxable base / tax in this invoice's tax mode (same as totals),
+  /// net of the invoice-level discount — so GSTR-1, the PDFs and [total] all
+  /// reconcile from the same numbers.
+  List<InvoiceLineAmount> get lineAmounts {
+    final lines = [
+      for (final item in items)
+        item._amountsForInvoice(
+            taxMode: taxMode, globalTaxRatePercent: taxRate * 100),
+    ];
+    return InvoiceTotalsCalculator.applyInvoiceDiscount(
+      lines: lines,
+      invoiceDiscountType: invoiceDiscountType,
+      invoiceDiscountValue: invoiceDiscountValue,
+    ).lines;
+  }
 
   double get subtotal => _totals.subtotal;
 
