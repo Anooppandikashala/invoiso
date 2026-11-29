@@ -42,7 +42,6 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
-*.md
 *.zsync
 *.disabled
 *.AppImage
@@ -58,19 +57,15 @@ appimage-build/
 .code-review-graph/
 graphify-out/
 
-*landing/*
 windows/packaging/exe/vc_redist.x64.exe
 
 output/
 email_builder/
 *.pdf
-*.txt
-*.csv
 *.pickle
 video/
 *.patch
 new_landing2/
-landing*
 .cursorrules
 .windsurfrules
 .opencode.json
