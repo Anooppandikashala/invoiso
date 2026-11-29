@@ -468,7 +468,7 @@ class _UserManagementScreenState extends ConsumerState<UserManagementScreen>
               icon: const Icon(Icons.delete_forever),
               label: const Text('Delete', style: TextStyle(fontSize: 15)),
               onPressed: () async {
-                await ref.read(authRepositoryProvider).deleteUserSafely(user.id);
+                await ref.read(authRepositoryProvider).deleteUserSafely(user.id, actingUser: widget.currentUser);
                 if (!context.mounted) return;
                 Navigator.of(context).pop();
                 _showSnackBar('User deleted successfully', Colors.orange);
