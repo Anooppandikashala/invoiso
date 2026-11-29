@@ -18,6 +18,7 @@ import 'package:uuid/uuid.dart';
 import 'package:invoiso/common/common.dart';
 import 'package:invoiso/models/backup_info.dart';
 import 'package:invoiso/models/backup_results.dart';
+import 'package:invoiso/models/user.dart';
 
 class BackupManager {
   static const String _backupExtension = '.invoicedb';
@@ -322,10 +323,20 @@ class BackupManager {
     return backupData;
   }
 
-  // Restore from backup
+  // Restore from backup. Phase-1 service-layer admin check (M2): a
+  // non-admin actor is refused with a failed [BackupResult] before any file
+  // is read or the live database is touched. The UI gate stays in place as
+  // well (defence in depth).
   Future<BackupResult> restoreBackup({
     required String backupPath,
+    required User actingUser,
   }) async {
+    if (!actingUser.isAdmin()) {
+      return BackupResult(
+        success: false,
+        message: 'Admin only',
+      );
+    }
     try {
       final backupFile = File(backupPath);
       if (!await backupFile.exists()) {
@@ -694,7 +705,7 @@ class BackupManager {
   }
 
   // Import backup from external source
-  Future<BackupResult> importBackup() async {
+  Future<BackupResult> importBackup({required User actingUser}) async {
     try {
       final result = await FilePicker.platform.pickFiles(
         type: FileType.custom,
@@ -703,7 +714,10 @@ class BackupManager {
 
       if (result != null && result.files.isNotEmpty) {
         final filePath = result.files.first.path!;
-        return await restoreBackup(backupPath: filePath);
+        return await restoreBackup(
+          backupPath: filePath,
+          actingUser: actingUser,
+        );
       }
 
       return BackupResult(
