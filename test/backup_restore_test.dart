@@ -12,6 +12,7 @@ import 'package:path/path.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:invoiso/backup/backup_manager.dart';
 import 'package:invoiso/database/database_helper.dart';
+import 'package:invoiso/models/user.dart';
 import 'package:invoiso/database/invoice_attachment_service.dart';
 import 'package:invoiso/models/invoice_attachment.dart';
 import 'package:archive/archive_io.dart';
@@ -20,6 +21,8 @@ import 'package:invoiso/services/templates/template_pack_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+// M2: restoreBackup() now takes the acting user; these tests restore as admin.
+final testAdmin = User(id: 'admin-1', username: 'admin', password: '', userType: 'admin');
   TestWidgetsFlutterBinding.ensureInitialized();
   late Directory tmp;
 
@@ -75,7 +78,7 @@ void main() {
     final backupPath = await makeV49Backup();
 
     final result =
-        await BackupManager().restoreBackup(backupPath: backupPath);
+        await BackupManager().restoreBackup(backupPath: backupPath, actingUser: testAdmin);
     expect(result.success, isTrue, reason: result.message);
 
     final db = await DatabaseHelper().database;
@@ -98,7 +101,7 @@ void main() {
     await db.setVersion(DatabaseHelper().dbVersion + 1);
     await db.close();
 
-    final result = await BackupManager().restoreBackup(backupPath: path);
+    final result = await BackupManager().restoreBackup(backupPath: path, actingUser: testAdmin);
     expect(result.success, isFalse);
     expect(result.message, contains('newer version'));
     expect(await (await DatabaseHelper().database).getVersion(),
@@ -123,7 +126,7 @@ void main() {
       ],
     });
 
-    final result = await BackupManager().restoreBackup(backupPath: path);
+    final result = await BackupManager().restoreBackup(backupPath: path, actingUser: testAdmin);
     expect(result.success, isTrue, reason: result.message);
 
     final db = await DatabaseHelper().database;
@@ -171,7 +174,9 @@ void main() {
       {'customers': [{'id': 'c1', 'name': 'New', 'loyalty_tier': 'gold'}]},
     ]) {
       final result = await BackupManager()
-          .restoreBackup(backupPath: writeJson('newer.json', data));
+          .restoreBackup(
+              backupPath: writeJson('newer.json', data),
+              actingUser: testAdmin);
       expect(result.success, isFalse);
       expect(result.message, contains('newer version'));
     }
@@ -222,7 +227,7 @@ void main() {
     await InvoiceAttachmentService.sync('inv1', []);
     await addPhotos('inv2', 1);
 
-    final r = await BackupManager().restoreBackup(backupPath: path);
+    final r = await BackupManager().restoreBackup(backupPath: path, actingUser: testAdmin);
     expect(r.success, isTrue, reason: r.message);
 
     final after = await InvoiceAttachmentService.listFor('inv1');
@@ -246,7 +251,7 @@ void main() {
   test('restoring a photo-less backup clears the current photos', () async {
     final path = await backup(); // bare SQLite, no photos
     await addPhotos('inv1', 2);
-    final r = await BackupManager().restoreBackup(backupPath: path);
+    final r = await BackupManager().restoreBackup(backupPath: path, actingUser: testAdmin);
     expect(r.success, isTrue, reason: r.message);
     expect(await InvoiceAttachmentService.listFor('inv1'), isEmpty);
     expect(Directory(InvoiceAttachmentService.companyDir).existsSync(), isFalse);
@@ -262,7 +267,7 @@ void main() {
     final evil = join(tmp.path, 'evil.invoicedb');
     File(evil).writeAsBytesSync(ZipEncoder().encode(archive));
 
-    final r = await BackupManager().restoreBackup(backupPath: evil);
+    final r = await BackupManager().restoreBackup(backupPath: evil, actingUser: testAdmin);
     expect(r.success, isTrue, reason: r.message);
     final dbDir = dirname(DatabaseHelper.path!);
     expect(File(join(dirname(dbDir), 'escape.txt')).existsSync(), isFalse);
@@ -322,7 +327,7 @@ void main() {
     File(bad).writeAsBytesSync(ZipEncoder().encode(
         Archive()..addFile(ArchiveFile('attachments/x/y.jpg', 3, [1, 2, 3]))));
     expect(await BackupManager().verifyBackup(bad), isFalse);
-    final r = await BackupManager().restoreBackup(backupPath: bad);
+    final r = await BackupManager().restoreBackup(backupPath: bad, actingUser: testAdmin);
     expect(r.success, isFalse);
     expect((await InvoiceAttachmentService.listFor('inv1')).length, 1);
   });
