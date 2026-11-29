@@ -255,6 +255,12 @@ class PaymentService {
   // Delete a single payment (admin action — hard delete). Phase-1
   // service-layer admin check (M2): throws [StateError] for a non-admin
   // actor before touching the database. The UI gate stays in place as well.
+  //
+  // L9 audit trail: the row being deleted is read first and an audit row is
+  // written to payment_deletes (who/when/amount/receipt) in the SAME
+  // transaction as the delete, so the audit row and the delete can never
+  // half-happen. Not a soft delete: soft-deleting would change every
+  // outstanding/paid aggregation that reads invoice_payments.
   static Future<void> deletePayment(
     String paymentId, {
     required User actingUser,
@@ -263,8 +269,33 @@ class PaymentService {
       throw StateError('Admin only');
     }
     final db = await _dbHelper.database;
-    await db
-        .delete('invoice_payments', where: 'id = ?', whereArgs: [paymentId]);
+    await db.transaction((txn) async {
+      final rows = await txn.query(
+        'invoice_payments',
+        where: 'id = ?',
+        whereArgs: [paymentId],
+        limit: 1,
+      );
+      if (rows.isEmpty) {
+        AppLogger.d(_tag, 'Payment delete skipped: $paymentId not found');
+        return;
+      }
+      final row = rows.first;
+      await txn.insert('payment_deletes', {
+        'id': _uuid.v4(),
+        'payment_id': row['id'],
+        'invoice_id': row['invoice_id'],
+        'amount_paid': row['amount_paid'],
+        'receipt_number': row['receipt_number'],
+        'deleted_by_user_id': actingUser.id,
+        'deleted_at': DateTime.now().toIso8601String(),
+      });
+      await txn.delete(
+        'invoice_payments',
+        where: 'id = ?',
+        whereArgs: [paymentId],
+      );
+    });
     AppLogger.d(_tag, 'Payment deleted: $paymentId');
   }
 
