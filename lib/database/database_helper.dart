@@ -49,6 +49,13 @@ class DatabaseHelper {
     return await openDatabase(
       _path!,
       version: dbVersion,
+      // WAL (M3): the default rollback journal leaves a bare file copy
+      // torn if a write lands mid-copy. WAL + a checkpoint before every
+      // copy (see BackupManager) makes the main file complete on its own.
+      onConfigure: (db) async {
+        await db.execute('PRAGMA journal_mode=WAL');
+        await db.execute('PRAGMA synchronous=NORMAL');
+      },
       onCreate: _createDB,
       onUpgrade: _upgradeDB,
     );
