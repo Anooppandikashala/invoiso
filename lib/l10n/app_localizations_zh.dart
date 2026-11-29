@@ -4148,6 +4148,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get companyInfoSavedSuccessMessage => '公司信息保存成功';
 
   @override
+  String companyInfoInvalidUpiIdMessage(String upiId) {
+    return 'Invalid UPI ID “$upiId”: a UPI ID must not contain &, ?, # or spaces.';
+  }
+
+  @override
   String get companyInfoImageTooLargeMessage => '图片文件必须小于2 MB。';
 
   @override
