@@ -922,8 +922,6 @@ class _CompanyInfoScreenState extends ConsumerState<CompanyInfoScreen> {
                         const SizedBox(height: 16),
                         Container(
                           decoration: BoxDecoration(
-                            color:
-                                Theme.of(context).colorScheme.surfaceContainer,
                             borderRadius:
                                 BorderRadius.circular(AppBorderRadius.xsmall),
                             border: Border.all(
@@ -1171,8 +1169,6 @@ class _CompanyInfoScreenState extends ConsumerState<CompanyInfoScreen> {
                         // ── Bank Details ─────────────────────────────────────────
                         Container(
                           decoration: BoxDecoration(
-                            color:
-                                Theme.of(context).colorScheme.surfaceContainer,
                             borderRadius:
                                 BorderRadius.circular(AppBorderRadius.xsmall),
                             border: Border.all(
