@@ -246,7 +246,7 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
         controller: c,
         keyboardType:
             TextInputType.numberWithOptions(decimal: true, signed: signed),
-        inputFormatters: [signed ? _signedFormatter : _amountFormatter],
+        inputFormatters: [signed ? _signedFormatter : _amountFormatter, AppFormatters.amountInputCap],
         onChanged: onChanged,
         decoration: InputDecoration(
           labelText: label,

@@ -1887,6 +1887,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             sideTitles: SideTitles(
               showTitles: true,
               reservedSize: 56,
+              interval: maxY == 0 ? 25 : maxY / 4,
               getTitlesWidget: (value, _) => Text(
                 _abbreviateNum(value),
                 style: TextStyle(

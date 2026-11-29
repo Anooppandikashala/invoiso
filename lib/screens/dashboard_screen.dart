@@ -3771,6 +3771,7 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
                       gridData: FlGridData(
                         show: true,
                         drawVerticalLine: false,
+                        horizontalInterval: maxY > 0 ? maxY / 4 : null,
                         getDrawingHorizontalLine: (_) => FlLine(
                             color: Colors.grey.withValues(alpha: 0.12),
                             strokeWidth: 1),
