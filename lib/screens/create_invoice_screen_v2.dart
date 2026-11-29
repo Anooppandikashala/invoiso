@@ -7596,7 +7596,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _buildTotalRow(
-              AppLocalizations.of(context)!.fieldSubtotalLabel, totalDiscount > 0 ? grossSubtotal : subtotal, false),
+              AppLocalizations.of(context)!.fieldSubtotalLabel, totalDiscount > 0 || invoiceDiscountAmount > 0 ? grossSubtotal : subtotal, false),
           if (totalDiscount > 0) ...[
             const SizedBox(height: 4),
             Row(
