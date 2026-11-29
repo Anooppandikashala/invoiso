@@ -26,7 +26,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       # Install FIRST: sqflite_common_ffi loads the unversioned
       # libsqlite3.so, which the ubuntu runner does not ship
@@ -38,7 +38,7 @@ jobs:
           sudo apt-get install -y libsqlite3-dev
 
       - name: Set up Flutter
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           flutter-version: '3.32.8'
           cache: true
@@ -61,7 +61,7 @@ jobs:
         run: flutter pub deps --json > sbom-flutter-deps.json
 
       - name: Upload SBOM
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: Invoiso-SBOM
           path: sbom-flutter-deps.json
@@ -80,12 +80,12 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       # Official .invoiso decoder from the private repo (skipped in forks).
       - name: Check out official template decoder
         if: ${{ vars.OFFICIAL_TEMPLATES == 'true' }}
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: Anooppandikashala/invoiso-template-packs
           token: ${{ secrets.PACKS_REPO_TOKEN }}
@@ -100,7 +100,7 @@ jobs:
         run: bash _template_packs/apply.sh . && rm -rf _template_packs
 
       - name: Set up Flutter
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           flutter-version: '3.32.8'
           cache: true
@@ -109,7 +109,7 @@ jobs:
       #        uses: microsoft/setup-msbuild@v1
 
       - name: Setup MSVC Development Environment
-        uses: ilammy/msvc-dev-cmd@v1
+        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1
 
       - name: Set version from tag
         shell: bash
@@ -144,7 +144,7 @@ jobs:
 
       # Symbols to decode obfuscated stack traces (flutter symbolize). Not attached to the release.
       - name: Upload debug symbols
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: debug-symbols-build-windows
           path: build/symbols
@@ -165,14 +165,14 @@ jobs:
       - name: Upload unsigned Windows Installer
         if: ${{ vars.SIGN_PATH_SIGN == 'true' }}
         id: upload-unsigned
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: Invoiso-Windows-Installer-unsigned
           path: dist/*/invoiso-*-windows-setup.exe
 
       - name: Sign Windows Installer with SignPath
         if: ${{ vars.SIGN_PATH_SIGN == 'true' }}
-        uses: signpath/github-action-submit-signing-request@v3
+        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: 6fb4637d-d44f-4fe3-a690-68e2c3f92a73
@@ -184,7 +184,7 @@ jobs:
           output-artifact-directory: signed
 
       - name: Upload Windows Installer
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: Invoiso-Windows-Installer
           path: ${{ vars.SIGN_PATH_SIGN == 'true' && 'signed/*/*.exe' || 'dist/*/invoiso-*-windows-setup.exe' }}
@@ -198,12 +198,12 @@ jobs:
     runs-on: ubuntu-22.04
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       # Official .invoiso decoder from the private repo (skipped in forks).
       - name: Check out official template decoder
         if: ${{ vars.OFFICIAL_TEMPLATES == 'true' }}
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: Anooppandikashala/invoiso-template-packs
           token: ${{ secrets.PACKS_REPO_TOKEN }}
@@ -217,7 +217,7 @@ jobs:
           INVT_SIGN_PUBLIC_KEY: ${{ secrets.INVT_SIGN_PUBLIC_KEY }}
         run: bash _template_packs/apply.sh . && rm -rf _template_packs
 
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           flutter-version: '3.32.8'
           cache: true
@@ -264,14 +264,14 @@ jobs:
 
       # Symbols to decode obfuscated stack traces (flutter symbolize). Not attached to the release.
       - name: Upload debug symbols
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: debug-symbols-build-linux
           path: build/symbols
           retention-days: 90
 
       - name: Upload .deb
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: Invoiso-Ubuntu22.deb
           path: Invoiso-*-ubuntu22.deb
@@ -287,12 +287,12 @@ jobs:
     runs-on: ubuntu-24.04
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       # Official .invoiso decoder from the private repo (skipped in forks).
       - name: Check out official template decoder
         if: ${{ vars.OFFICIAL_TEMPLATES == 'true' }}
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: Anooppandikashala/invoiso-template-packs
           token: ${{ secrets.PACKS_REPO_TOKEN }}
@@ -306,7 +306,7 @@ jobs:
           INVT_SIGN_PUBLIC_KEY: ${{ secrets.INVT_SIGN_PUBLIC_KEY }}
         run: bash _template_packs/apply.sh . && rm -rf _template_packs
 
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           flutter-version: '3.32.8'
           cache: true
@@ -388,14 +388,14 @@ jobs:
 
       # Symbols to decode obfuscated stack traces (flutter symbolize). Not attached to the release.
       - name: Upload debug symbols
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: debug-symbols-build-linux-ubuntu24
           path: build/symbols
           retention-days: 90
 
       - name: Upload .deb
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: Invoiso-Ubuntu24.deb
           path: Invoiso-*-ubuntu24.deb
@@ -494,12 +494,12 @@ jobs:
     runs-on: ubuntu-24.04
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       # Official .invoiso decoder from the private repo (skipped in forks).
       - name: Check out official template decoder
         if: ${{ vars.OFFICIAL_TEMPLATES == 'true' }}
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: Anooppandikashala/invoiso-template-packs
           token: ${{ secrets.PACKS_REPO_TOKEN }}
@@ -513,7 +513,7 @@ jobs:
           INVT_SIGN_PUBLIC_KEY: ${{ secrets.INVT_SIGN_PUBLIC_KEY }}
         run: bash _template_packs/apply.sh . && rm -rf _template_packs
 
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           flutter-version: '3.32.8'
           cache: true
@@ -548,7 +548,7 @@ jobs:
 
       # Symbols to decode obfuscated stack traces (flutter symbolize). Not attached to the release.
       - name: Upload debug symbols
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: debug-symbols-build-appimage-ubuntu24
           path: build/symbols
@@ -628,7 +628,7 @@ jobs:
             "Invoiso-${VERSION}-ubuntu24-x86_64.AppImage"
 
       - name: Upload AppImage
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: Invoiso-AppImage-Ubuntu24
           path: "Invoiso-*-ubuntu24-x86_64.AppImage"
@@ -645,12 +645,12 @@ jobs:
     runs-on: ubuntu-22.04
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       # Official .invoiso decoder from the private repo (skipped in forks).
       - name: Check out official template decoder
         if: ${{ vars.OFFICIAL_TEMPLATES == 'true' }}
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: Anooppandikashala/invoiso-template-packs
           token: ${{ secrets.PACKS_REPO_TOKEN }}
@@ -664,7 +664,7 @@ jobs:
           INVT_SIGN_PUBLIC_KEY: ${{ secrets.INVT_SIGN_PUBLIC_KEY }}
         run: bash _template_packs/apply.sh . && rm -rf _template_packs
 
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           flutter-version: '3.32.8'
           cache: true
@@ -699,7 +699,7 @@ jobs:
 
       # Symbols to decode obfuscated stack traces (flutter symbolize). Not attached to the release.
       - name: Upload debug symbols
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: debug-symbols-build-appimage
           path: build/symbols
@@ -779,7 +779,7 @@ jobs:
             "Invoiso-${VERSION}-x86_64.AppImage"
 
       - name: Upload AppImage
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: Invoiso-AppImage
           path: "Invoiso-*-x86_64.AppImage"
@@ -795,12 +795,12 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       # Official .invoiso decoder from the private repo (skipped in forks).
       - name: Check out official template decoder
         if: ${{ vars.OFFICIAL_TEMPLATES == 'true' }}
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: Anooppandikashala/invoiso-template-packs
           token: ${{ secrets.PACKS_REPO_TOKEN }}
@@ -815,7 +815,7 @@ jobs:
         run: bash _template_packs/apply.sh . && rm -rf _template_packs
 
       - name: Set up Flutter
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           flutter-version: '3.32.8'
           cache: true
@@ -868,7 +868,7 @@ jobs:
 
       # Symbols to decode obfuscated stack traces (flutter symbolize). Not attached to the release.
       - name: Upload debug symbols
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: debug-symbols-build-macos
           path: build/symbols
@@ -890,7 +890,7 @@ jobs:
           echo "Renamed to: $FINAL_DMG"
 
       - name: Upload macOS DMG
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: Invoiso-macOS
           path: dist/invoiso-*-macos.dmg
@@ -928,42 +928,42 @@ jobs:
 
       - name: Download Windows artifact
         if: ${{ needs.build-windows.result == 'success' }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: Invoiso-Windows-Installer
           path: release-assets/
 
       - name: Download Ubuntu22 .deb
         if: ${{ needs.build-linux.result == 'success' }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: Invoiso-Ubuntu22.deb
           path: release-assets/
 
       - name: Download AppImage
         if: ${{ needs.build-appimage.result == 'success' }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: Invoiso-AppImage
           path: release-assets/
 
       - name: Download Ubuntu24 .deb
         if: ${{ needs.build-linux-ubuntu24.result == 'success' }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: Invoiso-Ubuntu24.deb
           path: release-assets/
 
       - name: Download Ubuntu24 AppImage
         if: ${{ needs.build-appimage-ubuntu24.result == 'success' }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: Invoiso-AppImage-Ubuntu24
           path: release-assets/
 
       - name: Download macOS DMG
         if: ${{ needs.build-macos.result == 'success' }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: Invoiso-macOS
           path: release-assets/
@@ -972,7 +972,7 @@ jobs:
       # which always runs, so this download is unconditional and
       # required: a missing SBOM fails the release.
       - name: Download SBOM
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: Invoiso-SBOM
           path: release-assets/
@@ -997,7 +997,7 @@ jobs:
           cat SHA256SUMS
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           tag_name: ${{ github.ref_name }}
           name: Invoiso ${{ github.ref_name }}
