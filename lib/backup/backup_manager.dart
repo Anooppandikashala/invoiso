@@ -74,6 +74,9 @@ class BackupManager {
     'product_metadata',
     'cash_ledger',
     'cash_ledger_history',
+    // L9 audit rows: deleting them on restore would erase the deletion
+    // history, so payment_deletes restores like any other app-data table.
+    'payment_deletes',
   ];
 
   // The ONLY tables a JSON backup may restore. Every key of a parsed JSON
@@ -102,6 +105,7 @@ class BackupManager {
     'product_metadata',
     'cash_ledger',
     'cash_ledger_history',
+    'payment_deletes',
   };
 
   @visibleForTesting
