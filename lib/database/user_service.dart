@@ -144,7 +144,17 @@ class UserService {
     }
   }
 
-  static Future<bool> deleteUserSafely(String userId) async {
+  /// Deletes [userId] if it exists. Phase-1 service-layer admin check (M2):
+  /// only an admin may delete a user — the UI gates stay in place as well
+  /// (defence in depth). Throws [StateError] for a non-admin actor before
+  /// touching the database.
+  static Future<bool> deleteUserSafely(
+    String userId, {
+    required User actingUser,
+  }) async {
+    if (!actingUser.isAdmin()) {
+      throw StateError('Admin only');
+    }
     try {
       final exists = await userExists(userId);
       if (!exists) {
