@@ -70,7 +70,7 @@ Special thanks to [sparsh1220](https://github.com/sparsh1220) for thoroughly tes
 - **PDF Payment Summary** — Invoice PDFs show Amount Paid, Amount Due, and a PAID IN FULL stamp.
 
 ### Finance & Compliance
-- **Multi-Currency** — INR, USD, EUR, GBP, JPY, AED, SGD, AUD, CAD — stored per invoice.
+- **Multi-Currency** — INR, USD, EUR, GBP, JPY, AED, SGD, AUD, CAD — stored per invoice. Reports are shown per currency — amounts in different currencies are never added together, as no exchange-rate conversion is performed.
 - **GST Ready** — GSTIN fields, HSN codes, per-item or global tax rates for Indian businesses.
 - **UPI Payment QR** — Embed a scannable UPI QR code in every PDF (GPay, PhonePe, Paytm).
 
