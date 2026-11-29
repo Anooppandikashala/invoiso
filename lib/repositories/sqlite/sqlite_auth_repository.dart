@@ -5,8 +5,8 @@ import 'package:invoiso/repositories/auth_repository.dart';
 
 class SqliteAuthRepository implements AuthRepository {
   @override
-  Future<bool> deleteUserSafely(String userId) {
-    return UserService.deleteUserSafely(userId);
+  Future<bool> deleteUserSafely(String userId, {required User actingUser}) {
+    return UserService.deleteUserSafely(userId, actingUser: actingUser);
   }
 
   @override

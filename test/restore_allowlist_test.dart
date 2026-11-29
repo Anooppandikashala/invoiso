@@ -13,8 +13,11 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:invoiso/backup/backup_manager.dart';
 import 'package:invoiso/common/common.dart';
 import 'package:invoiso/database/database_helper.dart';
+import 'package:invoiso/models/user.dart';
 
 void main() {
+// M2: restoreBackup() now takes the acting user; these tests restore as admin.
+final testAdmin = User(id: 'admin-1', username: 'admin', password: '', userType: 'admin');
   TestWidgetsFlutterBinding.ensureInitialized();
   late Directory tmp;
 
@@ -84,7 +87,7 @@ void main() {
       ],
     });
 
-    final result = await BackupManager().restoreBackup(backupPath: path);
+    final result = await BackupManager().restoreBackup(backupPath: path, actingUser: testAdmin);
     expect(result.success, isFalse);
     expect(result.message, contains('users'));
 
@@ -103,7 +106,7 @@ void main() {
       ],
     });
 
-    final result = await BackupManager().restoreBackup(backupPath: path);
+    final result = await BackupManager().restoreBackup(backupPath: path, actingUser: testAdmin);
     expect(result.success, isTrue, reason: result.message);
     final db = await DatabaseHelper().database;
     expect(await db.query('settings', where: "key = 'currency'"),
@@ -132,7 +135,8 @@ void main() {
       ],
     }.entries) {
       final result = await BackupManager().restoreBackup(
-          backupPath: writeJson('bad.json', {entry.key: entry.value}));
+          backupPath: writeJson('bad.json', {entry.key: entry.value}),
+          actingUser: testAdmin);
       expect(result.success, isFalse, reason: entry.key);
       expect(result.message, contains(entry.key));
     }
@@ -152,7 +156,7 @@ void main() {
       ],
     });
 
-    final result = await BackupManager().restoreBackup(backupPath: path);
+    final result = await BackupManager().restoreBackup(backupPath: path, actingUser: testAdmin);
     expect(result.success, isTrue, reason: result.message);
 
     // Live customers survive; products (present in the file) were replaced.
@@ -180,7 +184,7 @@ void main() {
       ],
     });
 
-    final result = await BackupManager().restoreBackup(backupPath: path);
+    final result = await BackupManager().restoreBackup(backupPath: path, actingUser: testAdmin);
     expect(result.success, isFalse);
     expect(result.message, contains('pre_restore_backup_'));
 
@@ -242,7 +246,7 @@ void main() {
     await db.delete('customers');
     await db.delete('cash_ledger');
     final result =
-        await BackupManager().restoreBackup(backupPath: created.filePath!);
+        await BackupManager().restoreBackup(backupPath: created.filePath!, actingUser: testAdmin);
     expect(result.success, isTrue, reason: result.message);
     expect(await db.query('customers', where: "id = 'c1'"), hasLength(1));
     expect(await db.query('cash_ledger', where: "id = 'cl1'"), hasLength(1));
