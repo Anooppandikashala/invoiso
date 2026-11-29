@@ -63,7 +63,9 @@ abstract class InvoiceRepository {
   /// only, must not advance any counter. Call [generateNextInvoiceNumber]
   /// again at actual save time.
   Future<String> peekNextInvoiceNumber(String type);
-  Future<({int count, double revenue, double outstanding})> getDashboardFinancials();
+  /// Dashboard money is strictly per-currency (M10 rule): revenue and
+  /// outstanding sum only invoices in [currencyCode]; count is all invoices.
+  Future<({int count, double revenue, double outstanding})> getDashboardFinancials({required String currencyCode});
   Future<List<Invoice>> getRecentInvoices({int limit = 5});
   Future<List<Invoice>> getDueSoonInvoices();
   Future<List<Invoice>> getOverdueInvoices({int limit = 10});
@@ -77,7 +79,7 @@ abstract class InvoiceRepository {
   /// invoice still snapshots a customer_id + customer_name for those, they
   /// just won't match a real Customer record.
   Future<List<({String id, String name})>> getCustomersWithInvoices({String? filterType});
-  Future<List<Map<String, dynamic>>> getMonthlyRevenue();
-  Future<List<Map<String, dynamic>>> getTopCustomers();
-  Future<List<Map<String, dynamic>>> getTopProducts();
+  Future<List<Map<String, dynamic>>> getMonthlyRevenue({required String currencyCode});
+  Future<List<Map<String, dynamic>>> getTopCustomers({required String currencyCode});
+  Future<List<Map<String, dynamic>>> getTopProducts({required String currencyCode});
 }
