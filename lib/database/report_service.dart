@@ -266,14 +266,10 @@ class ReportService {
           (inv['invoice_discount_value'] as num?)?.toDouble() ?? 0.0,
     );
 
-    // Invoice-level discount applies to the whole pre-discount total; give
-    // the tax-exclusive product-revenue portion its proportional share so
-    // profit stays consistent with `billed`.
-    final netRevenue = totals.preDiscountTotal <= 0
-        ? totals.subtotal
-        : totals.subtotal -
-            totals.invoiceDiscountAmount *
-                (totals.subtotal / totals.preDiscountTotal);
+    // The invoice-level discount applies to item lines only, and
+    // [totals.subtotal] is already net of it (H3) — no further share
+    // comes off, or the discount would be counted twice.
+    final netRevenue = totals.subtotal;
     final cogs = items.fold<double>(
         0.0,
         (s, r) =>
