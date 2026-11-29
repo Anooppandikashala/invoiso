@@ -5,6 +5,8 @@ on:
     tags:
       - "v*"
       - "test-v*"
+  # Run the test gate on every pull request, before a tag is even cut.
+  pull_request:
 
 # Required so GITHUB_TOKEN can create releases and upload assets
 permissions:
@@ -12,9 +14,49 @@ permissions:
 
 jobs:
   # ─────────────────────────────────────────────────────────────
+  # Tests — release gate: every build job (and create-release)
+  # needs this job, so a red suite blocks the release.
+  # Runs on pull_request as well as on tags.
+  # NOTE: the action tags below are intentionally left unpinned
+  # here; fix/ci-pin-actions-sri pins every action in this file
+  # to its commit SHA afterwards, including this job's.
+  # ─────────────────────────────────────────────────────────────
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Install FIRST: sqflite_common_ffi loads the unversioned
+      # libsqlite3.so, which the ubuntu runner does not ship
+      # (only libsqlite3.so.0). Without libsqlite3-dev the
+      # DB-backed tests fail (~188 tests).
+      - name: Install libsqlite3-dev
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y libsqlite3-dev
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+          cache: true
+
+      - name: Flutter Pub Get
+        run: flutter pub get
+
+      - name: Flutter Analyze
+        run: flutter analyze
+
+      - name: Flutter Test
+        run: flutter test
+
+  # ─────────────────────────────────────────────────────────────
   # Windows — build .exe installer
   # ─────────────────────────────────────────────────────────────
   build-windows:
+    needs: [test]
     if: ${{ vars.BUILD_WINDOWS == 'true' }}
     runs-on: windows-2022
     # SignPath action downloads the unsigned artifact via GITHUB_TOKEN
@@ -137,6 +179,7 @@ jobs:
   # Linux — build .deb package
   # ─────────────────────────────────────────────────────────────
   build-linux:
+    needs: [test]
     if: ${{ vars.BUILD_LINUX_DEB22 == 'true' }}
     runs-on: ubuntu-22.04
 
@@ -225,6 +268,7 @@ jobs:
   # Ryzen 7000 series) running Ubuntu 24.04 (Noble).
   # ─────────────────────────────────────────────────────────────
   build-linux-ubuntu24:
+    needs: [test]
     if: ${{ vars.BUILD_LINUX_DEB24 == 'true' }}
     runs-on: ubuntu-24.04
 
@@ -431,6 +475,7 @@ jobs:
   # which are standard on Ubuntu 24.04.
   # ─────────────────────────────────────────────────────────────
   build-appimage-ubuntu24:
+    needs: [test]
     if: ${{ vars.BUILD_APPIMAGE24 == 'true' }}
     runs-on: ubuntu-24.04
 
@@ -572,6 +617,7 @@ jobs:
   # SquashFS. Compiled on 22.04 (glibc 2.35) for older distros.
   # ─────────────────────────────────────────────────────────────
   build-appimage:
+    needs: [test]
     if: ${{ vars.BUILD_APPIMAGE22 == 'true' }}
     runs-on: ubuntu-22.04
 
@@ -711,6 +757,7 @@ jobs:
   # macOS — build .dmg installer
   # ─────────────────────────────────────────────────────────────
   build-macos:
+    needs: [test]
     if: ${{ vars.BUILD_MACOS == 'true' }}
     runs-on: macos-latest
 
@@ -821,7 +868,7 @@ jobs:
   # Runs only after all three build jobs succeed
   # ─────────────────────────────────────────────────────────────
   create-release:
-    needs: [build-windows, build-linux, build-linux-ubuntu24, build-appimage, build-appimage-ubuntu24, build-macos]
+    needs: [test, build-windows, build-linux, build-linux-ubuntu24, build-appimage, build-appimage-ubuntu24, build-macos]
     if: always() && vars.INVOISO_RELEASE == 'true' # Run even if some builds are skipped; skip entirely if INVOISO_RELEASE is not 'true'
     runs-on: ubuntu-latest
 
