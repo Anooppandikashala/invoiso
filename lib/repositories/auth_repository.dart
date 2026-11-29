@@ -10,6 +10,6 @@ abstract class AuthRepository {
   Future<void> updatePassword(String id, String newPassword);
   Future<void> markPasswordChanged(String id);
   Future<bool> userExists(String userId);
-  Future<bool> deleteUserSafely(String userId);
+  Future<bool> deleteUserSafely(String userId, {required User actingUser});
   Future<void> logoutAndSessionReset();
 }
