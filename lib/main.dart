@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -25,6 +24,7 @@ import 'package:invoiso/repositories/sqlite/sqlite_payment_repository.dart';
 import 'package:invoiso/repositories/sqlite/sqlite_settings_repository.dart';
 import 'package:invoiso/screens/splash_screen.dart';
 import 'package:invoiso/services/backend_services.dart';
+import 'package:invoiso/utils/startup_platform.dart';
 import 'package:invoiso/utils/window_title.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:window_manager/window_manager.dart';
@@ -69,7 +69,24 @@ Future<void> main() async {
     );
   };
 
-  if (!Platform.isAndroid) {
+  // Web has no database path yet (sqflite FFI is desktop-only), so the
+  // app must not proceed to the company registry, DatabaseHelper, or
+  // BackendServices.configure — every one of those would fail on web.
+  // Show an honest not-ready screen instead. This stops the blank startup
+  // crash only; full web support still needs a web database path (a
+  // separate decision for the maintainer) — the web app does not work
+  // beyond this screen.
+  final startupPlatform = StartupPlatform.current();
+  if (startupPlatform.showWebPlaceholder) {
+    WidgetsFlutterBinding.ensureInitialized();
+    runApp(const MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: WebNotReadyScreen(),
+    ));
+    return;
+  }
+
+  if (startupPlatform.useFfiDatabase) {
     sqfliteFfiInit();
     databaseFactory = databaseFactoryFfi;
   }
@@ -90,7 +107,7 @@ Future<void> main() async {
     companyRegistry: SqliteCompanyRegistryRepository(),
   );
 
-  if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
+  if (startupPlatform.useWindowManager) {
     await windowManager.ensureInitialized();
 
     const WindowOptions options = WindowOptions(
@@ -113,6 +130,28 @@ Future<void> main() async {
     overrides: sqliteRepositoryOverrides,
     child: const MyApp()
   ));
+}
+
+/// Shown on web instead of the real app: there is no web database path
+/// yet, so the app cannot start. Honest placeholder, not web support.
+class WebNotReadyScreen extends StatelessWidget {
+  const WebNotReadyScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Scaffold(
+      body: Center(
+        child: Padding(
+          padding: EdgeInsets.all(24),
+          child: Text(
+            "Invoiso on the web isn't ready yet — use the Windows, Linux or macOS app",
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 18),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class MyApp extends ConsumerStatefulWidget {
