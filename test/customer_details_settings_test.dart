@@ -123,6 +123,11 @@ void main() {
     await tester.pageBack();
     await settle(tester);
     await tester.pump(const Duration(milliseconds: 400));
+    // Let the pop transition and the banner's size animation fully settle:
+    // without this the Dismiss tap can land while the popped route is
+    // still hit-testing (tap misses, banner stays). The behaviour asserted
+    // below is unchanged — only the wait before tapping.
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byTooltip('Dismiss'));
     await settle(tester);

@@ -118,7 +118,6 @@ class _CustomerDetailsSettingsScreenState
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainer,
         borderRadius: BorderRadius.circular(AppBorderRadius.xsmall),
         border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
