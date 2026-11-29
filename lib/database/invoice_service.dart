@@ -28,6 +28,101 @@ const _tag = 'InvoiceService';
 class InvoiceService {
   static final dbHelper = DatabaseHelper();
 
+  // M5 — stock movement inside the invoice transaction. Quantities are
+  // aggregated per product first (the same product can appear on several
+  // lines), then each tracked product is read and written through [txn]
+  // only. A deduction that would take a tracked product below zero throws
+  // [StateError], which rolls the whole transaction — invoice, items and
+  // stock — back. Products with no catalogue row (custom lines) and
+  // unlimited-stock products are untouched.
+  static Map<String, int> _stockQuantities(
+      Iterable<({String productId, double quantity})> lines) {
+    final quantities = <String, int>{};
+    for (final line in lines) {
+      quantities[line.productId] =
+          (quantities[line.productId] ?? 0) + line.quantity.round();
+    }
+    return quantities;
+  }
+
+  // Floor check first, on the aggregated quantity per product, so a
+  // refused sale moves nothing. For a batch-tracked product the floor is
+  // the product total (the sum of its batches, reconciled first): one
+  // picked batch may still go negative when the total covers the sale,
+  // which is upstream's batch behaviour.
+  static Future<void> _checkStockFloorTxn(
+      Transaction txn, Map<String, int> quantities) async {
+    for (final entry in quantities.entries) {
+      final product =
+          await ProductService.getProductByIdTxn(txn, entry.key);
+      if (product == null || product.unlimitedStock) continue;
+      if (await BatchService.tracksProduct(product.id, ex: txn)) {
+        await BatchService.reconcileProduct(product.id, ex: txn);
+      }
+      final current =
+          await ProductService.getProductByIdTxn(txn, entry.key);
+      final available = current?.stock ?? product.stock;
+      if (available - entry.value < 0) {
+        throw StateError(
+          'Not enough stock for ${product.name}: '
+          '$available available, ${entry.value} needed.',
+        );
+      }
+    }
+  }
+
+  static Future<void> _deductStockTxn(Transaction txn, Invoice invoice,
+      {Map<String, String?> savedBatch = const {},
+      Set<String?> preBatchProducts = const {}}) async {
+    await _checkStockFloorTxn(
+      txn,
+      _stockQuantities(invoice.items.map((item) => (
+            productId: item.product.id,
+            quantity: item.quantity,
+          ))),
+    );
+    for (var item in invoice.items) {
+      final product =
+          await ProductService.getProductByIdTxn(txn, item.product.id);
+      if (product == null || product.unlimitedStock) continue;
+      if (await BatchService.tracksProduct(product.id, ex: txn)) {
+        await _takeFromBatch(invoice, item,
+            savedBatchId: savedBatch[item.id],
+            preBatch:
+                item.batchId == null && preBatchProducts.contains(product.id),
+            ex: txn);
+      } else {
+        await ProductService.updateProductStockTxn(
+            txn, product.id, product.stock - item.quantity.round());
+      }
+    }
+  }
+
+  static Future<void> _restoreStockTxn(Transaction txn, Invoice invoice,
+      List<Map<String, Object?>> oldItems) async {
+    for (var oldItem in oldItems) {
+      final productId = oldItem['product_id'] as String?;
+      if (productId == null) continue;
+      final product = await ProductService.getProductByIdTxn(txn, productId);
+      if (product == null || product.unlimitedStock) continue;
+      final rawQty = oldItem['quantity'];
+      final oldQty = rawQty is int ? rawQty : (rawQty as double).round();
+      if (await BatchService.tracksProduct(product.id, ex: txn)) {
+        await BatchService.reconcileProduct(product.id, ex: txn);
+        final batch = await BatchService.pickForReturn(product.id,
+            batchId: oldItem['batch_id'] as String?, ex: txn);
+        await BatchService.moveForSale(batch.id, oldQty,
+            invoiceId: invoice.id,
+            date: invoice.date,
+            notes: 'invoice update reversal',
+            ex: txn);
+      } else {
+        await ProductService.updateProductStockTxn(
+            txn, product.id, product.stock + oldQty);
+      }
+    }
+  }
+
   // ─────────────────────────────────────────────
   // Insert Invoice + Items + Stock Deduction (transactional)
   //
@@ -144,34 +239,25 @@ class InvoiceService {
           whereArgs: [invoice.convertedFromInvoiceId],
         );
       }
+
+      // M5: stock deduction in the same transaction as the invoice write,
+      // so a failure anywhere rolls both back. Quotations are estimates,
+      // not completed sales — stock is only deducted once a quotation is
+      // converted to a real Invoice (a fresh insertInvoice call with
+      // type == 'Invoice' at conversion time). Drafts aren't a committed
+      // sale yet either — stock moves when the draft is finalized.
+      // Delivery notes never move stock: from an invoice it's already out,
+      // and a standalone one deducts when converted to an invoice.
+      if (invoice.type != 'Quotation' &&
+          invoice.type != 'Delivery Note' &&
+          !invoice.isDraft) {
+        await _deductStockTxn(txn, invoice);
+      }
     });
 
     // M4: write the assigned number back onto the passed invoice (see the
     // method doc) — it is the number actually stored.
     invoice.invoiceNumber = assignedNumber;
-
-    // Stock deduction happens outside the transaction to avoid nested DB calls.
-    // Quotations are estimates, not completed sales — stock is only deducted
-    // once a quotation is converted to a real Invoice (a fresh insertInvoice
-    // call with type == 'Invoice' at conversion time). Drafts aren't a
-    // committed sale yet either — stock moves when the draft is finalized.
-    // Delivery notes never move stock: from an invoice it's already out, and
-    // a standalone one deducts when converted to an invoice.
-    if (invoice.type == 'Quotation' || invoice.type == 'Delivery Note' ||
-        invoice.isDraft) {
-      return;
-    }
-    for (var item in invoice.items) {
-      final product = await ProductService.getProductById(item.product.id);
-      if (product != null && !product.unlimitedStock) {
-        if (await BatchService.tracksProduct(product.id)) {
-          await _takeFromBatch(invoice, item);
-        } else {
-          final newStock = product.stock - item.quantity.round();
-          await ProductService.updateProductStock(product.id, newStock);
-        }
-      }
-    }
   }
 
   // Batch-wise stock (BatchStockPlan.md P4): the sale leaves the line's
@@ -182,18 +268,19 @@ class InvoiceService {
   // no batch → its default batch (where its stock went back), unstamped,
   // so a re-save moves nothing between batches.
   static Future<void> _takeFromBatch(Invoice invoice, InvoiceItem item,
-      {String? savedBatchId, bool preBatch = false}) async {
+      {String? savedBatchId, bool preBatch = false, DatabaseExecutor? ex}) async {
     final productId = item.product.id;
-    await BatchService.reconcileProduct(productId);
+    await BatchService.reconcileProduct(productId, ex: ex);
     final batch = preBatch
-        ? await BatchService.defaultBatch(productId)
-        : await BatchService.pickForSale(productId, preferredBatchId: item.batchId);
+        ? await BatchService.defaultBatch(productId, ex: ex)
+        : await BatchService.pickForSale(productId,
+            preferredBatchId: item.batchId, ex: ex);
     await BatchService.moveForSale(batch.id, -item.quantity.round(),
-        invoiceId: invoice.id, date: invoice.date);
+        invoiceId: invoice.id, date: invoice.date, ex: ex);
     if (preBatch || batch.id == savedBatchId) return;
     item.batchId = batch.id;
     item.metadata = batch.snapshotOn(item.metadata);
-    final db = await dbHelper.database;
+    final db = ex ?? await dbHelper.database;
     await db.update('invoice_items',
         {'batch_id': batch.id, 'line_metadata': jsonEncode(item.metadata!.toMap())},
         where: 'id = ?', whereArgs: [item.id]);
@@ -376,69 +463,38 @@ class InvoiceService {
           'batch_id': item.batchId,
         });
       }
+
+      // M5: stock restore + re-deduct in the same transaction as the
+      // invoice write. Quotations never touched stock on creation, so
+      // editing one doesn't touch it either. A draft never deducted, so
+      // there is nothing to restore for one; finalizing a draft is the
+      // point its stock gets committed for the first time. Same for
+      // delivery notes: they never touched stock.
+      if (invoice.type != 'Quotation' && invoice.type != 'Delivery Note') {
+        if (!oldWasDraft) {
+          await _restoreStockTxn(txn, invoice, oldItems);
+        }
+        if (!invoice.isDraft) {
+          // Saved (final) lines' batches: per item id, and products whose
+          // saved lines had no batch (sold before batch mode).
+          final savedBatch = <String, String?>{
+            if (!oldWasDraft)
+              for (final r in oldItems) r['id'] as String: r['batch_id'] as String?,
+          };
+          final preBatchProducts = <String?>{
+            if (!oldWasDraft)
+              for (final r in oldItems)
+                if (r['batch_id'] == null) r['product_id'] as String?,
+          };
+          await _deductStockTxn(txn, invoice,
+              savedBatch: savedBatch, preBatchProducts: preBatchProducts);
+        }
+      }
     });
 
     // M4: write the stored number back onto the passed invoice (see
     // insertInvoice's doc) — for a finalize this is the fresh number.
     invoice.invoiceNumber = assignedNumber;
-
-    // Quotations never touched stock on creation, so editing one doesn't
-    // touch it either — only a real Invoice's edit restores/re-deducts.
-    // Same for delivery notes.
-    if (invoice.type == 'Quotation' || invoice.type == 'Delivery Note') return;
-
-    // Restore stock for old items (outside transaction) — only if it was
-    // actually deducted, i.e. the saved row wasn't a draft.
-    if (!oldWasDraft) {
-      for (var oldItem in oldItems) {
-        final product = await ProductService.getProductById(
-            oldItem['product_id'] as String);
-        if (product != null && !product.unlimitedStock) {
-          final rawQty = oldItem['quantity'];
-          final oldQty = rawQty is int ? rawQty : (rawQty as double).round();
-          if (await BatchService.tracksProduct(product.id)) {
-            await BatchService.reconcileProduct(product.id);
-            final batch = await BatchService.pickForReturn(product.id,
-                batchId: oldItem['batch_id'] as String?);
-            await BatchService.moveForSale(batch.id, oldQty,
-                invoiceId: invoice.id, date: invoice.date,
-                notes: 'invoice update reversal');
-          } else {
-            final restoredStock = product.stock + oldQty;
-            await ProductService.updateProductStock(product.id, restoredStock);
-          }
-        }
-      }
-    }
-
-    // Deduct stock for new items — unless still a draft (finalizing a draft
-    // is the point stock actually gets committed for the first time).
-    if (!invoice.isDraft) {
-      // Saved (final) lines' batches: per item id, and products whose saved
-      // lines had no batch (sold before batch mode).
-      final savedBatch = <String, String?>{
-        if (!oldWasDraft)
-          for (final r in oldItems) r['id'] as String: r['batch_id'] as String?,
-      };
-      final preBatchProducts = {
-        if (!oldWasDraft)
-          for (final r in oldItems)
-            if (r['batch_id'] == null) r['product_id'] as String?,
-      };
-      for (var item in invoice.items) {
-        final product = await ProductService.getProductById(item.product.id);
-        if (product != null && !product.unlimitedStock) {
-          if (await BatchService.tracksProduct(product.id)) {
-            await _takeFromBatch(invoice, item,
-                savedBatchId: savedBatch[item.id],
-                preBatch: item.batchId == null && preBatchProducts.contains(product.id));
-          } else {
-            final newStock = product.stock - item.quantity.round();
-            await ProductService.updateProductStock(product.id, newStock);
-          }
-        }
-      }
-    }
   }
 
   static Future<double> getPreviousBalanceDueForInvoice(Invoice invoice) async {
