@@ -2008,6 +2008,7 @@ class _InvoiceManagementScreenState
       barrierDismissible: false,
       builder: (ctx) => ApplyPaymentDialog(
         invoice: invoice,
+        currentUser: widget.user,
         onPaymentRecorded: () {
           ref.read(invoicesProvider.notifier).refresh();
           _loadPage();
