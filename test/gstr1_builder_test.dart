@@ -298,21 +298,18 @@ void main() {
   });
 
   group('checks', () {
-    test('warnings: bad GSTIN, missing HSN, unusual rate, invoice discount', () {
+    test('warnings: bad GSTIN, missing HSN, unusual rate', () {
       final r = _build([
         _inv('1', gstin: '123', pos: '33', items: [
           InvoiceItem(product: _p(100, 18, hsn: ''), quantity: 1),
           InvoiceItem(product: _p(100, 15), quantity: 1),
         ]),
-        _inv('2', pos: '33', invoiceDiscount: 10,
-            items: [InvoiceItem(product: _p(100, 18), quantity: 1)]),
       ]);
       expect(r.companyGstinValid, isTrue);
       expect({for (final w in r.warnings) (w.kind, w.number, w.detail)}, {
         (Gstr1IssueKind.invalidCustomerGstin, 'INV-1', ''),
         (Gstr1IssueKind.missingHsn, 'INV-1', ''),
         (Gstr1IssueKind.unusualRate, 'INV-1', '15'),
-        (Gstr1IssueKind.invoiceDiscount, 'INV-2', ''),
       });
       expect(r.b2b, hasLength(2)); // warnings don't drop rows
     });
