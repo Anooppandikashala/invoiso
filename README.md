@@ -74,7 +74,7 @@ Special thanks to [sparsh1220](https://github.com/sparsh1220) for thoroughly tes
 - **PDF Payment Summary** — Invoice PDFs show Amount Paid, Amount Due, and a PAID IN FULL stamp.
 
 ### Finance & Compliance
-- **Multi-Currency** — Over 150 currencies, stored per invoice, with amounts in words.
+- **Multi-Currency** — Over 150 currencies, stored per invoice, with amounts in words. Reports are shown per currency — amounts in different currencies are never added together, as no exchange-rate conversion is performed.
 - **GST Ready** — GSTIN, HSN/SAC, CGST/SGST/IGST, Place of Supply, reverse charge, decimal tax rates and GST on charges.
 - **GSTR-1 & GSTR-3B** — GSTR-1 export in the GST Offline Tool Excel layout and a GSTR-3B summary.
 - **International Tax** — Show your own tax ID label and number on PDFs.
