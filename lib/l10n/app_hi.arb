@@ -611,6 +611,7 @@
   "productMgmtSelectCsvDialogTitle": "उत्पाद CSV चुनें",
   "productMgmtCsvMissingPriceColumnMessage": "CSV में आवश्यक कॉलम गायब है: \"price\"",
   "productMgmtRowInvalidPriceMessage": "पंक्ति {n}: अमान्य मूल्य \"{price}\" — छोड़ा गया",
+  "productMgmtRowValueTooLargeMessage": "पंक्ति {n}: {column} \"{value}\" बहुत बड़ा है (अधिकतम 10 अंक) — छोड़ा गया",
   "productMgmtImportingTitle": "उत्पाद आयात हो रहे हैं",
   "productMgmtDuplicatesMatchedByNameLabel": "डुप्लिकेट (नाम से मिलान):",
   "productMgmtWillImportMessage": "{total, plural, =1{1 उत्पाद आयात किया जाएगा।} other{{total} उत्पाद आयात किए जाएंगे।}}",

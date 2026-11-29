@@ -1871,7 +1871,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         gridData: FlGridData(
           show: true,
           drawVerticalLine: false,
-          horizontalInterval: maxY == 0 ? 25 : maxY / 4,
+          horizontalInterval: ((maxY == 0 ? 100 : maxY) - minY) / 4,
           getDrawingHorizontalLine: (_) => FlLine(
             color: Theme.of(context).colorScheme.outlineVariant,
             strokeWidth: 1,
@@ -1887,7 +1887,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             sideTitles: SideTitles(
               showTitles: true,
               reservedSize: 56,
-              interval: maxY == 0 ? 25 : maxY / 4,
+              interval: ((maxY == 0 ? 100 : maxY) - minY) / 4,
               getTitlesWidget: (value, _) => Text(
                 _abbreviateNum(value),
                 style: TextStyle(

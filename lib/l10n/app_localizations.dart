@@ -4080,6 +4080,12 @@ abstract class AppLocalizations {
   /// **'Row {n}: invalid price \"{price}\" — skipped'**
   String productMgmtRowInvalidPriceMessage(int n, String price);
 
+  /// No description provided for @productMgmtRowValueTooLargeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {n}: {column} \"{value}\" is too large (max 10 digits) — skipped'**
+  String productMgmtRowValueTooLargeMessage(int n, String column, String value);
+
   /// No description provided for @productMgmtImportingTitle.
   ///
   /// In en, this message translates to:

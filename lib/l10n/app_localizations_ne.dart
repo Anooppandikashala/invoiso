@@ -2463,6 +2463,12 @@ class AppLocalizationsNe extends AppLocalizations {
   }
 
   @override
+  String productMgmtRowValueTooLargeMessage(
+      int n, String column, String value) {
+    return 'पङ्क्ति $n: $column \"$value\" धेरै ठूलो छ (अधिकतम 10 अङ्क) — छोडियो';
+  }
+
+  @override
   String get productMgmtImportingTitle => 'उत्पादनहरू आयात गर्दै';
 
   @override

@@ -2359,6 +2359,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String productMgmtRowValueTooLargeMessage(
+      int n, String column, String value) {
+    return '第 $n 行：$column“$value”过大（最多 10 位数字）— 已跳过';
+  }
+
+  @override
   String get productMgmtImportingTitle => '正在导入产品';
 
   @override

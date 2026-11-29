@@ -2476,6 +2476,12 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String productMgmtRowValueTooLargeMessage(
+      int n, String column, String value) {
+    return 'Fila $n: $column «$value» es demasiado grande (máx. 10 dígitos) — omitida';
+  }
+
+  @override
   String get productMgmtImportingTitle => 'Importando productos';
 
   @override

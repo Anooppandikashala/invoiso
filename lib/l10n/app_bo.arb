@@ -611,6 +611,7 @@
   "productMgmtSelectCsvDialogTitle": "ཐོན་ཟོག CSV འདེམས།",
   "productMgmtCsvMissingPriceColumnMessage": "CSV ནང་དགོས་པའི་ཐིག་མེད: \"price\"",
   "productMgmtRowInvalidPriceMessage": "ཐིག {n}: ནུས་མེད་གོང་ཚད \"{price}\" — གྱོགས་སོང་།",
+  "productMgmtRowValueTooLargeMessage": "ཐིག {n}: {column} \"{value}\" ཆེ་དྲགས། (ཨང་གྲངས་ ༡༠ ལས་མང་བ་མི་ཆོག) — གྱོགས་སོང་།",
   "productMgmtImportingTitle": "ཐོན་ཟོག་ནང་འདྲེན་བྱེད་བཞིན་པ།",
   "productMgmtDuplicatesMatchedByNameLabel": "ཟུར་བཟོ (མིང་གིས་མཐུན་སྒྲིག):",
   "productMgmtWillImportMessage": "{total, plural, =1{ཐོན་ཟོག 1 ནང་འདྲེན་བྱེད་རྒྱུ།} other{ཐོན་ཟོག {total} ནང་འདྲེན་བྱེད་རྒྱུ།}}",

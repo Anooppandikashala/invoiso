@@ -611,6 +611,7 @@
   "productMgmtSelectCsvDialogTitle": "Sélectionner le CSV des produits",
   "productMgmtCsvMissingPriceColumnMessage": "Colonne requise manquante dans le CSV : « price »",
   "productMgmtRowInvalidPriceMessage": "Ligne {n} : prix invalide « {price} » — ignorée",
+  "productMgmtRowValueTooLargeMessage": "Ligne {n} : {column} « {value} » trop grand (10 chiffres max.) — ignorée",
   "productMgmtImportingTitle": "Importation des produits",
   "productMgmtDuplicatesMatchedByNameLabel": "Doublons (correspondant par nom) :",
   "productMgmtWillImportMessage": "{total, plural, =1{1 produit sera importé.} other{{total} produits seront importés.}}",

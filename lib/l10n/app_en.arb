@@ -1549,6 +1549,20 @@
       }
     }
   },
+  "productMgmtRowValueTooLargeMessage": "Row {n}: {column} \"{value}\" is too large (max 10 digits) — skipped",
+  "@productMgmtRowValueTooLargeMessage": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "column": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "productMgmtImportingTitle": "Importing Products",
   "productMgmtDuplicatesMatchedByNameLabel": "Duplicates (matched by name):",
   "productMgmtWillImportMessage": "{total, plural, =1{Will import 1 product.} other{Will import {total} products.}}",

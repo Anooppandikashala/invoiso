@@ -611,6 +611,7 @@
   "productMgmtSelectCsvDialogTitle": "选择产品 CSV",
   "productMgmtCsvMissingPriceColumnMessage": "CSV 缺少必需列：“price”",
   "productMgmtRowInvalidPriceMessage": "第 {n} 行：价格无效“{price}”— 已跳过",
+  "productMgmtRowValueTooLargeMessage": "第 {n} 行：{column}“{value}”过大（最多 10 位数字）— 已跳过",
   "productMgmtImportingTitle": "正在导入产品",
   "productMgmtDuplicatesMatchedByNameLabel": "重复项（按名称匹配）：",
   "productMgmtWillImportMessage": "{total, plural, =1{将导入 1 个产品。} other{将导入 {total} 个产品。}}",

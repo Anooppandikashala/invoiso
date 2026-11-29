@@ -2440,6 +2440,12 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
+  String productMgmtRowValueTooLargeMessage(
+      int n, String column, String value) {
+    return 'ཐིག $n: $column \"$value\" ཆེ་དྲགས། (ཨང་གྲངས་ ༡༠ ལས་མང་བ་མི་ཆོག) — གྱོགས་སོང་།';
+  }
+
+  @override
   String get productMgmtImportingTitle => 'ཐོན་ཟོག་ནང་འདྲེན་བྱེད་བཞིན་པ།';
 
   @override
