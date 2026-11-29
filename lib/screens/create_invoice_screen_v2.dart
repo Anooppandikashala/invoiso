@@ -1227,6 +1227,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                         : TextInputType.number,
                     inputFormatters: [
                       FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                      AppFormatters.amountInputCap,
                     ],
                     onSubmitted: (_) => addInvoiceProductImpl(),
                   ),
@@ -1257,6 +1258,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                     keyboardType: TextInputType.number,
                     inputFormatters: [
                       FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                      AppFormatters.amountInputCap,
                     ],
                   ),
                   if (!discountIsPercent) ...[
@@ -1283,6 +1285,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                       const TextInputType.numberWithOptions(decimal: true),
                   inputFormatters: [
                     FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                    AppFormatters.amountInputCap,
                   ],
                   onSubmitted: (_) => addInvoiceProductImpl(),
                 ),
@@ -1305,6 +1308,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                         const TextInputType.numberWithOptions(decimal: true),
                     inputFormatters: [
                       FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                      AppFormatters.amountInputCap,
                     ],
                   ),
                 ],
@@ -2223,6 +2227,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                         : TextInputType.number,
                     inputFormatters: [
                       FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                      AppFormatters.amountInputCap,
                     ],
                   ),
                 ],
@@ -2252,6 +2257,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                     keyboardType: TextInputType.number,
                     inputFormatters: [
                       FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                      AppFormatters.amountInputCap,
                     ],
                   ),
                   if (!discountIsPercent) ...[
@@ -2278,6 +2284,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                       const TextInputType.numberWithOptions(decimal: true),
                   inputFormatters: [
                     FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                    AppFormatters.amountInputCap,
                   ],
                 ),
                 if (_columnsConfig.extraCost) ...[
@@ -2299,6 +2306,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                         const TextInputType.numberWithOptions(decimal: true),
                     inputFormatters: [
                       FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                      AppFormatters.amountInputCap,
                     ],
                   ),
                 ],
@@ -2574,6 +2582,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                       const TextInputType.numberWithOptions(decimal: true),
                   inputFormatters: [
                     FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                    AppFormatters.amountInputCap,
                   ],
                   onChanged: (_) {
                     if (priceError != null) setDialogState(() => priceError = null);
@@ -2601,6 +2610,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                         : TextInputType.number,
                     inputFormatters: [
                       FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                      AppFormatters.amountInputCap,
                     ],
                   ),
                 ],
@@ -2629,6 +2639,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                   keyboardType: TextInputType.number,
                   inputFormatters: [
                     FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                    AppFormatters.amountInputCap,
                   ],
                 ),
                 if (!discountIsPercent) ...[
@@ -2655,6 +2666,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                         const TextInputType.numberWithOptions(decimal: true),
                     inputFormatters: [
                       FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                      AppFormatters.amountInputCap,
                     ],
                   ),
                 ],

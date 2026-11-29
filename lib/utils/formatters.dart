@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:invoiso/common/common.dart';
 import 'package:invoiso/services/backend_services.dart';
@@ -53,6 +54,14 @@ class AppFormatters {
 
   /// Tax rate input: 0–100 with up to 2 decimals.
   static final taxRateInputPattern = RegExp(r'^\d{0,3}(\.\d{0,2})?$');
+
+  /// Amount / quantity inputs: at most 10 digits before the decimal point.
+  /// Huge values (e.g. 1e59 from a held-down key) hang fl_chart (#119).
+  static final amountInputCap = TextInputFormatter.withFunction(
+      (oldValue, newValue) =>
+          newValue.text.replaceFirst('-', '').split('.').first.length > 10
+              ? oldValue
+              : newValue);
 }
 
 /// Displayed amounts per the Number format setting (Settings → Invoice

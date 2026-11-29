@@ -644,11 +644,11 @@ class ProductFormState extends ConsumerState<ProductForm> {
         }
       },
       inputFormatters: isPrice
-          ? [FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}$'))]
+          ? [FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}$')), AppFormatters.amountInputCap]
           : isTaxRate
               ? [FilteringTextInputFormatter.allow(AppFormatters.taxRateInputPattern)]
               : isStock
-                  ? [FilteringTextInputFormatter.digitsOnly]
+                  ? [FilteringTextInputFormatter.digitsOnly, AppFormatters.amountInputCap]
                   : null,
       decoration: InputDecoration(
         labelText: label,
