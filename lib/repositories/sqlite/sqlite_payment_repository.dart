@@ -1,6 +1,7 @@
 import 'package:invoiso/database/payment_service.dart';
 import 'package:invoiso/models/invoice.dart';
 import 'package:invoiso/models/invoice_payment.dart';
+import 'package:invoiso/models/user.dart';
 import 'package:invoiso/repositories/payment_repository.dart';
 
 class SqlitePaymentRepository implements PaymentRepository {
@@ -55,7 +56,8 @@ class SqlitePaymentRepository implements PaymentRepository {
   Future<Map<String, double>> getTotalPaidBatch(List<String> invoiceIds) =>
       PaymentService.getTotalPaidBatch(invoiceIds);
   @override
-  Future<void> deletePayment(String paymentId) => PaymentService.deletePayment(paymentId);
+  Future<void> deletePayment(String paymentId, {required User actingUser}) =>
+      PaymentService.deletePayment(paymentId, actingUser: actingUser);
   @override
   Future<List<InvoicePayment>> getAllPaymentsBetween(DateTime from, DateTime to) =>
       PaymentService.getAllPaymentsBetween(from, to);

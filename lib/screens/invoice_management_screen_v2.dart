@@ -2948,6 +2948,7 @@ class _InvoiceManagementScreenV2State
       barrierDismissible: false,
       builder: (ctx) => ApplyPaymentDialog(
         invoice: invoice,
+        currentUser: widget.user,
         onPaymentRecorded: () {
           _loadPage();
         },
