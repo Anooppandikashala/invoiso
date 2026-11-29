@@ -23,7 +23,7 @@ class DatabaseHelper {
   static String? get path => _path;
   static Database? _database;
   static String _dbFileName = 'invoice_manager.db';
-  final dbVersion = 64;
+  final dbVersion = 65;
 
   /// Startup only, before anything has opened a connection yet — just points
   /// at the right file for the first `_initDB()` call. No close/reopen, so
@@ -280,6 +280,11 @@ class DatabaseHelper {
         notes            TEXT
       )
     ''');
+
+    // Audit trail for deleted payments (L9, v65): who deleted what, when.
+    // A hard delete plus an audit row — not a soft delete, which would
+    // change every outstanding/paid aggregation that reads invoice_payments.
+    await db.execute(_paymentDeletesTableSql);
 
     // product_metadata.supplier_name (above) is a pre-existing free-text
     // field. It is intentionally NOT reconciled with the normalized
@@ -1450,6 +1455,19 @@ class DatabaseHelper {
     // Batch-wise stock (BatchStockPlan.md). Schema only: batches are created
     // when the user turns the mode on, never here.
     if (oldVersion < 64) await _upgradeTo64(db);
+    // v65 (audit fixes): upstream took v64 for batch-wise stock, so the
+    // payment-delete audit table moves to v65. The MRP column and the
+    // batch schema are ensured again here (duplicates are logged as
+    // skipped) so a database created by the earlier v64 audit build,
+    // which has payment_deletes but no batch tables, upgrades cleanly.
+    if (oldVersion < 65) {
+      await _runMigrationStep(db, 65, 'add_mrp_to_product_metadata',
+          () => db.execute('ALTER TABLE product_metadata ADD COLUMN mrp REAL'));
+      await _upgradeTo64(db);
+      await _runMigrationStep(db, 65, 'payment_deletes_table', () async {
+        await db.execute(_paymentDeletesTableSql);
+      });
+    }
   }
 
   /// v64 body (batch-wise stock, BatchStockPlan.md P1).
@@ -1513,8 +1531,21 @@ class DatabaseHelper {
     }
   }
 
-  static const _invoiceAttachmentsTableSql = '''
-      CREATE TABLE IF NOT EXISTS invoice_attachments (
+  // L9 (v65): audit rows for deleted payments — written by
+  // PaymentService.deletePayment in the same transaction as the delete.
+  static const _paymentDeletesTableSql = '''
+      CREATE TABLE payment_deletes (
+        id                 TEXT PRIMARY KEY,
+        payment_id         TEXT NOT NULL,
+        invoice_id         TEXT NOT NULL,
+        amount_paid        REAL NOT NULL,
+        receipt_number     TEXT,
+        deleted_by_user_id TEXT,
+        deleted_at         TEXT NOT NULL
+      )
+    ''';
+
+  static const _invoiceAttachmentsTableSql = '''      CREATE TABLE IF NOT EXISTS invoice_attachments (
         id          TEXT PRIMARY KEY,
         invoice_id  TEXT NOT NULL,
         file_name   TEXT NOT NULL,
