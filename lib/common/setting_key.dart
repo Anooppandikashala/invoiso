@@ -129,6 +129,8 @@ enum SettingKey {
   activeCustomLayout, // JSON of the custom layout currently active for PDF rendering (empty = built-in template)
   pdfRepeatTableHeader, // 'true' = items table header repeats on every PDF page (default false)
   activeTemplatePack, // templateId of the installed .invoiso template this company prints with (empty = none); never its layout
+  analyticsEnabled, // whether the anonymous usage heartbeat may be sent (default false — privacy-first, opt-in)
+  analyticsNoticeShown, // '1' once the first-run analytics notice has been shown
 }
 
 extension SettingKeyExtension on SettingKey {
@@ -394,6 +396,10 @@ extension SettingKeyExtension on SettingKey {
         return 'pdf_repeat_table_header';
       case SettingKey.activeTemplatePack:
         return 'active_template_pack';
+      case SettingKey.analyticsEnabled:
+        return 'analytics_enabled';
+      case SettingKey.analyticsNoticeShown:
+        return 'analytics_notice_shown';
 
     }
   }
