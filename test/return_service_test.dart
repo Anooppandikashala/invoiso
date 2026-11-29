@@ -1265,7 +1265,11 @@ void main() {
     final sources = await ReturnService.getCustomerCreditSources(
         customerId: 'c1', currencyCode: 'INR');
     expect(sources, hasLength(1));
-    expect(sources.single.noteNumber, 'CN-cn1');
+    // M4: the 'CN-cn1' number the helper passes is the UI's display-only
+    // preview — the stored number is allocated in the insert transaction.
+    final storedNumber =
+        (await InvoiceService.getInvoiceById('cn1'))!.invoiceNumber;
+    expect(sources.single.noteNumber, storedNumber);
     expect(sources.single.againstNumber, original.invoiceNumber);
     expect(
         sources.single.remaining,
