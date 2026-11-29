@@ -8,6 +8,10 @@ import 'package:invoiso/services/backend_services.dart';
 
 class CloudflareAnalyticsService {
   static Future<void> sendHeartbeat() async {
+    // No analytics on web: Platform.operatingSystem throws there, and
+    // the web app never reaches a real session anyway (see the
+    // web-startup guard in main.dart).
+    if (kIsWeb) return;
     try {
       final installationId =
       await BackendServices.installation.getOrCreateInstallationId();
