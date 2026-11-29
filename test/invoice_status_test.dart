@@ -386,6 +386,9 @@ void main() {
 
   test('search matches invoice_number, not just id', () async {
     final p = await addProduct();
+    // M4: the number passed here is the UI's display-only preview — the
+    // authoritative number is assigned inside the insert transaction, so
+    // the search uses the number actually stored.
     await InvoiceService.insertInvoice(Invoice(
       id: 'i1',
       invoiceNumber: '00000042',
@@ -395,18 +398,21 @@ void main() {
       dueDate: DateTime(2026, 1, 15),
       type: 'Invoice',
     ));
+    final assigned =
+        (await InvoiceService.getInvoiceById('i1'))!.invoiceNumber!;
+    expect(assigned, isNot('00000042'));
     Future<List<String>> ids(String q) async =>
         (await InvoiceService.getInvoicesPaginated(
                 searchQuery: q, filterType: 'Invoice', customerId: 'c1'))
             .map((i) => i.id)
             .toList();
 
-    expect(await ids('42'), ['i1']);
+    expect(await ids(assigned), ['i1']);
     expect(
         await InvoiceService.getInvoiceCount(
-            searchQuery: '42', filterType: 'Invoice'),
+            searchQuery: assigned, filterType: 'Invoice'),
         1);
-    expect(await ids('99'), isEmpty);
+    expect(await ids('99999999'), isEmpty);
   });
 
   test('unpaid / overdue list filters skip declined; "all" keeps them',
