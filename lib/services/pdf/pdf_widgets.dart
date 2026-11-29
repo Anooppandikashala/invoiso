@@ -585,7 +585,7 @@ pw.Widget buildEnhancedTotals(
       children: [
         pdfTotalRow(
           "Subtotal",
-          "$currencySymbol ${AmountFormat.money(invoice.totalDiscount > 0 ? invoice.grossSubtotal : invoice.subtotal)}",
+          "$currencySymbol ${AmountFormat.money(invoice.totalDiscount > 0 || invoice.invoiceDiscountAmount > 0 ? invoice.grossSubtotal : invoice.subtotal)}",
           fontSize: rowFontSize,
           horizontalPadding: rowHorizontalPadding,
           verticalPadding: rowVerticalPadding,

@@ -160,7 +160,7 @@ class InvoicePdfServices {
                   const Text('Subtotal:',
                       style: TextStyle(fontWeight: FontWeight.bold)),
                   Text(
-                      '${invoice.currencySymbol} ${AmountFormat.money(invoice.totalDiscount > 0 ? invoice.grossSubtotal : invoice.subtotal)}'),
+                      '${invoice.currencySymbol} ${AmountFormat.money(invoice.totalDiscount > 0 || invoice.invoiceDiscountAmount > 0 ? invoice.grossSubtotal : invoice.subtotal)}'),
                 ],
               ),
               if (invoice.totalDiscount > 0)
