@@ -5,10 +5,16 @@ import 'package:invoiso/common/common.dart';
 import 'package:invoiso/database/company_registry_service.dart';
 import 'package:invoiso/l10n/app_localizations.dart';
 import 'package:invoiso/models/backup_info.dart';
+import 'package:invoiso/models/user.dart';
 import 'package:invoiso/widgets/restart_required_dialog.dart';
 
 class BackupManagementScreen extends StatefulWidget {
-  const BackupManagementScreen({super.key});
+  /// The logged-in user — restoring or importing a backup is admin-only
+  /// (M2) and the service layer enforces it, so the screen must carry the
+  /// actor.
+  final User currentUser;
+
+  const BackupManagementScreen({super.key, required this.currentUser});
 
   @override
   State<BackupManagementScreen> createState() => _BackupManagementScreenState();
@@ -82,6 +88,7 @@ class _BackupManagementScreenState extends State<BackupManagementScreen> {
     try {
       final result = await _backupManager.restoreBackup(
         backupPath: backup.filePath,
+        actingUser: widget.currentUser,
       );
 
       if (result.success) {
@@ -154,7 +161,8 @@ class _BackupManagementScreenState extends State<BackupManagementScreen> {
     setState(() => _isLoading = true);
 
     try {
-      final result = await _backupManager.importBackup();
+      final result =
+          await _backupManager.importBackup(actingUser: widget.currentUser);
 
       if (result.success) {
         _showRestartDialog();
