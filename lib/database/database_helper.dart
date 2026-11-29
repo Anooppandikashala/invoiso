@@ -20,7 +20,7 @@ class DatabaseHelper {
   static String? get path => _path;
   static Database? _database;
   static String _dbFileName = 'invoice_manager.db';
-  final dbVersion = 62;
+  final dbVersion = 63;
 
   /// Startup only, before anything has opened a connection yet — just points
   /// at the right file for the first `_initDB()` call. No close/reopen, so
@@ -274,6 +274,11 @@ class DatabaseHelper {
         notes            TEXT
       )
     ''');
+
+    // Audit trail for deleted payments (L9, v63): who deleted what, when.
+    // A hard delete plus an audit row — not a soft delete, which would
+    // change every outstanding/paid aggregation that reads invoice_payments.
+    await db.execute(_paymentDeletesTableSql);
 
     // product_metadata.supplier_name (above) is a pre-existing free-text
     // field. It is intentionally NOT reconciled with the normalized
@@ -1414,6 +1419,12 @@ class DatabaseHelper {
     }
 
     if (oldVersion < 62) await _upgradeTo62(db);
+
+    if (oldVersion < 63) {
+      await _runMigrationStep(db, 63, 'payment_deletes_table', () async {
+        await db.execute(_paymentDeletesTableSql);
+      });
+    }
   }
 
   /// v62 body (purchase GST reports, PurchaseGstReportsPlan.md P0).
@@ -1444,8 +1455,21 @@ class DatabaseHelper {
     }
   }
 
-  static const _invoiceAttachmentsTableSql = '''
-      CREATE TABLE IF NOT EXISTS invoice_attachments (
+  // L9 (v63): audit rows for deleted payments — written by
+  // PaymentService.deletePayment in the same transaction as the delete.
+  static const _paymentDeletesTableSql = '''
+      CREATE TABLE payment_deletes (
+        id                 TEXT PRIMARY KEY,
+        payment_id         TEXT NOT NULL,
+        invoice_id         TEXT NOT NULL,
+        amount_paid        REAL NOT NULL,
+        receipt_number     TEXT,
+        deleted_by_user_id TEXT,
+        deleted_at         TEXT NOT NULL
+      )
+    ''';
+
+  static const _invoiceAttachmentsTableSql = '''      CREATE TABLE IF NOT EXISTS invoice_attachments (
         id          TEXT PRIMARY KEY,
         invoice_id  TEXT NOT NULL,
         file_name   TEXT NOT NULL,
