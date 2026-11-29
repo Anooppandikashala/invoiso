@@ -25,6 +25,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:invoiso/providers/app_config_provider.dart';
+import 'package:invoiso/utils/app_logger.dart';
+import 'package:invoiso/utils/login_lockout.dart';
 import 'package:invoiso/utils/post_auth_navigation.dart';
 import 'package:invoiso/utils/window_title.dart';
 import 'package:invoiso/widgets/company_avatar.dart';
@@ -187,6 +189,26 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if (!mounted) return;
     setState(() => _isLoading = true);
 
+    // M1: persisted per-username rate limiting — a locked-out account is
+    // refused here without touching the database at all.
+    final prefs = await SharedPreferences.getInstance();
+    final lockout = LoginLockout();
+    final lockedUntil = await lockout.lockedUntil(prefs, username);
+    if (lockedUntil != null) {
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+      AppLogger.w('LoginScreen', 'Locked-out login refused for $username');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Account locked. Try again in '
+            '${LoginLockout.formatRemaining(lockedUntil.difference(DateTime.now()))}.',
+          ),
+        ),
+      );
+      return;
+    }
+
     final User? user;
     try {
       user = await ref.read(authRepositoryProvider).getUser(username, password);
@@ -205,12 +227,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if(user == null)
     {
       if (!mounted) return;
+      final lockedAfter = await lockout.recordFailure(prefs, username);
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Invalid credentials')),
+        SnackBar(
+          content: Text(
+            lockedAfter == null
+                ? 'Invalid credentials'
+                : 'Too many failed attempts. Account locked for '
+                    '${LoginLockout.formatRemaining(lockedAfter.difference(DateTime.now()))}.',
+          ),
+        ),
       );
       return;
     }
 
+    await lockout.recordSuccess(prefs, username);
     await _saveRememberedUsername(username);
     _afterLoginNavigate(cfg, user);
   }
