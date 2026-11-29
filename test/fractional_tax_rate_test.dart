@@ -76,7 +76,12 @@ void main() {
 
     final inclusive = InvoiceItem(
         product: _product(8.5, priceIncludesTax: true), quantity: 1);
-    expect(inclusive.taxAmount, closeTo(100 - 100 / 1.085, 1e-6));
+    // L11 (fix/money-rounding): the taxable base rounds to 92.17 first and
+    // the tax is charged on that rounded base — 92.17 × 8.5% = 7.83445 →
+    // 7.83 — instead of the unrounded 100 − 100/1.085 = 7.834101…. The old
+    // expectation asserted the unrounded figure; the rounded one is the
+    // GST-correct figure now that tax is computed on the rounded base.
+    expect(inclusive.taxAmount, closeTo(7.83, 1e-9));
 
     final inv = _invoice([exclusive]);
     expect(inv.tax, closeTo(17.0, 1e-9));
