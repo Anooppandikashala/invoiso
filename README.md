@@ -54,7 +54,7 @@ Special thanks to [sparsh1220](https://github.com/sparsh1220) for thoroughly tes
 ## ✨ Features
 
 ### Invoicing
-- **100% Offline** — All data stored locally in SQLite. No internet required, ever.
+- **Offline-first** — All data stored locally in SQLite. The app checks for updates on launch and sends an anonymous install heartbeat (no personal data); both can be turned off in Settings.
 - **Invoices, Quotations & Drafts** — Create invoices and quotations, save drafts, convert a quotation to an invoice, clone, decline or cancel/void.
 - **PDF Invoice Generation** — Built-in Classic, Modern, Minimal, Compact, Executive and Grid Classic templates; A4/A5/A6, landscape, text size, page margins and letterhead space.
 - **Template Marketplace** — Optional extra invoice templates from the in-app Marketplace; the app itself stays free.
@@ -100,7 +100,7 @@ Special thanks to [sparsh1220](https://github.com/sparsh1220) for thoroughly tes
 ### Security & Access Control
 - **Multi-User Login** — Username and password authentication with session timeout.
 - **Role-Based Access** — Admin and standard user roles; purchase prices, stock edits and reports can be limited to admins.
-- **Admin-Only Actions** — Company settings, PDF settings, backup/restore, and all deletes restricted to admins.
+- **Admin-Only Actions** — Company settings, PDF settings, backup/restore, and all deletes restricted to admins. Reports and Purchase Bills access can also be restricted to admins in Settings (off by default).
 - **Password Reset** — Forced password change on first login and self-service forgot-password reset.
 
 ### General
