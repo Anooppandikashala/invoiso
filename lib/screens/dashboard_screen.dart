@@ -1664,6 +1664,13 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
 
   Future<void> _fetchDashboardData() async {
 
+    // The dashboard is strictly per-currency (M10 rule): revenue,
+    // outstanding, monthly revenue and the top lists are all scoped to the
+    // company's currency, so amounts in different currencies are never
+    // added together. Load it first — the scoped calls below need it.
+    // (The in-list getCurrency() at index 5 stays as the display currency.)
+    final dashboardCurrency =
+        await ref.read(settingsRepositoryProvider).getCurrency();
     // Read here, not from the provider: it may still be loading at startup.
     final showDeliveryNotes = (await ref
             .read(settingsRepositoryProvider)
@@ -1680,22 +1687,23 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
     final results = await Future.wait([
       ref.read(customerRepositoryProvider).getTotalCustomerCount(), // 0
       ref.read(productRepositoryProvider).getTotalProductCount(), // 1
-      ref.read(invoiceRepositoryProvider).getDashboardFinancials(), // 2
+      ref.read(invoiceRepositoryProvider).getDashboardFinancials(
+          currencyCode: dashboardCurrency.code), // 2
       ref.read(invoiceRepositoryProvider).getRecentInvoices(
           limit: 5, includeDeliveryNotes: showDeliveryNotes), // 3
       ref.read(invoiceRepositoryProvider).getDueSoonInvoices(), // 4
       ref.read(settingsRepositoryProvider).getCurrency(), // 5
       if (extras)
-        ref.read(invoiceRepositoryProvider).getMonthlyRevenue() // 6
+        ref.read(invoiceRepositoryProvider).getMonthlyRevenue(currencyCode: dashboardCurrency.code) // 6
       else
         Future.value(<Map<String, dynamic>>[]),
       Future.value(null), // 7: unused — layout is read first
       if (extras)
-        ref.read(invoiceRepositoryProvider).getTopCustomers() // 8
+        ref.read(invoiceRepositoryProvider).getTopCustomers(currencyCode: dashboardCurrency.code) // 8
       else
         Future.value(<Map<String, dynamic>>[]),
       if (extras)
-        ref.read(invoiceRepositoryProvider).getTopProducts() // 9
+        ref.read(invoiceRepositoryProvider).getTopProducts(currencyCode: dashboardCurrency.code) // 9
       else
         Future.value(<Map<String, dynamic>>[]),
       ref

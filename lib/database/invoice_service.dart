@@ -1219,8 +1219,17 @@ class InvoiceService {
 
   /// Returns invoice count, total revenue collected, and total outstanding
   /// using batch SQL — avoids loading full Invoice objects for summary data.
-  /// Also every overdue invoice's count and the 10 oldest of them.
-  static Future<DashboardFinancials> getDashboardFinancials() async {
+  /// Also every overdue invoice's count and the 10 oldest of them,
+  ///
+  /// Money is strictly per-currency (M10, same rule as ReportService):
+  /// [currencyCode] is REQUIRED and both [revenue] and [outstanding] sum
+  /// only invoices in that currency — amounts in different currencies are
+  /// never added together, as no exchange-rate conversion is performed.
+  /// Legacy rows with `currency_code IS NULL` count toward every currency
+  /// (they predate per-invoice currency). [count] is the only unscoped
+  /// figure: it counts invoices, not money, so it cannot mix currencies.
+  static Future<DashboardFinancials>
+      getDashboardFinancials({required String currencyCode}) async {
     final db = await dbHelper.database;
 
     // Count — drafts aren't a committed transaction yet.
@@ -1238,8 +1247,9 @@ class InvoiceService {
       'JOIN invoices i ON ip.invoice_id = i.id '
       'WHERE i.type = ? AND i.deleted_at IS NULL '
       "AND i.is_draft = 0 AND (i.status IS NULL OR i.status != 'declined') "
-      "AND (ip.payment_method IS NULL OR ip.payment_method != '$badDebtPaymentMethod')",
-      ['Invoice'],
+      "AND (ip.payment_method IS NULL OR ip.payment_method != '$badDebtPaymentMethod') "
+      'AND (i.currency_code = ? OR i.currency_code IS NULL)',
+      ['Invoice', currencyCode],
     );
     final revenue = (revenueResult.first['revenue'] as num?)?.toDouble() ?? 0.0;
 
@@ -1248,8 +1258,9 @@ class InvoiceService {
       'invoices',
       columns: ['id', 'total_amount', 'due_date'],
       where: "type = ? AND deleted_at IS NULL AND is_draft = 0 "
-          "AND (status IS NULL OR status != 'declined')",
-      whereArgs: ['Invoice'],
+          "AND (status IS NULL OR status != 'declined') "
+          'AND (currency_code = ? OR currency_code IS NULL)',
+      whereArgs: ['Invoice', currencyCode],
       orderBy: 'due_date ASC, id ASC',
     );
 
@@ -1264,14 +1275,17 @@ class InvoiceService {
     }
 
     // Subquery instead of one `?` per id — see Issues.md #36.
-    const invoiceSubquery = "(SELECT id FROM invoices "
+    // Same currency scope as the queries above.
+    final invoiceSubquery = "(SELECT id FROM invoices "
         "WHERE type = 'Invoice' AND deleted_at IS NULL "
-        "AND (status IS NULL OR status != 'declined'))";
+        "AND (status IS NULL OR status != 'declined') "
+        "AND (currency_code = ? OR currency_code IS NULL))";
 
     final paymentSums = await db.rawQuery(
       'SELECT invoice_id, COALESCE(SUM(amount_paid), 0.0) as paid '
       'FROM invoice_payments WHERE invoice_id IN $invoiceSubquery '
       'GROUP BY invoice_id',
+      [currencyCode],
     );
 
     final paidByInvoice = <String, double>{};
@@ -1413,8 +1427,10 @@ class InvoiceService {
 
   /// Revenue grouped by month for the last [months] calendar months.
   /// Returns rows with keys 'month' (YYYY-MM string) and 'revenue' (double).
+  /// Per-currency like [getDashboardFinancials]: [currencyCode] is REQUIRED
+  /// so the chart never adds payments from different currencies together.
   static Future<List<Map<String, dynamic>>> getMonthlyRevenue(
-      {int months = 6}) async {
+      {required String currencyCode, int months = 6}) async {
     final db = await dbHelper.database;
     final cutoff = DateTime.now().subtract(Duration(days: months * 31));
     final cutoffStr =
@@ -1428,9 +1444,10 @@ class InvoiceService {
       "AND (i.status IS NULL OR i.status != 'declined') "
       "AND (ip.payment_method IS NULL OR ip.payment_method != '$badDebtPaymentMethod') "
       "AND substr(ip.date_paid, 1, 10) >= ? "
+      "AND (i.currency_code = ? OR i.currency_code IS NULL) "
       "GROUP BY substr(ip.date_paid, 1, 7) "
       "ORDER BY month ASC",
-      [cutoffStr],
+      [cutoffStr, currencyCode],
     );
     return rows
         .map((r) => {
@@ -1440,9 +1457,10 @@ class InvoiceService {
         .toList();
   }
 
-  /// Top [limit] customers by total payments received.
+  /// Top [limit] customers by total payments received, in [currencyCode]
+  /// only — payments in other currencies are never added to the total.
   static Future<List<Map<String, dynamic>>> getTopCustomers(
-      {int limit = 5}) async {
+      {required String currencyCode, int limit = 5}) async {
     final db = await dbHelper.database;
     final rows = await db.rawQuery(
       'SELECT i.customer_name, '
@@ -1453,10 +1471,11 @@ class InvoiceService {
       'LEFT JOIN invoice_payments ip ON i.id = ip.invoice_id '
       "WHERE i.type = 'Invoice' AND i.deleted_at IS NULL AND i.is_draft = 0 "
       "AND (i.status IS NULL OR i.status != 'declined') "
+      'AND (i.currency_code = ? OR i.currency_code IS NULL) '
       'GROUP BY i.customer_name '
       'ORDER BY total_paid DESC, invoice_count DESC '
       'LIMIT ?',
-      [limit],
+      [currencyCode, limit],
     );
     return rows
         .map((r) => {
@@ -1467,9 +1486,13 @@ class InvoiceService {
         .toList();
   }
 
-  /// Top [limit] products by total units sold across all invoices.
+  /// Top [limit] products by total units sold, in [currencyCode] only.
+  /// Quantities are unitless, but the ranking must describe the same
+  /// invoices as the currency-scoped revenue above it — a product ranked
+  /// on USD invoices while the dashboard shows INR revenue would be
+  /// incoherent.
   static Future<List<Map<String, dynamic>>> getTopProducts(
-      {int limit = 5}) async {
+      {required String currencyCode, int limit = 5}) async {
     final db = await dbHelper.database;
     final rows = await db.rawQuery(
       'SELECT ii.product_name, COALESCE(SUM(ii.quantity), 0) as total_qty '
@@ -1477,11 +1500,12 @@ class InvoiceService {
       'JOIN invoices i ON ii.invoice_id = i.id '
       "WHERE i.type = 'Invoice' AND i.deleted_at IS NULL AND i.is_draft = 0 "
       "AND (i.status IS NULL OR i.status != 'declined') "
+      'AND (i.currency_code = ? OR i.currency_code IS NULL) '
       "AND ii.product_name IS NOT NULL AND ii.product_name != '' "
       'GROUP BY ii.product_name '
       'ORDER BY total_qty DESC '
       'LIMIT ?',
-      [limit],
+      [currencyCode, limit],
     );
     return rows
         .map((r) => {
