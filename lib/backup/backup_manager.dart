@@ -66,12 +66,10 @@ class BackupManager {
   // [_restoreTableOrder] (they have no FK order to respect, so they are
   // restored after the ordered tables). The exporter writes exactly these
   // plus [_restoreTableOrder] plus the '_metadata' block — never widen this
-  // set to "any existing table".
-  static const List<String> _extraJsonRestoreTables = [
-    'product_metadata',
-    'cash_ledger',
-    'cash_ledger_history',
-  ];
+  // set to "any existing table". Currently empty: product_metadata,
+  // cash_ledger and cash_ledger_history moved into [_restoreTableOrder]
+  // upstream (4.5.4), so listing them here too would insert them twice.
+  static const List<String> _extraJsonRestoreTables = [];
 
   // The ONLY tables a JSON backup may restore. Every key of a parsed JSON
   // backup is checked against this set before any SQL runs (see
