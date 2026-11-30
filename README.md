@@ -132,13 +132,13 @@ Special thanks to [sparsh1220](https://github.com/sparsh1220) for thoroughly tes
 
 ## ⬇️ Download
 
-**Latest version: v4.5.3**
+**Latest version: v4.6.0**
 
 | Platform | Format | Link |
 |----------|--------|------|
-| **Windows** | `.exe` Installer | [Download v4.5.3](https://invoiso.co.in/download.html) |
-| **Linux** | `.AppImage` (portable) | [Download v4.5.3](https://invoiso.co.in/download.html) |
-| **Linux** | `.deb` Package | [Download v4.5.3](https://invoiso.co.in/download.html) |
+| **Windows** | `.exe` Installer | [Download v4.6.0](https://invoiso.co.in/download.html) |
+| **Linux** | `.AppImage` (portable) | [Download v4.6.0](https://invoiso.co.in/download.html) |
+| **Linux** | `.deb` Package | [Download v4.6.0](https://invoiso.co.in/download.html) |
 | **macOS** | `.dmg` Installer | [GitHub Releases](https://github.com/Anooppandikashala/invoiso/releases/latest) |
 
 ### Linux Quick Install
