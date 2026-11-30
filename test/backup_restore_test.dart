@@ -156,7 +156,8 @@ final testAdmin = User(id: 'admin-1', username: 'admin', password: '', userType:
     }
     final path = writeJson('empty.json', {'settings': <Map<String, dynamic>>[]});
 
-    final result = await BackupManager().restoreBackup(backupPath: path);
+    final result = await BackupManager()
+        .restoreBackup(backupPath: path, actingUser: testAdmin);
     expect(result.success, isTrue, reason: result.message);
 
     final db = await DatabaseHelper().database;
