@@ -25,33 +25,97 @@ class SupplierService {
     );
   }
 
+  /// Phone normalisation for duplicate matching (N2). Stored phones keep
+  /// their original formatting (no migration); both sides are normalised
+  /// at compare time instead. Rule: strip spaces, dashes, parentheses and
+  /// dots, drop a leading '+', then drop a leading '91' when what is left
+  /// is 12 digits starting with '91' (the Indian country code). So
+  /// '+91 98765 43210', '98765-43210' and '9876543210' are the same number.
+  /// A leading trunk '0' is deliberately NOT stripped: '080 12345678'
+  /// (a landline) must not collide with mobile '8012345678'. Anything
+  /// else (e.g. letters in a mistyped number) is left alone, so it simply
+  /// matches nothing. The SQL phone comparison in [findDuplicate] mirrors
+  /// this rule with a REPLACE chain; [inFileDedupKeys] uses this directly.
+  static String normalizePhone(String phone) {
+    var cleaned = phone.replaceAll(RegExp(r'[ \-\(\)\.]'), '');
+    if (cleaned.startsWith('+')) cleaned = cleaned.substring(1);
+    if (cleaned.length == 12 && cleaned.startsWith('91')) {
+      cleaned = cleaned.substring(2);
+    }
+    return cleaned;
+  }
+
+  /// In-file dedup keys for one CSV row (supplier CSV import). A row
+  /// sharing any key with an earlier row is skipped as a duplicate.
+  /// Includes the lowercased name, so name-only duplicates (same name,
+  /// no contact details) are caught — as product import already does by
+  /// name. Trade-off: two genuinely different suppliers sharing a name
+  /// in one file are treated as one; the import preview reports the
+  /// skipped row, so it stays visible instead of silent.
+  static List<String> inFileDedupKeys({
+    required String name,
+    required String gstin,
+    required String phone,
+    required String email,
+  }) {
+    final digits = normalizePhone(phone);
+    return [
+      if (gstin.trim().isNotEmpty) 'g:${gstin.trim().toUpperCase()}',
+      if (digits.isNotEmpty) 'p:$digits',
+      if (email.trim().isNotEmpty) 'e:${email.trim().toLowerCase()}',
+      if (name.trim().isNotEmpty) 'n:${name.trim().toLowerCase()}',
+    ];
+  }
+
   /// First active supplier with the same GSTIN, phone or email (CSV import
   /// match); blank values never match.
+  ///
+  /// Priority when the fields point at different suppliers: GSTIN, then
+  /// email, then phone. GSTIN is a government-issued tax identity, so it
+  /// wins; email is next; phone is last because numbers are shared and
+  /// re-issued. (Previously one OR query with limit: 1 — first-match-wins
+  /// in storage order, so the winner was whichever row SQLite returned.)
+  ///
+  /// Phone is normalised before comparing — see [normalizePhone] — so
+  /// '+91 98765 43210' matches a stored '9876543210'. The SQL comparison
+  /// mirrors that rule: the REPLACE chain strips the separators a stored
+  /// phone may carry, and '+' survives it, so the stored value is checked
+  /// against every form the number can take, with and without the
+  /// country code.
   static Future<Supplier?> findDuplicate(
       String gstin, String phone, String email) async {
-    final conditions = <String>[];
-    final args = <String>[];
+    final db = await dbHelper.database;
     if (gstin.trim().isNotEmpty) {
-      conditions.add('UPPER(gstin) = ?');
-      args.add(gstin.trim().toUpperCase());
-    }
-    if (phone.trim().isNotEmpty) {
-      conditions.add('phone = ?');
-      args.add(phone.trim());
+      final maps = await db.query(
+        'suppliers',
+        where: 'deleted_at IS NULL AND UPPER(gstin) = ?',
+        whereArgs: [gstin.trim().toUpperCase()],
+        limit: 1,
+      );
+      if (maps.isNotEmpty) return Supplier.fromMap(maps.first);
     }
     if (email.trim().isNotEmpty) {
-      conditions.add('LOWER(email) = ?');
-      args.add(email.trim().toLowerCase());
+      final maps = await db.query(
+        'suppliers',
+        where: 'deleted_at IS NULL AND LOWER(email) = ?',
+        whereArgs: [email.trim().toLowerCase()],
+        limit: 1,
+      );
+      if (maps.isNotEmpty) return Supplier.fromMap(maps.first);
     }
-    if (conditions.isEmpty) return null;
-    final db = await dbHelper.database;
-    final maps = await db.query(
-      'suppliers',
-      where: 'deleted_at IS NULL AND (${conditions.join(' OR ')})',
-      whereArgs: args,
-      limit: 1,
-    );
-    return maps.isNotEmpty ? Supplier.fromMap(maps.first) : null;
+    final digits = normalizePhone(phone);
+    if (digits.isNotEmpty) {
+      const stored =
+          "REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(phone, ' ', ''), '-', ''), '(', ''), ')', ''), '.', '')";
+      final maps = await db.query(
+        'suppliers',
+        where: 'deleted_at IS NULL AND $stored IN (?, ?, ?, ?)',
+        whereArgs: [digits, '+$digits', '91$digits', '+91$digits'],
+        limit: 1,
+      );
+      if (maps.isNotEmpty) return Supplier.fromMap(maps.first);
+    }
+    return null;
   }
 
   static Future<void> insertBatch(List<Supplier> suppliers) async {
