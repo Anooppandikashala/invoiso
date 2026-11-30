@@ -2377,6 +2377,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String productMgmtRowValueTooLargeMessage(
       int n, String column, String value) {
     return '第 $n 行：$column“$value”过大（最多 10 位数字）— 已跳过';
+  String productMgmtRowInvalidNumberMessage(int n, String field, String value) {
+    return 'Row $n: invalid $field \"$value\" — skipped';
   }
 
   @override

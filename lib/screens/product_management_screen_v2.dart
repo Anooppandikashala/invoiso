@@ -905,7 +905,12 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
           continue;
         }
         final price = double.tryParse(priceStr);
-        if (price == null || price < 0) {
+        // N1: the 10-digit input cap (AppFormatters.amountInputCap) does not
+        // apply to typed CSV values, so an absurd price is rejected here
+        // instead of being stored.
+        if (price == null ||
+            price < 0 ||
+            AppFormatters.exceedsInputCap(price)) {
           errors.add(l10n.productMgmtRowInvalidPriceMessage(i + 2, priceStr));
           continue;
         }
@@ -940,6 +945,36 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
         final priceIncludesTax = priceIncludesTaxStr == '1' || priceIncludesTaxStr.toLowerCase() == 'true';
         final discount = discountStr.isEmpty ? 0.0 : (double.tryParse(discountStr) ?? 0.0);
         final purchasePrice = purchasePriceStr.isEmpty ? 0.0 : (double.tryParse(purchasePriceStr) ?? 0.0);
+        // N1: same 10-digit magnitude cap as typed inputs. Unlike an
+        // unparseable cell (which silently becomes 0 above), an absurd
+        // magnitude skips the row with an error — storing 1e59 (or
+        // silently zeroing it) would both corrupt the row.
+        // Note: customer/supplier imports parse no numbers, so there is
+        // no equivalent check there.
+        String? overCapField;
+        String overCapRaw = '';
+        if (AppFormatters.exceedsInputCap(taxRate)) {
+          overCapField = 'tax_rate';
+          overCapRaw = taxStr;
+        } else if (AppFormatters.exceedsInputCap(stock)) {
+          overCapField = 'stock';
+          overCapRaw = stockStr;
+        } else if (AppFormatters.exceedsInputCap(discount)) {
+          overCapField = 'default_discount';
+          overCapRaw = discountStr;
+        } else if (AppFormatters.exceedsInputCap(purchasePrice)) {
+          overCapField = 'purchase_price';
+          overCapRaw = purchasePriceStr;
+        } else if (lowStockLimit != null &&
+            AppFormatters.exceedsInputCap(lowStockLimit)) {
+          overCapField = 'low_stock_limit';
+          overCapRaw = getField(row, 'low_stock_limit');
+        }
+        if (overCapField != null) {
+          errors.add(l10n.productMgmtRowInvalidNumberMessage(
+              i + 2, overCapField, overCapRaw));
+          continue;
+        }
         final type = (typeStr == 'service') ? 'service' : 'product';
         // "PCS" or "PCS-PIECES"; unknown code → blank (GSTR-1 falls back to OTH).
         final uqcStr = getField(row, 'uqc').split('-').first.trim().toUpperCase();
