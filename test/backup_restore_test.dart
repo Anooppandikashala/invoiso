@@ -138,7 +138,7 @@ final testAdmin = User(id: 'admin-1', username: 'admin', password: '', userType:
         [{'key': 'onboarding_completed', 'value': 'true'}]);
   });
 
-  test('JSON restore replaces every company table (none left with stale rows)',
+  test('JSON restore replaces only tables present in the backup (absent tables keep rows)',
       () async {
     final live = await DatabaseHelper().database;
     const kept = {'users', '_migration_log', 'sqlite_sequence', 'android_metadata'};
@@ -156,12 +156,19 @@ final testAdmin = User(id: 'admin-1', username: 'admin', password: '', userType:
     }
     final path = writeJson('empty.json', {'settings': <Map<String, dynamic>>[]});
 
-    final result = await BackupManager().restoreBackup(backupPath: path);
+    // M2: restoreBackup() requires the acting user. M8 (rebase 4.5.4):
+    // upstream 4.5.4 added this test asserting the old wipe-everything
+    // behaviour; a partial backup now replaces only the tables it carries
+    // and absent tables keep their live rows.
+    final result = await BackupManager()
+        .restoreBackup(backupPath: path, actingUser: testAdmin);
     expect(result.success, isTrue, reason: result.message);
 
     final db = await DatabaseHelper().database;
-    for (final t in tables) {
-      expect(await db.query(t), isEmpty, reason: '$t kept rows after restore');
+    expect(await db.query('settings'), isEmpty,
+        reason: 'settings was in the backup and must be replaced');
+    for (final t in tables.where((t) => t != 'settings')) {
+      expect(await db.query(t), isNotEmpty, reason: '$t lost rows after restore');
     }
   });
 
