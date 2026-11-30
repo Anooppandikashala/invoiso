@@ -138,7 +138,7 @@ final testAdmin = User(id: 'admin-1', username: 'admin', password: '', userType:
         [{'key': 'onboarding_completed', 'value': 'true'}]);
   });
 
-  test('JSON restore replaces every company table (none left with stale rows)',
+  test('JSON restore replaces only tables the backup carries (absent tables keep their rows)',
       () async {
     final live = await DatabaseHelper().database;
     const kept = {'users', '_migration_log', 'sqlite_sequence', 'android_metadata'};
@@ -154,14 +154,29 @@ final testAdmin = User(id: 'admin-1', username: 'admin', password: '', userType:
           if (!(c['pk'] == 1 && c['type'] == 'INTEGER')) c['name'] as String: 'x'
       });
     }
-    final path = writeJson('empty.json', {'settings': <Map<String, dynamic>>[]});
+    // Row counts before the restore: some tables already carry seeded rows
+    // (e.g. company_info has the default company), so the check below is
+    // "unchanged", not "exactly one".
+    final before = <String, int>{};
+    for (final t in tables) {
+      before[t] = (await live.query(t)).length;
+    }
+    // A partial backup carrying only an (empty) settings table.
+    final path = writeJson('partial.json', {'settings': <Map<String, dynamic>>[]});
 
-    final result = await BackupManager().restoreBackup(backupPath: path);
+    final result = await BackupManager()
+        .restoreBackup(backupPath: path, actingUser: testAdmin);
     expect(result.success, isTrue, reason: result.message);
 
     final db = await DatabaseHelper().database;
-    for (final t in tables) {
-      expect(await db.query(t), isEmpty, reason: '$t kept rows after restore');
+    // The one carried table was replaced (empty in the backup, so empty live).
+    expect(await db.query('settings'), isEmpty,
+        reason: 'settings was carried by the backup and must be replaced');
+    // Every other table keeps its live rows: a partial backup must never
+    // wipe a table it says nothing about.
+    for (final t in tables.where((t) => t != 'settings')) {
+      expect(await db.query(t), hasLength(before[t]!),
+          reason: '$t lost rows after restore');
     }
   });
 
