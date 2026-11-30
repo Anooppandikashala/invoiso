@@ -3011,6 +3011,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                     keyboardType: TextInputType.number,
                     inputFormatters: [
                       FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                      AppFormatters.amountInputCap,
                     ],
                   ),
                   CheckboxListTile(
@@ -4076,6 +4077,12 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                               keyboardType:
                                   const TextInputType.numberWithOptions(
                                       decimal: true, signed: true),
+                              // amountInputCap strips a leading '-' before
+                              // counting digits, so negative charges still
+                              // type; it only caps the digit count (N1).
+                              inputFormatters: [
+                                AppFormatters.amountInputCap,
+                              ],
                               decoration: InputDecoration(
                                 labelText: AppLocalizations.of(context)!.labelAmount,
                                 prefixText: '$_currencySymbol ',
@@ -7590,6 +7597,9 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                   },
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
+                  // N1: this field had no formatters at all — a 1e59 flat
+                  // discount could be typed in.
+                  inputFormatters: [AppFormatters.amountInputCap],
                   decoration: _flatFieldDecorationV2(AppLocalizations.of(context)!.createInvoiceDiscountFieldLabel,
                       hint: '',
                       prefixText: _invoiceDiscountType == InvoiceDiscountType.amount
@@ -8139,6 +8149,9 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                         decoration:
                             _flatFieldDecorationV2(AppLocalizations.of(context)!.createInvoiceDefaultTaxRateLabel).copyWith(suffixText: '%'),
                         keyboardType: TextInputType.number,
+                        // N1: the default (invoice-level) tax-rate field had
+                        // no formatters either — same gap as the per-item one.
+                        inputFormatters: [AppFormatters.amountInputCap],
                         onChanged: (value) {
                           if (!mounted) return;
                           setState(() {
