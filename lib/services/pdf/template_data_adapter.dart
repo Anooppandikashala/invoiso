@@ -59,6 +59,19 @@ Map<String, dynamic> buildTemplateData(
     row['igst'] += t.igst;
     row['totalTax'] += l.tax;
   }
+  // Same lines grouped by tax rate only (e.g. "@18%" summary rows), lowest first.
+  final rateSummary = <double, Map<String, dynamic>>{};
+  for (final r in taxSummary.values) {
+    final row = rateSummary.putIfAbsent(r['rate'] as double, () => {
+          'rate': r['rate'], 'cgstRate': r['cgstRate'], 'sgstRate': r['sgstRate'],
+          'igstRate': r['igstRate'],
+          'taxable': 0.0, 'cgst': 0.0, 'sgst': 0.0, 'igst': 0.0, 'totalTax': 0.0, 'total': 0.0,
+        });
+    for (final k in ['taxable', 'cgst', 'sgst', 'igst', 'totalTax']) {
+      row[k] += r[k];
+    }
+    row['total'] += r['taxable'] + r['totalTax'];
+  }
   final totalDue = invoice.total + previousBalanceDue;
   final net = roundNetTotal(previousBalanceDue > 0 ? totalDue : invoice.total);
   final taxSplit = split(invoice.tax);
@@ -71,7 +84,7 @@ Map<String, dynamic> buildTemplateData(
   final metaKeys = pdfMetadataColumnKeys
       .where((k) => s.metadataColumns[k] == true)
       .toList();
-  return {
+  final data = <String, dynamic>{
     'company': company == null
         ? <String, dynamic>{}
         : {
@@ -242,6 +255,7 @@ Map<String, dynamic> buildTemplateData(
         }(),
     ],
     'taxSummary': taxSummary.values.toList(),
+    'rateSummary': (rateSummary.keys.toList()..sort()).map((k) => rateSummary[k]).toList(),
     'charges': [
       for (final c in invoice.additionalCosts)
         {'label': c.label, 'amount': c.amount},
@@ -348,10 +362,23 @@ Map<String, dynamic> buildTemplateData(
       'showUpiQr': showUpiQr,
       'thankYouNote': s.thankYouNote,
       'logoPosition': s.logoPosition.name, // 'left' | 'right'
+      'signaturePosition': s.signaturePosition, // 'left' | 'right'
       'metadataColumns': [
         for (final k in metaKeys)
           {'key': k, 'label': pdfMetaHeaderText(k), 'width': pdfMetaColFlex(k)},
       ],
     },
   };
+  // Items split into services and everything else (separate Items /
+  // Services tables), each numbered from 1.
+  for (final (key, service) in [('goods', false), ('services', true)]) {
+    final rows = [
+      for (final r in (data['items'] as List).cast<Map<String, dynamic>>())
+        if ((r['typeTag'] == 'service') == service) r
+    ];
+    data[key] = [
+      for (var i = 0; i < rows.length; i++) {...rows[i], 'slNo': i + 1}
+    ];
+  }
+  return data;
 }

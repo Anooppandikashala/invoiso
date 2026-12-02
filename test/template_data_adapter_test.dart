@@ -21,6 +21,7 @@ PdfGenerationSettings _settings({
   bool showRoundOff = false,
   BusinessType businessType = BusinessType.both,
   LogoPosition logoPosition = LogoPosition.left,
+  String signaturePosition = 'left',
   Map<String, bool> metadataColumns = const {},
   CustomerFieldSettings customerFields = const CustomerFieldSettings(),
 }) =>
@@ -38,6 +39,7 @@ PdfGenerationSettings _settings({
       showBankDetails: true,
       bankAccounts: const [],
       logoPosition: logoPosition,
+      signaturePosition: signaturePosition,
       logoSizePx: 80,
       logoBytes: null,
       thankYouNote: '',
@@ -100,6 +102,37 @@ void main() {
       expect(r['cgstRate'], r['rate'] / 2);
     }
     expect(data['totals']['cgst'] + data['totals']['sgst'], closeTo(inv.tax, 0.001));
+  });
+
+  test('rate summary groups the HSN summary by tax rate, lowest first', () {
+    final data = _data(_invoice());
+    final hsn = (data['taxSummary'] as List).cast<Map<String, dynamic>>();
+    final rates = (data['rateSummary'] as List).cast<Map<String, dynamic>>();
+    expect(rates.map((r) => r['rate']).toList(), (hsn.map((r) => r['rate'] as double).toSet().toList()..sort()));
+    for (final key in ['taxable', 'cgst', 'sgst', 'igst', 'totalTax']) {
+      expect(rates.fold<double>(0, (s, r) => s + r[key]), closeTo(hsn.fold<double>(0, (s, r) => s + r[key]), 0.001));
+    }
+    for (final r in rates) {
+      expect(r['total'], closeTo(r['taxable'] + r['totalTax'], 0.001));
+      expect(r['cgstRate'], r['rate'] / 2);
+    }
+  });
+
+  test('goods / services split items by type, numbered from 1', () {
+    final inv = _invoice();
+    inv.items.first.product.type = ''; // unknown type → goods, never dropped
+    final data = _data(inv);
+    final items = (data['items'] as List).cast<Map<String, dynamic>>();
+    expect((data['goods'] as List).length + (data['services'] as List).length, items.length);
+    for (final (key, service) in [('goods', false), ('services', true)]) {
+      final rows = (data[key] as List).cast<Map<String, dynamic>>();
+      expect(rows, isNotEmpty); // sample has both
+      expect(rows.map((r) => r['name']), [
+        for (final r in items)
+          if ((r['typeTag'] == 'service') == service) r['name']
+      ]);
+      expect(rows.map((r) => r['slNo']), [for (var i = 1; i <= rows.length; i++) i]);
+    }
   });
 
   test('interstate invoices put all tax in IGST', () {
@@ -312,7 +345,7 @@ void main() {
     expect(fields.map((f) => f['label']).toList(), ['Invoice No.', 'Dated']);
   });
 
-  test('type tag only for product-and-service businesses; logo position', () {
+  test('type tag only for product-and-service businesses; logo + signature position', () {
     final inv = _invoice();
     expect(_data(inv)['settings']['showTypeTag'], true);
     expect(_data(inv, settings: _settings(businessType: BusinessType.product))
@@ -320,5 +353,8 @@ void main() {
     expect(_data(inv)['settings']['logoPosition'], 'left');
     expect(_data(inv, settings: _settings(logoPosition: LogoPosition.right))
         ['settings']['logoPosition'], 'right');
+    expect(_data(inv)['settings']['signaturePosition'], 'left');
+    expect(_data(inv, settings: _settings(signaturePosition: 'right'))
+        ['settings']['signaturePosition'], 'right');
   });
 }

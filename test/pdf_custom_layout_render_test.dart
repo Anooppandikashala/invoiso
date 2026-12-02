@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -46,7 +47,8 @@ void main() {
     signatureBytes = await File('assets/images/sig.jpeg').readAsBytes();
   });
 
-  PdfGenerationSettings settingsFor(CustomInvoiceLayout layout, {String? overlayText}) {
+  PdfGenerationSettings settingsFor(CustomInvoiceLayout layout,
+      {String? overlayText, pw.ThemeData? pdfMonoTheme}) {
     final template = layout.effectiveBaseTemplate;
     final pageFormat = PDFService.pageSizeToFormat(layout.pageSize);
     final fontSizeScale = pdfFontSizeFromKey(layout.fontSize).scale;
@@ -116,6 +118,7 @@ void main() {
       ),
       blockLayout: layout.blockLayout,
       overlayText: overlayText,
+      pdfMonoTheme: pdfMonoTheme,
     );
   }
 
@@ -234,6 +237,46 @@ void main() {
     // Page size alone does not prove the imported layout drew anything.
     expect(_textOperatorCount(doc), greaterThan(0),
         reason: 'imported layout rendered a blank page');
+  });
+
+  test('"font": "mono" layouts print in the monospace font', () async {
+    final mono = await TestPdfFontService.loadMonoTheme();
+    Future<String> fonts(String? font) async {
+      final layout = CustomInvoiceLayout(
+        id: 'mono',
+        name: 'Mono',
+        description: '',
+        baseTemplate: InvoiceTemplate.classic,
+        pageSize: PageSize.a4,
+        blockLayout: {
+          'engine': 2,
+          if (font != null) 'font': font,
+          'layout': [
+            {'type': 'text', 'value': '{{company.name}} ₹ 100 മലയാളം'},
+          ],
+        },
+        createdAt: DateTime(2026, 12, 1),
+      );
+      final doc = PDFService.generateInvoicePDFWithSettings(
+          PdfPreviewSample.createSampleInvoice(),
+          settingsFor(layout, pdfMonoTheme: mono));
+      return latin1.decode(await doc.save());
+    }
+
+    // ₹ (not in JetBrains Mono) from IBM Plex Mono; other scripts from the
+    // regular fallbacks.
+    // Fonts the page draws with (fallbacks that were only tried are also
+    // embedded, but not listed in the page resources).
+    Set<String> used(String pdf) {
+      final names = RegExp(r'/Font<<([^>]*)>>').firstMatch(pdf)!.group(1)!;
+      return {
+        for (final m in RegExp(r'/(F\d+) \d+ 0 R').allMatches(names))
+          RegExp('/Name/${m.group(1)}/Encoding/Identity-H/BaseFont/([A-Za-z-]+)').firstMatch(pdf)!.group(1)!
+      };
+    }
+    expect(used(await fonts('mono')),
+        {'JetBrainsMonoRoman-Regular', 'IBMPlexMono-Regular', 'NotoSansMalayalam-Regular'});
+    expect(await fonts(null), isNot(contains('JetBrainsMono')));
   });
 
   test('licence overlay text is drawn over an installed template', () async {

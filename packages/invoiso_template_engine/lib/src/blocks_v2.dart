@@ -94,12 +94,26 @@ extension _BlocksV2 on _BlockLayoutRenderer {
   pw.Widget _boxV2(Map<String, dynamic> block) {
     final border = _border(block['border'], block['borderColor']);
     final radius = _BlockLayoutRenderer._doubleOrNull(block['radius']);
+    var height = _BlockLayoutRenderer._doubleOrNull(block['height']);
+    var margin = _insets(block['margin']);
+    var padding = _insets(block['padding']);
+    // `bleed: "top"` (box at the top of the page): grows up through the top
+    // page margin to the paper edge, content stays put. Not with letterhead
+    // space — that edge is the preprinted letterhead.
+    if (block['bleed'] == 'top' && options.extraTopMargin <= 0) {
+      final page = _BlockLayoutRenderer._asMap(document['page'] ?? document['paper']);
+      final top = options.pageMarginOverride ??
+          _BlockLayoutRenderer._pageMargin(page, _BlockLayoutRenderer._pageUnit(page)).top;
+      margin = (margin ?? pw.EdgeInsets.zero).copyWith(top: (margin?.top ?? 0) - top);
+      padding = (padding ?? pw.EdgeInsets.zero).copyWith(top: (padding?.top ?? 0) + top);
+      if (height != null) height += top;
+    }
     return pw.Container(
       // A "30%" width belongs to the row cell, so only points size the box.
       width: _BlockLayoutRenderer._doubleOrNull(block['width']),
-      height: _BlockLayoutRenderer._doubleOrNull(block['height']),
-      margin: _insets(block['margin']),
-      padding: _insets(block['padding']),
+      height: height,
+      margin: margin,
+      padding: padding,
       alignment: block['align'] == null
           ? null
           : _BlockLayoutRenderer._alignment(block['align']),
@@ -125,7 +139,11 @@ extension _BlocksV2 on _BlockLayoutRenderer {
     final children = _childBlocks(block);
     if (children.isEmpty) return null;
     final widths = _widths(children);
-    final cells = [for (final c in children) buildBlock(c) ?? pw.SizedBox()];
+    final stretch = const ['stretch', 'fill'].contains(block['align']?.toString().toLowerCase());
+    final cells = [
+      for (final c in children)
+        stretch ? _TopFill(child: buildBlock(c) ?? pw.SizedBox()) : buildBlock(c) ?? pw.SizedBox()
+    ];
     final border = _BlockLayoutRenderer._doubleOrNull(block['border']);
     if (border != null && border > 0) {
       final color = _BlockLayoutRenderer._color(block['borderColor'],
@@ -446,6 +464,21 @@ extension _BlocksV2 on _BlockLayoutRenderer {
       );
     }
 
+    // Column `background`: shades that column's body, filler and footer
+    // cells; such rows stretch every cell to the row height so the band has
+    // no gaps (only for tables that use it — others keep their layout).
+    final shaded = columns.any((c) => c['background'] != null);
+    final rowAlign = shaded ? pw.TableCellVerticalAlignment.full : null;
+    pw.Widget shade(Map<String, dynamic> column, pw.Widget cell) {
+      if (!shaded) return cell;
+      final top = _TopFill(child: cell);
+      return column['background'] == null
+          ? top
+          : pw.Container(
+              color: _BlockLayoutRenderer._color(column['background'], fallback: PdfColors.white),
+              child: top);
+    }
+
     pw.Widget bodyCell(Map<String, dynamic> column, int index) {
       final lines = <pw.Widget>[];
       if (column['cell'] is List) {
@@ -463,7 +496,7 @@ extension _BlocksV2 on _BlockLayoutRenderer {
             : _itemCell(column['key']?.toString() ?? '', _row ?? const {}, index);
         lines.add(cellText(text, column, column['align'], role: 'tableItems'));
       }
-      return pw.Padding(
+      return shade(column, pw.Padding(
         padding: padding,
         child: pw.Column(
           crossAxisAlignment: switch (column['align']?.toString()) {
@@ -473,7 +506,7 @@ extension _BlocksV2 on _BlockLayoutRenderer {
           },
           children: lines,
         ),
-      );
+      ));
     }
 
     // Header on every page: the template's `repeatHeader` if set, else the
@@ -508,8 +541,13 @@ extension _BlocksV2 on _BlockLayoutRenderer {
     // when "description on new line" is on), when its `if` holds.
     final detail = _BlockLayoutRenderer._asMap(block['detailRow']);
     final detailOn = detail.isNotEmpty && _truthy(detail['if']);
-    // Items table: rows carry the table watermark slice (built-in behaviour).
-    final itemsTable = sourcePath == 'items';
+    // `background` (e.g. matching shaded columns) unless zebra colours the row.
+    final detailBg = detail['background'] == null
+        ? null
+        : _BlockLayoutRenderer._color(detail['background'], fallback: PdfColors.white);
+    // Items table (or its goods / services split): rows carry the table
+    // watermark slice (built-in behaviour).
+    final itemsTable = const ['items', 'goods', 'services'].contains(sourcePath);
     final bodyRows = <({pw.TableRow row, String detail, PdfColor? color})>[];
     final saved = _row;
     try {
@@ -518,6 +556,7 @@ extension _BlocksV2 on _BlockLayoutRenderer {
         final color = zebra != null && i.isOdd ? zebra : null;
         bodyRows.add((
           row: pw.TableRow(
+            verticalAlignment: rowAlign,
             decoration: itemsTable
                 ? _itemRowDecoration(color)
                 : color != null ? pw.BoxDecoration(color: color) : null,
@@ -535,16 +574,17 @@ extension _BlocksV2 on _BlockLayoutRenderer {
       final color = zebra != null && i.isOdd ? zebra : null;
       bodyRows.add((
         row: pw.TableRow(
+          verticalAlignment: rowAlign,
           decoration: itemsTable
               ? _itemRowDecoration(color)
               : color != null ? pw.BoxDecoration(color: color) : null,
           children: [
             for (final c in columns)
               // One text line high (blank text has no height).
-              pw.Padding(
+              shade(c, pw.Padding(
                   padding: padding,
                   child: pw.SizedBox(
-                      height: _fs(_BlockLayoutRenderer._double(c['size'], fallback: size), 'tableItems') * 1.2)),
+                      height: _fs(_BlockLayoutRenderer._double(c['size'], fallback: size), 'tableItems') * 1.2))),
           ],
         ),
         detail: '',
@@ -564,6 +604,7 @@ extension _BlocksV2 on _BlockLayoutRenderer {
       for (final entry in entries) {
         if (repeat is String) _row = _rowOf(entry);
         footerRows.add(pw.TableRow(
+          verticalAlignment: footer['background'] == null ? rowAlign : null,
           decoration: footer['background'] == null
               ? null
               : pw.BoxDecoration(
@@ -576,13 +617,15 @@ extension _BlocksV2 on _BlockLayoutRenderer {
                     ? _BlockLayoutRenderer._asMap(cells[columnId(i)])
                     : {'value': cells[columnId(i)] ?? ''};
                 final spec = _truthy(cell['if']) ? cell : {'value': ''};
-                return pw.Padding(
+                final text = pw.Padding(
                   padding: padding,
                   child: cellText(_resolve(spec['value'].toString()), spec,
                       columns[i]['align'],
                       role: 'totals',
                       bold: footer['bold'] == true, italic: footer['italic'] == true),
                 );
+                // A footer row with its own background keeps it everywhere.
+                return footer['background'] == null ? shade(columns[i], text) : text;
               }(),
           ],
         ));
@@ -734,8 +777,8 @@ extension _BlocksV2 on _BlockLayoutRenderer {
                       right: grid ? side : pw.BorderSide.none,
                     );
               return itemsTable
-                  ? _itemRowDecoration(r.color, border: border)
-                  : pw.BoxDecoration(color: r.color, border: border);
+                  ? _itemRowDecoration(r.color ?? detailBg, border: border)
+                  : pw.BoxDecoration(color: r.color ?? detailBg, border: border);
             }(),
             child: cellText(r.detail, detail, 'left', role: 'tableItems'),
           ),
@@ -817,5 +860,37 @@ extension _BlocksV2 on _BlockLayoutRenderer {
           ),
       ],
     );
+  }
+}
+
+/// A stretched table cell (row `align: stretch`, shaded columns): lays its
+/// child out with unbounded height and takes the height it is given. Given a
+/// tight height equal to its own, `pw.Column` re-measures against (row height
+/// − padding) and float rounding there could drop its last line, so only cells
+/// clearly shorter than the row are laid out again at the row height.
+class _TopFill extends pw.SingleChildWidget {
+  _TopFill({required pw.Widget child}) : super(child: child);
+
+  @override
+  void layout(pw.Context context, pw.BoxConstraints constraints, {bool parentUsesSize = false}) {
+    final c = child!;
+    c.layout(context, pw.BoxConstraints(minWidth: constraints.minWidth, maxWidth: constraints.maxWidth),
+        parentUsesSize: true);
+    final size = constraints.constrain(c.box!.size);
+    // A shorter cell is laid out again at the full height (a box background
+    // fills it); the tallest cell keeps its own layout.
+    if (size.y - c.box!.height > 0.5) {
+      c.layout(context,
+          pw.BoxConstraints(minWidth: constraints.minWidth, maxWidth: constraints.maxWidth, minHeight: size.y, maxHeight: size.y),
+          parentUsesSize: true);
+    }
+    c.box = PdfRect(0, size.y - c.box!.height, c.box!.width, c.box!.height);
+    box = PdfRect.fromPoints(PdfPoint.zero, size);
+  }
+
+  @override
+  void paint(pw.Context context) {
+    super.paint(context);
+    paintChild(context);
   }
 }

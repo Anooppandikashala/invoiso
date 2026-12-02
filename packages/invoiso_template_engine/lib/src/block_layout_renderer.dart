@@ -893,12 +893,15 @@ class _BlockLayoutRenderer {
     if (_signatureImage == null) return null;
     final label =
         _resolve(block['label']?.toString() ?? 'Authorised Signature');
+    // Engine v2: the block's own `align` (left/center/right) wins over the
+    // Signature position setting — templates place it themselves.
+    final align = block['align']?.toString().toLowerCase();
     return pw.Column(
       crossAxisAlignment: pw.CrossAxisAlignment.end,
       children: [
         _signatureWidget(
           _signatureImage,
-          options.signaturePosition,
+          isV2 && align != null ? align : options.signaturePosition,
           imageHeight: options.signatureSizePx,
           labelFontSize: 8.5,
         ),
@@ -1542,6 +1545,15 @@ class _BlockLayoutRenderer {
         ? (page['frame'] as num).toDouble()
         : _double(frame['width'], fallback: 0);
     final frameColor = _color(frame['color'], fallback: PdfColors.black);
+    // `fill: true`: the frame is a solid band of `width` at the paper edge
+    // instead of a line on the content edge, kept inside the margin so a white
+    // gutter stays (narrow margins thin the band). No top band with letterhead
+    // space: that edge is the preprinted letterhead.
+    final smallestMargin = [margin.left, margin.right, margin.bottom,
+      margin.top - options.extraTopMargin].reduce((a, b) => a < b ? a : b);
+    final frameBand = frame['fill'] == true && frameWidth > 0
+        ? (frameWidth < smallestMargin * 0.6 ? frameWidth : smallestMargin * 0.6)
+        : 0.0;
     // Watermark setting: whole page, or centred in the content area — same
     // drawing as the built-in templates.
     pw.Widget? watermarkImage() => watermark == null
@@ -1556,7 +1568,8 @@ class _BlockLayoutRenderer {
                         fit: pw.BoxFit.contain)),
           );
     final overlay = options.overlayText;
-    final hasForeground = frameWidth > 0 || declined || overlay != null;
+    final hasForeground =
+        (frameWidth > 0 && frameBand == 0) || declined || overlay != null;
     return pw.PageTheme(
       pageFormat: format,
       margin: margin,
@@ -1569,7 +1582,7 @@ class _BlockLayoutRenderer {
                 child: pw.Stack(
                   fit: pw.StackFit.expand,
                   children: [
-                    if (frameWidth > 0)
+                    if (frameWidth > 0 && frameBand == 0)
                       pw.Padding(
                         padding: margin,
                         child: pw.Container(
@@ -1587,7 +1600,11 @@ class _BlockLayoutRenderer {
       buildBackground: (context) => pw.FullPage(
         ignoreMargins: true,
         // Items-table mode paints the watermark inside the item rows instead.
-        child: watermark == null || !options.watermarkFullPage
+        child: pw.Container(
+          color: frameBand > 0 ? frameColor : null,
+          padding: pw.EdgeInsets.all(frameBand)
+              .copyWith(top: options.extraTopMargin > 0 ? 0 : frameBand),
+          child: watermark == null || !options.watermarkFullPage
             ? pw.Container(color: background)
             : pw.Container(
                 color: background,
@@ -1597,6 +1614,7 @@ class _BlockLayoutRenderer {
                 alignment: pw.Alignment.center,
                 child: watermarkImage(),
               ),
+        ),
       ),
     );
   }
@@ -1873,12 +1891,15 @@ pw.Widget _signatureWidget(
   double labelGap = 4,
   double labelFontSize = 9,
 }) {
-  final isLeft = position != 'right';
+  final (alignment, cross) = switch (position) {
+    'right' => (pw.Alignment.centerRight, pw.CrossAxisAlignment.end),
+    'center' => (pw.Alignment.center, pw.CrossAxisAlignment.center),
+    _ => (pw.Alignment.centerLeft, pw.CrossAxisAlignment.start),
+  };
   return pw.Align(
-    alignment: isLeft ? pw.Alignment.centerLeft : pw.Alignment.centerRight,
+    alignment: alignment,
     child: pw.Column(
-      crossAxisAlignment:
-          isLeft ? pw.CrossAxisAlignment.start : pw.CrossAxisAlignment.end,
+      crossAxisAlignment: cross,
       children: [
         pw.Image(signatureImage, height: imageHeight),
         pw.SizedBox(height: labelGap),

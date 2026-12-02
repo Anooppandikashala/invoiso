@@ -58,6 +58,8 @@ class PdfGenerationSettings {
   final PdfPageFormat pageFormat;
   final bool showTotalQuantity;
   final pw.ThemeData pdfTheme;
+  /// [pdfTheme] with a monospace text font, for layouts with `"font": "mono"`.
+  final pw.ThemeData? pdfMonoTheme;
   final PageSize pageSize;
   final String thermalItemLayout;
   final String thermalCompanyNameSize;
@@ -173,6 +175,7 @@ class PdfGenerationSettings {
     this.totalsScale = 1.0,
     this.blockLayout,
     this.overlayText,
+    this.pdfMonoTheme,
   });
 
   /// Number prefix for a document [type]; quotation/receipt fall back to the

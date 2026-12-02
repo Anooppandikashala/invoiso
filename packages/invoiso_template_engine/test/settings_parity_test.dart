@@ -97,6 +97,29 @@ void main() {
     expect(raw, matches(RegExp(r'/Subtype\s*/Image')));
   });
 
+  test('items-table watermark also draws in goods / services tables', () async {
+    Future<String> table(String source) => _raw({
+          'engine': 2,
+          'layout': [
+            {
+              'type': 'table',
+              'source': source,
+              'columns': [
+                {'id': 'n', 'label': 'Item', 'value': '{{row.name}}'},
+              ],
+            },
+          ],
+        }, {
+          ...data,
+          'goods': data['items'],
+          'taxSummary': data['items'],
+        }, const TemplateOptions(watermarkFullPage: false),
+            assets: TemplateAssets(watermark: _png1x1));
+    final image = RegExp(r'/Subtype\s*/Image');
+    expect(await table('goods'), matches(image));
+    expect(await table('taxSummary'), isNot(matches(image)));
+  });
+
   test('overlay text (licence watermark) is drawn on every page', () async {
     final document = {
       'engine': 2,
@@ -126,6 +149,27 @@ void main() {
     final pages = RegExp(r'/Type\s*/Page\b').allMatches(raw).length;
     expect(pages, greaterThan(1));
     expect(RegExp(r'\(PREVIEW\)').allMatches(raw).length, pages);
+  });
+
+  test('signature block align (v2) wins over the Signature position setting',
+      () async {
+    Future<String> x(int engine, String? align, String setting) async {
+      final raw = await _raw({
+        'engine': engine,
+        'layout': [
+          {'type': 'signature', if (align != null) 'align': align},
+        ],
+      }, data, TemplateOptions(signaturePosition: setting),
+          assets: TemplateAssets(signature: _png1x1));
+      // Image x inside the signature column (label is wider than the image).
+      return RegExp(r'50 0 0 50 ([\d.]+) [\d.]+ cm\s*/I\d+ Do').firstMatch(raw)!.group(1)!;
+    }
+
+    expect(await x(2, 'right', 'left'), '29.373');
+    expect(await x(2, 'center', 'right'), '14.6865');
+    expect(await x(2, null, 'right'), '29.373'); // no align → setting
+    expect(await x(2, null, 'left'), '0');
+    expect(await x(1, 'right', 'left'), '0'); // v1 keeps the setting
   });
 
   test('a logo image block never shows the signature when there is no logo',

@@ -87,6 +87,68 @@ void main() {
     expect(r.text, contains('Sheet ${r.pages}/${r.pages}'));
   });
 
+  test('frame fill paints a band at the paper edge, thinner on narrow margins',
+      () async {
+    Future<String> raw(Map<String, dynamic> frame, {double? margin, double letterhead = 0}) async {
+      final pdf = pw.Document(compress: false)
+        ..addPage(buildBlockLayoutPage(
+          document: {
+            'engine': 2,
+            'page': {'size': 'a4', 'margin': 8, 'frame': frame},
+            'layout': [
+              {'type': 'text', 'value': 'Hi'},
+            ],
+          },
+          data: const {},
+          options: TemplateOptions(pageMarginOverride: margin, extraTopMargin: letterhead),
+        ));
+      return latin1.decode(await pdf.save());
+    }
+
+    const navy = '0.06275 0.12549 0.18824 rg f';
+    final band = await raw({'width': 10, 'color': '#102030', 'fill': true});
+    expect(band, contains(navy));
+    expect(band, contains('1 0 0 1 10 10 cm')); // white sheet starts 10pt in
+    // Narrow 5 mm margin (14.17pt): band capped at 60% of it.
+    final narrow = await raw({'width': 10, 'color': '#102030', 'fill': true},
+        margin: 5 * 72 / 25.4);
+    expect(narrow, contains('1 0 0 1 8.50394 8.50394 cm'));
+    // Letterhead space: no band on the top edge (sheet runs to the paper top).
+    final letterhead = await raw({'width': 10, 'color': '#102030', 'fill': true}, letterhead: 60);
+    expect(letterhead, contains('0 0 575.27559 831.88976 re'));
+    // Without fill: the old thin line, no band.
+    expect(await raw({'width': 10, 'color': '#102030'}), isNot(contains(navy)));
+  });
+
+  test('box bleed top grows to the paper edge, not with letterhead space',
+      () async {
+    Future<String> raw(TemplateOptions options) async {
+      final pdf = pw.Document(compress: false)
+        ..addPage(buildBlockLayoutPage(
+          document: {
+            'engine': 2,
+            'page': {'size': 'a4', 'margin': 8},
+            'layout': [
+              {'type': 'box', 'bleed': 'top', 'background': '#102030', 'padding': 6,
+               'width': 100, 'child': {'type': 'text', 'value': 'Tab'}},
+            ],
+          },
+          data: const {},
+          options: options,
+        ));
+      return latin1.decode(await pdf.save());
+    }
+
+    // Box (text 10.98 + padding 12 = 22.98) + the whole top margin.
+    final own = await raw(const TemplateOptions());
+    expect(own, contains('0 0 100 45.65917 re')); // + 8 mm
+    expect(own, contains('1 0 0 1 22.67717 796.2306 cm')); // top at 841.89
+    expect(await raw(const TemplateOptions(pageMarginOverride: 20)),
+        contains('0 0 100 42.982 re'));
+    expect(await raw(const TemplateOptions(extraTopMargin: 60)),
+        contains('0 0 100 22.982 re'));
+  });
+
   test('without "engine": 2 the old meanings stay (row stacks, box = note)',
       () async {
     final r = await _render({

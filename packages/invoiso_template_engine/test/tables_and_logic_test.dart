@@ -277,6 +277,56 @@ void main() {
     expect(pages((await _render([table(minRows: 2)], _data())).raw), 1, reason: 'enough rows → no filler');
   });
 
+  test('column background shades body, filler and footer cells of that column only', () async {
+    Map<String, dynamic> table({String? bg}) => {
+          'type': 'table',
+          'border': 'grid',
+          'minRows': 3,
+          'header': {'background': '#E5E7EB', 'color': '#111111'},
+          'columns': [
+            {'id': 'n', 'label': 'Item', 'value': '{{row.name}}'},
+            {'id': 'a', 'label': 'Amount', 'value': '{{row.amount|number}}', if (bg != null) 'background': bg},
+          ],
+          'footerRows': [
+            {'cells': {'n': 'Total', 'a': '1,500.00'}},
+            {'background': '#00FF00', 'cells': {'n': 'Own background'}},
+          ],
+        };
+    // Fill operators in the red of the column background.
+    int red(String raw) => RegExp(r'(^|\s)1(\.0+)? 0(\.0+)? 0(\.0+)? rg').allMatches(raw).length;
+    final plain = await _render([table()], _data());
+    expect(red(plain.raw), 0);
+    final shaded = await _render([table(bg: '#FF0000')], _data());
+    expect(shaded.text, contains('Bolt 1,200.00 Nut 300.00'));
+    // 2 item rows + 1 filler row + the plain footer row; not the header, not
+    // the footer row that has its own background.
+    expect(red(shaded.raw), 4);
+  });
+
+  test('stretched cells never drop their last line (bordered stretch rows, shaded columns)', () async {
+    final missing = <String>[];
+    for (var pad = 3; pad <= 12; pad++) {
+      for (var lines = 2; lines <= 9; lines++) {
+        final texts = [for (var i = 1; i <= lines; i++) {'type': 'text', 'value': 'L$i of $lines p$pad', 'size': 8.5}];
+        final layout = [
+          {'type': 'row', 'border': 0.8, 'align': 'stretch', 'children': [
+            {'type': 'box', 'padding': [pad, pad], 'child': {'type': 'column', 'gap': 1.8, 'children': texts}},
+            {'type': 'box', 'background': '#123456', 'padding': 4, 'child': {'type': 'text', 'value': 'Panel'}},
+          ]},
+          {'type': 'table', 'border': 'grid', 'cellPadding': [pad / 2, 3], 'columns': [
+            {'id': 'n', 'label': 'Item', 'cell': [for (var i = 1; i <= lines; i++) {'value': 'C$i of $lines p$pad'}]},
+            {'id': 'a', 'label': 'Amount', 'value': '{{row.amount|number}}', 'background': '#EEEEEE'},
+          ]},
+        ];
+        final text = (await _render(layout, _data())).text;
+        for (final want in ['L$lines of $lines p$pad', 'C$lines of $lines p$pad']) {
+          if (!text.contains(want)) missing.add(want);
+        }
+      }
+    }
+    expect(missing, isEmpty);
+  });
+
   test('label placeholders alone do not keep a value line visible', () async {
     final layout = [
       {'type': 'text', 'value': 'A {{company.taxLabel}}: {{customer.gstin}}'},
@@ -331,5 +381,24 @@ void main() {
       expect(off.text, contains('IN zinc'));
       expect(off.text, isNot(contains('DL zinc')));
     }
+  });
+
+  test('detailRow background fills the full-width line', () async {
+    Future<String> raw(Map<String, dynamic> detail) async => (await _render([
+          {
+            'type': 'table',
+            'columns': [
+              {'id': 'd', 'label': 'Item', 'value': '{{row.name}}'},
+            ],
+            'detailRow': detail,
+          },
+        ], {
+          'items': [
+            {'name': 'Bolt', 'description': 'zinc'},
+          ],
+        })).raw;
+    const lilac = '0.92549 0.92157 0.99216 rg f';
+    expect(await raw({'value': '{{row.description}}', 'background': '#ECEBFD'}), contains(lilac));
+    expect(await raw({'value': '{{row.description}}'}), isNot(contains(lilac)));
   });
 }

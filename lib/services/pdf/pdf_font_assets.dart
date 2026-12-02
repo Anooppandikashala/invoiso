@@ -5,6 +5,11 @@ class PdfFontAssets {
   static const italic = 'assets/fonts/DejaVuSans-Oblique.ttf';
   static const boldItalic = 'assets/fonts/DejaVuSans-BoldOblique.ttf';
   static const interRegular = 'assets/fonts/Inter-Regular.ttf';
+  // Monospace (layouts with `"font": "mono"`)
+  static const mono = 'assets/fonts/JetBrainsMono-Regular.ttf';
+  static const monoBold = 'assets/fonts/JetBrainsMono-Bold.ttf';
+  // Mono glyphs JetBrains Mono lacks (₹)
+  static const monoFallback = 'assets/fonts/IBMPlexMono-Regular.ttf';
 
   // Sinhala
   static const sinhalaFallback = 'assets/fonts/lklug.ttf';

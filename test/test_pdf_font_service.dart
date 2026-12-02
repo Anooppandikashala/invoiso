@@ -8,6 +8,7 @@
 // that quirk, without changing the production loading strategy.
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:invoiso/services/pdf/pdf_font_assets.dart';
+import 'package:invoiso/services/pdf/pdf_font_service.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 class TestPdfFontService {
@@ -60,4 +61,11 @@ class TestPdfFontService {
       ],
     );
   }
+
+  /// [loadTheme] with the mono text font, as PdfFontService.loadMonoTheme().
+  static Future<pw.ThemeData> loadMonoTheme() async => PdfFontService.monoTheme(
+      await loadTheme(),
+      pw.Font.ttf(await rootBundle.load(PdfFontAssets.mono)),
+      pw.Font.ttf(await rootBundle.load(PdfFontAssets.monoBold)),
+      pw.Font.ttf(await rootBundle.load(PdfFontAssets.monoFallback)));
 }

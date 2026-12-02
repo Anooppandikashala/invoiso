@@ -184,6 +184,7 @@ class PDFService {
         : null;
     final pdfTheme = await PdfFontService.loadTheme();
     final fontSizeScale = pdfFontSizeFromKey(results[54] as String?).scale;
+    final blockLayout = pack?.layout ?? _activeCustomLayoutFromJson(results[68] as String?)?.blockLayout;
 
     return PdfGenerationSettings(
       company: results[0] as CompanyInfo?,
@@ -258,7 +259,8 @@ class PDFService {
       attachmentsAsList: results[65] == 'list',
       paymentQrFromImage: results[66] == 'image',
       paymentQrEntries: PaymentQrEntry.listFromJson(results[67] as String?),
-      blockLayout: pack?.layout ?? _activeCustomLayoutFromJson(results[68] as String?)?.blockLayout,
+      blockLayout: blockLayout,
+      pdfMonoTheme: blockLayout?['font'] == 'mono' ? await PdfFontService.loadMonoTheme() : null,
       overlayText: pack?.overlayText,
       repeatTableHeader: results[69] == 'true',
       pageMargins: PdfPageMargins.fromSettings(results[71] as String?, results[72] as String?),
@@ -345,7 +347,8 @@ class PDFService {
       // A broken imported layout must never stop invoices from printing: build
       // it in its own document and fall back to the built-in template below.
       try {
-        final blockPdf = pw.Document(theme: s.pdfTheme);
+        final blockPdf = pw.Document(
+            theme: blockLayout['font'] == 'mono' ? s.pdfMonoTheme ?? s.pdfTheme : s.pdfTheme);
         blockPdf.addPage(buildBlockLayoutPage(
           document: blockLayout,
           data: buildTemplateData(
