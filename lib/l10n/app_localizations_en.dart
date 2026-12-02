@@ -7084,6 +7084,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get pdfFixedSignatureNote =>
+      'This template keeps the signature in a fixed spot — the Signature Position setting doesn\'t apply.';
+
+  @override
   String pdfPackUpdated(String name, int version) {
     return '$name updated to version $version';
   }

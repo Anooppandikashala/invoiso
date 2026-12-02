@@ -1689,6 +1689,7 @@
   "pdfPackStatusPending": "लाइसेंस सत्यापन लंबित",
   "pdfPackStatusUnavailable": "खोला नहीं जा सकता",
   "pdfPackVersion": "संस्करण {version}",
+  "pdfFixedSignatureNote": "इस टेम्पलेट में हस्ताक्षर की जगह तय है — हस्ताक्षर स्थिति सेटिंग लागू नहीं होती।",
   "pdfPackUpdated": "{name} संस्करण {version} में अपडेट हुआ",
   "pdfPackAlreadyInstalled": "{name} पहले से इंस्टॉल है",
   "pdfPackOlderThanInstalled": "{name} का नया संस्करण पहले से इंस्टॉल है",

@@ -12080,6 +12080,12 @@ abstract class AppLocalizations {
   /// **'Version {version}'**
   String pdfPackVersion(int version);
 
+  /// No description provided for @pdfFixedSignatureNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This template keeps the signature in a fixed spot — the Signature Position setting doesn\'t apply.'**
+  String get pdfFixedSignatureNote;
+
   /// No description provided for @pdfPackUpdated.
   ///
   /// In en, this message translates to:

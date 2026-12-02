@@ -329,6 +329,9 @@ void main() {
       'name': 'V2',
       'engine': 2,
       'gap': 0,
+      'font': 'mono',
+      'fixedSignature': true,
+      'version': 5,
       'styles': {
         'h': {'size': 14},
       },
@@ -352,6 +355,9 @@ void main() {
       });
       expect(layout.blockLayout!['pageHeader'], hasLength(1));
       expect(layout.blockLayout!['pageFooter'], hasLength(1));
+      expect(layout.blockLayout!['font'], 'mono');
+      expect(layout.blockLayout!['fixedSignature'], true);
+      expect(layout.blockLayout!['version'], 5);
     }
   });
 

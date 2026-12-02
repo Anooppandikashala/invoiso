@@ -7223,6 +7223,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get pdfFixedSignatureNote =>
+      'Ce modèle garde la signature à un endroit fixe : le réglage Position de la signature ne s\'applique pas.';
+
+  @override
   String pdfPackUpdated(String name, int version) {
     return '$name mis à jour en version $version';
   }

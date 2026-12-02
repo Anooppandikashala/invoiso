@@ -1689,6 +1689,7 @@
   "pdfPackStatusPending": "Verificación de licencia pendiente",
   "pdfPackStatusUnavailable": "No se puede abrir",
   "pdfPackVersion": "Versión {version}",
+  "pdfFixedSignatureNote": "Esta plantilla deja la firma en un lugar fijo: el ajuste Posición de la firma no se aplica.",
   "pdfPackUpdated": "{name} actualizada a la versión {version}",
   "pdfPackAlreadyInstalled": "{name} ya está instalada",
   "pdfPackOlderThanInstalled": "Ya hay instalada una versión más reciente de {name}",

@@ -6834,6 +6834,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get pdfFixedSignatureNote => '此模板的签名位置固定，“签名位置”设置不适用。';
+
+  @override
   String pdfPackUpdated(String name, int version) {
     return '$name 已更新到版本 $version';
   }

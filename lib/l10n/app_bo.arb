@@ -1639,6 +1639,7 @@
   "pdfPackStatusPending": "ཆོག་མཆན་བདེན་དཔང་སྒུག་བཞིན།",
   "pdfPackStatusUnavailable": "ཁ་ཕྱེ་མི་ཐུབ།",
   "pdfPackVersion": "པར་གཞི་ {version}",
+  "pdfFixedSignatureNote": "དཔེ་གཞི་འདིའི་མིང་རྟགས་གནས་ས་གཏན་འཁེལ་ཡིན། མིང་རྟགས་གནས་ས་སྒྲིག་འགོད་མི་འཇུག",
   "pdfPackUpdated": "{name} པར་གཞི་ {version} ལ་གསར་བསྒྱུར་བྱས་ཟིན།",
   "pdfPackAlreadyInstalled": "{name} སྔོན་ནས་བཙུགས་ཟིན།",
   "pdfPackOlderThanInstalled": "{name} ཡི་པར་གཞི་གསར་བ་སྔོན་ནས་བཙུགས་ཟིན།",

@@ -140,18 +140,19 @@ void main() {
     ));
     await settle(tester);
 
-    final tile = find.widgetWithText(TemplateListTile, 'GST Tax Invoice');
+    // Name shown with its version ("· v1").
+    final tile = find.widgetWithText(TemplateListTile, 'GST Tax Invoice · v1');
     expect(find.text(l10n.storeTitle.toUpperCase()), findsOneWidget);
     expect(tile, findsOneWidget);
     // Free template: usable; no Edit JSON on the tile.
     expect(find.descendant(of: tile, matching: find.text(l10n.pdfPackStatusFree)), findsOneWidget);
     // Paid template without a licence: greyed out, can't be selected.
-    final paid = find.widgetWithText(TemplateListTile, 'Paid Design');
+    final paid = find.widgetWithText(TemplateListTile, 'Paid Design · v1');
     expect(tester.widget<TemplateListTile>(paid).isDisabled, isTrue);
     expect(find.descendant(of: paid, matching: find.text(l10n.pdfPackStatusNeedsLicence)), findsOneWidget);
     await tester.tap(paid);
     await settle(tester);
-    expect(find.text('Paid Design'), findsOneWidget); // tile only, not in the headers
+    expect(find.text('Paid Design · v1'), findsOneWidget); // tile only, not in the headers
     expect(find.descendant(of: tile, matching: find.byTooltip(l10n.pdfLayoutEditTooltip)), findsNothing);
     expect(find.descendant(of: tile, matching: find.byTooltip(l10n.pdfPackRemoveTooltip)), findsOneWidget);
 
@@ -159,7 +160,7 @@ void main() {
     expect(find.text('Classic'), findsNWidgets(3)); // tile + 2 headers
     await tester.tap(tile);
     await settle(tester);
-    expect(find.text('GST Tax Invoice'), findsNWidgets(3)); // tile + 2 headers
+    expect(find.text('GST Tax Invoice · v1'), findsNWidgets(3)); // tile + 2 headers
     expect(find.text('Classic'), findsOneWidget); // built-in tile only
 
     // Save: only the id is stored, the custom layout is cleared.

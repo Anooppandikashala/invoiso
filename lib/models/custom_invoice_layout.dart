@@ -480,8 +480,9 @@ class CustomInvoiceLayout {
           <String, dynamic>{},
       'layout': normalized,
       // Template engine v2 document settings (engine version, block gap,
-      // named styles, repeated page header/footer).
-      for (final key in const ['engine', 'gap', 'styles', 'pageHeader', 'pageFooter'])
+      // named styles, repeated page header/footer, `font: mono`,
+      // `fixedSignature`, store template `version`).
+      for (final key in const ['engine', 'gap', 'styles', 'pageHeader', 'pageFooter', 'font', 'fixedSignature', 'version'])
         if ((wrapped ?? document)?[key] != null) key: (wrapped ?? document)![key],
     };
   }

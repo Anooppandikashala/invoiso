@@ -7208,6 +7208,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get pdfFixedSignatureNote =>
+      'Esta plantilla deja la firma en un lugar fijo: el ajuste Posición de la firma no se aplica.';
+
+  @override
   String pdfPackUpdated(String name, int version) {
     return '$name actualizada a la versión $version';
   }

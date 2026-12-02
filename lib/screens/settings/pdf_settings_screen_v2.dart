@@ -1,4 +1,5 @@
 import 'package:flex_color_picker/flex_color_picker.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,6 +17,7 @@ import 'dart:convert';
 import 'package:pdf/pdf.dart';
 import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
 import 'package:invoiso/services/pdf/pdf_service.dart';
+import 'package:invoiso/services/pdf/pdf_font_service.dart';
 import 'package:invoiso/services/pdf/pdf_settings.dart';
 import 'package:invoiso/services/pdf/pdf_preview_sample.dart';
 import 'dart:io';
@@ -329,17 +331,29 @@ class _PdfSettingsScreenV2State extends ConsumerState<PdfSettingsScreenV2> {
 
   // Name / description / "Active" of what is previewed: installed template,
   // else custom layout, else built-in template.
-  String _previewedName(BuildContext context) =>
-      _selectedPack?.name ??
-      _activeCustomLayout?.name ??
-      templateName(context, _previewedTemplate);
+  String _previewedName(BuildContext context) {
+    final pack = _selectedPack;
+    if (pack != null) return _withVersion(pack.name, pack.version);
+    final custom = _activeCustomLayout;
+    if (custom != null) return _withVersion(custom.name, custom.blockLayout?['version']);
+    return templateName(context, _previewedTemplate);
+  }
+
+  /// "Harbor · v5": store template version (pack, or `version` in imported JSON).
+  static String _withVersion(String name, Object? version) =>
+      version == null ? name : '$name · v$version';
 
   String _previewedDescription(BuildContext context) {
     final pack = _selectedPack;
-    if (pack != null) return AppLocalizations.of(context)!.pdfPackVersion(pack.version);
+    if (pack != null) return _packDescription(pack, AppLocalizations.of(context)!);
     return _activeCustomLayout?.description ??
         templateDescription(context, _previewedTemplate);
   }
+
+  // Version is in the name now, so the layout's own description when it has one.
+  String _packDescription(InstalledPack pack, AppLocalizations l10n) =>
+      _packInfo[pack.templateId]?.layout['description']?.toString() ??
+      l10n.pdfPackVersion(pack.version);
 
   bool get _previewedIsSaved => _selectedPackId != null
       ? _selectedPackId == _savedPackId
@@ -609,6 +623,9 @@ class _PdfSettingsScreenV2State extends ConsumerState<PdfSettingsScreenV2> {
         repeatTableHeader: _previewedRepeatTableHeader,
         blockLayout: _previewedPack?.layout ?? _previewedBlockLayout,
         overlayText: _previewedPack?.overlayText,
+        pdfMonoTheme: (_previewedPack?.layout ?? _previewedBlockLayout)?['font'] == 'mono'
+            ? await PdfFontService.loadMonoTheme()
+            : null,
       );
 
       final sampleInvoice = PdfPreviewSample.createSampleInvoice(
@@ -1253,62 +1270,80 @@ class _PdfSettingsScreenV2State extends ConsumerState<PdfSettingsScreenV2> {
 
   Future<void> _importCustomLayoutFile() async {
     final l10n = AppLocalizations.of(context)!;
+    final FilePickerResult? result;
     try {
-      final result = await FilePicker.platform.pickFiles(
+      // Debug builds: several files at once (template testing).
+      result = await FilePicker.platform.pickFiles(
         type: FileType.custom,
         allowedExtensions: ['json'],
+        allowMultiple: kDebugMode,
       );
-      if (result == null || result.files.isEmpty) return;
-      final picked = result.files.single;
-      // Real layouts are a few KB; a huge file would be stored in settings
-      // and re-parsed on every PDF, so reject it up front.
-      if (picked.size > 512 * 1024) {
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.pdfLayoutTooLarge),
-            backgroundColor: Colors.red,
-          ),
-        );
-        return;
-      }
-      // Prefer in-memory bytes (always available on web); fall back to the
-      // path for desktop/mobile pickers that only provide a file path.
-      String content;
-      if (picked.bytes != null) {
-        content = utf8.decode(picked.bytes!);
-      } else if (picked.path != null) {
-        content = await File(picked.path!).readAsString();
-      } else {
-        throw const FormatException('The selected layout file is empty.');
-      }
-      final layout = CustomInvoiceLayout.fromJson(content);
-
-      // Apply the imported payload to the live layout state first. The
-      // renderer reads the persisted settings (not this screen's fields), so
-      // the layout must also be saved as the active settings below; otherwise
-      // imported layouts silently fall back to the previously saved/default
-      // theme when an invoice is previewed or generated.
-      _applyCustomLayout(layout);
-
-      // Validate first, persist second: an invalid file never mutates the
-      // in-memory or stored layout list.
-      await _upsertCustomLayout(layout);
-      await _saveTemplate(showSavedSnackBar: false);
-
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.pdfLayoutImportedSnackbar(layout.name)),
-          ),
-        );
-      }
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(_friendlyLayoutError(e)),
           backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+    if (result == null || result.files.isEmpty) return;
+    final imported = <String>[];
+    for (final picked in result.files) {
+      try {
+        // Real layouts are a few KB; a huge file would be stored in settings
+        // and re-parsed on every PDF, so reject it up front.
+        if (picked.size > 512 * 1024) {
+          if (!mounted) return;
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(l10n.pdfLayoutTooLarge),
+              backgroundColor: Colors.red,
+            ),
+          );
+          continue;
+        }
+        // Prefer in-memory bytes (always available on web); fall back to the
+        // path for desktop/mobile pickers that only provide a file path.
+        String content;
+        if (picked.bytes != null) {
+          content = utf8.decode(picked.bytes!);
+        } else if (picked.path != null) {
+          content = await File(picked.path!).readAsString();
+        } else {
+          throw const FormatException('The selected layout file is empty.');
+        }
+        final layout = CustomInvoiceLayout.fromJson(content);
+
+        // Apply the imported payload to the live layout state first. The
+        // renderer reads the persisted settings (not this screen's fields), so
+        // the layout must also be saved as the active settings below; otherwise
+        // imported layouts silently fall back to the previously saved/default
+        // theme when an invoice is previewed or generated.
+        _applyCustomLayout(layout);
+
+        // Validate first, persist second: an invalid file never mutates the
+        // in-memory or stored layout list.
+        await _upsertCustomLayout(layout);
+        await _saveTemplate(showSavedSnackBar: false);
+        imported.add(layout.name);
+      } catch (e) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(result.files.length > 1
+                ? '${picked.name}: ${_friendlyLayoutError(e)}'
+                : _friendlyLayoutError(e)),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+    if (imported.isNotEmpty && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(l10n.pdfLayoutImportedSnackbar(imported.join(', '))),
         ),
       );
     }
@@ -1592,7 +1627,8 @@ class _PdfSettingsScreenV2State extends ConsumerState<PdfSettingsScreenV2> {
                           padding: const EdgeInsets.only(bottom: 8),
                           child: TemplateListTile(
                             template: customLayout.baseTemplate,
-                            name: customLayout.name,
+                            name: _withVersion(customLayout.name,
+                                customLayout.blockLayout?['version']),
                             description: customLayout.description,
                             themeColor: customLayout.effectiveThemeColorHex !=
                                     null
@@ -1698,8 +1734,8 @@ class _PdfSettingsScreenV2State extends ConsumerState<PdfSettingsScreenV2> {
                   };
     return TemplateListTile(
       template: InvoiceTemplate.classic,
-      name: pack.name,
-      description: l10n.pdfPackVersion(pack.version),
+      name: _withVersion(pack.name, pack.version),
+      description: _packDescription(pack, l10n),
       themeColor: _activePreviewColor,
       isPreviewed: _selectedPackId == pack.templateId,
       isSaved: false,
@@ -1912,6 +1948,16 @@ class _PdfSettingsScreenV2State extends ConsumerState<PdfSettingsScreenV2> {
                 style: TextStyle(
                     fontSize: 12.5,
                     color: Theme.of(context).colorScheme.onSurfaceVariant)),
+            // Bordered store templates: signature cell can't follow the
+            // Signature Position setting (SignaturePositionPlan.md).
+            if ((_previewedPack?.layout ?? _previewedBlockLayout)?['fixedSignature'] == true) ...[
+              const SizedBox(height: 6),
+              Text(l10n.pdfFixedSignatureNote,
+                  style: TextStyle(
+                      fontSize: 12,
+                      fontStyle: FontStyle.italic,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant)),
+            ],
             const SizedBox(height: 18),
             _sectionLabel(l10n.pdfSettingsDisplayOptionsLabel),
             const SizedBox(height: 8),

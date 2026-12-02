@@ -7107,6 +7107,10 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get pdfFixedSignatureNote =>
+      'इस टेम्पलेट में हस्ताक्षर की जगह तय है — हस्ताक्षर स्थिति सेटिंग लागू नहीं होती।';
+
+  @override
   String pdfPackUpdated(String name, int version) {
     return '$name संस्करण $version में अपडेट हुआ';
   }

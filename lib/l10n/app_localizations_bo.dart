@@ -7093,6 +7093,10 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
+  String get pdfFixedSignatureNote =>
+      'དཔེ་གཞི་འདིའི་མིང་རྟགས་གནས་ས་གཏན་འཁེལ་ཡིན། མིང་རྟགས་གནས་ས་སྒྲིག་འགོད་མི་འཇུག';
+
+  @override
   String pdfPackUpdated(String name, int version) {
     return '$name པར་གཞི་ $version ལ་གསར་བསྒྱུར་བྱས་ཟིན།';
   }

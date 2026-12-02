@@ -1689,6 +1689,7 @@
   "pdfPackStatusPending": "लाइसेन्स प्रमाणीकरण बाँकी",
   "pdfPackStatusUnavailable": "खोल्न सकिँदैन",
   "pdfPackVersion": "संस्करण {version}",
+  "pdfFixedSignatureNote": "यो टेम्प्लेटमा हस्ताक्षरको ठाउँ निश्चित छ — हस्ताक्षर स्थिति सेटिङ लागू हुँदैन।",
   "pdfPackUpdated": "{name} संस्करण {version} मा अद्यावधिक भयो",
   "pdfPackAlreadyInstalled": "{name} पहिले नै इन्स्टल छ",
   "pdfPackOlderThanInstalled": "{name} को नयाँ संस्करण पहिले नै इन्स्टल छ",

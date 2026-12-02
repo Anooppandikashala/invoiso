@@ -1689,6 +1689,7 @@
   "pdfPackStatusPending": "许可证待验证",
   "pdfPackStatusUnavailable": "无法打开",
   "pdfPackVersion": "版本 {version}",
+  "pdfFixedSignatureNote": "此模板的签名位置固定，“签名位置”设置不适用。",
   "pdfPackUpdated": "{name} 已更新到版本 {version}",
   "pdfPackAlreadyInstalled": "{name} 已安装",
   "pdfPackOlderThanInstalled": "已安装更新版本的 {name}",

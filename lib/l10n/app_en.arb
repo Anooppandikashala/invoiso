@@ -3862,6 +3862,7 @@
   "pdfPackStatusUnavailable": "Can't be opened",
   "pdfPackVersion": "Version {version}",
   "@pdfPackVersion": {"placeholders": {"version": {"type": "int"}}},
+  "pdfFixedSignatureNote": "This template keeps the signature in a fixed spot — the Signature Position setting doesn't apply.",
   "pdfPackUpdated": "{name} updated to version {version}",
   "@pdfPackUpdated": {"placeholders": {"name": {"type": "String"}, "version": {"type": "int"}}},
   "pdfPackAlreadyInstalled": "{name} is already installed",

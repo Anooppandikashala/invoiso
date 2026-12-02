@@ -1689,6 +1689,7 @@
   "pdfPackStatusPending": "Vérification de licence en attente",
   "pdfPackStatusUnavailable": "Impossible à ouvrir",
   "pdfPackVersion": "Version {version}",
+  "pdfFixedSignatureNote": "Ce modèle garde la signature à un endroit fixe : le réglage Position de la signature ne s'applique pas.",
   "pdfPackUpdated": "{name} mis à jour en version {version}",
   "pdfPackAlreadyInstalled": "{name} est déjà installé",
   "pdfPackOlderThanInstalled": "Une version plus récente de {name} est déjà installée",
