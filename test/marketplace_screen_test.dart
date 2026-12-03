@@ -34,6 +34,9 @@ final _catalog = jsonEncode({
   ],
 });
 
+// No disk in widget tests: pictures resolve at once (placeholder), so no endless loading pulse.
+StoreThumbnailCache _noPictures() => StoreThumbnailCache(baseDir: () async => throw UnsupportedError('no disk'));
+
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
@@ -54,7 +57,7 @@ void main() {
       child: MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: MarketplaceScreen(catalogService: service),
+        home: MarketplaceScreen(catalogService: service, thumbnailCache: _noPictures()),
       ),
     ));
     await settle(tester);
@@ -184,6 +187,27 @@ void main() {
     expect(find.textContaining(RegExp(r'^Template \d+$')).evaluate().length, lessThan(40));
     await tester.scrollUntilVisible(find.text('Template 199'), 2000, scrollable: find.byType(Scrollable).last);
     expect(find.text('Template 199'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('first load shows skeleton cards, then the catalogue', (tester) async {
+    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final service = TemplateCatalogService(client: MockClient((_) async => http.Response(_catalog, 200)));
+    await tester.pumpWidget(ProviderScope(
+      child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: MarketplaceScreen(catalogService: service, thumbnailCache: _noPictures()),
+      ),
+    ));
+    await tester.pump();
+    expect(find.byKey(const Key('store_skeleton')), findsOneWidget);
+    expect(find.text('Harbor'), findsNothing);
+    await settle(tester);
+    expect(find.byKey(const Key('store_skeleton')), findsNothing);
+    expect(find.text('Harbor'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

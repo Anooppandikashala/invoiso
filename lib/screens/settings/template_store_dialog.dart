@@ -192,7 +192,7 @@ class _TemplateStoreViewState extends ConsumerState<TemplateStoreView> {
 
     Widget body;
     if (all.isEmpty && _loading) {
-      body = const Center(child: CircularProgressIndicator());
+      body = widget.grid ? _skeletonGrid(scheme) : const Center(child: CircularProgressIndicator());
     } else if (all.isEmpty) {
       body = Center(
         child: Column(
@@ -335,7 +335,11 @@ class _TemplateStoreViewState extends ConsumerState<TemplateStoreView> {
       future: load,
       builder: (_, snap) {
         final file = snap.data;
-        if (file == null) return snap.connectionState == ConnectionState.done ? placeholder : const SizedBox.expand();
+        if (file == null) {
+          return snap.connectionState == ConnectionState.done
+              ? placeholder
+              : _SkeletonPulse(child: ColoredBox(color: Colors.grey.withValues(alpha: 0.18)));
+        }
         return Image.file(file,
             fit: fit,
             alignment: Alignment.topCenter,
@@ -399,6 +403,83 @@ class _TemplateStoreViewState extends ConsumerState<TemplateStoreView> {
       ),
     );
   }
+
+  // First load (no saved list yet): pulsing placeholder cards in the grid's layout.
+  Widget _skeletonGrid(ColorScheme scheme) => LayoutBuilder(
+        key: const Key('store_skeleton'),
+        builder: (_, box) {
+          const gap = 18.0;
+          final columns = (box.maxWidth / 270).floor().clamp(1, 5);
+          Widget bar(double widthFactor, double height) => FractionallySizedBox(
+                widthFactor: widthFactor,
+                alignment: Alignment.centerLeft,
+                child: Container(
+                  height: height,
+                  decoration: BoxDecoration(
+                    color: scheme.surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                ),
+              );
+          final card = Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: scheme.outlineVariant),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                AspectRatio(
+                  aspectRatio: 0.92,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: scheme.surfaceContainerHighest,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 14, 4, 4),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      bar(0.55, 16),
+                      const SizedBox(height: 10),
+                      bar(0.95, 10),
+                      const SizedBox(height: 6),
+                      bar(0.7, 10),
+                      const SizedBox(height: 14),
+                      bar(0.4, 18),
+                      const SizedBox(height: 18),
+                      bar(1, 36),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+          return _SkeletonPulse(
+            child: ListView.builder(
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: 2,
+              itemBuilder: (_, __) => Padding(
+                padding: const EdgeInsets.only(bottom: gap),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (var j = 0; j < columns; j++) ...[
+                      if (j > 0) const SizedBox(width: gap),
+                      Expanded(child: card),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      );
 
   // Grey plate with the page on it like a sheet of paper (bottom cut off).
   Widget _plate(StoreTemplate t, ColorScheme scheme) => ClipRRect(
@@ -825,6 +906,33 @@ class _TemplateStoreViewState extends ConsumerState<TemplateStoreView> {
       ),
     );
   }
+}
+
+// Loading placeholder: [child] fades softly in and out.
+class _SkeletonPulse extends StatefulWidget {
+  final Widget child;
+
+  const _SkeletonPulse({required this.child});
+
+  @override
+  State<_SkeletonPulse> createState() => _SkeletonPulseState();
+}
+
+class _SkeletonPulseState extends State<_SkeletonPulse> with SingleTickerProviderStateMixin {
+  late final _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))
+    ..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => FadeTransition(
+        opacity: Tween(begin: 0.45, end: 1.0).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut)),
+        child: widget.child,
+      );
 }
 
 // Grid card frame: rounded, thin border that turns primary and lifts on hover.
