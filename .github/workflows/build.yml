@@ -878,7 +878,8 @@ jobs:
           tag_name: ${{ github.ref_name }}
           name: Invoiso ${{ github.ref_name }}
           draft: false
-          prerelease: false
+          # test-v* tags = prerelease: the app's update check (releases/latest) skips them.
+          prerelease: ${{ startsWith(github.ref_name, 'test-v') }}
           files: release-assets/**
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
