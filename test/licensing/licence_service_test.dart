@@ -105,6 +105,29 @@ void main() {
       expect((await service().licences()).single.status, LicenceStatus.verificationPending);
     });
 
+    test('clock wrongly set ahead, then corrected: the next server check clears the guard', () async {
+      await holdLicence(checked: day0);
+      now = day0.add(const Duration(days: 365)); // PC clock a year ahead
+      await service().dailyCheck(); // offline: records the wrong time as highest seen
+      now = day0.add(const Duration(days: 1)); // user fixes the clock
+      expect((await service().licences()).single.status, LicenceStatus.verificationPending);
+      api.verifyResult = LicenceApiResult.ok({'lease': await signer.lease(now)});
+      await service().dailyCheck(); // server reached: its time is the truth
+      expect(api.verifyCalls, 2);
+      expect((await service().licences()).single.status, LicenceStatus.active);
+    });
+
+    test('a check made while the clock was ahead does not delay the next one', () async {
+      await holdLicence(checked: day0);
+      api.verifyResult = LicenceApiResult.ok({'lease': await signer.lease(day0)});
+      now = day0.add(const Duration(days: 365)); // online, but the PC clock is a year ahead
+      await service().dailyCheck();
+      now = day0.add(const Duration(days: 1)); // clock fixed: the next start checks again
+      await service().dailyCheck();
+      expect(api.verifyCalls, 2);
+      expect((await service().licences()).single.status, LicenceStatus.active);
+    });
+
     test('clock behind the server check time: pending', () async {
       await holdLicence(checked: day0);
       now = day0.subtract(const Duration(days: 3));

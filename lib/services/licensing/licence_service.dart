@@ -252,6 +252,7 @@ class LicenceService {
   Future<void> checkAll() async {
     final stored = await _store.load();
     var reachedServer = stored.isEmpty;
+    DateTime? serverTime;
     for (var i = 0; i < stored.length; i++) {
       final s = stored[i];
       final r = await _api.verify(s.licence);
@@ -259,11 +260,15 @@ class LicenceService {
       if (r.ok) {
         final lease = await LicenceToken.verify('${r.data['lease']}', LicenceToken.leasePrefix, publicKeyB64: _publicKey);
         if (lease != null) stored[i] = StoredLicence(licence: s.licence, lease: lease.raw);
+        serverTime = lease?.checkedAt ?? serverTime;
       } else if (_definitive.containsKey(r.error)) {
         stored[i] = StoredLicence(licence: s.licence, lease: s.lease, serverError: r.error);
       }
     }
     await _store.save(stored);
+    // The server's time is the truth: a PC clock that was once set ahead
+    // (then corrected) must not keep the rollback guard tripped.
+    if (serverTime != null) await _store.setMaxSeen(serverTime);
     // Offline: don't record, so the hourly timer tries again.
     if (reachedServer) await _store.setLastCheckAttempt(_now());
   }
@@ -273,7 +278,9 @@ class LicenceService {
     final last = await _store.lastCheckAttempt();
     // Trials must check in every 24 h: check every 6 h while one is held.
     final every = (await licences()).any((l) => l.trial) ? trialCheckInterval : const Duration(hours: 24);
-    if (last != null && _now().toUtc().difference(last) < every) return;
+    final since = last == null ? null : _now().toUtc().difference(last);
+    // A last check "in the future" (clock was set ahead) counts as due.
+    if (since != null && !since.isNegative && since < every) return;
     await checkAll();
   }
 
