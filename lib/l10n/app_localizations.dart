@@ -534,6 +534,36 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get navSettings;
 
+  /// No description provided for @navMarketplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Marketplace'**
+  String get navMarketplace;
+
+  /// No description provided for @navNewBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'NEW'**
+  String get navNewBadge;
+
+  /// No description provided for @dashboardMarketplaceBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New: Template Marketplace'**
+  String get dashboardMarketplaceBannerTitle;
+
+  /// No description provided for @dashboardMarketplaceBannerSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Professional invoice designs for your business, free and premium, ready to install.'**
+  String get dashboardMarketplaceBannerSubtitle;
+
+  /// No description provided for @dashboardMarketplaceBannerAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse templates'**
+  String get dashboardMarketplaceBannerAction;
+
   /// No description provided for @dashboardRoleAdmin.
   ///
   /// In en, this message translates to:
@@ -11936,6 +11966,18 @@ abstract class AppLocalizations {
   /// **'Invoiso Templates'**
   String get storeTitle;
 
+  /// No description provided for @marketplaceTabTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'Templates'**
+  String get marketplaceTabTemplates;
+
+  /// No description provided for @storeDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get storeDownload;
+
   /// No description provided for @storeSubtitle.
   ///
   /// In en, this message translates to:
@@ -11947,6 +11989,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t load the template list. Check the internet connection.'**
   String get storeOffline;
+
+  /// No description provided for @storeOfflineCached.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline — showing the last saved list.'**
+  String get storeOfflineCached;
+
+  /// No description provided for @marketplaceSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Professional invoice templates for your business'**
+  String get marketplaceSubtitle;
+
+  /// No description provided for @marketplaceTabMine.
+  ///
+  /// In en, this message translates to:
+  /// **'My Templates'**
+  String get marketplaceTabMine;
+
+  /// No description provided for @storeSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search templates…'**
+  String get storeSearchHint;
+
+  /// No description provided for @storeFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All templates'**
+  String get storeFilterAll;
+
+  /// No description provided for @storeFilterPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get storeFilterPaid;
+
+  /// No description provided for @storeFeatured.
+  ///
+  /// In en, this message translates to:
+  /// **'Featured'**
+  String get storeFeatured;
+
+  /// No description provided for @storePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get storePreview;
+
+  /// No description provided for @storeNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No templates match your search.'**
+  String get storeNoMatches;
+
+  /// No description provided for @storeMineEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Templates you buy or install show here.'**
+  String get storeMineEmpty;
+
+  /// No description provided for @storeSamplePdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample PDF'**
+  String get storeSamplePdf;
+
+  /// No description provided for @storeReviewCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 review} other{{count} reviews}}'**
+  String storeReviewCount(int count);
+
+  /// count is already formatted, e.g. 1.2K
+  ///
+  /// In en, this message translates to:
+  /// **'{count} downloads'**
+  String storeDownloadCount(String count);
 
   /// No description provided for @storeOpenWebsite.
   ///

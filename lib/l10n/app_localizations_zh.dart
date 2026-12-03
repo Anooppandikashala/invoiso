@@ -231,6 +231,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get navSettings => '设置';
 
   @override
+  String get navMarketplace => '市场';
+
+  @override
+  String get navNewBadge => '新';
+
+  @override
+  String get dashboardMarketplaceBannerTitle => '新功能：模板市场';
+
+  @override
+  String get dashboardMarketplaceBannerSubtitle => '适合您业务的专业发票设计，免费和高级版，即装即用。';
+
+  @override
+  String get dashboardMarketplaceBannerAction => '浏览模板';
+
+  @override
   String get dashboardRoleAdmin => '管理员';
 
   @override
@@ -6747,11 +6762,65 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storeTitle => 'Invoiso Templates';
 
   @override
+  String get marketplaceTabTemplates => '模板';
+
+  @override
+  String get storeDownload => '下载';
+
+  @override
   String get storeSubtitle =>
       '现成的发票设计。免费：在模板页面下载，然后在这里选择 添加模板 → 安装模板…。付费：在模板页面提交申请，我们会回复付款信息和您的许可证密钥。';
 
   @override
   String get storeOffline => '无法加载模板列表。请检查网络连接。';
+
+  @override
+  String get storeOfflineCached => '您已离线 — 显示上次保存的列表。';
+
+  @override
+  String get marketplaceSubtitle => '适合您业务的专业发票模板';
+
+  @override
+  String get marketplaceTabMine => '我的模板';
+
+  @override
+  String get storeSearchHint => '搜索模板…';
+
+  @override
+  String get storeFilterAll => '全部模板';
+
+  @override
+  String get storeFilterPaid => '付费';
+
+  @override
+  String get storeFeatured => '精选';
+
+  @override
+  String get storePreview => '预览';
+
+  @override
+  String get storeNoMatches => '没有符合搜索条件的模板。';
+
+  @override
+  String get storeMineEmpty => '您购买或安装的模板会显示在这里。';
+
+  @override
+  String get storeSamplePdf => '示例 PDF';
+
+  @override
+  String storeReviewCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条评价',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String storeDownloadCount(String count) {
+    return '$count 次下载';
+  }
 
   @override
   String get storeOpenWebsite => '打开网站';

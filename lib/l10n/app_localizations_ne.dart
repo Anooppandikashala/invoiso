@@ -241,6 +241,22 @@ class AppLocalizationsNe extends AppLocalizations {
   String get navSettings => 'सेटिङहरू';
 
   @override
+  String get navMarketplace => 'मार्केटप्लेस';
+
+  @override
+  String get navNewBadge => 'नयाँ';
+
+  @override
+  String get dashboardMarketplaceBannerTitle => 'नयाँ: टेम्प्लेट मार्केटप्लेस';
+
+  @override
+  String get dashboardMarketplaceBannerSubtitle =>
+      'तपाईंको व्यवसायका लागि व्यावसायिक इनभ्वाइस डिजाइन, निःशुल्क र प्रिमियम, इन्स्टल गर्न तयार।';
+
+  @override
+  String get dashboardMarketplaceBannerAction => 'टेम्प्लेट हेर्नुहोस्';
+
+  @override
   String get dashboardRoleAdmin => 'एडमिन';
 
   @override
@@ -7048,12 +7064,70 @@ class AppLocalizationsNe extends AppLocalizations {
   String get storeTitle => 'Invoiso Templates';
 
   @override
+  String get marketplaceTabTemplates => 'टेम्प्लेटहरू';
+
+  @override
+  String get storeDownload => 'डाउनलोड';
+
+  @override
   String get storeSubtitle =>
       'तयारी इनभ्वाइस डिजाइनहरू। निःशुल्क: टेम्प्लेटको पेजबाट डाउनलोड गर्नुहोस्, त्यसपछि यहाँ टेम्प्लेट थप्नुहोस् → टेम्प्लेट इन्स्टल गर्नुहोस्… छान्नुहोस्। सशुल्क: टेम्प्लेटको पेजमा अनुरोध पठाउनुहोस्; हामी भुक्तानी विवरण र तपाईंको लाइसेन्स कुञ्जीसहित जवाफ दिन्छौं।';
 
   @override
   String get storeOffline =>
       'टेम्प्लेट सूची लोड हुन सकेन। इन्टरनेट जडान जाँच्नुहोस्।';
+
+  @override
+  String get storeOfflineCached =>
+      'तपाईं अफलाइन हुनुहुन्छ — अन्तिम सुरक्षित सूची देखाइँदैछ।';
+
+  @override
+  String get marketplaceSubtitle =>
+      'तपाईंको व्यवसायका लागि व्यावसायिक इनभ्वाइस टेम्प्लेटहरू';
+
+  @override
+  String get marketplaceTabMine => 'मेरा टेम्प्लेटहरू';
+
+  @override
+  String get storeSearchHint => 'टेम्प्लेट खोज्नुहोस्…';
+
+  @override
+  String get storeFilterAll => 'सबै टेम्प्लेटहरू';
+
+  @override
+  String get storeFilterPaid => 'सशुल्क';
+
+  @override
+  String get storeFeatured => 'विशेष';
+
+  @override
+  String get storePreview => 'पूर्वावलोकन';
+
+  @override
+  String get storeNoMatches => 'तपाईंको खोजसँग कुनै टेम्प्लेट मेल खाएन।';
+
+  @override
+  String get storeMineEmpty =>
+      'तपाईंले किन्नुभएका वा इन्स्टल गर्नुभएका टेम्प्लेटहरू यहाँ देखिन्छन्।';
+
+  @override
+  String get storeSamplePdf => 'नमुना PDF';
+
+  @override
+  String storeReviewCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count समीक्षाहरू',
+      one: '1 समीक्षा',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String storeDownloadCount(String count) {
+    return '$count डाउनलोड';
+  }
 
   @override
   String get storeOpenWebsite => 'वेबसाइट खोल्नुहोस्';

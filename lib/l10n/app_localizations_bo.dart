@@ -240,6 +240,22 @@ class AppLocalizationsBo extends AppLocalizations {
   String get navSettings => 'སྒྲིག་འགོད།';
 
   @override
+  String get navMarketplace => 'ཚོང་ར།';
+
+  @override
+  String get navNewBadge => 'གསར་པ།';
+
+  @override
+  String get dashboardMarketplaceBannerTitle => 'གསར་པ། དཔེ་གཞིའི་ཚོང་ར།';
+
+  @override
+  String get dashboardMarketplaceBannerSubtitle =>
+      'ཁྱེད་ཀྱི་ཚོང་ལས་ཆེད་ཀྱི་འགྲོ་སྤྲོད་བཀོད་པ། རིན་མེད་དང་རིན་ཡོད། འཇུག་སྒྲིག་གྲ་སྒྲིག';
+
+  @override
+  String get dashboardMarketplaceBannerAction => 'དཔེ་གཞི་ལྟ།';
+
+  @override
   String get dashboardRoleAdmin => 'དོ་དམ་པ།';
 
   @override
@@ -7002,12 +7018,69 @@ class AppLocalizationsBo extends AppLocalizations {
   String get storeTitle => 'Invoiso Templates';
 
   @override
+  String get marketplaceTabTemplates => 'དཔེ་གཞི།';
+
+  @override
+  String get storeDownload => 'ཕབ་ལེན།';
+
+  @override
   String get storeSubtitle =>
       'གྲ་སྒྲིག་ཟིན་པའི་ཚོང་ཐོ་བཀོད་པ། རིན་མེད། དཔེ་གཞིའི་ཤོག་ངོས་ནས་ཕབ་ལེན་བྱས་རྗེས། འདི་ནས་ དཔེ་གཞི་སྣོན་པ། → དཔེ་གཞི་འཇུག་པ… འདེམས། རིན་ཡོད། དཔེ་གཞིའི་ཤོག་ངོས་སུ་རེ་ཞུ་གཏོང་། ང་ཚོས་དངུལ་སྤྲོད་ཆ་འཕྲིན་དང་ཆོག་མཆན་ལྡེ་མིག་ལན་དུ་གཏོང་།';
 
   @override
   String get storeOffline =>
       'དཔེ་གཞིའི་ཐོ་གཞུང་འཇུག་ཐུབ་མ་སོང་། དྲ་བའི་མཐུད་ལམ་ཞིབ་བཤེར་བྱོས།';
+
+  @override
+  String get storeOfflineCached =>
+      'ཁྱེད་དྲ་ཐོག་མ་ཡིན། — མཐའ་མའི་ཉར་ཚགས་བྱས་པའི་ཐོ་གཞུང་སྟོན་བཞིན་ཡོད།';
+
+  @override
+  String get marketplaceSubtitle =>
+      'ཁྱེད་ཀྱི་ཚོང་ལས་ཆེད་ཀྱི་ཆེད་ལས་འགྲོ་སྤྲོད་དཔེ་གཞི།';
+
+  @override
+  String get marketplaceTabMine => 'ངའི་དཔེ་གཞི།';
+
+  @override
+  String get storeSearchHint => 'དཔེ་གཞི་འཚོལ།…';
+
+  @override
+  String get storeFilterAll => 'དཔེ་གཞི་ཡོངས།';
+
+  @override
+  String get storeFilterPaid => 'རིན་ཡོད།';
+
+  @override
+  String get storeFeatured => 'གདམ་ཁ།';
+
+  @override
+  String get storePreview => 'སྔོན་ལྟ།';
+
+  @override
+  String get storeNoMatches => 'ཁྱེད་ཀྱི་འཚོལ་བ་དང་མཐུན་པའི་དཔེ་གཞི་མེད།';
+
+  @override
+  String get storeMineEmpty =>
+      'ཁྱེད་ཀྱིས་ཉོས་པའམ་འཇུག་སྒྲིག་བྱས་པའི་དཔེ་གཞི་འདིར་མངོན།';
+
+  @override
+  String get storeSamplePdf => 'དཔེ་མཚོན་ PDF';
+
+  @override
+  String storeReviewCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'བསམ་ཚུལ་ $count',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String storeDownloadCount(String count) {
+    return 'ཕབ་ལེན་ $count';
+  }
 
   @override
   String get storeOpenWebsite => 'དྲ་ཚིགས་ཁ་ཕྱེ།';

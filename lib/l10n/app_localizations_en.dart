@@ -238,6 +238,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navSettings => 'Settings';
 
   @override
+  String get navMarketplace => 'Marketplace';
+
+  @override
+  String get navNewBadge => 'NEW';
+
+  @override
+  String get dashboardMarketplaceBannerTitle => 'New: Template Marketplace';
+
+  @override
+  String get dashboardMarketplaceBannerSubtitle =>
+      'Professional invoice designs for your business, free and premium, ready to install.';
+
+  @override
+  String get dashboardMarketplaceBannerAction => 'Browse templates';
+
+  @override
   String get dashboardRoleAdmin => 'Admin';
 
   @override
@@ -6993,12 +7009,69 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storeTitle => 'Invoiso Templates';
 
   @override
+  String get marketplaceTabTemplates => 'Templates';
+
+  @override
+  String get storeDownload => 'Download';
+
+  @override
   String get storeSubtitle =>
       'Ready-made invoice designs. Free: download it on the template\'s page, then choose Add Template → Install template… here. Paid: send a request on the template\'s page; we reply with payment details and your licence key.';
 
   @override
   String get storeOffline =>
       'Couldn\'t load the template list. Check the internet connection.';
+
+  @override
+  String get storeOfflineCached =>
+      'You\'re offline — showing the last saved list.';
+
+  @override
+  String get marketplaceSubtitle =>
+      'Professional invoice templates for your business';
+
+  @override
+  String get marketplaceTabMine => 'My Templates';
+
+  @override
+  String get storeSearchHint => 'Search templates…';
+
+  @override
+  String get storeFilterAll => 'All templates';
+
+  @override
+  String get storeFilterPaid => 'Paid';
+
+  @override
+  String get storeFeatured => 'Featured';
+
+  @override
+  String get storePreview => 'Preview';
+
+  @override
+  String get storeNoMatches => 'No templates match your search.';
+
+  @override
+  String get storeMineEmpty => 'Templates you buy or install show here.';
+
+  @override
+  String get storeSamplePdf => 'Sample PDF';
+
+  @override
+  String storeReviewCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reviews',
+      one: '1 review',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String storeDownloadCount(String count) {
+    return '$count downloads';
+  }
 
   @override
   String get storeOpenWebsite => 'Open website';

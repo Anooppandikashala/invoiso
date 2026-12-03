@@ -238,6 +238,22 @@ class AppLocalizationsHi extends AppLocalizations {
   String get navSettings => 'सेटिंग्स';
 
   @override
+  String get navMarketplace => 'मार्केटप्लेस';
+
+  @override
+  String get navNewBadge => 'नया';
+
+  @override
+  String get dashboardMarketplaceBannerTitle => 'नया: टेम्पलेट मार्केटप्लेस';
+
+  @override
+  String get dashboardMarketplaceBannerSubtitle =>
+      'आपके व्यवसाय के लिए पेशेवर इनवॉइस डिज़ाइन, मुफ़्त और प्रीमियम, इंस्टॉल के लिए तैयार।';
+
+  @override
+  String get dashboardMarketplaceBannerAction => 'टेम्पलेट देखें';
+
+  @override
   String get dashboardRoleAdmin => 'एडमिन';
 
   @override
@@ -7016,12 +7032,70 @@ class AppLocalizationsHi extends AppLocalizations {
   String get storeTitle => 'Invoiso Templates';
 
   @override
+  String get marketplaceTabTemplates => 'टेम्पलेट';
+
+  @override
+  String get storeDownload => 'डाउनलोड';
+
+  @override
   String get storeSubtitle =>
       'तैयार इनवॉइस डिज़ाइन। मुफ़्त: टेम्पलेट के पेज से डाउनलोड करें, फिर यहाँ टेम्पलेट जोड़ें → टेम्पलेट इंस्टॉल करें… चुनें। सशुल्क: टेम्पलेट के पेज पर अनुरोध भेजें; हम भुगतान विवरण और आपकी लाइसेंस कुंजी के साथ जवाब देंगे।';
 
   @override
   String get storeOffline =>
       'टेम्पलेट सूची लोड नहीं हो सकी। इंटरनेट कनेक्शन जांचें।';
+
+  @override
+  String get storeOfflineCached =>
+      'आप ऑफ़लाइन हैं — आख़िरी सहेजी गई सूची दिखाई जा रही है।';
+
+  @override
+  String get marketplaceSubtitle =>
+      'आपके व्यवसाय के लिए पेशेवर इनवॉइस टेम्पलेट';
+
+  @override
+  String get marketplaceTabMine => 'मेरे टेम्पलेट';
+
+  @override
+  String get storeSearchHint => 'टेम्पलेट खोजें…';
+
+  @override
+  String get storeFilterAll => 'सभी टेम्पलेट';
+
+  @override
+  String get storeFilterPaid => 'सशुल्क';
+
+  @override
+  String get storeFeatured => 'विशेष';
+
+  @override
+  String get storePreview => 'पूर्वावलोकन';
+
+  @override
+  String get storeNoMatches => 'आपकी खोज से कोई टेम्पलेट मेल नहीं खाता।';
+
+  @override
+  String get storeMineEmpty =>
+      'आप जो टेम्पलेट ख़रीदते या इंस्टॉल करते हैं, वे यहाँ दिखते हैं।';
+
+  @override
+  String get storeSamplePdf => 'नमूना PDF';
+
+  @override
+  String storeReviewCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count समीक्षाएँ',
+      one: '1 समीक्षा',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String storeDownloadCount(String count) {
+    return '$count डाउनलोड';
+  }
 
   @override
   String get storeOpenWebsite => 'वेबसाइट खोलें';

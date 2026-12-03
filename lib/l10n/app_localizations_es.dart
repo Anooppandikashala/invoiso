@@ -243,6 +243,22 @@ class AppLocalizationsEs extends AppLocalizations {
   String get navSettings => 'Configuración';
 
   @override
+  String get navMarketplace => 'Marketplace';
+
+  @override
+  String get navNewBadge => 'NUEVO';
+
+  @override
+  String get dashboardMarketplaceBannerTitle => 'Nuevo: tienda de plantillas';
+
+  @override
+  String get dashboardMarketplaceBannerSubtitle =>
+      'Diseños de factura profesionales para su negocio, gratuitos y premium, listos para instalar.';
+
+  @override
+  String get dashboardMarketplaceBannerAction => 'Ver plantillas';
+
+  @override
   String get dashboardRoleAdmin => 'Administrador';
 
   @override
@@ -7117,12 +7133,70 @@ class AppLocalizationsEs extends AppLocalizations {
   String get storeTitle => 'Invoiso Templates';
 
   @override
+  String get marketplaceTabTemplates => 'Plantillas';
+
+  @override
+  String get storeDownload => 'Descargar';
+
+  @override
   String get storeSubtitle =>
       'Diseños de factura listos. Gratis: descárguela en la página de la plantilla y luego elija Añadir plantilla → Instalar plantilla… aquí. De pago: envíe una solicitud en la página de la plantilla; le respondemos con los datos de pago y su clave de licencia.';
 
   @override
   String get storeOffline =>
       'No se pudo cargar la lista de plantillas. Revise la conexión a internet.';
+
+  @override
+  String get storeOfflineCached =>
+      'Sin conexión: se muestra la última lista guardada.';
+
+  @override
+  String get marketplaceSubtitle =>
+      'Plantillas de factura profesionales para su negocio';
+
+  @override
+  String get marketplaceTabMine => 'Mis plantillas';
+
+  @override
+  String get storeSearchHint => 'Buscar plantillas…';
+
+  @override
+  String get storeFilterAll => 'Todas las plantillas';
+
+  @override
+  String get storeFilterPaid => 'De pago';
+
+  @override
+  String get storeFeatured => 'Destacada';
+
+  @override
+  String get storePreview => 'Vista previa';
+
+  @override
+  String get storeNoMatches => 'Ninguna plantilla coincide con su búsqueda.';
+
+  @override
+  String get storeMineEmpty =>
+      'Las plantillas que compre o instale aparecen aquí.';
+
+  @override
+  String get storeSamplePdf => 'PDF de ejemplo';
+
+  @override
+  String storeReviewCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reseñas',
+      one: '1 reseña',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String storeDownloadCount(String count) {
+    return '$count descargas';
+  }
 
   @override
   String get storeOpenWebsite => 'Abrir sitio web';

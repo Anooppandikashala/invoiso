@@ -242,6 +242,23 @@ class AppLocalizationsFr extends AppLocalizations {
   String get navSettings => 'Paramètres';
 
   @override
+  String get navMarketplace => 'Marketplace';
+
+  @override
+  String get navNewBadge => 'NOUVEAU';
+
+  @override
+  String get dashboardMarketplaceBannerTitle =>
+      'Nouveau : la boutique de modèles';
+
+  @override
+  String get dashboardMarketplaceBannerSubtitle =>
+      'Des modèles de facture professionnels pour votre entreprise, gratuits et premium, prêts à installer.';
+
+  @override
+  String get dashboardMarketplaceBannerAction => 'Voir les modèles';
+
+  @override
   String get dashboardRoleAdmin => 'Administrateur';
 
   @override
@@ -7132,12 +7149,70 @@ class AppLocalizationsFr extends AppLocalizations {
   String get storeTitle => 'Invoiso Templates';
 
   @override
+  String get marketplaceTabTemplates => 'Modèles';
+
+  @override
+  String get storeDownload => 'Télécharger';
+
+  @override
   String get storeSubtitle =>
       'Des modèles de facture prêts à l\'emploi. Gratuit : téléchargez-le sur la page du modèle, puis choisissez Ajouter un modèle → Installer un modèle… ici. Payant : envoyez une demande sur la page du modèle ; nous répondons avec les infos de paiement et votre clé de licence.';
 
   @override
   String get storeOffline =>
       'Impossible de charger la liste des modèles. Vérifiez la connexion internet.';
+
+  @override
+  String get storeOfflineCached =>
+      'Vous êtes hors ligne — affichage de la dernière liste enregistrée.';
+
+  @override
+  String get marketplaceSubtitle =>
+      'Des modèles de facture professionnels pour votre entreprise';
+
+  @override
+  String get marketplaceTabMine => 'Mes modèles';
+
+  @override
+  String get storeSearchHint => 'Rechercher des modèles…';
+
+  @override
+  String get storeFilterAll => 'Tous les modèles';
+
+  @override
+  String get storeFilterPaid => 'Payant';
+
+  @override
+  String get storeFeatured => 'À la une';
+
+  @override
+  String get storePreview => 'Aperçu';
+
+  @override
+  String get storeNoMatches => 'Aucun modèle ne correspond à votre recherche.';
+
+  @override
+  String get storeMineEmpty =>
+      'Les modèles que vous achetez ou installez apparaissent ici.';
+
+  @override
+  String get storeSamplePdf => 'PDF d’exemple';
+
+  @override
+  String storeReviewCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count avis',
+      one: '1 avis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String storeDownloadCount(String count) {
+    return '$count téléchargements';
+  }
 
   @override
   String get storeOpenWebsite => 'Ouvrir le site';
