@@ -27,16 +27,20 @@ Future<String?> machineIdHash() async {
 Future<String?> _rawMachineId() async {
   final info = DeviceInfoPlugin();
   if (Platform.isWindows) {
-    final id = (await info.windowsInfo).deviceId;
-    if (id.trim().isNotEmpty) return id;
-    // SQMClient MachineId is missing on some setups (telemetry off, LTSC).
-    final key = Registry.openPath(RegistryHive.localMachine,
-        path: r'SOFTWARE\Microsoft\Cryptography');
+    // MachineGuid is set when Windows is installed and is always there, so the
+    // licence activation code never changes on this PC. SQMClient MachineId
+    // (created by telemetry, missing on some setups) is only the fallback.
     try {
-      return key.getStringValue('MachineGuid');
-    } finally {
-      key.close();
-    }
+      final key = Registry.openPath(RegistryHive.localMachine,
+          path: r'SOFTWARE\Microsoft\Cryptography');
+      try {
+        final guid = key.getStringValue('MachineGuid');
+        if (guid != null && guid.trim().isNotEmpty) return guid;
+      } finally {
+        key.close();
+      }
+    } catch (_) {}
+    return (await info.windowsInfo).deviceId;
   }
   if (Platform.isLinux) return (await info.linuxInfo).machineId;
   if (Platform.isMacOS) return (await info.macOsInfo).systemGUID;
