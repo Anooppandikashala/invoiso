@@ -93,7 +93,7 @@
 library;
 
 export 'src/block_layout_renderer.dart'
-    show buildBlockLayoutPage, templatePageFormat;
+    show buildBlockLayoutPage, templatePageFormat, ColumnFit, FitColumnWidth, FitCellText;
 export 'src/formatters.dart';
 export 'src/template_options.dart';
 

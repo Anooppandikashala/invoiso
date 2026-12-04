@@ -13,6 +13,7 @@ import 'package:invoiso/models/invoice.dart';
 import 'package:invoiso/models/invoice_item.dart';
 import 'package:invoiso/utils/amount_in_words.dart';
 import 'package:invoiso/utils/formatters.dart';
+import 'package:invoiso_template_engine/invoiso_template_engine.dart' show ColumnFit, FitCellText;
 
 /// Tracks how much table-row height has been painted so far, so the
 /// watermark image reads as one continuous strip running down the items
@@ -906,6 +907,29 @@ pw.Widget buildInvoiceTable(Invoice invoice,
       colWidths[k] = pw.FlexColumnWidth(
           (colWidths[k]! as pw.FlexColumnWidth).flex * columnScale);
     }
+  }
+  // HSN and metadata values stay on one line: when one would break, its
+  // column takes the room from Item Name (which wraps by word anyway).
+  final nameCol = showSlNo ? 1 : 0;
+  final fitTexts = [for (var k = 0; k < colWidths.length; k++) <FitCellText>[]];
+  for (final item in invoice.items) {
+    fitTexts[nameCol].add(
+        (text: item.product.displayName(showAliasName), size: tableFontSize * 0.9, bold: false));
+    if (showGst) {
+      fitTexts[nameCol + 1].add((text: item.product.hsncode, size: tableFontSize, bold: false));
+    }
+    for (var m = 0; m < metaKeys.length; m++) {
+      fitTexts[nameCol + (showGst ? 2 : 1) + m].add((
+        text: pdfMetaCellValue(item, metaKeys[m], metadataDatePattern),
+        size: tableFontSize,
+        bold: false,
+      ));
+    }
+  }
+  final fit = ColumnFit(
+      [for (var k = 0; k < colWidths.length; k++) colWidths[k]!], fitTexts, cellPaddingH * 2);
+  for (final k in colWidths.keys.toList()) {
+    colWidths[k] = fit.widthOf(k);
   }
 
   // Each logical row (header/item/totals) is its own single-row Table

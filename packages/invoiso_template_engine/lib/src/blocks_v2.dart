@@ -479,6 +479,15 @@ extension _BlocksV2 on _BlockLayoutRenderer {
               child: top);
     }
 
+    // Body text per column, for ColumnFit.
+    final cellTexts = [for (final _ in columns) <FitCellText>[]];
+    void note(Map<String, dynamic> column, String text, Map<String, dynamic> style) =>
+        cellTexts[columns.indexOf(column)].add((
+          text: text,
+          size: _fs(_BlockLayoutRenderer._double(style['size'], fallback: size), 'tableItems'),
+          bold: style['bold'] == true,
+        ));
+
     pw.Widget bodyCell(Map<String, dynamic> column, int index) {
       final lines = <pw.Widget>[];
       if (column['cell'] is List) {
@@ -487,6 +496,7 @@ extension _BlocksV2 on _BlockLayoutRenderer {
           if (!_truthy(spec['if'])) continue;
           final text = _resolveLine((spec['value'] ?? '').toString());
           if (text.isNotEmpty) {
+            note(column, text, spec);
             lines.add(cellText(text, spec, column['align'], role: 'tableItems'));
           }
         }
@@ -494,6 +504,7 @@ extension _BlocksV2 on _BlockLayoutRenderer {
         final text = column['value'] != null
             ? _resolve(column['value'].toString())
             : _itemCell(column['key']?.toString() ?? '', _row ?? const {}, index);
+        note(column, text, column);
         lines.add(cellText(text, column, column['align'], role: 'tableItems'));
       }
       return shade(column, pw.Padding(
@@ -633,9 +644,12 @@ extension _BlocksV2 on _BlockLayoutRenderer {
     }
     _row = savedFooterRow;
 
+    final fit = ColumnFit(
+        [for (final c in columns) _BlockLayoutRenderer._columnWidth(c['width'])],
+        cellTexts,
+        padding.horizontal);
     final columnWidths = {
-      for (var i = 0; i < columns.length; i++)
-        i: _BlockLayoutRenderer._columnWidth(columns[i]['width']),
+      for (var i = 0; i < columns.length; i++) i: fit.widthOf(i),
     };
     final title = _resolve((block['title'] ?? '').toString());
     final titleWidgets = [
@@ -689,6 +703,9 @@ extension _BlocksV2 on _BlockLayoutRenderer {
       }
       pw.TableColumnWidth? merged(List<int> cols) {
         final ws = [for (final i in cols) columnWidths[i]!];
+        if (ws.every((w) => w is FitColumnWidth)) {
+          return FitColumnWidth(fit, [for (final w in ws) ...(w as FitColumnWidth).cols]);
+        }
         if (ws.every((w) => w is pw.FlexColumnWidth)) {
           return pw.FlexColumnWidth(ws.fold(0.0, (t, w) => t + (w as pw.FlexColumnWidth).flex));
         }
@@ -868,6 +885,93 @@ extension _BlocksV2 on _BlockLayoutRenderer {
 /// tight height equal to its own, `pw.Column` re-measures against (row height
 /// − padding) and float rounding there could drop its last line, so only cells
 /// clearly shorter than the row are laid out again at the row height.
+/// One body cell's text for [ColumnFit] (size in points).
+typedef FitCellText = ({String text, double size, bool bold});
+
+/// Table widths that keep single-word columns (HSN code, date, batch,
+/// amount) on one line: such a column gets room for its widest word, taken
+/// from columns that wrap anyway (e.g. the description), down to their own
+/// widest word or half their width. Worked out once, at the table's first
+/// layout (real width and font); a table that already fits, or that can't
+/// be helped, keeps the template's widths exactly. Also used by the app's
+/// built-in templates.
+class ColumnFit {
+  ColumnFit(this.base, this.texts, this.padding);
+
+  final List<pw.TableColumnWidth> base;
+  final List<List<FitCellText>> texts; // per column
+  final double padding; // left + right cell padding
+  List<double>? _flex;
+
+  /// Column [i]'s width for the table (fixed widths stay as they are).
+  pw.TableColumnWidth widthOf(int i) =>
+      base[i] is pw.FlexColumnWidth ? FitColumnWidth(this, [i]) : base[i];
+
+  double flexOf(int i, pw.Context context, double maxWidth) {
+    if (_flex == null && maxWidth.isFinite) _flex = _resolve(context, maxWidth);
+    return _flex?[i] ?? (base[i] as pw.FlexColumnWidth).flex;
+  }
+
+  List<double> _resolve(pw.Context context, double maxWidth) {
+    final flex = [for (final w in base) w is pw.FlexColumnWidth ? w.flex : 0.0];
+    final total = flex.fold(0.0, (a, b) => a + b);
+    final fixed = base.fold(0.0, (a, w) => a + (w is pw.FixedColumnWidth ? w.width : 0));
+    final room = maxWidth - fixed;
+    if (total <= 0 || room <= 0) return flex;
+    final style = pw.Theme.of(context).defaultTextStyle;
+    double measure(FitCellText t, String word) {
+      final font = (t.bold ? style.fontBold : style.fontNormal) ?? style.font;
+      if (font == null) return 0;
+      return font.getFont(context).stringMetrics(word).advanceWidth * t.size;
+    }
+
+    // Widest word of a column + padding (+1 pt so it never just touches).
+    double widestWord(int i) => texts[i].fold(0.0, (m, t) {
+          for (final w in t.text.split(RegExp(r'\s+'))) {
+            m = math.max(m, measure(t, w));
+          }
+          return m;
+        }) + padding + 1;
+    final width = [for (final f in flex) f / total * room];
+    final need = <int, double>{}; // single-word column → missing points
+    final spare = <int, double>{}; // wrapping column → points it can give
+    for (var i = 0; i < base.length; i++) {
+      if (flex[i] == 0 || texts[i].every((t) => t.text.trim().isEmpty)) continue;
+      if (texts[i].any((t) => t.text.trim().contains(RegExp(r'\s')))) {
+        spare[i] = math.max(0, width[i] - math.max(widestWord(i), width[i] / 2));
+      } else {
+        final missing = widestWord(i) - width[i];
+        if (missing > 0) need[i] = missing;
+      }
+    }
+    final missing = need.values.fold(0.0, (a, b) => a + b);
+    final available = spare.values.fold(0.0, (a, b) => a + b);
+    if (missing == 0 || available < missing) return flex;
+    for (final e in need.entries) {
+      width[e.key] += e.value;
+    }
+    for (final e in spare.entries) {
+      width[e.key] -= missing * e.value / available;
+    }
+    return [for (final w in width) w / room * total];
+  }
+}
+
+/// A [ColumnFit] column, or several (a header group spanning them). [flex]
+/// is the template's own (before fitting).
+class FitColumnWidth extends pw.FlexColumnWidth {
+  FitColumnWidth(this.fit, this.cols)
+      : super(cols.fold(0.0, (t, i) => t + (fit.base[i] as pw.FlexColumnWidth).flex));
+
+  final ColumnFit fit;
+  final List<int> cols;
+
+  @override
+  pw.ColumnLayout layout(pw.Widget child, pw.Context context, pw.BoxConstraints? constraints) =>
+      pw.ColumnLayout(0, cols.fold(0.0,
+          (t, i) => t + fit.flexOf(i, context, constraints?.maxWidth ?? double.infinity)));
+}
+
 class _TopFill extends pw.SingleChildWidget {
   _TopFill({required pw.Widget child}) : super(child: child);
 

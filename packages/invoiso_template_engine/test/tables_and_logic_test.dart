@@ -401,4 +401,29 @@ void main() {
     expect(await raw({'value': '{{row.description}}', 'background': '#ECEBFD'}), contains(lilac));
     expect(await raw({'value': '{{row.description}}'}), isNot(contains(lilac)));
   });
+  test('single-word cells (HSN, dates) take room from wrapping columns instead of breaking', () async {
+    Map<String, dynamic> table(String hsnWidth) => {
+          'type': 'table',
+          'headerGroups': [{'label': 'Codes', 'columns': ['hsn', 'exp']}],
+          'columns': [
+            {'id': 'name', 'label': 'Item', 'width': '60%', 'value': '{{row.name}}'},
+            {'id': 'hsn', 'label': 'HSN', 'width': hsnWidth, 'value': '{{row.hsn}}'},
+            {'id': 'exp', 'label': 'Expiry', 'width': '4%', 'value': '{{row.meta.expiryDate}}'},
+            {'id': 'amt', 'label': 'Amount', 'width': '20%', 'value': '{{row.amount|money}}'},
+          ],
+        };
+    final data = {
+      'items': [
+        {'name': 'Door lock, stainless steel, 4 inch', 'hsn': '83011090', 'amount': 1620,
+            'meta': {'expiryDate': '31/12/2027'}},
+      ],
+    };
+    final out = await _render([table('4%')], data);
+    expect(out.raw, contains('[(83011090)]TJ'));
+    expect(out.raw, contains('[(31/12/2027)]TJ'));
+    expect(out.text, contains('Codes'));
+    // A table that already fits keeps its widths: same output as before.
+    final wide = await _render([table('16%')], data);
+    expect(wide.raw, contains('[(83011090)]TJ'));
+  });
 }

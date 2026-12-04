@@ -28,8 +28,10 @@ class SettingsScreen extends ConsumerStatefulWidget {
   // Bump this (e.g. a counter) each time the caller wants to force-navigate
   // to the Accessibility tab, even if this screen is already mounted.
   final Object? openAccessibilityToken;
+  // Opens the main-menu Marketplace ("Get more templates" in PDF Settings).
+  final VoidCallback? onOpenMarketplace;
   const SettingsScreen(
-      {super.key, required this.currentUser, this.openAccessibilityToken});
+      {super.key, required this.currentUser, this.openAccessibilityToken, this.onOpenMarketplace});
 
   @override
   ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
@@ -225,6 +227,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               _licencesOpenEnterKey = true;
             });
           },
+          onOpenMarketplace: widget.onOpenMarketplace,
         );
       case _idInvoice:
         return InvoiceSettingsScreenV2(

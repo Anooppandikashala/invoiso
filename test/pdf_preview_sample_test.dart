@@ -4,6 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'test_pdf_font_service.dart';
 import 'package:invoiso/common/common.dart';
+import 'package:invoiso/models/company_info.dart';
+import 'package:invoiso/models/custom_field_def.dart';
+import 'package:invoiso/models/customer_field_settings.dart';
 import 'package:invoiso/services/pdf/pdf_service.dart';
 import 'package:invoiso/services/pdf/pdf_settings.dart';
 import 'package:invoiso/services/pdf/pdf_preview_sample.dart';
@@ -84,6 +87,56 @@ void main() {
         expect(bytes.length, greaterThan(500));
       });
     }
+
+    test('sample fills dummy values for enabled settings', () {
+      final settings = PdfGenerationSettings(
+        company: PdfPreviewSample.fallbackCompany(),
+        template: InvoiceTemplate.classic,
+        invoicePrefix: 'INV-',
+        showGst: true,
+        showQuantity: true,
+        showDiscount: true,
+        showTypeTag: true,
+        businessType: BusinessType.both,
+        upiEntries: const [],
+        showQrStr: 'false',
+        showBankDetails: false,
+        bankAccounts: const [],
+        logoPosition: LogoPosition.left,
+        logoSizePx: 80,
+        logoBytes: null,
+        thankYouNote: '',
+        datePattern: 'dd/MM/yyyy',
+        showFooterBranding: false,
+        themeColor: null,
+        showPreviousBalance: true,
+        pageFormat: PDFService.pageSizeToFormat(PageSize.a4),
+        pageSize: PageSize.a4,
+        showTotalQuantity: true,
+        pdfTheme: pdfTheme,
+        showCgstSgst: false,
+        customerFields: const CustomerFieldSettings(
+          customFields: true,
+          customFieldDefs: [CustomFieldDef(id: 'cc1', label: 'Code', sortOrder: 0)],
+        ),
+      );
+      final invoice = PdfPreviewSample.createSampleInvoice(
+        company: CompanyInfo(name: 'Kerala Co', address: '', phone: '',
+            email: '', website: '', gstin: '32AAACE1234F1Z5'),
+        settings: settings,
+        invoiceFields: const [
+          CustomFieldDef(id: 'f1', label: 'Vehicle No', sortOrder: 0),
+        ],
+        extraCharge: true,
+      );
+      expect(invoice.customFields.single.label, 'Vehicle No');
+      expect(invoice.customer.customFields.single.defId, 'cc1');
+      expect(invoice.customer.shippingAddress, isNotEmpty);
+      expect(invoice.placeOfSupply, '32');
+      expect(invoice.additionalCosts, hasLength(1));
+      expect(invoice.items.first.metadata?.batchNumber, isNotNull);
+      expect(invoice.invoiceNumber, '0001'); // prefix is added by the PDF
+    });
   });
 }
 

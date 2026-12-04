@@ -25,6 +25,9 @@ import 'package:file_picker/file_picker.dart';
 import 'package:printing/printing.dart';
 import 'package:invoiso/services/thermal_printer_service_v1.dart';
 import 'package:invoiso/models/custom_invoice_layout.dart';
+import 'package:invoiso/models/custom_field_def.dart';
+import 'package:invoiso/models/invoice.dart';
+import 'package:invoiso/models/invoice_attachment.dart';
 import 'package:invoiso/screens/settings/template_store_dialog.dart';
 import 'package:invoiso/services/templates/active_template_pack.dart';
 import 'package:intl/intl.dart';
@@ -32,12 +35,27 @@ import 'package:invoiso/services/licensing/licence_service.dart';
 import 'package:invoiso/services/licensing/template_catalog.dart';
 import 'package:invoiso/services/templates/template_pack_store.dart';
 
+typedef _PreviewExtras = ({
+  List<CustomFieldDef> invoiceFields,
+  bool extraCharge,
+  CurrencyOption currency,
+  String? title,
+  String quantityLabel,
+  String taxMode,
+  double taxRate,
+  bool hideInvoiceNumber,
+  String? notes,
+  List<PdfAttachmentImage> photos,
+});
+
 class PdfSettingsScreenV2 extends ConsumerStatefulWidget {
   final VoidCallback? onNavigateToCustomization;
   final VoidCallback? onEnterLicenceKey;
+  // "Get more templates": the Marketplace screen when given, else the store dialog.
+  final VoidCallback? onOpenMarketplace;
 
   const PdfSettingsScreenV2(
-      {super.key, this.onNavigateToCustomization, this.onEnterLicenceKey});
+      {super.key, this.onNavigateToCustomization, this.onEnterLicenceKey, this.onOpenMarketplace});
 
   @override
   ConsumerState<PdfSettingsScreenV2> createState() =>
@@ -50,6 +68,9 @@ class _PdfSettingsScreenV2State extends ConsumerState<PdfSettingsScreenV2> {
   bool _useLivePdfPreview = true;
   Timer? _previewDebounceTimer;
   PdfGenerationSettings? _basePdfSettings;
+  // Invoice-form settings outside PdfGenerationSettings that the preview
+  // sample fills with dummy values (see _loadPreviewExtras).
+  _PreviewExtras? _previewExtras;
   int _previewVersion = 0;
   int _previewRequest = 0; // latest preview request; older results are dropped
 
@@ -151,6 +172,7 @@ class _PdfSettingsScreenV2State extends ConsumerState<PdfSettingsScreenV2> {
       child: InkWell(
         borderRadius: BorderRadius.circular(8),
         onTap: () async {
+          if (widget.onOpenMarketplace != null) return widget.onOpenMarketplace!();
           await showTemplateStoreDialog(context);
           await _loadPacks();
         },
@@ -524,6 +546,7 @@ class _PdfSettingsScreenV2State extends ConsumerState<PdfSettingsScreenV2> {
     setState(() => _previewIsLoading = true);
     try {
       _basePdfSettings ??= await PDFService.fetchPdfSettings();
+      _previewExtras ??= await _loadPreviewExtras();
       final base = _basePdfSettings!;
 
       final pageSize = _previewedPageSize;
@@ -619,7 +642,7 @@ class _PdfSettingsScreenV2State extends ConsumerState<PdfSettingsScreenV2> {
         customerFields: base.customerFields,
         paymentQrFromImage: base.paymentQrFromImage,
         paymentQrEntries: base.paymentQrEntries,
-        attachmentsAsList: base.attachmentsAsList,
+        attachmentsAsList: _previewedAttachmentLayout == 'list',
         repeatTableHeader: _previewedRepeatTableHeader,
         blockLayout: _previewedPack?.layout ?? _previewedBlockLayout,
         overlayText: _previewedPack?.overlayText,
@@ -628,12 +651,11 @@ class _PdfSettingsScreenV2State extends ConsumerState<PdfSettingsScreenV2> {
             : null,
       );
 
-      final sampleInvoice = PdfPreviewSample.createSampleInvoice(
-        company: base.company,
-      );
+      final sampleInvoice = _previewSampleInvoice(base);
       final doc = PDFService.generateInvoicePDFWithSettings(
         sampleInvoice,
         previewSettings,
+        previousBalanceDue: PdfPreviewSample.previousBalance,
       );
       final bytes = await doc.save();
       if (mounted && request == _previewRequest) {
@@ -649,6 +671,69 @@ class _PdfSettingsScreenV2State extends ConsumerState<PdfSettingsScreenV2> {
         setState(() => _previewIsLoading = false);
       }
     }
+  }
+
+  Future<_PreviewExtras> _loadPreviewExtras() async {
+    final repo = ref.read(settingsRepositoryProvider);
+    final results = await Future.wait([
+      repo.getSetting(SettingKey.customFieldsEnabled),
+      repo.getCustomFieldDefs(),
+      repo.getProductColumnsConfig(),
+      repo.getCurrency(),
+      repo.getDefaultInvoiceTitle(),
+      repo.getQuantityLabel(),
+      repo.getDefaultTaxMode(),
+      repo.getSetting(SettingKey.defaultTaxRate),
+      repo.getHideInvoiceNumberByDefault(),
+      repo.getSetting(SettingKey.additionalInfo),
+    ]);
+    // Attachments on: two sample photos, so the grid/list setting shows.
+    final photos = <PdfAttachmentImage>[
+      if (ref.read(attachmentsEnabledProvider))
+        for (final (i, path) in ['assets/images/logo.png', 'assets/images/logo_v.png'].indexed)
+          (
+            bytes: (await rootBundle.load(path)).buffer.asUint8List(),
+            caption: 'Sample photo ${i + 1}',
+          ),
+    ];
+    return (
+      invoiceFields: results[0] == 'true'
+          ? results[1] as List<CustomFieldDef>
+          : const <CustomFieldDef>[],
+      extraCharge: (results[2] as ProductColumnsConfig).extraCost,
+      currency: results[3] as CurrencyOption,
+      title: results[4] as String?,
+      quantityLabel: results[5] as String,
+      taxMode: results[6] as String,
+      taxRate: (double.tryParse(results[7] as String? ?? '') ?? 18.0) / 100.0,
+      hideInvoiceNumber: results[8] as bool,
+      notes: results[9] as String?,
+      photos: photos,
+    );
+  }
+
+  /// Sample invoice with dummy values for every enabled setting, and the
+  /// defaults a new invoice gets from the invoice form.
+  Invoice _previewSampleInvoice(PdfGenerationSettings? base) {
+    final extras = _previewExtras;
+    final invoice = PdfPreviewSample.createSampleInvoice(
+      company: base?.company,
+      settings: base,
+      invoiceFields: extras?.invoiceFields ?? const [],
+      extraCharge: extras?.extraCharge ?? false,
+    );
+    if (extras == null) return invoice;
+    final perItem = extras.taxMode == 'perItem';
+    return invoice
+      ..currencyCode = extras.currency.code
+      ..currencySymbol = extras.currency.symbol
+      ..invoiceTitle = extras.title
+      ..quantityLabel = extras.quantityLabel.trim().isEmpty ? null : extras.quantityLabel.trim()
+      ..taxMode = perItem ? TaxMode.perItem : TaxMode.global
+      ..taxRate = perItem ? 0.0 : extras.taxRate
+      ..hideInvoiceNumber = extras.hideInvoiceNumber
+      ..notes = (extras.notes?.trim().isNotEmpty ?? false) ? extras.notes : invoice.notes
+      ..pdfAttachments = extras.photos;
   }
 
   void _setPreviewedThemeColor(String? hexColor) {
@@ -800,9 +885,7 @@ class _PdfSettingsScreenV2State extends ConsumerState<PdfSettingsScreenV2> {
     }
     try {
       if (_previewedTemplate == InvoiceTemplate.thermal) {
-        final sampleInvoice = PdfPreviewSample.createSampleInvoice(
-          company: _basePdfSettings?.company,
-        );
+        final sampleInvoice = _previewSampleInvoice(_basePdfSettings);
         await ThermalPrinterService.printInvoice(context, sampleInvoice);
       } else {
         final pageFmt = PDFService.pageSizeToFormat(_previewedPageSize);
@@ -1065,6 +1148,7 @@ class _PdfSettingsScreenV2State extends ConsumerState<PdfSettingsScreenV2> {
                 subtitle: Text(l10n.pdfLayoutGetMoreSubtitle),
                 onTap: () {
                   Navigator.pop(ctx);
+                  if (widget.onOpenMarketplace != null) return widget.onOpenMarketplace!();
                   showTemplateStoreDialog(context);
                 },
               ),
@@ -2299,8 +2383,10 @@ class _PdfSettingsScreenV2State extends ConsumerState<PdfSettingsScreenV2> {
               ),
             ],
             selected: {_previewedAttachmentLayout},
-            onSelectionChanged: (selection) =>
-                setState(() => _previewedAttachmentLayout = selection.first),
+            onSelectionChanged: (selection) {
+              setState(() => _previewedAttachmentLayout = selection.first);
+              _schedulePdfPreviewUpdate(immediate: true);
+            },
           ),
           const SizedBox(height: 4),
           Text(

@@ -426,6 +426,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         return SettingsScreen(
           currentUser: _currentUser,
           openAccessibilityToken: _accessibilityJumpToken,
+          onOpenMarketplace: () => _selectTab(14),
         );
       case 9: // Services (Cash / UPI-Bank exchange); shown after New Invoice
         return CashExchangeScreen(user: _currentUser);
