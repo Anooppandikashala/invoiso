@@ -1,6 +1,6 @@
 {
-  "version": 17,
-  "updated_at": "2026-11-26",
+  "version": 18,
+  "updated_at": "2026-12-04",
   "categories": [
     { "id": "general", "label": "General" },
     { "id": "data-privacy", "label": "Data & Privacy" },
@@ -162,6 +162,13 @@
       "question": "Is Invoiso available as a portable version?",
       "answer": "The **Linux** build is a portable **AppImage** — no installation needed. Download the file, mark it executable, and run it.\n\nThe **Windows** build uses a standard installer.",
       "keywords": ["portable", "appimage", "installer", "linux"]
+    },
+    {
+      "id": "faq_vcruntime_missing",
+      "category": "technical",
+      "question": "Windows says \"VCRUNTIME140_1.dll was not found\" when I open Invoiso",
+      "answer": "Your PC is missing the **Microsoft Visual C++ Redistributable**, which Invoiso needs on Windows. Most PCs already have it; new or freshly installed ones sometimes don't.\n\n1. Download it from Microsoft: **https://aka.ms/vs/17/release/vc_redist.x64.exe**\n2. Run it and press **Install** (restart if asked).\n3. Open Invoiso again.\n\nYour data is not affected — no need to reinstall Invoiso.",
+      "keywords": ["vcruntime140_1.dll", "vcruntime140.dll", "msvcp140.dll", "dll not found", "visual c++", "redistributable", "windows", "won't start", "error"]
     },
     {
       "id": "faq_data_location",
