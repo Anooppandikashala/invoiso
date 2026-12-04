@@ -113,6 +113,8 @@ enum SettingKey {
   pdfTableHeaderFontSize, // PdfFontSize key for the items table header; empty/absent = same as pdfFontSize
   pdfTableItemsFontSize, // PdfFontSize key for the items table rows; empty/absent = same as pdfFontSize
   pdfTotalsFontSize, // PdfFontSize key for the totals block; empty/absent = same as pdfFontSize
+  pdfMarginPreset, // PdfPageMargins preset: 'template' (default, each template's own) | 'narrow' | 'normal' | 'wide'
+  pdfLetterheadTopMm, // extra top margin in mm on every page for pre-printed letterhead paper; default '0'
   purchaseBillsBannerDismissed, // '1' once user dismisses the purchase-bills/suppliers discovery banner
   returnsBannerDismissed, // '1' once user dismisses the product-returns notice on the Invoices list
   amountSeparator, // AmountSeparator.key: 'none' | 'international' | 'indian'
@@ -123,6 +125,10 @@ enum SettingKey {
   paymentQrEntries, // JSON list of PaymentQrEntry objects (uploaded payment QR images, base64)
   chargesIncludeTax, // 'true' = new taxable additional charges are entered tax-inclusive (default false); stamped per charge
   customerDetailsBannerDismissed, // '1' once user dismisses the customer-fields discovery banner on Customers
+  customInvoiceLayouts, // JSON list of user-inserted CustomInvoiceLayout definitions
+  activeCustomLayout, // JSON of the custom layout currently active for PDF rendering (empty = built-in template)
+  pdfRepeatTableHeader, // 'true' = items table header repeats on every PDF page (default false)
+  activeTemplatePack, // templateId of the installed .invoiso template this company prints with (empty = none); never its layout
 }
 
 extension SettingKeyExtension on SettingKey {
@@ -356,6 +362,10 @@ extension SettingKeyExtension on SettingKey {
         return 'pdf_table_items_font_size';
       case SettingKey.pdfTotalsFontSize:
         return 'pdf_totals_font_size';
+      case SettingKey.pdfMarginPreset:
+        return 'pdf_margin_preset';
+      case SettingKey.pdfLetterheadTopMm:
+        return 'pdf_letterhead_top_mm';
       case SettingKey.purchaseBillsBannerDismissed:
         return 'purchase_bills_banner_dismissed';
       case SettingKey.returnsBannerDismissed:
@@ -376,6 +386,14 @@ extension SettingKeyExtension on SettingKey {
         return 'charges_include_tax';
       case SettingKey.customerDetailsBannerDismissed:
         return 'customer_details_banner_dismissed';
+      case SettingKey.customInvoiceLayouts:
+        return 'custom_invoice_layouts';
+      case SettingKey.activeCustomLayout:
+        return 'active_custom_layout';
+      case SettingKey.pdfRepeatTableHeader:
+        return 'pdf_repeat_table_header';
+      case SettingKey.activeTemplatePack:
+        return 'active_template_pack';
 
     }
   }

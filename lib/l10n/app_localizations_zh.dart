@@ -231,6 +231,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get navSettings => '设置';
 
   @override
+  String get navMarketplace => '市场';
+
+  @override
+  String get navNewBadge => '新';
+
+  @override
+  String get dashboardMarketplaceBannerTitle => '新功能：模板市场';
+
+  @override
+  String get dashboardMarketplaceBannerSubtitle => '适合您业务的专业发票设计，免费和高级版，即装即用。';
+
+  @override
+  String get dashboardMarketplaceBannerAction => '浏览模板';
+
+  @override
   String get dashboardRoleAdmin => '管理员';
 
   @override
@@ -2359,6 +2374,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String productMgmtRowValueTooLargeMessage(
+      int n, String column, String value) {
+    return '第 $n 行：$column“$value”过大（最多 10 位数字）— 已跳过';
+  }
+
+  @override
   String get productMgmtImportingTitle => '正在导入产品';
 
   @override
@@ -3871,6 +3892,29 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pdfSettingsFontSizeLabel => 'PDF 文字大小';
+
+  @override
+  String get pdfMarginLabel => '页边距';
+
+  @override
+  String get pdfMarginTemplate => '模板默认';
+
+  @override
+  String get pdfMarginNarrow => '窄（5 毫米）';
+
+  @override
+  String get pdfMarginNormal => '标准（8 毫米）';
+
+  @override
+  String get pdfMarginWide => '宽（15 毫米）';
+
+  @override
+  String get pdfLetterheadTopLabel => '信头顶部留白';
+
+  @override
+  String pdfLetterheadTopHelp(int max) {
+    return '每页顶部额外留白，用于预印信头纸（0–$max 毫米）。不适用于热敏小票。';
+  }
 
   @override
   String get pdfSettingsSectionSizesLabel => '分区大小';
@@ -6400,4 +6444,554 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get gstDocNatureDebitNote => 'Debit Note';
+
+  @override
+  String get pdfLayoutPreviewGenerating => '预览仍在生成中，请稍候...';
+
+  @override
+  String pdfLayoutPrintError(String error) {
+    return '打印错误：$error';
+  }
+
+  @override
+  String get pdfLayoutRemoveTitle => '移除自定义布局';
+
+  @override
+  String pdfLayoutRemoveConfirm(String name) {
+    return '确定要移除“$name”吗？默认模板无法移除。';
+  }
+
+  @override
+  String pdfLayoutRemovedSnackbar(String name) {
+    return '已移除布局“$name”';
+  }
+
+  @override
+  String get pdfLayoutAddTitle => '添加模板';
+
+  @override
+  String get pdfLayoutAddSubtitle => '导入或创建布局、安装 Invoiso Template，或输入许可证密钥。';
+
+  @override
+  String get pdfLayoutCreateEditJsonTitle => '创建 / 编辑 JSON';
+
+  @override
+  String get pdfLayoutCreateEditJsonSubtitle => '粘贴或编辑布局配置，并实时校验';
+
+  @override
+  String get pdfLayoutImportFileTitle => '从 JSON 文件导入';
+
+  @override
+  String get pdfLayoutImportFileSubtitle => '从设备中选择 .json 文件';
+
+  @override
+  String get pdfLayoutSaveCurrentTitle => '将当前设置保存为布局';
+
+  @override
+  String get pdfLayoutSaveCurrentSubtitle => '根据当前选项创建可重复使用的模板';
+
+  @override
+  String get pdfLayoutDefaultName => '我的自定义布局';
+
+  @override
+  String get pdfLayoutDefaultDescription => '具有个人风格的自定义模板';
+
+  @override
+  String get pdfLayoutTooLarge => '布局过大（最大 512 KB）。';
+
+  @override
+  String get pdfLayoutCreateFromJsonTitle => '从 JSON 创建布局';
+
+  @override
+  String get pdfLayoutEditJsonTitle => '编辑布局 JSON';
+
+  @override
+  String get pdfLayoutEditJsonHelp => '编辑 JSON 配置。无效的 JSON 会被拒绝，且不会替换已保存的布局。';
+
+  @override
+  String get pdfLayoutPreviewButton => '预览';
+
+  @override
+  String get pdfLayoutSaveApplyButton => '保存并应用';
+
+  @override
+  String get pdfLayoutAppliedToPreview => '布局已应用到预览。请保存设置以启用。';
+
+  @override
+  String pdfLayoutCouldNotSave(String error) {
+    return '无法保存布局：$error';
+  }
+
+  @override
+  String get pdfLayoutJsonError => 'JSON 文件有误';
+
+  @override
+  String pdfLayoutImportedSnackbar(String name) {
+    return '已成功导入自定义布局“$name”！';
+  }
+
+  @override
+  String get pdfLayoutSaveAsTitle => '另存为自定义布局';
+
+  @override
+  String get pdfLayoutNameLabel => '布局名称';
+
+  @override
+  String get pdfLayoutDescriptionLabel => '描述';
+
+  @override
+  String get pdfLayoutSaveButton => '保存布局';
+
+  @override
+  String get pdfLayoutFallbackName => '自定义布局';
+
+  @override
+  String pdfLayoutSavedSnackbar(String name) {
+    return '已保存自定义布局“$name”！';
+  }
+
+  @override
+  String get pdfLayoutAddButton => '添加模板';
+
+  @override
+  String get pdfLayoutInsertedSection => '您添加的布局';
+
+  @override
+  String get pdfLayoutDefaultSection => '默认模板';
+
+  @override
+  String get pdfLayoutInsertButton => '插入布局';
+
+  @override
+  String get pdfLayoutPreviewModePdf => 'PDF';
+
+  @override
+  String get pdfLayoutPreviewModeMock => '示意图';
+
+  @override
+  String get pdfLayoutGeneratingPreview => '正在生成精确的打印预览...';
+
+  @override
+  String get pdfLayoutEditTooltip => '编辑布局 JSON';
+
+  @override
+  String get pdfLayoutRemoveTooltip => '移除添加的布局';
+
+  @override
+  String get pdfLayoutInsertedBadge => '已添加';
+
+  @override
+  String get pdfLayoutPaperSizeLocked => '纸张尺寸由所选的自定义模板决定。';
+
+  @override
+  String get pdfSettingsRepeatTableHeaderLabel => '在每页重复表头';
+
+  @override
+  String get licencesTitle => '许可证';
+
+  @override
+  String get licencesThisComputer => '本机';
+
+  @override
+  String get licencesActivationCodeLabel => '激活码';
+
+  @override
+  String get licencesActivationCodeHelp => '购买模板时请附上此代码。一个许可证适用于本机上的所有公司。';
+
+  @override
+  String get licencesCopy => '复制';
+
+  @override
+  String get licencesEnterKey => '输入许可证密钥';
+
+  @override
+  String get licencesGetMore => '获取更多模板…';
+
+  @override
+  String get licencesEmpty => '本机还没有模板许可证。';
+
+  @override
+  String get licencesOverdueBanner => '已有 30 天无法验证您的模板许可证。请连接互联网立即检查，或离线续期。';
+
+  @override
+  String get licencesPendingBanner => '许可证待验证：在检查成功之前，付费模板打印时会带有水印。';
+
+  @override
+  String get licencesTemplatesAll => '全部 Invoiso Templates（Template Pass）';
+
+  @override
+  String licencesLastCheck(String date) {
+    return '上次检查：$date';
+  }
+
+  @override
+  String licencesValidUntil(String date) {
+    return '有效期至 $date';
+  }
+
+  @override
+  String get licencesCheckNow => '立即检查';
+
+  @override
+  String get licencesRenewOffline => '离线续期';
+
+  @override
+  String get licencesDeactivate => '停用';
+
+  @override
+  String get licencesRemove => '移除';
+
+  @override
+  String get licencesDeactivateConfirm => '要从本机移除此许可证吗？之后可在另一台电脑上激活该密钥。';
+
+  @override
+  String get licencesDeactivated => '已从本机移除许可证';
+
+  @override
+  String get licencesStatusActive => '有效';
+
+  @override
+  String get licencesStatusOverdue => '检查逾期';
+
+  @override
+  String get licencesStatusPending => '待验证';
+
+  @override
+  String get licencesStatusRevoked => '已撤销';
+
+  @override
+  String get licencesStatusRefunded => '已退款';
+
+  @override
+  String get licencesStatusExpired => '已过期';
+
+  @override
+  String get licencesStatusMoved => '已转移到另一台电脑';
+
+  @override
+  String get licencesKeyDialogTitle => '输入许可证密钥';
+
+  @override
+  String get licencesKeyLabel => '许可证密钥';
+
+  @override
+  String get licencesEmailLabel => '购买时使用的电子邮件';
+
+  @override
+  String get licencesEmailHelp => '许可证发送到的电子邮件';
+
+  @override
+  String get licencesKeyHelp => '粘贴购买后收到的密钥，并输入购买时使用的电子邮件。它将激活本机。';
+
+  @override
+  String get licencesActivate => '激活';
+
+  @override
+  String get licencesActivated => '许可证已激活';
+
+  @override
+  String get licencesChecked => '许可证检查完成';
+
+  @override
+  String get licencesRenewTitle => '离线续期';
+
+  @override
+  String get licencesRenewStep1 => '1. 将此请求码通过电子邮件发送给我们：';
+
+  @override
+  String get licencesRenewStep2 => '2. 粘贴您收到的续期码：';
+
+  @override
+  String get licencesRenewCodeLabel => '续期码';
+
+  @override
+  String get licencesRenewed => '许可证已续期';
+
+  @override
+  String get licencesStartupReminder =>
+      '已有 30 天无法验证您的模板许可证。请打开 设置 → 许可证 立即检查或离线续期。';
+
+  @override
+  String get licenceErrInvalidKey => '许可证密钥或电子邮件不正确。请检查两者后重试。';
+
+  @override
+  String get licenceErrActiveElsewhere => '此密钥正在另一台电脑上使用。请先在那台电脑或您的账户页面上停用它。';
+
+  @override
+  String get licenceErrBadGstin => '公司信息中的 GSTIN 无效。请更正后重试。';
+
+  @override
+  String get licenceErrBadActivationCode => '本机的激活码被拒绝。请联系我们。';
+
+  @override
+  String get licenceErrTooManyMoves => '此密钥在电脑之间转移次数过多。请联系我们。';
+
+  @override
+  String get licenceErrRevoked => '此许可证已被撤销。';
+
+  @override
+  String get licenceErrInvalidLicence => '无法验证此许可证。请联系我们。';
+
+  @override
+  String get licenceErrRefunded => '此许可证已退款。';
+
+  @override
+  String get licenceErrExpired => '此许可证已过期。';
+
+  @override
+  String get licenceErrMoved => '此许可证现已在另一台电脑上激活。';
+
+  @override
+  String get licenceErrRateLimited => '尝试次数过多。请等待几分钟后重试。';
+
+  @override
+  String get licenceErrNetwork => '无法连接许可证服务器。请检查网络连接后重试。';
+
+  @override
+  String get licenceErrInvalidRenewal => '此续期码无效。';
+
+  @override
+  String get licenceErrWrongLicence => '此续期码属于其他许可证或电脑。';
+
+  @override
+  String licenceErrUnknown(String code) {
+    return '出现问题（$code）。';
+  }
+
+  @override
+  String get storeTitle => 'Invoiso Templates';
+
+  @override
+  String get marketplaceTabTemplates => '模板';
+
+  @override
+  String get storeDownload => '下载';
+
+  @override
+  String get storeSubtitle =>
+      '现成的发票设计。免费：在模板页面下载，然后在这里选择 添加模板 → 安装模板…。付费：在模板页面提交申请，我们会回复付款信息和您的许可证密钥。';
+
+  @override
+  String get storeOffline => '无法加载模板列表。请检查网络连接。';
+
+  @override
+  String get storeOfflineCached => '您已离线 — 显示上次保存的列表。';
+
+  @override
+  String get marketplaceSubtitle => '适合您业务的专业发票模板';
+
+  @override
+  String get marketplaceTabMine => '我的模板';
+
+  @override
+  String get storeSearchHint => '搜索模板…';
+
+  @override
+  String get storeFilterAll => '全部模板';
+
+  @override
+  String get storeFilterPaid => '付费';
+
+  @override
+  String get storeFeatured => '精选';
+
+  @override
+  String get storePreview => '预览';
+
+  @override
+  String get storeNoMatches => '没有符合搜索条件的模板。';
+
+  @override
+  String get storeMineEmpty => '您购买或安装的模板会显示在这里。';
+
+  @override
+  String get storeSamplePdf => '示例 PDF';
+
+  @override
+  String storeReviewCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条评价',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String storeDownloadCount(String count) {
+    return '$count 次下载';
+  }
+
+  @override
+  String get storeOpenWebsite => '打开网站';
+
+  @override
+  String get storeFree => '免费';
+
+  @override
+  String storeOfferUntil(String date) {
+    return '优惠截至 $date';
+  }
+
+  @override
+  String get storeLicensed => '已授权';
+
+  @override
+  String get storeComingSoon => '即将推出';
+
+  @override
+  String get storeBuy => '购买';
+
+  @override
+  String get storeGetFree => '免费下载';
+
+  @override
+  String get storeViewOnWebsite => '在网站上查看';
+
+  @override
+  String storeNoEmailApp(String email) {
+    return '未找到电子邮件应用。请写信至 $email。';
+  }
+
+  @override
+  String get pdfLayoutGetMoreTitle => '获取更多模板…';
+
+  @override
+  String get pdfLayoutGetMoreSubtitle => '浏览 Invoiso Templates 并购买设计';
+
+  @override
+  String get pdfStoreCardTitle => '获取更多模板';
+
+  @override
+  String pdfStoreCardSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '可添加 $count 个设计',
+      zero: '免费和付费发票设计',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pdfLayoutEnterKeyTitle => '输入许可证密钥…';
+
+  @override
+  String get pdfLayoutEnterKeySubtitle => '激活您购买的模板';
+
+  @override
+  String get pdfPackInstallTitle => '安装模板…';
+
+  @override
+  String get pdfPackInstallSubtitle => '添加 Invoiso Template 文件（.invoiso）';
+
+  @override
+  String get pdfPackStatusFree => '免费';
+
+  @override
+  String get pdfPackStatusLicensed => '已授权';
+
+  @override
+  String get pdfPackStatusPending => '许可证待验证';
+
+  @override
+  String get pdfPackStatusUnavailable => '无法打开';
+
+  @override
+  String pdfPackVersion(int version) {
+    return '版本 $version';
+  }
+
+  @override
+  String get pdfFixedSignatureNote => '此模板的签名位置固定，“签名位置”设置不适用。';
+
+  @override
+  String pdfPackUpdated(String name, int version) {
+    return '$name 已更新到版本 $version';
+  }
+
+  @override
+  String pdfPackAlreadyInstalled(String name) {
+    return '$name 已安装';
+  }
+
+  @override
+  String pdfPackOlderThanInstalled(String name) {
+    return '已安装更新版本的 $name';
+  }
+
+  @override
+  String get pdfPackNotSupported =>
+      '此版本的 Invoiso 无法打开 Invoiso Templates。请从 invoiso.co.in 下载官方应用。';
+
+  @override
+  String get pdfPackNotGenuine => '这不是正版 Invoiso 模板文件。';
+
+  @override
+  String get pdfPackNeedsAppUpdate => '此模板需要更新版本的 Invoiso。请更新应用。';
+
+  @override
+  String pdfPackLicenceNeeded(String name) {
+    return '更新 $name 需要许可证。已保留已安装的版本。';
+  }
+
+  @override
+  String get pdfPackInstalledTitle => '模板已安装';
+
+  @override
+  String pdfPackUseNow(String name) {
+    return '$name 已安装。现在使用吗？';
+  }
+
+  @override
+  String get pdfPackUseButton => '使用';
+
+  @override
+  String get pdfPackLaterButton => '稍后';
+
+  @override
+  String get pdfPackRemoveTooltip => '移除模板';
+
+  @override
+  String pdfPackRemoveConfirm(String name) {
+    return '要从本机移除 $name 吗？使用它的公司将改用内置模板打印。您以后可以重新安装。';
+  }
+
+  @override
+  String pdfPackRemoved(String name) {
+    return '已移除 $name';
+  }
+
+  @override
+  String get storeInstalled => '已安装';
+
+  @override
+  String get pdfPackNoJsonCopy => '选中 Invoiso Template 时不可用';
+
+  @override
+  String get storeDownloadFromAccount => '从账户页面下载';
+
+  @override
+  String licencesEndedReminder(String names, String reason) {
+    return '$names 的许可证：$reason。该模板已无法使用；发票将使用内置模板。请查看 设置 → 许可证。';
+  }
+
+  @override
+  String get licencesStatusTrialNeedsCheck => '试用 – 需要联网';
+
+  @override
+  String get pdfPackStatusNeedsLicence => '需要许可证';
+
+  @override
+  String get pdfPackStatusTrialEnded => '试用已结束';
+
+  @override
+  String pdfPackStatusTrialUntil(String date) {
+    return '试用 · $date 结束';
+  }
+
+  @override
+  String licencesTrialOfflineReminder(String names) {
+    return '$names 的试用需要联网。请连接此电脑以继续使用。';
+  }
 }

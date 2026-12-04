@@ -238,6 +238,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navSettings => 'Settings';
 
   @override
+  String get navMarketplace => 'Marketplace';
+
+  @override
+  String get navNewBadge => 'NEW';
+
+  @override
+  String get dashboardMarketplaceBannerTitle => 'New: Template Marketplace';
+
+  @override
+  String get dashboardMarketplaceBannerSubtitle =>
+      'Professional invoice designs for your business, free and premium, ready to install.';
+
+  @override
+  String get dashboardMarketplaceBannerAction => 'Browse templates';
+
+  @override
   String get dashboardRoleAdmin => 'Admin';
 
   @override
@@ -2442,6 +2458,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String productMgmtRowValueTooLargeMessage(
+      int n, String column, String value) {
+    return 'Row $n: $column \"$value\" is too large (max 10 digits) — skipped';
+  }
+
+  @override
   String get productMgmtImportingTitle => 'Importing Products';
 
   @override
@@ -4023,6 +4045,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pdfSettingsFontSizeLabel => 'PDF text size';
+
+  @override
+  String get pdfMarginLabel => 'Page margins';
+
+  @override
+  String get pdfMarginTemplate => 'Template\'s own';
+
+  @override
+  String get pdfMarginNarrow => 'Narrow (5 mm)';
+
+  @override
+  String get pdfMarginNormal => 'Normal (8 mm)';
+
+  @override
+  String get pdfMarginWide => 'Wide (15 mm)';
+
+  @override
+  String get pdfLetterheadTopLabel => 'Letterhead space at top';
+
+  @override
+  String pdfLetterheadTopHelp(int max) {
+    return 'Extra space on every page for pre-printed letterhead paper (0–$max mm). Not used for thermal receipts.';
+  }
 
   @override
   String get pdfSettingsSectionSizesLabel => 'Section sizes';
@@ -6620,4 +6665,591 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gstDocNatureDebitNote => 'Debit Note';
+
+  @override
+  String get pdfLayoutPreviewGenerating =>
+      'Preview is still generating, please wait...';
+
+  @override
+  String pdfLayoutPrintError(String error) {
+    return 'Print error: $error';
+  }
+
+  @override
+  String get pdfLayoutRemoveTitle => 'Remove Custom Layout';
+
+  @override
+  String pdfLayoutRemoveConfirm(String name) {
+    return 'Are you sure you want to remove \'$name\'? Default templates cannot be removed.';
+  }
+
+  @override
+  String pdfLayoutRemovedSnackbar(String name) {
+    return 'Removed layout \'$name\'';
+  }
+
+  @override
+  String get pdfLayoutAddTitle => 'Add Template';
+
+  @override
+  String get pdfLayoutAddSubtitle =>
+      'Import or create a layout, install an Invoiso Template, or enter a licence key.';
+
+  @override
+  String get pdfLayoutCreateEditJsonTitle => 'Create / Edit JSON';
+
+  @override
+  String get pdfLayoutCreateEditJsonSubtitle =>
+      'Paste or edit the layout configuration with a live validation check';
+
+  @override
+  String get pdfLayoutImportFileTitle => 'Import from JSON File';
+
+  @override
+  String get pdfLayoutImportFileSubtitle =>
+      'Select a .json file from your device';
+
+  @override
+  String get pdfLayoutSaveCurrentTitle => 'Save Current Settings as Layout';
+
+  @override
+  String get pdfLayoutSaveCurrentSubtitle =>
+      'Create a reusable template from currently configured options';
+
+  @override
+  String get pdfLayoutDefaultName => 'My Custom Layout';
+
+  @override
+  String get pdfLayoutDefaultDescription =>
+      'Custom template with personal styling';
+
+  @override
+  String get pdfLayoutTooLarge => 'Layout is too large (max 512 KB).';
+
+  @override
+  String get pdfLayoutCreateFromJsonTitle => 'Create Layout from JSON';
+
+  @override
+  String get pdfLayoutEditJsonTitle => 'Edit Layout JSON';
+
+  @override
+  String get pdfLayoutEditJsonHelp =>
+      'Edit the JSON configuration. Invalid JSON is rejected and never replaces the saved layout.';
+
+  @override
+  String get pdfLayoutPreviewButton => 'Preview';
+
+  @override
+  String get pdfLayoutSaveApplyButton => 'Save & Apply';
+
+  @override
+  String get pdfLayoutAppliedToPreview =>
+      'Layout applied to preview. Use Save Settings to activate it.';
+
+  @override
+  String pdfLayoutCouldNotSave(String error) {
+    return 'Could not save layout: $error';
+  }
+
+  @override
+  String get pdfLayoutJsonError => 'Error on JSON file';
+
+  @override
+  String pdfLayoutImportedSnackbar(String name) {
+    return 'Imported custom layout \'$name\' successfully!';
+  }
+
+  @override
+  String get pdfLayoutSaveAsTitle => 'Save as Custom Layout';
+
+  @override
+  String get pdfLayoutNameLabel => 'Layout Name';
+
+  @override
+  String get pdfLayoutDescriptionLabel => 'Description';
+
+  @override
+  String get pdfLayoutSaveButton => 'Save Layout';
+
+  @override
+  String get pdfLayoutFallbackName => 'Custom Layout';
+
+  @override
+  String pdfLayoutSavedSnackbar(String name) {
+    return 'Saved custom layout \'$name\'!';
+  }
+
+  @override
+  String get pdfLayoutAddButton => 'Add Template';
+
+  @override
+  String get pdfLayoutInsertedSection => 'YOUR INSERTED LAYOUTS';
+
+  @override
+  String get pdfLayoutDefaultSection => 'DEFAULT TEMPLATES';
+
+  @override
+  String get pdfLayoutInsertButton => 'Insert Layout';
+
+  @override
+  String get pdfLayoutPreviewModePdf => 'PDF';
+
+  @override
+  String get pdfLayoutPreviewModeMock => 'Mock';
+
+  @override
+  String get pdfLayoutGeneratingPreview =>
+      'Generating accurate print preview...';
+
+  @override
+  String get pdfLayoutEditTooltip => 'Edit layout JSON';
+
+  @override
+  String get pdfLayoutRemoveTooltip => 'Remove inserted layout';
+
+  @override
+  String get pdfLayoutInsertedBadge => 'Inserted';
+
+  @override
+  String get pdfLayoutPaperSizeLocked =>
+      'Paper size comes from the selected custom template.';
+
+  @override
+  String get pdfSettingsRepeatTableHeaderLabel =>
+      'Repeat table header on every page';
+
+  @override
+  String get licencesTitle => 'Licences';
+
+  @override
+  String get licencesThisComputer => 'This computer';
+
+  @override
+  String get licencesActivationCodeLabel => 'Activation code';
+
+  @override
+  String get licencesActivationCodeHelp =>
+      'Include this code when you buy a template. A licence works for every company on this computer.';
+
+  @override
+  String get licencesCopy => 'Copy';
+
+  @override
+  String get licencesEnterKey => 'Enter licence key';
+
+  @override
+  String get licencesGetMore => 'Get more templates…';
+
+  @override
+  String get licencesEmpty => 'No template licences on this computer yet.';
+
+  @override
+  String get licencesOverdueBanner =>
+      'Couldn\'t verify your template licence for 30 days. Connect to the internet and check now, or renew offline.';
+
+  @override
+  String get licencesPendingBanner =>
+      'Licence verification pending: paid templates print with a watermark until a check succeeds.';
+
+  @override
+  String get licencesTemplatesAll => 'All Invoiso Templates (Template Pass)';
+
+  @override
+  String licencesLastCheck(String date) {
+    return 'Last check: $date';
+  }
+
+  @override
+  String licencesValidUntil(String date) {
+    return 'Valid until $date';
+  }
+
+  @override
+  String get licencesCheckNow => 'Check now';
+
+  @override
+  String get licencesRenewOffline => 'Renew offline';
+
+  @override
+  String get licencesDeactivate => 'Deactivate';
+
+  @override
+  String get licencesRemove => 'Remove';
+
+  @override
+  String get licencesDeactivateConfirm =>
+      'Remove this licence from this computer? The key can then be activated on another computer.';
+
+  @override
+  String get licencesDeactivated => 'Licence removed from this computer';
+
+  @override
+  String get licencesStatusActive => 'Active';
+
+  @override
+  String get licencesStatusOverdue => 'Check overdue';
+
+  @override
+  String get licencesStatusPending => 'Verification pending';
+
+  @override
+  String get licencesStatusRevoked => 'Revoked';
+
+  @override
+  String get licencesStatusRefunded => 'Refunded';
+
+  @override
+  String get licencesStatusExpired => 'Expired';
+
+  @override
+  String get licencesStatusMoved => 'Moved to another computer';
+
+  @override
+  String get licencesKeyDialogTitle => 'Enter licence key';
+
+  @override
+  String get licencesKeyLabel => 'Licence key';
+
+  @override
+  String get licencesEmailLabel => 'Email used to buy';
+
+  @override
+  String get licencesEmailHelp => 'The email the licence was sent to';
+
+  @override
+  String get licencesKeyHelp =>
+      'Paste the key you received after buying and enter the email you bought it with. It activates this computer.';
+
+  @override
+  String get licencesActivate => 'Activate';
+
+  @override
+  String get licencesActivated => 'Licence activated';
+
+  @override
+  String get licencesChecked => 'Licence check finished';
+
+  @override
+  String get licencesRenewTitle => 'Renew offline';
+
+  @override
+  String get licencesRenewStep1 => '1. Email us this request code:';
+
+  @override
+  String get licencesRenewStep2 => '2. Paste the renewal code you receive:';
+
+  @override
+  String get licencesRenewCodeLabel => 'Renewal code';
+
+  @override
+  String get licencesRenewed => 'Licence renewed';
+
+  @override
+  String get licencesStartupReminder =>
+      'Couldn\'t verify your template licence for 30 days. Open Settings → Licences to check now or renew offline.';
+
+  @override
+  String get licenceErrInvalidKey =>
+      'This licence key or email is not correct. Check both and try again.';
+
+  @override
+  String get licenceErrActiveElsewhere =>
+      'This key is in use on another computer. Deactivate it there or on your account page first.';
+
+  @override
+  String get licenceErrBadGstin =>
+      'The GSTIN in Company Info is not valid. Correct it and try again.';
+
+  @override
+  String get licenceErrBadActivationCode =>
+      'This computer\'s activation code was refused. Please contact us.';
+
+  @override
+  String get licenceErrTooManyMoves =>
+      'This key was moved between computers too often. Please contact us.';
+
+  @override
+  String get licenceErrRevoked => 'This licence was revoked.';
+
+  @override
+  String get licenceErrInvalidLicence =>
+      'This licence could not be verified. Please contact us.';
+
+  @override
+  String get licenceErrRefunded => 'This licence was refunded.';
+
+  @override
+  String get licenceErrExpired => 'This licence has expired.';
+
+  @override
+  String get licenceErrMoved =>
+      'This licence is now active on another computer.';
+
+  @override
+  String get licenceErrRateLimited =>
+      'Too many attempts. Wait a few minutes and try again.';
+
+  @override
+  String get licenceErrNetwork =>
+      'Couldn\'t reach the licence server. Check the internet connection and try again.';
+
+  @override
+  String get licenceErrInvalidRenewal => 'This renewal code is not valid.';
+
+  @override
+  String get licenceErrWrongLicence =>
+      'This renewal code is for another licence or computer.';
+
+  @override
+  String licenceErrUnknown(String code) {
+    return 'Something went wrong ($code).';
+  }
+
+  @override
+  String get storeTitle => 'Invoiso Templates';
+
+  @override
+  String get marketplaceTabTemplates => 'Templates';
+
+  @override
+  String get storeDownload => 'Download';
+
+  @override
+  String get storeSubtitle =>
+      'Ready-made invoice designs. Free: download it on the template\'s page, then choose Add Template → Install template… here. Paid: send a request on the template\'s page; we reply with payment details and your licence key.';
+
+  @override
+  String get storeOffline =>
+      'Couldn\'t load the template list. Check the internet connection.';
+
+  @override
+  String get storeOfflineCached =>
+      'You\'re offline — showing the last saved list.';
+
+  @override
+  String get marketplaceSubtitle =>
+      'Professional invoice templates for your business';
+
+  @override
+  String get marketplaceTabMine => 'My Templates';
+
+  @override
+  String get storeSearchHint => 'Search templates…';
+
+  @override
+  String get storeFilterAll => 'All templates';
+
+  @override
+  String get storeFilterPaid => 'Paid';
+
+  @override
+  String get storeFeatured => 'Featured';
+
+  @override
+  String get storePreview => 'Preview';
+
+  @override
+  String get storeNoMatches => 'No templates match your search.';
+
+  @override
+  String get storeMineEmpty => 'Templates you buy or install show here.';
+
+  @override
+  String get storeSamplePdf => 'Sample PDF';
+
+  @override
+  String storeReviewCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reviews',
+      one: '1 review',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String storeDownloadCount(String count) {
+    return '$count downloads';
+  }
+
+  @override
+  String get storeOpenWebsite => 'Open website';
+
+  @override
+  String get storeFree => 'Free';
+
+  @override
+  String storeOfferUntil(String date) {
+    return 'Offer until $date';
+  }
+
+  @override
+  String get storeLicensed => 'Licensed';
+
+  @override
+  String get storeComingSoon => 'Coming soon';
+
+  @override
+  String get storeBuy => 'Buy';
+
+  @override
+  String get storeGetFree => 'Download free';
+
+  @override
+  String get storeViewOnWebsite => 'View on website';
+
+  @override
+  String storeNoEmailApp(String email) {
+    return 'No email app found. Write to $email.';
+  }
+
+  @override
+  String get pdfLayoutGetMoreTitle => 'Get more templates…';
+
+  @override
+  String get pdfLayoutGetMoreSubtitle =>
+      'Browse Invoiso Templates and buy a design';
+
+  @override
+  String get pdfStoreCardTitle => 'Get more templates';
+
+  @override
+  String pdfStoreCardSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count designs you can add',
+      one: '1 design you can add',
+      zero: 'Free and paid invoice designs',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pdfLayoutEnterKeyTitle => 'Enter licence key…';
+
+  @override
+  String get pdfLayoutEnterKeySubtitle => 'Activate a template you bought';
+
+  @override
+  String get pdfPackInstallTitle => 'Install template…';
+
+  @override
+  String get pdfPackInstallSubtitle =>
+      'Add an Invoiso Template file (.invoiso)';
+
+  @override
+  String get pdfPackStatusFree => 'Free';
+
+  @override
+  String get pdfPackStatusLicensed => 'Licensed';
+
+  @override
+  String get pdfPackStatusPending => 'Licence verification pending';
+
+  @override
+  String get pdfPackStatusUnavailable => 'Can\'t be opened';
+
+  @override
+  String pdfPackVersion(int version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get pdfFixedSignatureNote =>
+      'This template keeps the signature in a fixed spot — the Signature Position setting doesn\'t apply.';
+
+  @override
+  String pdfPackUpdated(String name, int version) {
+    return '$name updated to version $version';
+  }
+
+  @override
+  String pdfPackAlreadyInstalled(String name) {
+    return '$name is already installed';
+  }
+
+  @override
+  String pdfPackOlderThanInstalled(String name) {
+    return 'A newer version of $name is already installed';
+  }
+
+  @override
+  String get pdfPackNotSupported =>
+      'This version of Invoiso can\'t open Invoiso Templates. Download the official app from invoiso.co.in.';
+
+  @override
+  String get pdfPackNotGenuine =>
+      'This is not a genuine Invoiso template file.';
+
+  @override
+  String get pdfPackNeedsAppUpdate =>
+      'This template needs a newer version of Invoiso. Please update the app.';
+
+  @override
+  String pdfPackLicenceNeeded(String name) {
+    return 'A licence is needed to update $name. The installed version is kept.';
+  }
+
+  @override
+  String get pdfPackInstalledTitle => 'Template installed';
+
+  @override
+  String pdfPackUseNow(String name) {
+    return '$name is installed. Use it now?';
+  }
+
+  @override
+  String get pdfPackUseButton => 'Use';
+
+  @override
+  String get pdfPackLaterButton => 'Later';
+
+  @override
+  String get pdfPackRemoveTooltip => 'Remove template';
+
+  @override
+  String pdfPackRemoveConfirm(String name) {
+    return 'Remove $name from this computer? Companies using it will print with the built-in template. You can install it again later.';
+  }
+
+  @override
+  String pdfPackRemoved(String name) {
+    return 'Removed $name';
+  }
+
+  @override
+  String get storeInstalled => 'Installed';
+
+  @override
+  String get pdfPackNoJsonCopy =>
+      'Not available while an Invoiso Template is selected';
+
+  @override
+  String get storeDownloadFromAccount => 'Download from Account page';
+
+  @override
+  String licencesEndedReminder(String names, String reason) {
+    return 'Licence for $names: $reason. It can\'t be used any more; invoices use the built-in template. See Settings → Licences.';
+  }
+
+  @override
+  String get licencesStatusTrialNeedsCheck => 'Trial – needs internet';
+
+  @override
+  String get pdfPackStatusNeedsLicence => 'Needs a licence';
+
+  @override
+  String get pdfPackStatusTrialEnded => 'Trial ended';
+
+  @override
+  String pdfPackStatusTrialUntil(String date) {
+    return 'Trial · ends $date';
+  }
+
+  @override
+  String licencesTrialOfflineReminder(String names) {
+    return 'Your trial of $names needs an internet connection. Connect this computer to keep using it.';
+  }
 }

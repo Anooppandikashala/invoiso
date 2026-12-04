@@ -240,6 +240,22 @@ class AppLocalizationsBo extends AppLocalizations {
   String get navSettings => 'སྒྲིག་འགོད།';
 
   @override
+  String get navMarketplace => 'ཚོང་ར།';
+
+  @override
+  String get navNewBadge => 'གསར་པ།';
+
+  @override
+  String get dashboardMarketplaceBannerTitle => 'གསར་པ། དཔེ་གཞིའི་ཚོང་ར།';
+
+  @override
+  String get dashboardMarketplaceBannerSubtitle =>
+      'ཁྱེད་ཀྱི་ཚོང་ལས་ཆེད་ཀྱི་འགྲོ་སྤྲོད་བཀོད་པ། རིན་མེད་དང་རིན་ཡོད། འཇུག་སྒྲིག་གྲ་སྒྲིག';
+
+  @override
+  String get dashboardMarketplaceBannerAction => 'དཔེ་གཞི་ལྟ།';
+
+  @override
   String get dashboardRoleAdmin => 'དོ་དམ་པ།';
 
   @override
@@ -2440,6 +2456,12 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
+  String productMgmtRowValueTooLargeMessage(
+      int n, String column, String value) {
+    return 'ཐིག $n: $column \"$value\" ཆེ་དྲགས། (ཨང་གྲངས་ ༡༠ ལས་མང་བ་མི་ཆོག) — གྱོགས་སོང་།';
+  }
+
+  @override
   String get productMgmtImportingTitle => 'ཐོན་ཟོག་ནང་འདྲེན་བྱེད་བཞིན་པ།';
 
   @override
@@ -4026,6 +4048,29 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String get pdfSettingsFontSizeLabel => 'PDF ཡི་གེའི་ཚད།';
+
+  @override
+  String get pdfMarginLabel => 'ཤོག་ངོས་ཀྱི་མཐའ་སྟོང་།';
+
+  @override
+  String get pdfMarginTemplate => 'དཔེ་གཞི་རང་གི';
+
+  @override
+  String get pdfMarginNarrow => 'དོག་པོ། (5 mm)';
+
+  @override
+  String get pdfMarginNormal => 'རྒྱུན་ལྡན། (8 mm)';
+
+  @override
+  String get pdfMarginWide => 'ཡངས་པོ། (15 mm)';
+
+  @override
+  String get pdfLetterheadTopLabel => 'ཡིག་མགོའི་ཆེད་སྟེང་གི་བར་སྟོང་།';
+
+  @override
+  String pdfLetterheadTopHelp(int max) {
+    return 'སྔོན་ནས་པར་བསྐྲུན་བྱས་པའི་ཡིག་མགོའི་ཤོག་བུའི་ཆེད་ཤོག་ངོས་རེ་རེར་བར་སྟོང་ཁ་སྣོན། (0–$max mm)། ཚ་ཤུགས་རྩིས་ཤོག་ལ་མི་བེད།';
+  }
 
   @override
   String get pdfSettingsSectionSizesLabel => 'སྡེ་ཚན་གྱི་ཚད།';
@@ -6625,4 +6670,594 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String get gstDocNatureDebitNote => 'Debit Note';
+
+  @override
+  String get pdfLayoutPreviewGenerating =>
+      'སྔོན་ལྟ་བཟོ་བཞིན་ཡོད། ཅུང་ཙམ་སྒུག་རོགས།';
+
+  @override
+  String pdfLayoutPrintError(String error) {
+    return 'པར་སྐྲུན་ནོར་འཁྲུལ། $error';
+  }
+
+  @override
+  String get pdfLayoutRemoveTitle => 'རང་སྒྲིག་བཀོད་པ་འདོར་བ།';
+
+  @override
+  String pdfLayoutRemoveConfirm(String name) {
+    return '\'$name\' འདོར་རྒྱུ་གཏན་འཁེལ་ལམ། སྔར་སྒྲིག་དཔེ་གཞི་འདོར་མི་ཐུབ།';
+  }
+
+  @override
+  String pdfLayoutRemovedSnackbar(String name) {
+    return 'བཀོད་པ་ \'$name\' འདོར་ཟིན།';
+  }
+
+  @override
+  String get pdfLayoutAddTitle => 'དཔེ་གཞི་སྣོན་པ།';
+
+  @override
+  String get pdfLayoutAddSubtitle =>
+      'བཀོད་པ་ནང་འདྲེན་ནམ་གསར་བཟོ་བྱེད་པ། Invoiso Template འཇུག་པ། ཡང་ན་ཆོག་མཆན་ལྡེ་མིག་འཇུག་པ།';
+
+  @override
+  String get pdfLayoutCreateEditJsonTitle => 'JSON བཟོ་བ། / བཅོས་སྒྲིག';
+
+  @override
+  String get pdfLayoutCreateEditJsonSubtitle =>
+      'བཀོད་པའི་སྒྲིག་འགོད་སྦྱར་བའམ་བཅོས་སྒྲིག་བྱེད། ཐད་ཀར་ཞིབ་བཤེར་བཅས།';
+
+  @override
+  String get pdfLayoutImportFileTitle => 'JSON ཡིག་ཆ་ནས་ནང་འདྲེན།';
+
+  @override
+  String get pdfLayoutImportFileSubtitle =>
+      'ཁྱེད་ཀྱི་སྒྲིག་ཆས་ནས་ .json ཡིག་ཆ་འདེམས།';
+
+  @override
+  String get pdfLayoutSaveCurrentTitle =>
+      'ད་ལྟའི་སྒྲིག་འགོད་བཀོད་པ་ལྟར་ཉར་ཚགས།';
+
+  @override
+  String get pdfLayoutSaveCurrentSubtitle =>
+      'ད་ལྟའི་གདམ་ག་ནས་ཡང་བསྐྱར་བཀོལ་རུང་བའི་དཔེ་གཞི་བཟོ།';
+
+  @override
+  String get pdfLayoutDefaultName => 'ངའི་རང་སྒྲིག་བཀོད་པ།';
+
+  @override
+  String get pdfLayoutDefaultDescription =>
+      'སྒེར་གྱི་བཟོ་ལྟ་ཅན་གྱི་རང་སྒྲིག་དཔེ་གཞི།';
+
+  @override
+  String get pdfLayoutTooLarge => 'བཀོད་པ་ཆེ་དྲགས་འདུག (མང་ཤོས་ 512 KB)།';
+
+  @override
+  String get pdfLayoutCreateFromJsonTitle => 'JSON ནས་བཀོད་པ་བཟོ་བ།';
+
+  @override
+  String get pdfLayoutEditJsonTitle => 'བཀོད་པའི་ JSON བཅོས་སྒྲིག';
+
+  @override
+  String get pdfLayoutEditJsonHelp =>
+      'JSON སྒྲིག་འགོད་བཅོས་སྒྲིག་བྱེད། ནོར་བའི་ JSON དང་ལེན་མི་བྱེད་ལ། ཉར་ཚགས་བྱས་པའི་བཀོད་པ་ཚབ་མི་བྱེད།';
+
+  @override
+  String get pdfLayoutPreviewButton => 'སྔོན་ལྟ།';
+
+  @override
+  String get pdfLayoutSaveApplyButton => 'ཉར་ཚགས་དང་ལག་བསྟར།';
+
+  @override
+  String get pdfLayoutAppliedToPreview =>
+      'བཀོད་པ་སྔོན་ལྟར་ལག་བསྟར་བྱས་ཟིན། སྤྱོད་པར་སྒྲིག་འགོད་ཉར་ཚགས་བྱེད་རོགས།';
+
+  @override
+  String pdfLayoutCouldNotSave(String error) {
+    return 'བཀོད་པ་ཉར་ཚགས་བྱེད་མ་ཐུབ། $error';
+  }
+
+  @override
+  String get pdfLayoutJsonError => 'JSON ཡིག་ཆར་ནོར་འཁྲུལ་འདུག';
+
+  @override
+  String pdfLayoutImportedSnackbar(String name) {
+    return 'རང་སྒྲིག་བཀོད་པ་ \'$name\' ལེགས་པར་ནང་འདྲེན་བྱས་ཟིན།';
+  }
+
+  @override
+  String get pdfLayoutSaveAsTitle => 'རང་སྒྲིག་བཀོད་པ་ལྟར་ཉར་ཚགས།';
+
+  @override
+  String get pdfLayoutNameLabel => 'བཀོད་པའི་མིང་།';
+
+  @override
+  String get pdfLayoutDescriptionLabel => 'འགྲེལ་བཤད།';
+
+  @override
+  String get pdfLayoutSaveButton => 'བཀོད་པ་ཉར་ཚགས།';
+
+  @override
+  String get pdfLayoutFallbackName => 'རང་སྒྲིག་བཀོད་པ།';
+
+  @override
+  String pdfLayoutSavedSnackbar(String name) {
+    return 'རང་སྒྲིག་བཀོད་པ་ \'$name\' ཉར་ཚགས་བྱས་ཟིན།';
+  }
+
+  @override
+  String get pdfLayoutAddButton => 'དཔེ་གཞི་སྣོན་པ།';
+
+  @override
+  String get pdfLayoutInsertedSection => 'ཁྱེད་ཀྱིས་བསྣན་པའི་བཀོད་པ།';
+
+  @override
+  String get pdfLayoutDefaultSection => 'སྔར་སྒྲིག་དཔེ་གཞི།';
+
+  @override
+  String get pdfLayoutInsertButton => 'བཀོད་པ་བཙུད་པ།';
+
+  @override
+  String get pdfLayoutPreviewModePdf => 'PDF';
+
+  @override
+  String get pdfLayoutPreviewModeMock => 'དཔེ་རིས།';
+
+  @override
+  String get pdfLayoutGeneratingPreview =>
+      'པར་སྐྲུན་སྔོན་ལྟ་ཏག་ཏག་བཟོ་བཞིན་ཡོད།...';
+
+  @override
+  String get pdfLayoutEditTooltip => 'བཀོད་པའི་ JSON བཅོས་སྒྲིག';
+
+  @override
+  String get pdfLayoutRemoveTooltip => 'བསྣན་པའི་བཀོད་པ་འདོར་བ།';
+
+  @override
+  String get pdfLayoutInsertedBadge => 'བསྣན་ཟིན།';
+
+  @override
+  String get pdfLayoutPaperSizeLocked =>
+      'ཤོག་བུའི་ཆེ་ཆུང་ནི་འདེམས་པའི་རང་སྒྲིག་དཔེ་གཞི་ནས་ཡོང་།';
+
+  @override
+  String get pdfSettingsRepeatTableHeaderLabel =>
+      'ཤོག་ངོས་རེ་རེར་རེའུ་མིག་གི་མགོ་ཡང་བསྐྱར་སྟོན།';
+
+  @override
+  String get licencesTitle => 'ཆོག་མཆན།';
+
+  @override
+  String get licencesThisComputer => 'གློག་ཀླད་འདི།';
+
+  @override
+  String get licencesActivationCodeLabel => 'སྤྱོད་འགོ་ཚབ་རྟགས།';
+
+  @override
+  String get licencesActivationCodeHelp =>
+      'དཔེ་གཞི་ཉོ་སྐབས་ཚབ་རྟགས་འདི་མཉམ་དུ་གཏོང་རོགས། ཆོག་མཆན་གཅིག་གློག་ཀླད་འདིའི་ཚོང་ཁང་ཡོངས་ལ་སྤྱོད་ཆོག';
+
+  @override
+  String get licencesCopy => 'འདྲ་བཤུས།';
+
+  @override
+  String get licencesEnterKey => 'ཆོག་མཆན་ལྡེ་མིག་འཇུག་པ།';
+
+  @override
+  String get licencesGetMore => 'དཔེ་གཞི་མང་བ་ལེན་པ…';
+
+  @override
+  String get licencesEmpty => 'གློག་ཀླད་འདིར་ད་དུང་དཔེ་གཞིའི་ཆོག་མཆན་མེད།';
+
+  @override
+  String get licencesOverdueBanner =>
+      'ཉིན་ ༣༠ རིང་ཁྱེད་ཀྱི་དཔེ་གཞིའི་ཆོག་མཆན་བདེན་དཔང་བྱེད་ཐུབ་མེད། དྲ་བར་མཐུད་ནས་ད་ལྟ་ཞིབ་བཤེར་བྱོས། ཡང་ན་དྲ་མེད་གསར་བཅོས་བྱོས།';
+
+  @override
+  String get licencesPendingBanner =>
+      'ཆོག་མཆན་བདེན་དཔང་སྒུག་བཞིན་པ། ཞིབ་བཤེར་ལེགས་འགྲུབ་མ་བྱུང་བར་དུ་རིན་ཅན་དཔེ་གཞི་ཆུ་རྟགས་དང་བཅས་པར་སྐྲུན་ངེས།';
+
+  @override
+  String get licencesTemplatesAll =>
+      'Invoiso Templates ཡོངས་རྫོགས། (Template Pass)';
+
+  @override
+  String licencesLastCheck(String date) {
+    return 'ཞིབ་བཤེར་མཐའ་མ། $date';
+  }
+
+  @override
+  String licencesValidUntil(String date) {
+    return '$date བར་ནུས་ལྡན།';
+  }
+
+  @override
+  String get licencesCheckNow => 'ད་ལྟ་ཞིབ་བཤེར།';
+
+  @override
+  String get licencesRenewOffline => 'དྲ་མེད་གསར་བཅོས།';
+
+  @override
+  String get licencesDeactivate => 'ནུས་མེད་གཏོང་བ།';
+
+  @override
+  String get licencesRemove => 'སུབ་པ།';
+
+  @override
+  String get licencesDeactivateConfirm =>
+      'ཆོག་མཆན་འདི་གློག་ཀླད་འདི་ནས་སུབ་བམ། དེ་རྗེས་ལྡེ་མིག་གློག་ཀླད་གཞན་ཞིག་ཏུ་སྤྱོད་འགོ་འཛུགས་ཆོག';
+
+  @override
+  String get licencesDeactivated => 'ཆོག་མཆན་གློག་ཀླད་འདི་ནས་སུབ་ཟིན།';
+
+  @override
+  String get licencesStatusActive => 'ནུས་ལྡན།';
+
+  @override
+  String get licencesStatusOverdue => 'ཞིབ་བཤེར་དུས་ཡོལ།';
+
+  @override
+  String get licencesStatusPending => 'བདེན་དཔང་སྒུག་བཞིན།';
+
+  @override
+  String get licencesStatusRevoked => 'ཕྱིར་བསྡུས།';
+
+  @override
+  String get licencesStatusRefunded => 'དངུལ་ཕྱིར་སློག';
+
+  @override
+  String get licencesStatusExpired => 'དུས་ཚོད་རྫོགས།';
+
+  @override
+  String get licencesStatusMoved => 'གློག་ཀླད་གཞན་དུ་སྤོས།';
+
+  @override
+  String get licencesKeyDialogTitle => 'ཆོག་མཆན་ལྡེ་མིག་འཇུག་པ།';
+
+  @override
+  String get licencesKeyLabel => 'ཆོག་མཆན་ལྡེ་མིག';
+
+  @override
+  String get licencesEmailLabel =>
+      'ཉོ་སྐབས་བེད་སྤྱོད་བྱས་པའི་གློག་འཕྲིན་ཁ་བྱང་།';
+
+  @override
+  String get licencesEmailHelp => 'ཆོག་མཆན་བསྐུར་ས་ཡི་གློག་འཕྲིན་ཁ་བྱང་།';
+
+  @override
+  String get licencesKeyHelp =>
+      'ཉོས་རྗེས་ཐོབ་པའི་ལྡེ་མིག་སྦྱར་ནས་ཉོ་སྐབས་བེད་སྤྱོད་བྱས་པའི་གློག་འཕྲིན་ཁ་བྱང་འཇུག་རོགས། དེས་གློག་ཀླད་འདི་སྤྱོད་འགོ་འཛུགས།';
+
+  @override
+  String get licencesActivate => 'སྤྱོད་འགོ་འཛུགས།';
+
+  @override
+  String get licencesActivated => 'ཆོག་མཆན་སྤྱོད་འགོ་བཙུགས་ཟིན།';
+
+  @override
+  String get licencesChecked => 'ཆོག་མཆན་ཞིབ་བཤེར་ཚར།';
+
+  @override
+  String get licencesRenewTitle => 'དྲ་མེད་གསར་བཅོས།';
+
+  @override
+  String get licencesRenewStep1 =>
+      '༡. རེ་ཞུའི་ཚབ་རྟགས་འདི་ང་ཚོར་གློག་འཕྲིན་ཐོག་གཏོང་རོགས།';
+
+  @override
+  String get licencesRenewStep2 => '༢. ཐོབ་པའི་གསར་བཅོས་ཚབ་རྟགས་སྦྱར་རོགས།';
+
+  @override
+  String get licencesRenewCodeLabel => 'གསར་བཅོས་ཚབ་རྟགས།';
+
+  @override
+  String get licencesRenewed => 'ཆོག་མཆན་གསར་བཅོས་ཟིན།';
+
+  @override
+  String get licencesStartupReminder =>
+      'ཉིན་ ༣༠ རིང་ཁྱེད་ཀྱི་དཔེ་གཞིའི་ཆོག་མཆན་བདེན་དཔང་བྱེད་ཐུབ་མེད། སྒྲིག་འགོད། → ཆོག་མཆན་ཁ་ཕྱེ་ནས་ཞིབ་བཤེར་རམ་དྲ་མེད་གསར་བཅོས་བྱོས།';
+
+  @override
+  String get licenceErrInvalidKey =>
+      'ཆོག་མཆན་ལྡེ་མིག་གམ་གློག་འཕྲིན་ཁ་བྱང་ནོར་འདུག གཉིས་ཀ་ཞིབ་བཤེར་བྱས་ནས་ཡང་བསྐྱར་ཚོད་ལྟ་བྱོས།';
+
+  @override
+  String get licenceErrActiveElsewhere =>
+      'ལྡེ་མིག་འདི་གློག་ཀླད་གཞན་ཞིག་ཏུ་སྤྱོད་བཞིན་འདུག སྔོན་ལ་དེར་རམ་ཁྱེད་ཀྱི་རྩིས་ཐོའི་ཤོག་ངོས་སུ་ནུས་མེད་གཏོང་རོགས།';
+
+  @override
+  String get licenceErrBadGstin =>
+      'ཚོང་ཁང་གི་ཆ་འཕྲིན་ནང་གི་ GSTIN ནུས་མེད་རེད། བཅོས་ནས་ཡང་བསྐྱར་ཚོད་ལྟ་བྱོས།';
+
+  @override
+  String get licenceErrBadActivationCode =>
+      'གློག་ཀླད་འདིའི་སྤྱོད་འགོ་ཚབ་རྟགས་ངོས་ལེན་མ་བྱུང་། ང་ཚོར་འབྲེལ་བ་གནང་རོགས།';
+
+  @override
+  String get licenceErrTooManyMoves =>
+      'ལྡེ་མིག་འདི་གློག་ཀླད་བར་ཐེངས་མང་དྲགས་པར་སྤོས་འདུག ང་ཚོར་འབྲེལ་བ་གནང་རོགས།';
+
+  @override
+  String get licenceErrRevoked => 'ཆོག་མཆན་འདི་ཕྱིར་བསྡུས་ཟིན།';
+
+  @override
+  String get licenceErrInvalidLicence =>
+      'ཆོག་མཆན་འདི་བདེན་དཔང་བྱེད་ཐུབ་མ་སོང་། ང་ཚོར་འབྲེལ་བ་གནང་རོགས།';
+
+  @override
+  String get licenceErrRefunded => 'ཆོག་མཆན་འདིའི་དངུལ་ཕྱིར་སློག་ཟིན།';
+
+  @override
+  String get licenceErrExpired => 'ཆོག་མཆན་འདིའི་དུས་ཚོད་རྫོགས་ཟིན།';
+
+  @override
+  String get licenceErrMoved =>
+      'ཆོག་མཆན་འདི་ད་ལྟ་གློག་ཀླད་གཞན་ཞིག་ཏུ་ནུས་ལྡན་ཡིན།';
+
+  @override
+  String get licenceErrRateLimited =>
+      'ཚོད་ལྟ་མང་དྲགས་སོང་། སྐར་མ་ཁ་ཤས་སྒུག་ནས་ཡང་བསྐྱར་ཚོད་ལྟ་བྱོས།';
+
+  @override
+  String get licenceErrNetwork =>
+      'ཆོག་མཆན་ཞབས་ཞུ་འཕྲུལ་ཆས་ལ་སླེབས་ཐུབ་མ་སོང་། དྲ་བའི་མཐུད་ལམ་ཞིབ་བཤེར་བྱས་ནས་ཡང་བསྐྱར་ཚོད་ལྟ་བྱོས།';
+
+  @override
+  String get licenceErrInvalidRenewal => 'གསར་བཅོས་ཚབ་རྟགས་འདི་ནུས་མེད་རེད།';
+
+  @override
+  String get licenceErrWrongLicence =>
+      'གསར་བཅོས་ཚབ་རྟགས་འདི་ཆོག་མཆན་ནམ་གློག་ཀླད་གཞན་ཞིག་གི་ཡིན།';
+
+  @override
+  String licenceErrUnknown(String code) {
+    return 'ནོར་འཁྲུལ་ཞིག་བྱུང་། ($code)';
+  }
+
+  @override
+  String get storeTitle => 'Invoiso Templates';
+
+  @override
+  String get marketplaceTabTemplates => 'དཔེ་གཞི།';
+
+  @override
+  String get storeDownload => 'ཕབ་ལེན།';
+
+  @override
+  String get storeSubtitle =>
+      'གྲ་སྒྲིག་ཟིན་པའི་ཚོང་ཐོ་བཀོད་པ། རིན་མེད། དཔེ་གཞིའི་ཤོག་ངོས་ནས་ཕབ་ལེན་བྱས་རྗེས། འདི་ནས་ དཔེ་གཞི་སྣོན་པ། → དཔེ་གཞི་འཇུག་པ… འདེམས། རིན་ཡོད། དཔེ་གཞིའི་ཤོག་ངོས་སུ་རེ་ཞུ་གཏོང་། ང་ཚོས་དངུལ་སྤྲོད་ཆ་འཕྲིན་དང་ཆོག་མཆན་ལྡེ་མིག་ལན་དུ་གཏོང་།';
+
+  @override
+  String get storeOffline =>
+      'དཔེ་གཞིའི་ཐོ་གཞུང་འཇུག་ཐུབ་མ་སོང་། དྲ་བའི་མཐུད་ལམ་ཞིབ་བཤེར་བྱོས།';
+
+  @override
+  String get storeOfflineCached =>
+      'ཁྱེད་དྲ་ཐོག་མ་ཡིན། — མཐའ་མའི་ཉར་ཚགས་བྱས་པའི་ཐོ་གཞུང་སྟོན་བཞིན་ཡོད།';
+
+  @override
+  String get marketplaceSubtitle =>
+      'ཁྱེད་ཀྱི་ཚོང་ལས་ཆེད་ཀྱི་ཆེད་ལས་འགྲོ་སྤྲོད་དཔེ་གཞི།';
+
+  @override
+  String get marketplaceTabMine => 'ངའི་དཔེ་གཞི།';
+
+  @override
+  String get storeSearchHint => 'དཔེ་གཞི་འཚོལ།…';
+
+  @override
+  String get storeFilterAll => 'དཔེ་གཞི་ཡོངས།';
+
+  @override
+  String get storeFilterPaid => 'རིན་ཡོད།';
+
+  @override
+  String get storeFeatured => 'གདམ་ཁ།';
+
+  @override
+  String get storePreview => 'སྔོན་ལྟ།';
+
+  @override
+  String get storeNoMatches => 'ཁྱེད་ཀྱི་འཚོལ་བ་དང་མཐུན་པའི་དཔེ་གཞི་མེད།';
+
+  @override
+  String get storeMineEmpty =>
+      'ཁྱེད་ཀྱིས་ཉོས་པའམ་འཇུག་སྒྲིག་བྱས་པའི་དཔེ་གཞི་འདིར་མངོན།';
+
+  @override
+  String get storeSamplePdf => 'དཔེ་མཚོན་ PDF';
+
+  @override
+  String storeReviewCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'བསམ་ཚུལ་ $count',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String storeDownloadCount(String count) {
+    return 'ཕབ་ལེན་ $count';
+  }
+
+  @override
+  String get storeOpenWebsite => 'དྲ་ཚིགས་ཁ་ཕྱེ།';
+
+  @override
+  String get storeFree => 'རིན་མེད།';
+
+  @override
+  String storeOfferUntil(String date) {
+    return 'རིན་གཅོག $date བར།';
+  }
+
+  @override
+  String get storeLicensed => 'ཆོག་མཆན་ཡོད།';
+
+  @override
+  String get storeComingSoon => 'མྱུར་དུ་འབྱོར་ངེས།';
+
+  @override
+  String get storeBuy => 'ཉོ་བ།';
+
+  @override
+  String get storeGetFree => 'རིན་མེད་ཕབ་ལེན།';
+
+  @override
+  String get storeViewOnWebsite => 'དྲ་ཚིགས་སུ་ལྟ་བ།';
+
+  @override
+  String storeNoEmailApp(String email) {
+    return 'གློག་འཕྲིན་མཉེན་ཆས་མ་རྙེད། $email ལ་འབྲི་རོགས།';
+  }
+
+  @override
+  String get pdfLayoutGetMoreTitle => 'དཔེ་གཞི་མང་བ་ལེན་པ…';
+
+  @override
+  String get pdfLayoutGetMoreSubtitle =>
+      'Invoiso Templates ལ་ལྟ་ཞིང་བཀོད་པ་ཞིག་ཉོ་བ།';
+
+  @override
+  String get pdfStoreCardTitle => 'དཔེ་གཞི་མང་བ་ལེན།';
+
+  @override
+  String pdfStoreCardSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'སྣོན་རུང་བའི་བཀོད་པ་ $count',
+      zero: 'རིན་མེད་དང་རིན་ཡོད་ཀྱི་ཚོང་ཐོ་བཀོད་པ།',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pdfLayoutEnterKeyTitle => 'ཆོག་མཆན་ལྡེ་མིག་འཇུག་པ…';
+
+  @override
+  String get pdfLayoutEnterKeySubtitle =>
+      'ཉོས་ཟིན་པའི་དཔེ་གཞི་སྤྱོད་འགོ་འཛུགས།';
+
+  @override
+  String get pdfPackInstallTitle => 'དཔེ་གཞི་འཇུག་པ…';
+
+  @override
+  String get pdfPackInstallSubtitle =>
+      'Invoiso Template ཡིག་ཆ (.invoiso) སྣོན་པ།';
+
+  @override
+  String get pdfPackStatusFree => 'རིན་མེད།';
+
+  @override
+  String get pdfPackStatusLicensed => 'ཆོག་མཆན་ཡོད།';
+
+  @override
+  String get pdfPackStatusPending => 'ཆོག་མཆན་བདེན་དཔང་སྒུག་བཞིན།';
+
+  @override
+  String get pdfPackStatusUnavailable => 'ཁ་ཕྱེ་མི་ཐུབ།';
+
+  @override
+  String pdfPackVersion(int version) {
+    return 'པར་གཞི་ $version';
+  }
+
+  @override
+  String get pdfFixedSignatureNote =>
+      'དཔེ་གཞི་འདིའི་མིང་རྟགས་གནས་ས་གཏན་འཁེལ་ཡིན། མིང་རྟགས་གནས་ས་སྒྲིག་འགོད་མི་འཇུག';
+
+  @override
+  String pdfPackUpdated(String name, int version) {
+    return '$name པར་གཞི་ $version ལ་གསར་བསྒྱུར་བྱས་ཟིན།';
+  }
+
+  @override
+  String pdfPackAlreadyInstalled(String name) {
+    return '$name སྔོན་ནས་བཙུགས་ཟིན།';
+  }
+
+  @override
+  String pdfPackOlderThanInstalled(String name) {
+    return '$name ཡི་པར་གཞི་གསར་བ་སྔོན་ནས་བཙུགས་ཟིན།';
+  }
+
+  @override
+  String get pdfPackNotSupported =>
+      'Invoiso ཡི་པར་གཞི་འདིས་ Invoiso Templates ཁ་ཕྱེ་མི་ཐུབ། invoiso.co.in ནས་གཞུང་འབྲེལ་མཉེན་ཆས་ཕབ་ལེན་བྱོས།';
+
+  @override
+  String get pdfPackNotGenuine => 'འདི་ Invoiso ཡི་དཔེ་གཞི་ཡིག་ཆ་ངོ་མ་མ་རེད།';
+
+  @override
+  String get pdfPackNeedsAppUpdate =>
+      'དཔེ་གཞི་འདི་ལ་ Invoiso ཡི་པར་གཞི་གསར་བ་དགོས། མཉེན་ཆས་གསར་བསྒྱུར་བྱོས།';
+
+  @override
+  String pdfPackLicenceNeeded(String name) {
+    return '$name གསར་བསྒྱུར་བྱེད་པར་ཆོག་མཆན་དགོས། བཙུགས་ཟིན་པའི་པར་གཞི་ཉར་ཡོད།';
+  }
+
+  @override
+  String get pdfPackInstalledTitle => 'དཔེ་གཞི་བཙུགས་ཟིན།';
+
+  @override
+  String pdfPackUseNow(String name) {
+    return '$name བཙུགས་ཟིན། ད་ལྟ་བེད་སྤྱོད་བྱེད་དམ།';
+  }
+
+  @override
+  String get pdfPackUseButton => 'བེད་སྤྱོད།';
+
+  @override
+  String get pdfPackLaterButton => 'རྗེས་སུ།';
+
+  @override
+  String get pdfPackRemoveTooltip => 'དཔེ་གཞི་སུབ་པ།';
+
+  @override
+  String pdfPackRemoveConfirm(String name) {
+    return '$name གློག་ཀླད་འདི་ནས་སུབ་བམ། དེ་བེད་སྤྱོད་བྱེད་པའི་ཚོང་ཁང་རྣམས་ཀྱིས་ནང་འདྲེས་དཔེ་གཞི་ཐོག་པར་སྐྲུན་བྱེད། རྗེས་སུ་ཡང་བསྐྱར་འཇུག་ཆོག';
+  }
+
+  @override
+  String pdfPackRemoved(String name) {
+    return '$name སུབ་ཟིན།';
+  }
+
+  @override
+  String get storeInstalled => 'བཙུགས་ཟིན།';
+
+  @override
+  String get pdfPackNoJsonCopy =>
+      'Invoiso Template འདེམས་ཡོད་སྐབས་སྤྱོད་མི་ཐུབ།';
+
+  @override
+  String get storeDownloadFromAccount => 'རྩིས་ཐོའི་ཤོག་ངོས་ནས་ཕབ་ལེན།';
+
+  @override
+  String licencesEndedReminder(String names, String reason) {
+    return '$names ཡི་ཆོག་མཆན། $reason། དེ་ད་ནས་བེད་སྤྱོད་བྱེད་མི་ཐུབ། ཚོང་ཐོར་ནང་འདྲེས་དཔེ་གཞི་སྤྱོད། སྒྲིག་འགོད། → ཆོག་མཆན་ལ་ལྟོས།';
+  }
+
+  @override
+  String get licencesStatusTrialNeedsCheck => 'ཚོད་ལྟ། – དྲ་བ་དགོས།';
+
+  @override
+  String get pdfPackStatusNeedsLicence => 'ཆོག་མཆན་དགོས།';
+
+  @override
+  String get pdfPackStatusTrialEnded => 'ཚོད་ལྟ་རྫོགས་སོང་།';
+
+  @override
+  String pdfPackStatusTrialUntil(String date) {
+    return 'ཚོད་ལྟ། · $date ལ་རྫོགས།';
+  }
+
+  @override
+  String licencesTrialOfflineReminder(String names) {
+    return '$names ཡི་ཚོད་ལྟར་དྲ་བ་དགོས། མུ་མཐུད་དུ་བེད་སྤྱོད་བྱེད་པར་གློག་ཀླད་འདི་དྲ་བར་མཐུད་རོགས།';
+  }
 }

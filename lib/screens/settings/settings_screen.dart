@@ -14,6 +14,7 @@ import 'package:invoiso/screens/settings/pdf_settings_screen_v2.dart';
 import 'package:invoiso/screens/settings/product_columns_settings_screen.dart';
 import 'package:invoiso/screens/settings/customer_details_settings_screen.dart';
 import 'package:invoiso/screens/settings/app_info_screen.dart';
+import 'package:invoiso/screens/settings/licences_screen.dart';
 import 'package:invoiso/screens/settings/company_info_screen.dart';
 import 'package:invoiso/screens/settings/company_management_screen.dart';
 import 'package:invoiso/screens/settings/customization_screen.dart';
@@ -27,8 +28,10 @@ class SettingsScreen extends ConsumerStatefulWidget {
   // Bump this (e.g. a counter) each time the caller wants to force-navigate
   // to the Accessibility tab, even if this screen is already mounted.
   final Object? openAccessibilityToken;
+  // Opens the main-menu Marketplace ("Get more templates" in PDF Settings).
+  final VoidCallback? onOpenMarketplace;
   const SettingsScreen(
-      {super.key, required this.currentUser, this.openAccessibilityToken});
+      {super.key, required this.currentUser, this.openAccessibilityToken, this.onOpenMarketplace});
 
   @override
   ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
@@ -50,10 +53,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   static const _idAccessibility = 9;
   static const _idCompanies = 10;
   static const _idCustomerDetails = 11;
+  static const _idLicences = 12;
 
   int _selectedIndex = 0;
   int? _highlightCustomIndex;
   Object? _handledAccessibilityToken;
+  // Set when PDF Settings asks for "Enter licence key…".
+  bool _licencesOpenEnterKey = false;
   // Bumped by the refresh button: re-keys the open tab so it reloads.
   int _refreshGeneration = 0;
 
@@ -102,6 +108,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       _idCustomerDetails,
       _idCustomize,
       _idAccessibility,
+      _idLicences,
       _idSoftwareInfo,
     ];
   }
@@ -214,6 +221,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               _highlightCustomIndex = 0;
             });
           },
+          onEnterLicenceKey: () {
+            setState(() {
+              _selectedIndex = railOrder.indexOf(_idLicences);
+              _licencesOpenEnterKey = true;
+            });
+          },
+          onOpenMarketplace: widget.onOpenMarketplace,
         );
       case _idInvoice:
         return InvoiceSettingsScreenV2(
@@ -226,6 +240,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         );
       case _idSoftwareInfo:
         return _buildAppInfoScreen();
+      case _idLicences:
+        return LicencesScreen(openEnterKey: _licencesOpenEnterKey);
       case _idCustomize:
         return CustomizationScreen(highlightIndex: _highlightCustomIndex);
       case _idProductColumns:
@@ -253,97 +269,113 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     return Scaffold(
       body: Row(
         children: [
-          NavigationRail(
-            selectedIndex: _selectedIndex,
-            labelType: NavigationRailLabelType.all,
-            leading: cfg.refreshCaches == null
-                ? null
-                : IconButton(
-                    icon: const Icon(Icons.refresh),
-                    tooltip: l10n.actionRefresh,
-                    onPressed: () async {
-                      await cfg.refreshCaches!();
-                      if (!mounted) return;
-                      setState(() => _refreshGeneration++);
-                    },
-                  ),
-            onDestinationSelected: (int index) {
-              setState(() {
-                _selectedIndex = index;
-              });
-            },
-            destinations: [
-              NavigationRailDestination(
-                icon: const Icon(Icons.corporate_fare),
-                label: Text(l10n.settingsNavCompaniesLabel),
-              ),
-              NavigationRailDestination(
-                icon: const Icon(Icons.business),
-                label: Text(l10n.settingsNavCompanyInfoLabel),
-              ),
-              if (cfg.extraSettingsTab != null)
-                NavigationRailDestination(
-                  icon: Icon(cfg.extraSettingsTabIcon ?? Icons.group),
-                  label: Text(
-                      cfg.extraSettingsTabLabel ?? l10n.settingsNavTeamLabel),
-                ),
-              if (!cfg.isCloud)
-                NavigationRailDestination(
-                  icon: const Icon(Icons.backup),
-                  label: Text(l10n.settingsNavBackupLabel),
-                ),
-              if (!cfg.isCloud)
-                NavigationRailDestination(
-                  icon: const Icon(Icons.people),
-                  label: Text(l10n.settingsNavUsersLabel),
-                ),
-              NavigationRailDestination(
-                icon: const Icon(Icons.settings),
-                label: Text(l10n.pdfSettingsTitle),
-              ),
-              NavigationRailDestination(
-                icon: const Icon(Icons.file_present),
-                label: Text(l10n.invoiceSettingsAppBarTitle),
-              ),
-              NavigationRailDestination(
-                icon: const Icon(Icons.view_column_outlined),
-                label: Text(l10n.settingsNavProductDetailsLabel),
-              ),
-              NavigationRailDestination(
-                icon: const Icon(Icons.person_outline),
-                label: Text(l10n.settingsNavCustomerDetailsLabel),
-              ),
-              NavigationRailDestination(
-                icon: const Icon(Icons.tune_rounded),
-                label: Text(l10n.settingsNavCustomizeLabel),
-              ),
-              NavigationRailDestination(
-                icon: const Icon(Icons.accessibility_new_rounded),
-                label: Text(l10n.settingsNavAccessibilityLabel),
-              ),
-              NavigationRailDestination(
-                icon: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    const Icon(Icons.info_outline),
-                    if (cfg.enableUpdateCheck && _updateInfo?.hasUpdate == true)
-                      Positioned(
-                        right: -4,
-                        top: -4,
-                        child: Container(
-                          width: 8,
-                          height: 8,
-                          decoration: const BoxDecoration(
-                            color: Colors.orange,
-                            shape: BoxShape.circle,
+          // Scrolls when the window is shorter than the 12 tabs (was a
+          // RenderFlex overflow); full height otherwise.
+          LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: IntrinsicHeight(
+                  child: NavigationRail(
+                    selectedIndex: _selectedIndex,
+                    labelType: NavigationRailLabelType.all,
+                    leading: cfg.refreshCaches == null
+                        ? null
+                        : IconButton(
+                            icon: const Icon(Icons.refresh),
+                            tooltip: l10n.actionRefresh,
+                            onPressed: () async {
+                              await cfg.refreshCaches!();
+                              if (!mounted) return;
+                              setState(() => _refreshGeneration++);
+                            },
                           ),
-                        ),
+                    onDestinationSelected: (int index) {
+                      setState(() {
+                        _selectedIndex = index;
+                        _licencesOpenEnterKey = false;
+                      });
+                    },
+                    destinations: [
+                      NavigationRailDestination(
+                        icon: const Icon(Icons.corporate_fare),
+                        label: Text(l10n.settingsNavCompaniesLabel),
                       ),
-                  ],
+                      NavigationRailDestination(
+                        icon: const Icon(Icons.business),
+                        label: Text(l10n.settingsNavCompanyInfoLabel),
+                      ),
+                      if (cfg.extraSettingsTab != null)
+                        NavigationRailDestination(
+                          icon: Icon(cfg.extraSettingsTabIcon ?? Icons.group),
+                          label: Text(
+                              cfg.extraSettingsTabLabel ?? l10n.settingsNavTeamLabel),
+                        ),
+                      if (!cfg.isCloud)
+                        NavigationRailDestination(
+                          icon: const Icon(Icons.backup),
+                          label: Text(l10n.settingsNavBackupLabel),
+                        ),
+                      if (!cfg.isCloud)
+                        NavigationRailDestination(
+                          icon: const Icon(Icons.people),
+                          label: Text(l10n.settingsNavUsersLabel),
+                        ),
+                      NavigationRailDestination(
+                        icon: const Icon(Icons.settings),
+                        label: Text(l10n.pdfSettingsTitle),
+                      ),
+                      NavigationRailDestination(
+                        icon: const Icon(Icons.file_present),
+                        label: Text(l10n.invoiceSettingsAppBarTitle),
+                      ),
+                      NavigationRailDestination(
+                        icon: const Icon(Icons.view_column_outlined),
+                        label: Text(l10n.settingsNavProductDetailsLabel),
+                      ),
+                      NavigationRailDestination(
+                        icon: const Icon(Icons.person_outline),
+                        label: Text(l10n.settingsNavCustomerDetailsLabel),
+                      ),
+                      NavigationRailDestination(
+                        icon: const Icon(Icons.tune_rounded),
+                        label: Text(l10n.settingsNavCustomizeLabel),
+                      ),
+                      NavigationRailDestination(
+                        icon: const Icon(Icons.accessibility_new_rounded),
+                        label: Text(l10n.settingsNavAccessibilityLabel),
+                      ),
+                      NavigationRailDestination(
+                        icon: const Icon(Icons.key_rounded),
+                        label: Text(l10n.licencesTitle),
+                      ),
+                      NavigationRailDestination(
+                        icon: Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            const Icon(Icons.info_outline),
+                            if (cfg.enableUpdateCheck && _updateInfo?.hasUpdate == true)
+                              Positioned(
+                                right: -4,
+                                top: -4,
+                                child: Container(
+                                  width: 8,
+                                  height: 8,
+                                  decoration: const BoxDecoration(
+                                    color: Colors.orange,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                        label: Text(l10n.settingsNavSoftwareInfoLabel),
+                      ),
+                    ],
+                  ),
                 ),
-                label: Text(l10n.settingsNavSoftwareInfoLabel),
               ),
-            ],
+            ),
           ),
           const VerticalDivider(thickness: 1, width: 1),
           Expanded(

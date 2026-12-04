@@ -534,6 +534,36 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get navSettings;
 
+  /// No description provided for @navMarketplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Marketplace'**
+  String get navMarketplace;
+
+  /// No description provided for @navNewBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'NEW'**
+  String get navNewBadge;
+
+  /// No description provided for @dashboardMarketplaceBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New: Template Marketplace'**
+  String get dashboardMarketplaceBannerTitle;
+
+  /// No description provided for @dashboardMarketplaceBannerSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Professional invoice designs for your business, free and premium, ready to install.'**
+  String get dashboardMarketplaceBannerSubtitle;
+
+  /// No description provided for @dashboardMarketplaceBannerAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse templates'**
+  String get dashboardMarketplaceBannerAction;
+
   /// No description provided for @dashboardRoleAdmin.
   ///
   /// In en, this message translates to:
@@ -4080,6 +4110,12 @@ abstract class AppLocalizations {
   /// **'Row {n}: invalid price \"{price}\" — skipped'**
   String productMgmtRowInvalidPriceMessage(int n, String price);
 
+  /// No description provided for @productMgmtRowValueTooLargeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {n}: {column} \"{value}\" is too large (max 10 digits) — skipped'**
+  String productMgmtRowValueTooLargeMessage(int n, String column, String value);
+
   /// No description provided for @productMgmtImportingTitle.
   ///
   /// In en, this message translates to:
@@ -6767,6 +6803,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'PDF text size'**
   String get pdfSettingsFontSizeLabel;
+
+  /// No description provided for @pdfMarginLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Page margins'**
+  String get pdfMarginLabel;
+
+  /// No description provided for @pdfMarginTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Template\'s own'**
+  String get pdfMarginTemplate;
+
+  /// No description provided for @pdfMarginNarrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Narrow (5 mm)'**
+  String get pdfMarginNarrow;
+
+  /// No description provided for @pdfMarginNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal (8 mm)'**
+  String get pdfMarginNormal;
+
+  /// No description provided for @pdfMarginWide.
+  ///
+  /// In en, this message translates to:
+  /// **'Wide (15 mm)'**
+  String get pdfMarginWide;
+
+  /// No description provided for @pdfLetterheadTopLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Letterhead space at top'**
+  String get pdfLetterheadTopLabel;
+
+  /// No description provided for @pdfLetterheadTopHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra space on every page for pre-printed letterhead paper (0–{max} mm). Not used for thermal receipts.'**
+  String pdfLetterheadTopHelp(int max);
 
   /// No description provided for @pdfSettingsSectionSizesLabel.
   ///
@@ -11293,6 +11371,978 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Debit Note'**
   String get gstDocNatureDebitNote;
+
+  /// No description provided for @pdfLayoutPreviewGenerating.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview is still generating, please wait...'**
+  String get pdfLayoutPreviewGenerating;
+
+  /// No description provided for @pdfLayoutPrintError.
+  ///
+  /// In en, this message translates to:
+  /// **'Print error: {error}'**
+  String pdfLayoutPrintError(String error);
+
+  /// No description provided for @pdfLayoutRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove Custom Layout'**
+  String get pdfLayoutRemoveTitle;
+
+  /// No description provided for @pdfLayoutRemoveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to remove \'{name}\'? Default templates cannot be removed.'**
+  String pdfLayoutRemoveConfirm(String name);
+
+  /// No description provided for @pdfLayoutRemovedSnackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed layout \'{name}\''**
+  String pdfLayoutRemovedSnackbar(String name);
+
+  /// No description provided for @pdfLayoutAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Template'**
+  String get pdfLayoutAddTitle;
+
+  /// No description provided for @pdfLayoutAddSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import or create a layout, install an Invoiso Template, or enter a licence key.'**
+  String get pdfLayoutAddSubtitle;
+
+  /// No description provided for @pdfLayoutCreateEditJsonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create / Edit JSON'**
+  String get pdfLayoutCreateEditJsonTitle;
+
+  /// No description provided for @pdfLayoutCreateEditJsonSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste or edit the layout configuration with a live validation check'**
+  String get pdfLayoutCreateEditJsonSubtitle;
+
+  /// No description provided for @pdfLayoutImportFileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from JSON File'**
+  String get pdfLayoutImportFileTitle;
+
+  /// No description provided for @pdfLayoutImportFileSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a .json file from your device'**
+  String get pdfLayoutImportFileSubtitle;
+
+  /// No description provided for @pdfLayoutSaveCurrentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Current Settings as Layout'**
+  String get pdfLayoutSaveCurrentTitle;
+
+  /// No description provided for @pdfLayoutSaveCurrentSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a reusable template from currently configured options'**
+  String get pdfLayoutSaveCurrentSubtitle;
+
+  /// No description provided for @pdfLayoutDefaultName.
+  ///
+  /// In en, this message translates to:
+  /// **'My Custom Layout'**
+  String get pdfLayoutDefaultName;
+
+  /// No description provided for @pdfLayoutDefaultDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom template with personal styling'**
+  String get pdfLayoutDefaultDescription;
+
+  /// No description provided for @pdfLayoutTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Layout is too large (max 512 KB).'**
+  String get pdfLayoutTooLarge;
+
+  /// No description provided for @pdfLayoutCreateFromJsonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Layout from JSON'**
+  String get pdfLayoutCreateFromJsonTitle;
+
+  /// No description provided for @pdfLayoutEditJsonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Layout JSON'**
+  String get pdfLayoutEditJsonTitle;
+
+  /// No description provided for @pdfLayoutEditJsonHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit the JSON configuration. Invalid JSON is rejected and never replaces the saved layout.'**
+  String get pdfLayoutEditJsonHelp;
+
+  /// No description provided for @pdfLayoutPreviewButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get pdfLayoutPreviewButton;
+
+  /// No description provided for @pdfLayoutSaveApplyButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save & Apply'**
+  String get pdfLayoutSaveApplyButton;
+
+  /// No description provided for @pdfLayoutAppliedToPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Layout applied to preview. Use Save Settings to activate it.'**
+  String get pdfLayoutAppliedToPreview;
+
+  /// No description provided for @pdfLayoutCouldNotSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save layout: {error}'**
+  String pdfLayoutCouldNotSave(String error);
+
+  /// No description provided for @pdfLayoutJsonError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error on JSON file'**
+  String get pdfLayoutJsonError;
+
+  /// No description provided for @pdfLayoutImportedSnackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported custom layout \'{name}\' successfully!'**
+  String pdfLayoutImportedSnackbar(String name);
+
+  /// No description provided for @pdfLayoutSaveAsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as Custom Layout'**
+  String get pdfLayoutSaveAsTitle;
+
+  /// No description provided for @pdfLayoutNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Layout Name'**
+  String get pdfLayoutNameLabel;
+
+  /// No description provided for @pdfLayoutDescriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get pdfLayoutDescriptionLabel;
+
+  /// No description provided for @pdfLayoutSaveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Layout'**
+  String get pdfLayoutSaveButton;
+
+  /// No description provided for @pdfLayoutFallbackName.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom Layout'**
+  String get pdfLayoutFallbackName;
+
+  /// No description provided for @pdfLayoutSavedSnackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved custom layout \'{name}\'!'**
+  String pdfLayoutSavedSnackbar(String name);
+
+  /// No description provided for @pdfLayoutAddButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Template'**
+  String get pdfLayoutAddButton;
+
+  /// No description provided for @pdfLayoutInsertedSection.
+  ///
+  /// In en, this message translates to:
+  /// **'YOUR INSERTED LAYOUTS'**
+  String get pdfLayoutInsertedSection;
+
+  /// No description provided for @pdfLayoutDefaultSection.
+  ///
+  /// In en, this message translates to:
+  /// **'DEFAULT TEMPLATES'**
+  String get pdfLayoutDefaultSection;
+
+  /// No description provided for @pdfLayoutInsertButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Insert Layout'**
+  String get pdfLayoutInsertButton;
+
+  /// No description provided for @pdfLayoutPreviewModePdf.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF'**
+  String get pdfLayoutPreviewModePdf;
+
+  /// No description provided for @pdfLayoutPreviewModeMock.
+  ///
+  /// In en, this message translates to:
+  /// **'Mock'**
+  String get pdfLayoutPreviewModeMock;
+
+  /// No description provided for @pdfLayoutGeneratingPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Generating accurate print preview...'**
+  String get pdfLayoutGeneratingPreview;
+
+  /// No description provided for @pdfLayoutEditTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit layout JSON'**
+  String get pdfLayoutEditTooltip;
+
+  /// No description provided for @pdfLayoutRemoveTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove inserted layout'**
+  String get pdfLayoutRemoveTooltip;
+
+  /// No description provided for @pdfLayoutInsertedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Inserted'**
+  String get pdfLayoutInsertedBadge;
+
+  /// No description provided for @pdfLayoutPaperSizeLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper size comes from the selected custom template.'**
+  String get pdfLayoutPaperSizeLocked;
+
+  /// No description provided for @pdfSettingsRepeatTableHeaderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat table header on every page'**
+  String get pdfSettingsRepeatTableHeaderLabel;
+
+  /// No description provided for @licencesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Licences'**
+  String get licencesTitle;
+
+  /// No description provided for @licencesThisComputer.
+  ///
+  /// In en, this message translates to:
+  /// **'This computer'**
+  String get licencesThisComputer;
+
+  /// No description provided for @licencesActivationCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Activation code'**
+  String get licencesActivationCodeLabel;
+
+  /// No description provided for @licencesActivationCodeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Include this code when you buy a template. A licence works for every company on this computer.'**
+  String get licencesActivationCodeHelp;
+
+  /// No description provided for @licencesCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get licencesCopy;
+
+  /// No description provided for @licencesEnterKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter licence key'**
+  String get licencesEnterKey;
+
+  /// No description provided for @licencesGetMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Get more templates…'**
+  String get licencesGetMore;
+
+  /// No description provided for @licencesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No template licences on this computer yet.'**
+  String get licencesEmpty;
+
+  /// No description provided for @licencesOverdueBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t verify your template licence for 30 days. Connect to the internet and check now, or renew offline.'**
+  String get licencesOverdueBanner;
+
+  /// No description provided for @licencesPendingBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Licence verification pending: paid templates print with a watermark until a check succeeds.'**
+  String get licencesPendingBanner;
+
+  /// No description provided for @licencesTemplatesAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All Invoiso Templates (Template Pass)'**
+  String get licencesTemplatesAll;
+
+  /// No description provided for @licencesLastCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Last check: {date}'**
+  String licencesLastCheck(String date);
+
+  /// No description provided for @licencesValidUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid until {date}'**
+  String licencesValidUntil(String date);
+
+  /// No description provided for @licencesCheckNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Check now'**
+  String get licencesCheckNow;
+
+  /// No description provided for @licencesRenewOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew offline'**
+  String get licencesRenewOffline;
+
+  /// No description provided for @licencesDeactivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate'**
+  String get licencesDeactivate;
+
+  /// No description provided for @licencesRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get licencesRemove;
+
+  /// No description provided for @licencesDeactivateConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this licence from this computer? The key can then be activated on another computer.'**
+  String get licencesDeactivateConfirm;
+
+  /// No description provided for @licencesDeactivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Licence removed from this computer'**
+  String get licencesDeactivated;
+
+  /// No description provided for @licencesStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get licencesStatusActive;
+
+  /// No description provided for @licencesStatusOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Check overdue'**
+  String get licencesStatusOverdue;
+
+  /// No description provided for @licencesStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification pending'**
+  String get licencesStatusPending;
+
+  /// No description provided for @licencesStatusRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoked'**
+  String get licencesStatusRevoked;
+
+  /// No description provided for @licencesStatusRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded'**
+  String get licencesStatusRefunded;
+
+  /// No description provided for @licencesStatusExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get licencesStatusExpired;
+
+  /// No description provided for @licencesStatusMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to another computer'**
+  String get licencesStatusMoved;
+
+  /// No description provided for @licencesKeyDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter licence key'**
+  String get licencesKeyDialogTitle;
+
+  /// No description provided for @licencesKeyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Licence key'**
+  String get licencesKeyLabel;
+
+  /// No description provided for @licencesEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email used to buy'**
+  String get licencesEmailLabel;
+
+  /// No description provided for @licencesEmailHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The email the licence was sent to'**
+  String get licencesEmailHelp;
+
+  /// No description provided for @licencesKeyHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the key you received after buying and enter the email you bought it with. It activates this computer.'**
+  String get licencesKeyHelp;
+
+  /// No description provided for @licencesActivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Activate'**
+  String get licencesActivate;
+
+  /// No description provided for @licencesActivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Licence activated'**
+  String get licencesActivated;
+
+  /// No description provided for @licencesChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Licence check finished'**
+  String get licencesChecked;
+
+  /// No description provided for @licencesRenewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew offline'**
+  String get licencesRenewTitle;
+
+  /// No description provided for @licencesRenewStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Email us this request code:'**
+  String get licencesRenewStep1;
+
+  /// No description provided for @licencesRenewStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'2. Paste the renewal code you receive:'**
+  String get licencesRenewStep2;
+
+  /// No description provided for @licencesRenewCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Renewal code'**
+  String get licencesRenewCodeLabel;
+
+  /// No description provided for @licencesRenewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Licence renewed'**
+  String get licencesRenewed;
+
+  /// No description provided for @licencesStartupReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t verify your template licence for 30 days. Open Settings → Licences to check now or renew offline.'**
+  String get licencesStartupReminder;
+
+  /// No description provided for @licenceErrInvalidKey.
+  ///
+  /// In en, this message translates to:
+  /// **'This licence key or email is not correct. Check both and try again.'**
+  String get licenceErrInvalidKey;
+
+  /// No description provided for @licenceErrActiveElsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'This key is in use on another computer. Deactivate it there or on your account page first.'**
+  String get licenceErrActiveElsewhere;
+
+  /// No description provided for @licenceErrBadGstin.
+  ///
+  /// In en, this message translates to:
+  /// **'The GSTIN in Company Info is not valid. Correct it and try again.'**
+  String get licenceErrBadGstin;
+
+  /// No description provided for @licenceErrBadActivationCode.
+  ///
+  /// In en, this message translates to:
+  /// **'This computer\'s activation code was refused. Please contact us.'**
+  String get licenceErrBadActivationCode;
+
+  /// No description provided for @licenceErrTooManyMoves.
+  ///
+  /// In en, this message translates to:
+  /// **'This key was moved between computers too often. Please contact us.'**
+  String get licenceErrTooManyMoves;
+
+  /// No description provided for @licenceErrRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'This licence was revoked.'**
+  String get licenceErrRevoked;
+
+  /// No description provided for @licenceErrInvalidLicence.
+  ///
+  /// In en, this message translates to:
+  /// **'This licence could not be verified. Please contact us.'**
+  String get licenceErrInvalidLicence;
+
+  /// No description provided for @licenceErrRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'This licence was refunded.'**
+  String get licenceErrRefunded;
+
+  /// No description provided for @licenceErrExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This licence has expired.'**
+  String get licenceErrExpired;
+
+  /// No description provided for @licenceErrMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'This licence is now active on another computer.'**
+  String get licenceErrMoved;
+
+  /// No description provided for @licenceErrRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Wait a few minutes and try again.'**
+  String get licenceErrRateLimited;
+
+  /// No description provided for @licenceErrNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach the licence server. Check the internet connection and try again.'**
+  String get licenceErrNetwork;
+
+  /// No description provided for @licenceErrInvalidRenewal.
+  ///
+  /// In en, this message translates to:
+  /// **'This renewal code is not valid.'**
+  String get licenceErrInvalidRenewal;
+
+  /// No description provided for @licenceErrWrongLicence.
+  ///
+  /// In en, this message translates to:
+  /// **'This renewal code is for another licence or computer.'**
+  String get licenceErrWrongLicence;
+
+  /// No description provided for @licenceErrUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong ({code}).'**
+  String licenceErrUnknown(String code);
+
+  /// No description provided for @storeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoiso Templates'**
+  String get storeTitle;
+
+  /// No description provided for @marketplaceTabTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'Templates'**
+  String get marketplaceTabTemplates;
+
+  /// No description provided for @storeDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get storeDownload;
+
+  /// No description provided for @storeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready-made invoice designs. Free: download it on the template\'s page, then choose Add Template → Install template… here. Paid: send a request on the template\'s page; we reply with payment details and your licence key.'**
+  String get storeSubtitle;
+
+  /// No description provided for @storeOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the template list. Check the internet connection.'**
+  String get storeOffline;
+
+  /// No description provided for @storeOfflineCached.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re offline — showing the last saved list.'**
+  String get storeOfflineCached;
+
+  /// No description provided for @marketplaceSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Professional invoice templates for your business'**
+  String get marketplaceSubtitle;
+
+  /// No description provided for @marketplaceTabMine.
+  ///
+  /// In en, this message translates to:
+  /// **'My Templates'**
+  String get marketplaceTabMine;
+
+  /// No description provided for @storeSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search templates…'**
+  String get storeSearchHint;
+
+  /// No description provided for @storeFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All templates'**
+  String get storeFilterAll;
+
+  /// No description provided for @storeFilterPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get storeFilterPaid;
+
+  /// No description provided for @storeFeatured.
+  ///
+  /// In en, this message translates to:
+  /// **'Featured'**
+  String get storeFeatured;
+
+  /// No description provided for @storePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get storePreview;
+
+  /// No description provided for @storeNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No templates match your search.'**
+  String get storeNoMatches;
+
+  /// No description provided for @storeMineEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Templates you buy or install show here.'**
+  String get storeMineEmpty;
+
+  /// No description provided for @storeSamplePdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample PDF'**
+  String get storeSamplePdf;
+
+  /// No description provided for @storeReviewCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 review} other{{count} reviews}}'**
+  String storeReviewCount(int count);
+
+  /// count is already formatted, e.g. 1.2K
+  ///
+  /// In en, this message translates to:
+  /// **'{count} downloads'**
+  String storeDownloadCount(String count);
+
+  /// No description provided for @storeOpenWebsite.
+  ///
+  /// In en, this message translates to:
+  /// **'Open website'**
+  String get storeOpenWebsite;
+
+  /// No description provided for @storeFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get storeFree;
+
+  /// No description provided for @storeOfferUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer until {date}'**
+  String storeOfferUntil(String date);
+
+  /// No description provided for @storeLicensed.
+  ///
+  /// In en, this message translates to:
+  /// **'Licensed'**
+  String get storeLicensed;
+
+  /// No description provided for @storeComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get storeComingSoon;
+
+  /// No description provided for @storeBuy.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy'**
+  String get storeBuy;
+
+  /// No description provided for @storeGetFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Download free'**
+  String get storeGetFree;
+
+  /// No description provided for @storeViewOnWebsite.
+  ///
+  /// In en, this message translates to:
+  /// **'View on website'**
+  String get storeViewOnWebsite;
+
+  /// No description provided for @storeNoEmailApp.
+  ///
+  /// In en, this message translates to:
+  /// **'No email app found. Write to {email}.'**
+  String storeNoEmailApp(String email);
+
+  /// No description provided for @pdfLayoutGetMoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Get more templates…'**
+  String get pdfLayoutGetMoreTitle;
+
+  /// No description provided for @pdfLayoutGetMoreSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse Invoiso Templates and buy a design'**
+  String get pdfLayoutGetMoreSubtitle;
+
+  /// No description provided for @pdfStoreCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Get more templates'**
+  String get pdfStoreCardTitle;
+
+  /// No description provided for @pdfStoreCardSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Free and paid invoice designs} =1{1 design you can add} other{{count} designs you can add}}'**
+  String pdfStoreCardSubtitle(int count);
+
+  /// No description provided for @pdfLayoutEnterKeyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter licence key…'**
+  String get pdfLayoutEnterKeyTitle;
+
+  /// No description provided for @pdfLayoutEnterKeySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Activate a template you bought'**
+  String get pdfLayoutEnterKeySubtitle;
+
+  /// No description provided for @pdfPackInstallTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Install template…'**
+  String get pdfPackInstallTitle;
+
+  /// No description provided for @pdfPackInstallSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an Invoiso Template file (.invoiso)'**
+  String get pdfPackInstallSubtitle;
+
+  /// No description provided for @pdfPackStatusFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get pdfPackStatusFree;
+
+  /// No description provided for @pdfPackStatusLicensed.
+  ///
+  /// In en, this message translates to:
+  /// **'Licensed'**
+  String get pdfPackStatusLicensed;
+
+  /// No description provided for @pdfPackStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Licence verification pending'**
+  String get pdfPackStatusPending;
+
+  /// No description provided for @pdfPackStatusUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t be opened'**
+  String get pdfPackStatusUnavailable;
+
+  /// No description provided for @pdfPackVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String pdfPackVersion(int version);
+
+  /// No description provided for @pdfFixedSignatureNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This template keeps the signature in a fixed spot — the Signature Position setting doesn\'t apply.'**
+  String get pdfFixedSignatureNote;
+
+  /// No description provided for @pdfPackUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} updated to version {version}'**
+  String pdfPackUpdated(String name, int version);
+
+  /// No description provided for @pdfPackAlreadyInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is already installed'**
+  String pdfPackAlreadyInstalled(String name);
+
+  /// No description provided for @pdfPackOlderThanInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'A newer version of {name} is already installed'**
+  String pdfPackOlderThanInstalled(String name);
+
+  /// No description provided for @pdfPackNotSupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This version of Invoiso can\'t open Invoiso Templates. Download the official app from invoiso.co.in.'**
+  String get pdfPackNotSupported;
+
+  /// No description provided for @pdfPackNotGenuine.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a genuine Invoiso template file.'**
+  String get pdfPackNotGenuine;
+
+  /// No description provided for @pdfPackNeedsAppUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'This template needs a newer version of Invoiso. Please update the app.'**
+  String get pdfPackNeedsAppUpdate;
+
+  /// No description provided for @pdfPackLicenceNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'A licence is needed to update {name}. The installed version is kept.'**
+  String pdfPackLicenceNeeded(String name);
+
+  /// No description provided for @pdfPackInstalledTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Template installed'**
+  String get pdfPackInstalledTitle;
+
+  /// No description provided for @pdfPackUseNow.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is installed. Use it now?'**
+  String pdfPackUseNow(String name);
+
+  /// No description provided for @pdfPackUseButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Use'**
+  String get pdfPackUseButton;
+
+  /// No description provided for @pdfPackLaterButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get pdfPackLaterButton;
+
+  /// No description provided for @pdfPackRemoveTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove template'**
+  String get pdfPackRemoveTooltip;
+
+  /// No description provided for @pdfPackRemoveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from this computer? Companies using it will print with the built-in template. You can install it again later.'**
+  String pdfPackRemoveConfirm(String name);
+
+  /// No description provided for @pdfPackRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed {name}'**
+  String pdfPackRemoved(String name);
+
+  /// No description provided for @storeInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed'**
+  String get storeInstalled;
+
+  /// No description provided for @pdfPackNoJsonCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available while an Invoiso Template is selected'**
+  String get pdfPackNoJsonCopy;
+
+  /// No description provided for @storeDownloadFromAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Download from Account page'**
+  String get storeDownloadFromAccount;
+
+  /// No description provided for @licencesEndedReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Licence for {names}: {reason}. It can\'t be used any more; invoices use the built-in template. See Settings → Licences.'**
+  String licencesEndedReminder(String names, String reason);
+
+  /// No description provided for @licencesStatusTrialNeedsCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Trial – needs internet'**
+  String get licencesStatusTrialNeedsCheck;
+
+  /// No description provided for @pdfPackStatusNeedsLicence.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs a licence'**
+  String get pdfPackStatusNeedsLicence;
+
+  /// No description provided for @pdfPackStatusTrialEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Trial ended'**
+  String get pdfPackStatusTrialEnded;
+
+  /// No description provided for @pdfPackStatusTrialUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Trial · ends {date}'**
+  String pdfPackStatusTrialUntil(String date);
+
+  /// No description provided for @licencesTrialOfflineReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Your trial of {names} needs an internet connection. Connect this computer to keep using it.'**
+  String licencesTrialOfflineReminder(String names);
 }
 
 class _AppLocalizationsDelegate

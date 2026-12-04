@@ -243,6 +243,22 @@ class AppLocalizationsEs extends AppLocalizations {
   String get navSettings => 'Configuración';
 
   @override
+  String get navMarketplace => 'Marketplace';
+
+  @override
+  String get navNewBadge => 'NUEVO';
+
+  @override
+  String get dashboardMarketplaceBannerTitle => 'Nuevo: tienda de plantillas';
+
+  @override
+  String get dashboardMarketplaceBannerSubtitle =>
+      'Diseños de factura profesionales para su negocio, gratuitos y premium, listos para instalar.';
+
+  @override
+  String get dashboardMarketplaceBannerAction => 'Ver plantillas';
+
+  @override
   String get dashboardRoleAdmin => 'Administrador';
 
   @override
@@ -2476,6 +2492,12 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String productMgmtRowValueTooLargeMessage(
+      int n, String column, String value) {
+    return 'Fila $n: $column «$value» es demasiado grande (máx. 10 dígitos) — omitida';
+  }
+
+  @override
   String get productMgmtImportingTitle => 'Importando productos';
 
   @override
@@ -4105,6 +4127,29 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get pdfSettingsFontSizeLabel => 'Tamaño del texto del PDF';
+
+  @override
+  String get pdfMarginLabel => 'Márgenes de página';
+
+  @override
+  String get pdfMarginTemplate => 'Los de la plantilla';
+
+  @override
+  String get pdfMarginNarrow => 'Estrechos (5 mm)';
+
+  @override
+  String get pdfMarginNormal => 'Normales (8 mm)';
+
+  @override
+  String get pdfMarginWide => 'Anchos (15 mm)';
+
+  @override
+  String get pdfLetterheadTopLabel => 'Espacio superior para membrete';
+
+  @override
+  String pdfLetterheadTopHelp(int max) {
+    return 'Espacio extra en cada página para papel con membrete preimpreso (0–$max mm). No se usa en recibos térmicos.';
+  }
 
   @override
   String get pdfSettingsSectionSizesLabel => 'Tamaños por sección';
@@ -6737,4 +6782,599 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get gstDocNatureDebitNote => 'Debit Note';
+
+  @override
+  String get pdfLayoutPreviewGenerating =>
+      'La vista previa aún se está generando, espera...';
+
+  @override
+  String pdfLayoutPrintError(String error) {
+    return 'Error de impresión: $error';
+  }
+
+  @override
+  String get pdfLayoutRemoveTitle => 'Quitar diseño personalizado';
+
+  @override
+  String pdfLayoutRemoveConfirm(String name) {
+    return '¿Seguro que quieres quitar \'$name\'? Las plantillas predeterminadas no se pueden quitar.';
+  }
+
+  @override
+  String pdfLayoutRemovedSnackbar(String name) {
+    return 'Diseño \'$name\' quitado';
+  }
+
+  @override
+  String get pdfLayoutAddTitle => 'Añadir plantilla';
+
+  @override
+  String get pdfLayoutAddSubtitle =>
+      'Importe o cree un diseño, instale una Invoiso Template o introduzca una clave de licencia.';
+
+  @override
+  String get pdfLayoutCreateEditJsonTitle => 'Crear / editar JSON';
+
+  @override
+  String get pdfLayoutCreateEditJsonSubtitle =>
+      'Pega o edita la configuración del diseño con validación en tiempo real';
+
+  @override
+  String get pdfLayoutImportFileTitle => 'Importar desde archivo JSON';
+
+  @override
+  String get pdfLayoutImportFileSubtitle =>
+      'Selecciona un archivo .json de tu dispositivo';
+
+  @override
+  String get pdfLayoutSaveCurrentTitle =>
+      'Guardar la configuración actual como diseño';
+
+  @override
+  String get pdfLayoutSaveCurrentSubtitle =>
+      'Crea una plantilla reutilizable con las opciones configuradas';
+
+  @override
+  String get pdfLayoutDefaultName => 'Mi diseño personalizado';
+
+  @override
+  String get pdfLayoutDefaultDescription =>
+      'Plantilla personalizada con estilo propio';
+
+  @override
+  String get pdfLayoutTooLarge =>
+      'El diseño es demasiado grande (máx. 512 KB).';
+
+  @override
+  String get pdfLayoutCreateFromJsonTitle => 'Crear diseño desde JSON';
+
+  @override
+  String get pdfLayoutEditJsonTitle => 'Editar JSON del diseño';
+
+  @override
+  String get pdfLayoutEditJsonHelp =>
+      'Edita la configuración JSON. Un JSON no válido se rechaza y nunca reemplaza el diseño guardado.';
+
+  @override
+  String get pdfLayoutPreviewButton => 'Vista previa';
+
+  @override
+  String get pdfLayoutSaveApplyButton => 'Guardar y aplicar';
+
+  @override
+  String get pdfLayoutAppliedToPreview =>
+      'Diseño aplicado a la vista previa. Usa Guardar configuración para activarlo.';
+
+  @override
+  String pdfLayoutCouldNotSave(String error) {
+    return 'No se pudo guardar el diseño: $error';
+  }
+
+  @override
+  String get pdfLayoutJsonError => 'Error en el archivo JSON';
+
+  @override
+  String pdfLayoutImportedSnackbar(String name) {
+    return '¡Diseño personalizado \'$name\' importado correctamente!';
+  }
+
+  @override
+  String get pdfLayoutSaveAsTitle => 'Guardar como diseño personalizado';
+
+  @override
+  String get pdfLayoutNameLabel => 'Nombre del diseño';
+
+  @override
+  String get pdfLayoutDescriptionLabel => 'Descripción';
+
+  @override
+  String get pdfLayoutSaveButton => 'Guardar diseño';
+
+  @override
+  String get pdfLayoutFallbackName => 'Diseño personalizado';
+
+  @override
+  String pdfLayoutSavedSnackbar(String name) {
+    return '¡Diseño personalizado \'$name\' guardado!';
+  }
+
+  @override
+  String get pdfLayoutAddButton => 'Añadir plantilla';
+
+  @override
+  String get pdfLayoutInsertedSection => 'TUS DISEÑOS AÑADIDOS';
+
+  @override
+  String get pdfLayoutDefaultSection => 'PLANTILLAS PREDETERMINADAS';
+
+  @override
+  String get pdfLayoutInsertButton => 'Insertar diseño';
+
+  @override
+  String get pdfLayoutPreviewModePdf => 'PDF';
+
+  @override
+  String get pdfLayoutPreviewModeMock => 'Boceto';
+
+  @override
+  String get pdfLayoutGeneratingPreview =>
+      'Generando una vista previa de impresión exacta...';
+
+  @override
+  String get pdfLayoutEditTooltip => 'Editar JSON del diseño';
+
+  @override
+  String get pdfLayoutRemoveTooltip => 'Quitar diseño añadido';
+
+  @override
+  String get pdfLayoutInsertedBadge => 'Añadido';
+
+  @override
+  String get pdfLayoutPaperSizeLocked =>
+      'El tamaño del papel lo define la plantilla personalizada seleccionada.';
+
+  @override
+  String get pdfSettingsRepeatTableHeaderLabel =>
+      'Repetir el encabezado de la tabla en cada página';
+
+  @override
+  String get licencesTitle => 'Licencias';
+
+  @override
+  String get licencesThisComputer => 'Este equipo';
+
+  @override
+  String get licencesActivationCodeLabel => 'Código de activación';
+
+  @override
+  String get licencesActivationCodeHelp =>
+      'Incluya este código al comprar una plantilla. Una licencia sirve para todas las empresas de este equipo.';
+
+  @override
+  String get licencesCopy => 'Copiar';
+
+  @override
+  String get licencesEnterKey => 'Introducir clave de licencia';
+
+  @override
+  String get licencesGetMore => 'Obtener más plantillas…';
+
+  @override
+  String get licencesEmpty =>
+      'Aún no hay licencias de plantillas en este equipo.';
+
+  @override
+  String get licencesOverdueBanner =>
+      'No se pudo verificar su licencia de plantilla durante 30 días. Conéctese a internet y compruébela ahora, o renuévela sin conexión.';
+
+  @override
+  String get licencesPendingBanner =>
+      'Verificación de licencia pendiente: las plantillas de pago se imprimen con marca de agua hasta que la comprobación tenga éxito.';
+
+  @override
+  String get licencesTemplatesAll =>
+      'Todas las Invoiso Templates (Template Pass)';
+
+  @override
+  String licencesLastCheck(String date) {
+    return 'Última comprobación: $date';
+  }
+
+  @override
+  String licencesValidUntil(String date) {
+    return 'Válida hasta $date';
+  }
+
+  @override
+  String get licencesCheckNow => 'Comprobar ahora';
+
+  @override
+  String get licencesRenewOffline => 'Renovar sin conexión';
+
+  @override
+  String get licencesDeactivate => 'Desactivar';
+
+  @override
+  String get licencesRemove => 'Quitar';
+
+  @override
+  String get licencesDeactivateConfirm =>
+      '¿Quitar esta licencia de este equipo? Después la clave se podrá activar en otro equipo.';
+
+  @override
+  String get licencesDeactivated => 'Licencia quitada de este equipo';
+
+  @override
+  String get licencesStatusActive => 'Activa';
+
+  @override
+  String get licencesStatusOverdue => 'Comprobación atrasada';
+
+  @override
+  String get licencesStatusPending => 'Verificación pendiente';
+
+  @override
+  String get licencesStatusRevoked => 'Revocada';
+
+  @override
+  String get licencesStatusRefunded => 'Reembolsada';
+
+  @override
+  String get licencesStatusExpired => 'Caducada';
+
+  @override
+  String get licencesStatusMoved => 'Movida a otro equipo';
+
+  @override
+  String get licencesKeyDialogTitle => 'Introducir clave de licencia';
+
+  @override
+  String get licencesKeyLabel => 'Clave de licencia';
+
+  @override
+  String get licencesEmailLabel => 'Correo usado en la compra';
+
+  @override
+  String get licencesEmailHelp => 'El correo al que se envió la licencia';
+
+  @override
+  String get licencesKeyHelp =>
+      'Pegue la clave que recibió tras la compra e introduzca el correo con el que compró. Activa este equipo.';
+
+  @override
+  String get licencesActivate => 'Activar';
+
+  @override
+  String get licencesActivated => 'Licencia activada';
+
+  @override
+  String get licencesChecked => 'Comprobación de licencias terminada';
+
+  @override
+  String get licencesRenewTitle => 'Renovar sin conexión';
+
+  @override
+  String get licencesRenewStep1 =>
+      '1. Envíenos por correo este código de solicitud:';
+
+  @override
+  String get licencesRenewStep2 =>
+      '2. Pegue el código de renovación que reciba:';
+
+  @override
+  String get licencesRenewCodeLabel => 'Código de renovación';
+
+  @override
+  String get licencesRenewed => 'Licencia renovada';
+
+  @override
+  String get licencesStartupReminder =>
+      'No se pudo verificar su licencia de plantilla durante 30 días. Abra Ajustes → Licencias para comprobarla o renovarla sin conexión.';
+
+  @override
+  String get licenceErrInvalidKey =>
+      'La clave de licencia o el correo no son correctos. Revise ambos e inténtelo de nuevo.';
+
+  @override
+  String get licenceErrActiveElsewhere =>
+      'Esta clave se usa en otro equipo. Desactívela allí o en la página de su cuenta primero.';
+
+  @override
+  String get licenceErrBadGstin =>
+      'El GSTIN de la información de la empresa no es válido. Corríjalo e inténtelo de nuevo.';
+
+  @override
+  String get licenceErrBadActivationCode =>
+      'Se rechazó el código de activación de este equipo. Contacte con nosotros.';
+
+  @override
+  String get licenceErrTooManyMoves =>
+      'Esta clave se ha movido entre equipos demasiadas veces. Contacte con nosotros.';
+
+  @override
+  String get licenceErrRevoked => 'Esta licencia fue revocada.';
+
+  @override
+  String get licenceErrInvalidLicence =>
+      'No se pudo verificar esta licencia. Contacte con nosotros.';
+
+  @override
+  String get licenceErrRefunded => 'Esta licencia fue reembolsada.';
+
+  @override
+  String get licenceErrExpired => 'Esta licencia ha caducado.';
+
+  @override
+  String get licenceErrMoved =>
+      'Esta licencia ahora está activa en otro equipo.';
+
+  @override
+  String get licenceErrRateLimited =>
+      'Demasiados intentos. Espere unos minutos e inténtelo de nuevo.';
+
+  @override
+  String get licenceErrNetwork =>
+      'No se pudo conectar con el servidor de licencias. Revise la conexión a internet e inténtelo de nuevo.';
+
+  @override
+  String get licenceErrInvalidRenewal =>
+      'Este código de renovación no es válido.';
+
+  @override
+  String get licenceErrWrongLicence =>
+      'Este código de renovación es para otra licencia u otro equipo.';
+
+  @override
+  String licenceErrUnknown(String code) {
+    return 'Algo salió mal ($code).';
+  }
+
+  @override
+  String get storeTitle => 'Invoiso Templates';
+
+  @override
+  String get marketplaceTabTemplates => 'Plantillas';
+
+  @override
+  String get storeDownload => 'Descargar';
+
+  @override
+  String get storeSubtitle =>
+      'Diseños de factura listos. Gratis: descárguela en la página de la plantilla y luego elija Añadir plantilla → Instalar plantilla… aquí. De pago: envíe una solicitud en la página de la plantilla; le respondemos con los datos de pago y su clave de licencia.';
+
+  @override
+  String get storeOffline =>
+      'No se pudo cargar la lista de plantillas. Revise la conexión a internet.';
+
+  @override
+  String get storeOfflineCached =>
+      'Sin conexión: se muestra la última lista guardada.';
+
+  @override
+  String get marketplaceSubtitle =>
+      'Plantillas de factura profesionales para su negocio';
+
+  @override
+  String get marketplaceTabMine => 'Mis plantillas';
+
+  @override
+  String get storeSearchHint => 'Buscar plantillas…';
+
+  @override
+  String get storeFilterAll => 'Todas las plantillas';
+
+  @override
+  String get storeFilterPaid => 'De pago';
+
+  @override
+  String get storeFeatured => 'Destacada';
+
+  @override
+  String get storePreview => 'Vista previa';
+
+  @override
+  String get storeNoMatches => 'Ninguna plantilla coincide con su búsqueda.';
+
+  @override
+  String get storeMineEmpty =>
+      'Las plantillas que compre o instale aparecen aquí.';
+
+  @override
+  String get storeSamplePdf => 'PDF de ejemplo';
+
+  @override
+  String storeReviewCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reseñas',
+      one: '1 reseña',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String storeDownloadCount(String count) {
+    return '$count descargas';
+  }
+
+  @override
+  String get storeOpenWebsite => 'Abrir sitio web';
+
+  @override
+  String get storeFree => 'Gratis';
+
+  @override
+  String storeOfferUntil(String date) {
+    return 'Oferta hasta el $date';
+  }
+
+  @override
+  String get storeLicensed => 'Con licencia';
+
+  @override
+  String get storeComingSoon => 'Próximamente';
+
+  @override
+  String get storeBuy => 'Comprar';
+
+  @override
+  String get storeGetFree => 'Descargar gratis';
+
+  @override
+  String get storeViewOnWebsite => 'Ver en el sitio web';
+
+  @override
+  String storeNoEmailApp(String email) {
+    return 'No se encontró ninguna app de correo. Escriba a $email.';
+  }
+
+  @override
+  String get pdfLayoutGetMoreTitle => 'Obtener más plantillas…';
+
+  @override
+  String get pdfLayoutGetMoreSubtitle =>
+      'Explore Invoiso Templates y compre un diseño';
+
+  @override
+  String get pdfStoreCardTitle => 'Más plantillas';
+
+  @override
+  String pdfStoreCardSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count diseños que puede añadir',
+      one: '1 diseño que puede añadir',
+      zero: 'Diseños de factura gratis y de pago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pdfLayoutEnterKeyTitle => 'Introducir clave de licencia…';
+
+  @override
+  String get pdfLayoutEnterKeySubtitle => 'Active una plantilla que compró';
+
+  @override
+  String get pdfPackInstallTitle => 'Instalar plantilla…';
+
+  @override
+  String get pdfPackInstallSubtitle =>
+      'Añadir un archivo de Invoiso Template (.invoiso)';
+
+  @override
+  String get pdfPackStatusFree => 'Gratis';
+
+  @override
+  String get pdfPackStatusLicensed => 'Con licencia';
+
+  @override
+  String get pdfPackStatusPending => 'Verificación de licencia pendiente';
+
+  @override
+  String get pdfPackStatusUnavailable => 'No se puede abrir';
+
+  @override
+  String pdfPackVersion(int version) {
+    return 'Versión $version';
+  }
+
+  @override
+  String get pdfFixedSignatureNote =>
+      'Esta plantilla deja la firma en un lugar fijo: el ajuste Posición de la firma no se aplica.';
+
+  @override
+  String pdfPackUpdated(String name, int version) {
+    return '$name actualizada a la versión $version';
+  }
+
+  @override
+  String pdfPackAlreadyInstalled(String name) {
+    return '$name ya está instalada';
+  }
+
+  @override
+  String pdfPackOlderThanInstalled(String name) {
+    return 'Ya hay instalada una versión más reciente de $name';
+  }
+
+  @override
+  String get pdfPackNotSupported =>
+      'Esta versión de Invoiso no puede abrir Invoiso Templates. Descargue la app oficial en invoiso.co.in.';
+
+  @override
+  String get pdfPackNotGenuine =>
+      'Este no es un archivo de plantilla original de Invoiso.';
+
+  @override
+  String get pdfPackNeedsAppUpdate =>
+      'Esta plantilla necesita una versión más reciente de Invoiso. Actualice la app.';
+
+  @override
+  String pdfPackLicenceNeeded(String name) {
+    return 'Se necesita una licencia para actualizar $name. Se mantiene la versión instalada.';
+  }
+
+  @override
+  String get pdfPackInstalledTitle => 'Plantilla instalada';
+
+  @override
+  String pdfPackUseNow(String name) {
+    return '$name está instalada. ¿Usarla ahora?';
+  }
+
+  @override
+  String get pdfPackUseButton => 'Usar';
+
+  @override
+  String get pdfPackLaterButton => 'Más tarde';
+
+  @override
+  String get pdfPackRemoveTooltip => 'Quitar plantilla';
+
+  @override
+  String pdfPackRemoveConfirm(String name) {
+    return '¿Quitar $name de este equipo? Las empresas que la usan imprimirán con la plantilla integrada. Puede instalarla de nuevo más tarde.';
+  }
+
+  @override
+  String pdfPackRemoved(String name) {
+    return '$name quitada';
+  }
+
+  @override
+  String get storeInstalled => 'Instalada';
+
+  @override
+  String get pdfPackNoJsonCopy =>
+      'No disponible mientras haya una Invoiso Template seleccionada';
+
+  @override
+  String get storeDownloadFromAccount => 'Descargar desde la página de cuenta';
+
+  @override
+  String licencesEndedReminder(String names, String reason) {
+    return 'Licencia de $names: $reason. Ya no se puede usar; las facturas usan la plantilla integrada. Vea Ajustes → Licencias.';
+  }
+
+  @override
+  String get licencesStatusTrialNeedsCheck => 'Prueba – necesita internet';
+
+  @override
+  String get pdfPackStatusNeedsLicence => 'Necesita licencia';
+
+  @override
+  String get pdfPackStatusTrialEnded => 'Prueba terminada';
+
+  @override
+  String pdfPackStatusTrialUntil(String date) {
+    return 'Prueba · termina $date';
+  }
+
+  @override
+  String licencesTrialOfflineReminder(String names) {
+    return 'Su prueba de $names necesita conexión a internet. Conecte este equipo para seguir usándola.';
+  }
 }

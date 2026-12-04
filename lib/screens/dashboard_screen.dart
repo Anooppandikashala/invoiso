@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:invoiso/l10n/app_localizations.dart';
 import 'package:invoiso/widgets/discovery_banner.dart';
@@ -10,6 +12,8 @@ import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:invoiso/common/constants.dart';
 import 'package:invoiso/common/app_config.dart';
+import 'package:invoiso/services/licensing/licence_service.dart';
+import 'package:invoiso/services/templates/template_pack_store.dart';
 import 'package:invoiso/providers/app_config_provider.dart';
 import 'package:invoiso/providers/attachments_settings_provider.dart';
 import 'package:invoiso/providers/cash_exchange_settings_provider.dart';
@@ -30,6 +34,7 @@ import 'package:invoiso/screens/settings/company_management_screen.dart';
 import 'package:invoiso/utils/company_switch_navigation.dart';
 import 'package:invoiso/screens/help/help_search_screen.dart';
 import 'package:invoiso/screens/settings/settings_screen.dart';
+import 'package:invoiso/screens/marketplace_screen.dart';
 import 'package:invoiso/services/invoice_pdf_services.dart';
 import 'package:invoiso/services/pdf_service.dart';
 import 'package:invoiso/utils/formatters.dart';
@@ -107,14 +112,22 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   // form's convert mode). Null unless a conversion is in flight.
   String? _convertSourceQuotationId;
   bool _hasUpdate = false;
+  // Marketplace not opened (nor its Dashboard banner dismissed) on this computer
+  // yet: NEW badge in the menu + Dashboard banner.
+  bool _marketplaceNew = false;
+  static const _marketplaceSeenKey = 'marketplace_seen';
   int? _accessibilityJumpToken;
   final InvoiceFormGuard _invoiceFormGuard = InvoiceFormGuard();
   final FocusNode _shortcutsFocusNode = FocusNode();
+  Timer? _licenceCheckTimer;
 
   @override
   void initState() {
     super.initState();
     _currentUser = widget.loggedInUser;
+    SharedPreferences.getInstance().then((p) {
+      if (mounted && p.getBool(_marketplaceSeenKey) != true) setState(() => _marketplaceNew = true);
+    });
     _loadServicesEnabled();
     _loadReturnsEnabled();
     _loadAttachmentsEnabled();
@@ -129,6 +142,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     if (ref.read(appEditionConfigProvider).enableUpdateCheck) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _checkForUpdates());
     }
+    // Template licences: check with the marketplace once a day while the app
+    // runs (no network call when no licence is held; offline = no change).
+    _checkLicences(remind: true);
+    _licenceCheckTimer = Timer.periodic(const Duration(hours: 1), (_) => _checkLicences());
     // Tab 1 (Create Invoice) owns its own autofocus/shortcuts — only claim
     // focus here for the other tabs, so it doesn't get stolen away and
     // block the Create Invoice screen's own Ctrl shortcuts from working.
@@ -233,6 +250,44 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     setState(() => _purchaseBillsAdminOnly = v == 'true');
   }
 
+  // [remind]: once per start, tell the user when a licence check is 30+ days late.
+  void _checkLicences({bool remind = false}) => unawaited(() async {
+        final service = LicenceService();
+        await service.dailyCheck();
+        if (!remind || !mounted) return;
+        // Installed paid templates that can't be used any more (licence ended)
+        // or whose trial needs a server check: say which and why.
+        final paid = (await TemplatePackStore().list()).where((p) => !p.free).toList();
+        final ended = await service.endedFor(paid.map((p) => p.templateId));
+        final offline = [
+          for (final p in paid)
+            if ((await service.viewFor(p.templateId)).view == TemplateLicenceView.trialNeedsCheck) p.name,
+        ];
+        final late = (await service.licences()).any((l) =>
+            l.status == LicenceStatus.checkOverdue ||
+            l.status == LicenceStatus.verificationPending);
+        if ((ended.isEmpty && offline.isEmpty && !late) || !mounted) return;
+        final l10n = AppLocalizations.of(context)!;
+        String reason(HeldLicence l) => switch (l.status) {
+              LicenceStatus.expired => l.trial ? l10n.pdfPackStatusTrialEnded : l10n.licencesStatusExpired,
+              LicenceStatus.refunded => l10n.licencesStatusRefunded,
+              LicenceStatus.moved => l10n.licencesStatusMoved,
+              _ => l10n.licencesStatusRevoked,
+            };
+        final message = ended.isNotEmpty
+            ? l10n.licencesEndedReminder(
+                paid.where((p) => ended.containsKey(p.templateId)).map((p) => p.name).join(', '),
+                reason(ended.values.first))
+            : offline.isNotEmpty
+                ? l10n.licencesTrialOfflineReminder(offline.join(', '))
+                : l10n.licencesStartupReminder;
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(message),
+          duration: const Duration(seconds: 10),
+        ));
+      }()
+          .catchError((_) {}));
+
   Future<void> _checkForUpdates() async {
     final info = await UpdateService.checkForUpdate();
     if (info == null) return;
@@ -244,6 +299,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
   @override
   void dispose() {
+    _licenceCheckTimer?.cancel();
     SessionManager.dispose();
     _shortcutsFocusNode.dispose();
     super.dispose();
@@ -289,7 +345,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         return DashboardHome(
             onEditInvoice: editInvoice,
             onCloneInvoice: cloneInvoice,
-            user: _currentUser);
+            user: _currentUser,
+            showMarketplaceBanner: _marketplaceNew,
+            onOpenMarketplace: () => _selectTab(14),
+            onDismissMarketplace: _markMarketplaceSeen);
       case 1:
         final isNewDoc = invoiceToEdit == null && _invoiceToClone == null;
         final createInvoiceKey = ValueKey(
@@ -367,6 +426,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         return SettingsScreen(
           currentUser: _currentUser,
           openAccessibilityToken: _accessibilityJumpToken,
+          onOpenMarketplace: () => _selectTab(14),
         );
       case 9: // Services (Cash / UPI-Bank exchange); shown after New Invoice
         return CashExchangeScreen(user: _currentUser);
@@ -391,6 +451,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           user: _currentUser,
           filterType: 'Credit Note',
         );
+      case 14: // Marketplace (store templates)
+        return const MarketplaceScreen();
       case 13:
         return InvoiceManagementScreenV2(
           key: const ValueKey('debit_note_list'),
@@ -484,6 +546,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     ref.read(attachmentsEnabledProvider.notifier).state = v == 'true';
   }
 
+  Future<void> _markMarketplaceSeen() async {
+    if (!_marketplaceNew) return;
+    setState(() => _marketplaceNew = false);
+    await (await SharedPreferences.getInstance()).setBool(_marketplaceSeenKey, true);
+  }
+
   Future<void> _selectTab(int index) async {
     if (_selectedIndex == index) return;
     if (_selectedIndex == 1 && !await _canLeaveInvoiceForm()) return;
@@ -496,6 +564,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       await _loadPurchaseBillsAdminOnly();
     }
     if (!mounted) return;
+    if (index == 14) _markMarketplaceSeen();
     setState(() {
       _selectedIndex = index;
       if (index != 1) {
@@ -840,6 +909,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     if (!_reportsLocked)
                       _buildNavItem(7, Icons.bar_chart_outlined, Icons.bar_chart,
                           AppLocalizations.of(context)!.navReports),
+                    _buildNavItem(14, Icons.storefront_outlined, Icons.storefront,
+                        AppLocalizations.of(context)!.navMarketplace,
+                        showNew: _marketplaceNew),
                     _buildNavItem(8, Icons.settings_outlined, Icons.settings,
                         AppLocalizations.of(context)!.navSettings,
                         showDot: _hasUpdate),
@@ -1203,7 +1275,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
   Widget _buildNavItem(
       int index, IconData outlinedIcon, IconData filledIcon, String label,
-      {bool showDot = false}) {
+      {bool showDot = false, bool showNew = false}) {
     final selected = _selectedIndex == index;
     final primary = Theme.of(context).primaryColor;
 
@@ -1248,7 +1320,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                               : Theme.of(context).colorScheme.onSurfaceVariant,
                           size: 20,
                         ),
-                        if (showDot)
+                        if (showDot || showNew)
                           Positioned(
                             right: -4,
                             top: -4,
@@ -1331,6 +1403,24 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                         ),
                       ),
                     ),
+                    if (showNew)
+                      Container(
+                        margin: const EdgeInsets.only(left: 6),
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF4F46E5),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Text(
+                          AppLocalizations.of(context)!.navNewBadge,
+                          style: const TextStyle(
+                            fontSize: 9,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                      ),
                     if (selected)
                       Container(
                         width: 3,
@@ -1423,10 +1513,17 @@ class DashboardHome extends ConsumerStatefulWidget {
   final Function(Invoice) onEditInvoice;
   final Function(Invoice, String) onCloneInvoice;
   final User user;
+  // "New: Template Marketplace" banner (state kept by the dashboard shell).
+  final bool showMarketplaceBanner;
+  final VoidCallback? onOpenMarketplace;
+  final VoidCallback? onDismissMarketplace;
   const DashboardHome({
     required this.onEditInvoice,
     required this.onCloneInvoice,
     required this.user,
+    this.showMarketplaceBanner = false,
+    this.onOpenMarketplace,
+    this.onDismissMarketplace,
     super.key,
   });
 
@@ -1749,6 +1846,33 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
     );
   }
 
+  Widget _buildMarketplaceDiscoveryBanner() {
+    final l10n = AppLocalizations.of(context)!;
+    return DiscoveryBanner(
+      visible: widget.showMarketplaceBanner,
+      icon: Icons.storefront_outlined,
+      iconColor: const Color(0xFF4F46E5),
+      backgroundColor: const Color(0xFFEEF2FF),
+      borderColor: const Color(0xFFC7D2FE),
+      title: Text(
+        l10n.dashboardMarketplaceBannerTitle,
+        style: const TextStyle(
+            fontWeight: FontWeight.w600,
+            fontSize: 13,
+            color: Color(0xFF3730A3)),
+      ),
+      subtitle: Text(
+        l10n.dashboardMarketplaceBannerSubtitle,
+        style: const TextStyle(fontSize: 12, color: Color(0xFF4F46E5)),
+      ),
+      actionLabel: l10n.dashboardMarketplaceBannerAction,
+      onAction: () => widget.onOpenMarketplace?.call(),
+      actionColor: const Color(0xFF4F46E5),
+      onDismiss: () => widget.onDismissMarketplace?.call(),
+      dismissIconColor: const Color(0xFFA5B4FC),
+    );
+  }
+
   Widget _buildThemeDiscoveryBanner() {
     return DiscoveryBanner(
       visible: _showThemeBanner,
@@ -1878,6 +2002,7 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              _buildMarketplaceDiscoveryBanner(),
               _buildPurchaseDiscoveryBanner(),
               _buildLayoutDiscoveryBanner(),
               _buildThemeDiscoveryBanner(),
@@ -3404,6 +3529,7 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              _buildMarketplaceDiscoveryBanner(),
               _buildPurchaseDiscoveryBanner(),
               _buildLayoutDiscoveryBanner(),
               _buildThemeDiscoveryBanner(),
@@ -3511,6 +3637,7 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              _buildMarketplaceDiscoveryBanner(),
               _buildPurchaseDiscoveryBanner(),
               _buildLayoutDiscoveryBanner(),
               _buildThemeDiscoveryBanner(),
@@ -4587,6 +4714,7 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              _buildMarketplaceDiscoveryBanner(),
               _buildPurchaseDiscoveryBanner(),
               _buildLayoutDiscoveryBanner(),
               _buildThemeDiscoveryBanner(),

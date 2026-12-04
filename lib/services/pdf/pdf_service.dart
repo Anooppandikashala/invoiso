@@ -15,6 +15,7 @@ import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
 import 'package:invoiso/common/common.dart';
 import 'package:invoiso/common/constants.dart';
 import 'package:invoiso/models/company_info.dart';
+import 'package:invoiso/models/custom_invoice_layout.dart';
 import 'package:invoiso/models/customer_field_settings.dart';
 import 'package:invoiso/models/invoice.dart';
 import 'package:invoiso/services/pdf/pdf_font_service.dart';
@@ -28,7 +29,11 @@ import 'pdf_template_executive.dart';
 import 'pdf_template_compact.dart';
 import 'pdf_template_thermal.dart';
 import 'pdf_template_gridclassic.dart';
+import 'package:invoiso_template_engine/invoiso_template_engine.dart';
+import 'template_data_adapter.dart';
+import 'pdf_attachments_page.dart';
 import 'package:invoiso/utils/formatters.dart';
+import 'package:invoiso/services/templates/active_template_pack.dart';
 
 class PDFService {
   static Uint8List? _logoBytesCache;
@@ -149,7 +154,14 @@ class PDFService {
       BackendServices.settings.getSetting(SettingKey.attachmentLayout), // 65
       BackendServices.settings.getSetting(SettingKey.paymentQrSource), // 66
       BackendServices.settings.getSetting(SettingKey.paymentQrEntries), // 67
+      BackendServices.settings.getSetting(SettingKey.activeCustomLayout), // 68
+      BackendServices.settings.getSetting(SettingKey.pdfRepeatTableHeader), // 69
+      BackendServices.settings.getSetting(SettingKey.activeTemplatePack), // 70
+      BackendServices.settings.getSetting(SettingKey.pdfMarginPreset), // 71
+      BackendServices.settings.getSetting(SettingKey.pdfLetterheadTopMm), // 72
     ]);
+    // Installed .invoiso template, decoded in memory only; replaces a custom layout.
+    final pack = await loadActiveTemplatePack(results[70] as String?);
 
     final rawPrefix = (results[2] as String?) ?? 'INV';
     String dashed(String raw) {
@@ -172,6 +184,7 @@ class PDFService {
         : null;
     final pdfTheme = await PdfFontService.loadTheme();
     final fontSizeScale = pdfFontSizeFromKey(results[54] as String?).scale;
+    final blockLayout = pack?.layout ?? _activeCustomLayoutFromJson(results[68] as String?)?.blockLayout;
 
     return PdfGenerationSettings(
       company: results[0] as CompanyInfo?,
@@ -246,7 +259,28 @@ class PDFService {
       attachmentsAsList: results[65] == 'list',
       paymentQrFromImage: results[66] == 'image',
       paymentQrEntries: PaymentQrEntry.listFromJson(results[67] as String?),
+      blockLayout: blockLayout,
+      pdfMonoTheme: blockLayout?['font'] == 'mono' ? await PdfFontService.loadMonoTheme() : null,
+      overlayText: pack?.overlayText,
+      repeatTableHeader: results[69] == 'true',
+      pageMargins: PdfPageMargins.fromSettings(results[71] as String?, results[72] as String?),
     );
+  }
+
+  /// Reads the persisted "currently active custom layout" JSON.
+  /// Stored layouts must never break normal PDF generation, so malformed
+  /// data is ignored here.
+  static CustomInvoiceLayout? _activeCustomLayoutFromJson(String? raw) {
+    if (raw == null || raw.trim().isEmpty) return null;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) return null;
+      return CustomInvoiceLayout.fromMap(
+        decoded.map((key, value) => MapEntry(key.toString(), value)),
+      );
+    } catch (_) {
+      return null;
+    }
   }
 
   /// Build a PDF document using pre-fetched settings — no DB reads.
@@ -306,6 +340,89 @@ class PDFService {
           s.bankAccounts.firstOrNull;
     }
 
+    // Imported block layouts replace the built-in templates entirely.
+    final blockLayout = s.blockLayout;
+    final blocks = blockLayout?['layout'];
+    if (blockLayout != null && blocks is List && blocks.isNotEmpty) {
+      // A broken imported layout must never stop invoices from printing: build
+      // it in its own document and fall back to the built-in template below.
+      try {
+        final blockPdf = pw.Document(
+            theme: blockLayout['font'] == 'mono' ? s.pdfMonoTheme ?? s.pdfTheme : s.pdfTheme);
+        blockPdf.addPage(buildBlockLayoutPage(
+          document: blockLayout,
+          data: buildTemplateData(
+            invoice,
+            s,
+            bankAccount: effectiveBank,
+            upiId: effectiveUpiId,
+            showUpiQr: showUpiQr,
+            qrLabel: qrLabel,
+            previousBalanceDue: effectivePreviousBalance,
+            showCgstSgst: effectiveShowCgstSgst,
+            showIgst: showIgst,
+          ),
+          options: TemplateOptions(
+            currencySymbol: currencySymbol,
+            amountSeparator: AmountFormat.style.name,
+            datePattern: s.datePattern,
+            timeFormat: s.pdfTimeFormat,
+            showTime: s.showTimeInPdf,
+            showGst: s.showGst,
+            showAliasName: s.showAliasName,
+            showDescription: s.showDescription,
+            signaturePosition: s.signaturePosition,
+            signatureSizePx: s.signatureSizePx,
+            showFooterBranding: s.showFooterBranding,
+            footerFontSize: PdfLayout.footerBrandingFontSize,
+            thankYouNote: s.thankYouNote,
+            themeColor: s.themeColor,
+            fontScale: s.fontSizeScale,
+            companyNameScale: s.companyNameScale,
+            docTitleScale: s.docTitleScale,
+            tableHeaderScale: s.tableHeaderScale,
+            tableItemsScale: s.tableItemsScale,
+            totalsScale: s.totalsScale,
+            logoSize: s.logoSizePx,
+            watermarkOpacity: s.watermarkOpacity,
+            watermarkFullPage: s.watermarkFullPage,
+            // Margins setting: preset (all sides) or the layout's own, + letterhead space.
+            pageMarginOverride: s.pageMargins.presetPoints,
+            extraTopMargin: s.pageMargins.letterheadTopPoints,
+            repeatTableHeader: s.repeatTableHeader,
+            overlayText: s.overlayText,
+          ),
+          assets: TemplateAssets(
+              logo: s.showLogo ? s.logoBytes : null,
+              signature: s.signatureBytes,
+              // Uploaded payment QR only when the built-ins would print it
+              // (setting on, balance due, not declined).
+              paymentQr: showUpiQr ? qrImageBytes : null,
+              watermark: s.watermarkBytes),
+          fallbackPageFormat: s.pageFormat,
+        ));
+        // Customer photos, as in the built-in templates, on the layout's paper.
+        final layoutFormat = templatePageFormat(blockLayout, s.pageFormat);
+        final photos = buildAttachmentsSection(invoice,
+            pageFormat: layoutFormat,
+            asList: s.attachmentsAsList,
+            fontSizeScale: s.fontSizeScale);
+        if (photos.isNotEmpty) {
+          blockPdf.addPage(pw.MultiPage(
+            pageTheme: pw.PageTheme(
+                pageFormat: layoutFormat,
+                theme: pdfTheme,
+                margin: pw.EdgeInsets.all(PdfLayout.defaultHMargin)),
+            build: (_) => photos,
+          ));
+        }
+        return blockPdf;
+      } catch (e, st) {
+        // Type + stack only: the message could quote a template's layout (§9.5b).
+        debugPrint('Custom layout failed, using built-in template: ${e.runtimeType}\n$st');
+      }
+    }
+
     switch (s.template) {
       case InvoiceTemplate.classic:
         pdf.addPage(buildClassicTemplate(
@@ -359,6 +476,7 @@ class PDFService {
           watermarkBytes: s.watermarkBytes,
           watermarkOpacity: s.watermarkOpacity,
           watermarkFullPage: s.watermarkFullPage,
+          pageMargins: s.pageMargins,
           showCgstSgst: effectiveShowCgstSgst,
           showIgst: showIgst,
           showTaxColumn: s.showTaxColumn,
@@ -425,6 +543,7 @@ class PDFService {
           watermarkBytes: s.watermarkBytes,
           watermarkOpacity: s.watermarkOpacity,
           watermarkFullPage: s.watermarkFullPage,
+          pageMargins: s.pageMargins,
           showCgstSgst: effectiveShowCgstSgst,
           showIgst: showIgst,
           showTaxColumn: s.showTaxColumn,
@@ -491,6 +610,7 @@ class PDFService {
           watermarkBytes: s.watermarkBytes,
           watermarkOpacity: s.watermarkOpacity,
           watermarkFullPage: s.watermarkFullPage,
+          pageMargins: s.pageMargins,
           showCgstSgst: effectiveShowCgstSgst,
           showIgst: showIgst,
           showTaxColumn: s.showTaxColumn,
@@ -557,6 +677,7 @@ class PDFService {
           watermarkBytes: s.watermarkBytes,
           watermarkOpacity: s.watermarkOpacity,
           watermarkFullPage: s.watermarkFullPage,
+          pageMargins: s.pageMargins,
           showCgstSgst: effectiveShowCgstSgst,
           showIgst: showIgst,
           showTaxColumn: s.showTaxColumn,
@@ -622,6 +743,7 @@ class PDFService {
           watermarkBytes: s.watermarkBytes,
           watermarkOpacity: s.watermarkOpacity,
           watermarkFullPage: s.watermarkFullPage,
+          pageMargins: s.pageMargins,
           showCgstSgst: effectiveShowCgstSgst,
           showIgst: showIgst,
           showTaxColumn: s.showTaxColumn,
@@ -732,6 +854,7 @@ class PDFService {
           watermarkBytes: s.watermarkBytes,
           watermarkOpacity: s.watermarkOpacity,
           watermarkFullPage: s.watermarkFullPage,
+          pageMargins: s.pageMargins,
           showCgstSgst: effectiveShowCgstSgst,
           showIgst: showIgst,
           showTaxColumn: s.showTaxColumn,

@@ -909,6 +909,14 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
           errors.add(l10n.productMgmtRowInvalidPriceMessage(i + 2, priceStr));
           continue;
         }
+        // Same 10-digit cap as the number fields (#119).
+        final tooLarge = const ['price', 'purchase_price', 'default_discount', 'stock', 'low_stock_limit']
+            .where((c) => (double.tryParse(getField(row, c)) ?? 0).abs() >= 1e10)
+            .firstOrNull;
+        if (tooLarge != null) {
+          errors.add(l10n.productMgmtRowValueTooLargeMessage(i + 2, tooLarge, getField(row, tooLarge)));
+          continue;
+        }
         final firstRow = seenInFile[name.toLowerCase()];
         if (firstRow != null) {
           errors.add(l10n.customerMgmtRowDuplicateInFileMessage(i + 2, firstRow));

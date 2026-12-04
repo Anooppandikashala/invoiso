@@ -102,6 +102,11 @@
   "navPurchaseBills": "Purchase Bills",
   "navSuppliers": "Suppliers",
   "navSettings": "Settings",
+  "navMarketplace": "Marketplace",
+  "navNewBadge": "NEW",
+  "dashboardMarketplaceBannerTitle": "New: Template Marketplace",
+  "dashboardMarketplaceBannerSubtitle": "Professional invoice designs for your business, free and premium, ready to install.",
+  "dashboardMarketplaceBannerAction": "Browse templates",
   "dashboardRoleAdmin": "Admin",
   "dashboardRoleUser": "User",
   "dashboardSupportTooltip": "Support",
@@ -1549,6 +1554,20 @@
       }
     }
   },
+  "productMgmtRowValueTooLargeMessage": "Row {n}: {column} \"{value}\" is too large (max 10 digits) — skipped",
+  "@productMgmtRowValueTooLargeMessage": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "column": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "productMgmtImportingTitle": "Importing Products",
   "productMgmtDuplicatesMatchedByNameLabel": "Duplicates (matched by name):",
   "productMgmtWillImportMessage": "{total, plural, =1{Will import 1 product.} other{Will import {total} products.}}",
@@ -2281,6 +2300,14 @@
   "pdfSettingsItemLayoutHelpText": "Table: one line per item (Sl/Name/Qty/Rate/Total). Detailed: name on its own line, then Qty/Rate/Total below it.",
   "pdfSettingsCompanyNameSizeLabel": "Company name size",
   "pdfSettingsFontSizeLabel": "PDF text size",
+  "pdfMarginLabel": "Page margins",
+  "pdfMarginTemplate": "Template's own",
+  "pdfMarginNarrow": "Narrow (5 mm)",
+  "pdfMarginNormal": "Normal (8 mm)",
+  "pdfMarginWide": "Wide (15 mm)",
+  "pdfLetterheadTopLabel": "Letterhead space at top",
+  "pdfLetterheadTopHelp": "Extra space on every page for pre-printed letterhead paper (0–{max} mm). Not used for thermal receipts.",
+  "@pdfLetterheadTopHelp": {"placeholders": {"max": {"type": "int"}}},
   "pdfSettingsSectionSizesLabel": "Section sizes",
   "pdfSettingsDocTitleSizeLabel": "Document title size",
   "pdfSettingsTableHeaderSizeLabel": "Table header size",
@@ -3667,5 +3694,228 @@
   "reportsGstCancelledLabel": "Cancelled",
   "gstDocNatureOutward": "Invoices for outward supply",
   "gstDocNatureCreditNote": "Credit Note",
-  "gstDocNatureDebitNote": "Debit Note"
+  "gstDocNatureDebitNote": "Debit Note",
+  "pdfLayoutPreviewGenerating": "Preview is still generating, please wait...",
+  "pdfLayoutPrintError": "Print error: {error}",
+  "@pdfLayoutPrintError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfLayoutRemoveTitle": "Remove Custom Layout",
+  "pdfLayoutRemoveConfirm": "Are you sure you want to remove '{name}'? Default templates cannot be removed.",
+  "@pdfLayoutRemoveConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfLayoutRemovedSnackbar": "Removed layout '{name}'",
+  "@pdfLayoutRemovedSnackbar": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfLayoutAddTitle": "Add Template",
+  "pdfLayoutAddSubtitle": "Import or create a layout, install an Invoiso Template, or enter a licence key.",
+  "pdfLayoutCreateEditJsonTitle": "Create / Edit JSON",
+  "pdfLayoutCreateEditJsonSubtitle": "Paste or edit the layout configuration with a live validation check",
+  "pdfLayoutImportFileTitle": "Import from JSON File",
+  "pdfLayoutImportFileSubtitle": "Select a .json file from your device",
+  "pdfLayoutSaveCurrentTitle": "Save Current Settings as Layout",
+  "pdfLayoutSaveCurrentSubtitle": "Create a reusable template from currently configured options",
+  "pdfLayoutDefaultName": "My Custom Layout",
+  "pdfLayoutDefaultDescription": "Custom template with personal styling",
+  "pdfLayoutTooLarge": "Layout is too large (max 512 KB).",
+  "pdfLayoutCreateFromJsonTitle": "Create Layout from JSON",
+  "pdfLayoutEditJsonTitle": "Edit Layout JSON",
+  "pdfLayoutEditJsonHelp": "Edit the JSON configuration. Invalid JSON is rejected and never replaces the saved layout.",
+  "pdfLayoutPreviewButton": "Preview",
+  "pdfLayoutSaveApplyButton": "Save & Apply",
+  "pdfLayoutAppliedToPreview": "Layout applied to preview. Use Save Settings to activate it.",
+  "pdfLayoutCouldNotSave": "Could not save layout: {error}",
+  "@pdfLayoutCouldNotSave": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfLayoutJsonError": "Error on JSON file",
+  "pdfLayoutImportedSnackbar": "Imported custom layout '{name}' successfully!",
+  "@pdfLayoutImportedSnackbar": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfLayoutSaveAsTitle": "Save as Custom Layout",
+  "pdfLayoutNameLabel": "Layout Name",
+  "pdfLayoutDescriptionLabel": "Description",
+  "pdfLayoutSaveButton": "Save Layout",
+  "pdfLayoutFallbackName": "Custom Layout",
+  "pdfLayoutSavedSnackbar": "Saved custom layout '{name}'!",
+  "@pdfLayoutSavedSnackbar": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfLayoutAddButton": "Add Template",
+  "pdfLayoutInsertedSection": "YOUR INSERTED LAYOUTS",
+  "pdfLayoutDefaultSection": "DEFAULT TEMPLATES",
+  "pdfLayoutInsertButton": "Insert Layout",
+  "pdfLayoutPreviewModePdf": "PDF",
+  "pdfLayoutPreviewModeMock": "Mock",
+  "pdfLayoutGeneratingPreview": "Generating accurate print preview...",
+  "pdfLayoutEditTooltip": "Edit layout JSON",
+  "pdfLayoutRemoveTooltip": "Remove inserted layout",
+  "pdfLayoutInsertedBadge": "Inserted",
+  "pdfLayoutPaperSizeLocked": "Paper size comes from the selected custom template.",
+  "pdfSettingsRepeatTableHeaderLabel": "Repeat table header on every page",
+  "licencesTitle": "Licences",
+  "licencesThisComputer": "This computer",
+  "licencesActivationCodeLabel": "Activation code",
+  "licencesActivationCodeHelp": "Include this code when you buy a template. A licence works for every company on this computer.",
+  "licencesCopy": "Copy",
+  "licencesEnterKey": "Enter licence key",
+  "licencesGetMore": "Get more templates…",
+  "licencesEmpty": "No template licences on this computer yet.",
+  "licencesOverdueBanner": "Couldn't verify your template licence for 30 days. Connect to the internet and check now, or renew offline.",
+  "licencesPendingBanner": "Licence verification pending: paid templates print with a watermark until a check succeeds.",
+  "licencesTemplatesAll": "All Invoiso Templates (Template Pass)",
+  "licencesLastCheck": "Last check: {date}",
+  "@licencesLastCheck": {"placeholders": {"date": {"type": "String"}}},
+  "licencesValidUntil": "Valid until {date}",
+  "@licencesValidUntil": {"placeholders": {"date": {"type": "String"}}},
+  "licencesCheckNow": "Check now",
+  "licencesRenewOffline": "Renew offline",
+  "licencesDeactivate": "Deactivate",
+  "licencesRemove": "Remove",
+  "licencesDeactivateConfirm": "Remove this licence from this computer? The key can then be activated on another computer.",
+  "licencesDeactivated": "Licence removed from this computer",
+  "licencesStatusActive": "Active",
+  "licencesStatusOverdue": "Check overdue",
+  "licencesStatusPending": "Verification pending",
+  "licencesStatusRevoked": "Revoked",
+  "licencesStatusRefunded": "Refunded",
+  "licencesStatusExpired": "Expired",
+  "licencesStatusMoved": "Moved to another computer",
+  "licencesKeyDialogTitle": "Enter licence key",
+  "licencesKeyLabel": "Licence key",
+  "licencesEmailLabel": "Email used to buy",
+  "licencesEmailHelp": "The email the licence was sent to",
+  "licencesKeyHelp": "Paste the key you received after buying and enter the email you bought it with. It activates this computer.",
+  "licencesActivate": "Activate",
+  "licencesActivated": "Licence activated",
+  "licencesChecked": "Licence check finished",
+  "licencesRenewTitle": "Renew offline",
+  "licencesRenewStep1": "1. Email us this request code:",
+  "licencesRenewStep2": "2. Paste the renewal code you receive:",
+  "licencesRenewCodeLabel": "Renewal code",
+  "licencesRenewed": "Licence renewed",
+  "licencesStartupReminder": "Couldn't verify your template licence for 30 days. Open Settings → Licences to check now or renew offline.",
+  "licenceErrInvalidKey": "This licence key or email is not correct. Check both and try again.",
+  "licenceErrActiveElsewhere": "This key is in use on another computer. Deactivate it there or on your account page first.",
+  "licenceErrBadGstin": "The GSTIN in Company Info is not valid. Correct it and try again.",
+  "licenceErrBadActivationCode": "This computer's activation code was refused. Please contact us.",
+  "licenceErrTooManyMoves": "This key was moved between computers too often. Please contact us.",
+  "licenceErrRevoked": "This licence was revoked.",
+  "licenceErrInvalidLicence": "This licence could not be verified. Please contact us.",
+  "licenceErrRefunded": "This licence was refunded.",
+  "licenceErrExpired": "This licence has expired.",
+  "licenceErrMoved": "This licence is now active on another computer.",
+  "licenceErrRateLimited": "Too many attempts. Wait a few minutes and try again.",
+  "licenceErrNetwork": "Couldn't reach the licence server. Check the internet connection and try again.",
+  "licenceErrInvalidRenewal": "This renewal code is not valid.",
+  "licenceErrWrongLicence": "This renewal code is for another licence or computer.",
+  "licenceErrUnknown": "Something went wrong ({code}).",
+  "@licenceErrUnknown": {"placeholders": {"code": {"type": "String"}}},
+  "storeTitle": "Invoiso Templates",
+  "marketplaceTabTemplates": "Templates",
+  "storeDownload": "Download",
+  "storeSubtitle": "Ready-made invoice designs. Free: download it on the template's page, then choose Add Template → Install template… here. Paid: send a request on the template's page; we reply with payment details and your licence key.",
+  "storeOffline": "Couldn't load the template list. Check the internet connection.",
+  "storeOfflineCached": "You're offline — showing the last saved list.",
+  "marketplaceSubtitle": "Professional invoice templates for your business",
+  "marketplaceTabMine": "My Templates",
+  "storeSearchHint": "Search templates…",
+  "storeFilterAll": "All templates",
+  "storeFilterPaid": "Paid",
+  "storeFeatured": "Featured",
+  "storePreview": "Preview",
+  "storeNoMatches": "No templates match your search.",
+  "storeMineEmpty": "Templates you buy or install show here.",
+  "storeSamplePdf": "Sample PDF",
+  "storeReviewCount": "{count, plural, =1{1 review} other{{count} reviews}}",
+  "@storeReviewCount": {"placeholders": {"count": {"type": "int"}}},
+  "storeDownloadCount": "{count} downloads",
+  "@storeDownloadCount": {"description": "count is already formatted, e.g. 1.2K", "placeholders": {"count": {"type": "String"}}},
+  "storeOpenWebsite": "Open website",
+  "storeFree": "Free",
+  "storeOfferUntil": "Offer until {date}",
+  "@storeOfferUntil": {"placeholders": {"date": {"type": "String"}}},
+  "storeLicensed": "Licensed",
+  "storeComingSoon": "Coming soon",
+  "storeBuy": "Buy",
+  "storeGetFree": "Download free",
+  "storeViewOnWebsite": "View on website",
+  "storeNoEmailApp": "No email app found. Write to {email}.",
+  "@storeNoEmailApp": {"placeholders": {"email": {"type": "String"}}},
+  "pdfLayoutGetMoreTitle": "Get more templates…",
+  "pdfLayoutGetMoreSubtitle": "Browse Invoiso Templates and buy a design",
+  "pdfStoreCardTitle": "Get more templates",
+  "pdfStoreCardSubtitle": "{count, plural, =0{Free and paid invoice designs} =1{1 design you can add} other{{count} designs you can add}}",
+  "@pdfStoreCardSubtitle": {"placeholders": {"count": {"type": "int"}}},
+  "pdfLayoutEnterKeyTitle": "Enter licence key…",
+  "pdfLayoutEnterKeySubtitle": "Activate a template you bought",
+  "pdfPackInstallTitle": "Install template…",
+  "pdfPackInstallSubtitle": "Add an Invoiso Template file (.invoiso)",
+  "pdfPackStatusFree": "Free",
+  "pdfPackStatusLicensed": "Licensed",
+  "pdfPackStatusPending": "Licence verification pending",
+  "pdfPackStatusUnavailable": "Can't be opened",
+  "pdfPackVersion": "Version {version}",
+  "@pdfPackVersion": {"placeholders": {"version": {"type": "int"}}},
+  "pdfFixedSignatureNote": "This template keeps the signature in a fixed spot — the Signature Position setting doesn't apply.",
+  "pdfPackUpdated": "{name} updated to version {version}",
+  "@pdfPackUpdated": {"placeholders": {"name": {"type": "String"}, "version": {"type": "int"}}},
+  "pdfPackAlreadyInstalled": "{name} is already installed",
+  "@pdfPackAlreadyInstalled": {"placeholders": {"name": {"type": "String"}}},
+  "pdfPackOlderThanInstalled": "A newer version of {name} is already installed",
+  "@pdfPackOlderThanInstalled": {"placeholders": {"name": {"type": "String"}}},
+  "pdfPackNotSupported": "This version of Invoiso can't open Invoiso Templates. Download the official app from invoiso.co.in.",
+  "pdfPackNotGenuine": "This is not a genuine Invoiso template file.",
+  "pdfPackNeedsAppUpdate": "This template needs a newer version of Invoiso. Please update the app.",
+  "pdfPackLicenceNeeded": "A licence is needed to update {name}. The installed version is kept.",
+  "@pdfPackLicenceNeeded": {"placeholders": {"name": {"type": "String"}}},
+  "pdfPackInstalledTitle": "Template installed",
+  "pdfPackUseNow": "{name} is installed. Use it now?",
+  "@pdfPackUseNow": {"placeholders": {"name": {"type": "String"}}},
+  "pdfPackUseButton": "Use",
+  "pdfPackLaterButton": "Later",
+  "pdfPackRemoveTooltip": "Remove template",
+  "pdfPackRemoveConfirm": "Remove {name} from this computer? Companies using it will print with the built-in template. You can install it again later.",
+  "@pdfPackRemoveConfirm": {"placeholders": {"name": {"type": "String"}}},
+  "pdfPackRemoved": "Removed {name}",
+  "@pdfPackRemoved": {"placeholders": {"name": {"type": "String"}}},
+  "storeInstalled": "Installed",
+  "pdfPackNoJsonCopy": "Not available while an Invoiso Template is selected",
+  "storeDownloadFromAccount": "Download from Account page",
+  "licencesEndedReminder": "Licence for {names}: {reason}. It can't be used any more; invoices use the built-in template. See Settings → Licences.",
+  "@licencesEndedReminder": {"placeholders": {"names": {"type": "String"}, "reason": {"type": "String"}}},
+  "licencesStatusTrialNeedsCheck": "Trial – needs internet",
+  "pdfPackStatusNeedsLicence": "Needs a licence",
+  "pdfPackStatusTrialEnded": "Trial ended",
+  "pdfPackStatusTrialUntil": "Trial · ends {date}",
+  "@pdfPackStatusTrialUntil": {"placeholders": {"date": {"type": "String"}}},
+  "licencesTrialOfflineReminder": "Your trial of {names} needs an internet connection. Connect this computer to keep using it.",
+  "@licencesTrialOfflineReminder": {"placeholders": {"names": {"type": "String"}}}
 }

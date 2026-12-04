@@ -16,14 +16,21 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:pdf/widgets.dart' as pw;
 import 'package:qr/qr.dart';
+// ignore: implementation_imports
+import 'package:pdf/src/pdf/obj/object_stream.dart';
 
 import 'test_pdf_font_service.dart';
 import 'package:invoiso/common/common.dart';
+import 'package:invoiso/models/additional_cost.dart';
 import 'package:invoiso/models/company_info.dart';
+import 'package:invoiso/models/custom_field_def.dart';
+import 'package:invoiso/models/custom_field_value.dart';
 import 'package:invoiso/models/customer.dart';
+import 'package:invoiso/models/customer_field_settings.dart';
 import 'package:invoiso/models/invoice.dart';
 import 'package:invoiso/models/invoice_attachment.dart';
 import 'package:invoiso/models/invoice_item.dart';
+import 'package:invoiso/models/invoice_payment.dart';
 import 'package:invoiso/models/product.dart';
 import 'package:invoiso/services/pdf/pdf_service.dart';
 import 'package:invoiso/services/pdf/pdf_settings.dart';
@@ -126,9 +133,15 @@ PdfGenerationSettings _settings({
   double? sectionScale,
   bool attachmentsAsList = false,
   List<PaymentQrEntry>? paymentQrEntries,
+  CompanyInfo? company,
+  CustomerFieldSettings customerFields = const CustomerFieldSettings(),
+  Map<String, bool> metadataColumns = const {},
+  bool showRoundOff = false,
+  Map<String, dynamic>? blockLayout,
+  pw.ThemeData? pdfMonoTheme,
 }) {
   return PdfGenerationSettings(
-    company: _company,
+    company: company ?? _company,
     template: template,
     invoicePrefix: 'INV-',
     showGst: true,
@@ -180,7 +193,184 @@ PdfGenerationSettings _settings({
     attachmentsAsList: attachmentsAsList,
     paymentQrFromImage: paymentQrEntries != null,
     paymentQrEntries: paymentQrEntries ?? const [],
+    customerFields: customerFields,
+    metadataColumns: metadataColumns,
+    showRoundOff: showRoundOff,
+    blockLayout: blockLayout,
+    pdfMonoTheme: pdfMonoTheme,
   );
+}
+
+// ---------------------------------------------------------------------------
+// Worst case: every optional section filled at once (made-up data, same as
+// the private template-pack PREVIEW_FULL check) — 13 invoice custom fields
+// (one multi-line), ship-to, place of supply + reverse charge, customer
+// age/DOB/gender + custom fields, 8-digit HSN, type tags, metadata columns,
+// taxable + plain extra charges, a part payment, previous balance, round-off.
+// ---------------------------------------------------------------------------
+
+final _worstCompany = CompanyInfo(
+  name: 'EXAMPLE TRADERS PVT LTD',
+  address: '12 Sample Street, Market Road, Kochi, Kerala - 682001',
+  phone: '+91 98765 00000',
+  email: 'accounts@example.com',
+  website: 'www.example.com',
+  gstin: '32AAACE1234F1Z5',
+  panNumber: 'AAACE1234F',
+  fssaiCode: '11223344556677',
+  country: 'India',
+);
+
+CustomFieldValue _cf(String label, String value) =>
+    CustomFieldValue(defId: 'f-$label', label: label, value: value);
+
+const _worstCustomerFields = CustomerFieldSettings(
+  age: true,
+  dob: true,
+  gender: true,
+  shipping: true,
+  customFields: true,
+  customFieldDefs: [
+    CustomFieldDef(id: 'f-Customer Code', label: 'Customer Code', sortOrder: 0),
+    CustomFieldDef(id: 'f-Loyalty Tier', label: 'Loyalty Tier', sortOrder: 1),
+    CustomFieldDef(id: 'f-Contact Person', label: 'Contact Person', sortOrder: 2),
+  ],
+);
+
+const _worstMetadataColumns = {'batchNumber': true, 'expiryDate': true};
+
+const _worstProducts = [
+  ('Steel hinge 4 inch', '8302', 'pcs', 85.0, 18.0),
+  ('PVC pipe 1 inch, 6 m', '3917', 'nos', 240.0, 18.0),
+  ('Wall putty 20 kg', '3214', 'bag', 720.0, 18.0),
+  ('LED bulb 9 W', '8539', 'pcs', 99.0, 12.0),
+  ('Copper wire 1.5 sq mm, 90 m', '8544', 'roll', 1650.0, 18.0),
+  ('Cement 50 kg (OPC 53)', '2523', 'bag', 395.0, 28.0),
+  ('Paint brush 3 inch', '9603', 'pcs', 65.0, 12.0),
+  ('Door lock, stainless', '8301', 'pcs', 540.0, 18.0),
+  ('Wood screws 1 inch (100)', '7318', 'box', 120.0, 18.0),
+  ('Installation charges', '9954', 'hrs', 450.0, 18.0),
+];
+
+Invoice _worstCaseInvoice() {
+  final items = <InvoiceItem>[
+    for (var i = 0; i < 28; i++)
+      () {
+        final (name, shortHsn, unit, price, tax) =
+            _worstProducts[i % _worstProducts.length];
+        final hsn = '${shortHsn}1090'; // 8-digit HSN
+        final id = 'w-p${i % _worstProducts.length}';
+        return InvoiceItem(
+          product: Product(
+            id: id,
+            name: name,
+            description: '',
+            price: price,
+            stock: 999,
+            hsncode: hsn,
+            tax_rate: tax,
+            unit: unit,
+            type: hsn.startsWith('99') ? 'service' : 'product',
+          ),
+          quantity: (i % 5) + 1.0,
+          unitPrice: price,
+          unit: unit,
+          description: i % 7 == 0 ? 'Batch B-${100 + i}, colour as per sample' : null,
+          discount: i % 4 == 0 ? 5.0 : 0.0,
+          discountIsPercent: true,
+          metadata: ProductMetadata(productId: id)
+            ..batchNumber = 'B-${100 + i}'
+            ..expiryDate = '31/12/2027',
+        );
+      }(),
+  ];
+  return Invoice(
+    id: 'worst-inv',
+    invoiceNumber: '0042',
+    customer: Customer(
+      id: 'worst-c1',
+      name: 'Sample Customer',
+      businessName: 'Sample Customer Co.',
+      email: 'purchase@example.org',
+      phone: '+91 91234 00000',
+      address: '45 Example Nagar, Thrissur, Kerala - 680001',
+      gstin: '32AABCS5678K1Z2',
+      shippingSameAsBilling: false,
+      shippingName: 'Sample Customer Warehouse',
+      shippingPhone: '+91 91234 11111',
+      shippingAddress: 'Plot 7, Example Industrial Estate, Kalamassery, Kerala - 683104',
+      dob: '1990-06-15',
+      gender: 'female',
+      customFields: [
+        _cf('Customer Code', 'C-0042'),
+        _cf('Loyalty Tier', 'Gold'),
+        _cf('Contact Person', 'Example Manager'),
+      ],
+    ),
+    items: items,
+    date: DateTime(2026, 11, 26, 10, 30),
+    dueDate: DateTime(2026, 12, 11),
+    type: 'Invoice',
+    taxMode: TaxMode.perItem,
+    currencyCode: 'INR',
+    currencySymbol: '₹',
+    additionalCosts: const [
+      AdditionalCost(label: 'Freight', amount: 350, taxable: true, taxRate: 18, hsn: '9965'),
+      AdditionalCost(label: 'Packing', amount: 120),
+    ],
+    notes: 'Goods once sold will not be taken back. Payment due within 15 days. Subject to Kochi jurisdiction.',
+    placeOfSupply: '32',
+    reverseCharge: true,
+    customFields: [
+      _cf('Delivery Note', 'DN-118'), _cf('Mode/Terms of Payment', '15 days credit'),
+      _cf('Reference No. & Date', 'REF-77 / 20/11/2026'), _cf('Other References', 'Quote Q-31'),
+      _cf("Buyer's Order No.", 'PO-5521'), _cf("Buyer's Order Date", '18/11/2026'),
+      _cf('Dispatch Doc No.', 'DD-904'), _cf('Delivery Note Date', '25/11/2026'),
+      _cf('Dispatched Through', 'Example Logistics'), _cf('Destination', 'Kalamassery'),
+      _cf('Bill of Lading/LR-RR No.', 'LR-66120'), _cf('Motor Vehicle No.', 'KL-07-AB-1234'),
+      _cf('Terms of Delivery', 'Door delivery\nUnloading by buyer\nInsurance by seller'),
+    ],
+    // Part payment: balance stays due, so the payment QR still prints.
+    payments: [
+      InvoicePayment(id: 'pay-1', invoiceId: 'worst-inv', invoiceNumber: '0042', receiptNumber: 'R-0042',
+          amountPaid: 20000, taxAmountPaid: 0, previouslyPaid: 0, balanceAfter: 0, datePaid: DateTime(2026, 11, 26)),
+    ],
+  );
+}
+
+/// Counts PDF text-showing operators; a blank page has none.
+int _textOperatorCount(pw.Document document) {
+  var count = 0;
+  for (final page in document.document.pdfPageList.pages) {
+    for (final content in page.contents) {
+      if (content is PdfObjectStream) {
+        count += RegExp(r'\]TJ')
+            .allMatches(String.fromCharCodes(content.buf.output()))
+            .length;
+      }
+    }
+  }
+  return count;
+}
+
+/// Newest `sample_layouts/templates/<id>/vN.json` per marketplace template
+/// (local only, gitignored) — empty when the folder isn't there.
+Map<String, File> _latestMarketplaceLayouts() {
+  final dir = Directory('sample_layouts/templates');
+  if (!dir.existsSync()) return const {};
+  final latest = <String, (int, File)>{};
+  for (final folder in dir.listSync().whereType<Directory>()) {
+    for (final f in folder.listSync().whereType<File>()) {
+      final m = RegExp(r'^v(\d+)\.json$').firstMatch(f.uri.pathSegments.last);
+      if (m == null) continue;
+      final id = folder.uri.pathSegments.where((p) => p.isNotEmpty).last;
+      final v = int.parse(m.group(1)!);
+      if (v > (latest[id]?.$1 ?? 0)) latest[id] = (v, f);
+    }
+  }
+  return {
+    for (final e in latest.entries) '${e.key}-v${e.value.$1}': e.value.$2,
+  };
 }
 
 // A real scannable QR as PNG, like a user's uploaded PayPal/bank QR.
@@ -487,6 +677,86 @@ void main() {
         final out = File('output/attachments/${template.name}_a4_short.pdf');
         await out.parent.create(recursive: true);
         await out.writeAsBytes(bytes);
+      });
+    }
+  });
+  // Worst case: every template (built-in at each page size it supports, and
+  // the newest JSON of every marketplace template) with all optional data on.
+  // PDFs land in output/worst_case/ to eyeball clipped/overlapping text, which
+  // can't be asserted here. Fails when a marketplace layout can't render (the
+  // app silently falls back to the built-in template), draws a blank page, or
+  // an A4 invoice needs more than 3 pages.
+  group('worst case', () {
+    Future<void> render(String name, PdfGenerationSettings settings,
+        {required bool a4}) async {
+      final failures = <String>[];
+      final original = debugPrint;
+      debugPrint = (String? message, {int? wrapWidth}) {
+        if (message != null && message.contains('Custom layout failed')) {
+          failures.add(message);
+        }
+        original(message, wrapWidth: wrapWidth);
+      };
+      addTearDown(() => debugPrint = original);
+
+      final pdf = PDFService.generateInvoicePDFWithSettings(
+          _worstCaseInvoice(), settings,
+          previousBalanceDue: 1250);
+      final bytes = await pdf.save();
+      final out = File('output/worst_case/$name.pdf');
+      await out.parent.create(recursive: true);
+      await out.writeAsBytes(bytes);
+
+      final pages = pdf.document.pdfPageList.pages.length;
+      printOnFailure('$name: $pages page(s) → ${out.path}');
+      expect(failures, isEmpty,
+          reason: '$name could not render and fell back to the built-in template');
+      expect(_textOperatorCount(pdf), greaterThan(0), reason: '$name is blank');
+      if (a4) expect(pages, lessThanOrEqualTo(3), reason: '$name: $pages A4 pages');
+    }
+
+    Future<PdfGenerationSettings> worstSettings(InvoiceTemplate template,
+            PageSize pageSize, {Map<String, dynamic>? blockLayout}) async =>
+        _settings(
+          template: template,
+          pageSize: pageSize,
+          pdfTheme: await TestPdfFontService.loadTheme(),
+          logoBytes: await File('assets/images/demo_logo.png').readAsBytes(),
+          watermarkBytes: await File('assets/images/watermark.png').readAsBytes(),
+          signatureBytes: await File('assets/images/sig.jpeg').readAsBytes(),
+          company: _worstCompany,
+          customerFields: _worstCustomerFields,
+          metadataColumns: _worstMetadataColumns,
+          showRoundOff: true,
+          blockLayout: blockLayout,
+          pdfMonoTheme: blockLayout?['font'] == 'mono'
+              ? await TestPdfFontService.loadMonoTheme()
+              : null,
+        );
+
+    for (final template in InvoiceTemplate.values) {
+      for (final pageSize in PageSize.values.where(template.supportsPageSize)) {
+        final name = 'builtin_${template.name}_${pageSize.name}';
+        test(name, () async {
+          await render(name, await worstSettings(template, pageSize),
+              a4: pageSize == PageSize.a4);
+        });
+      }
+    }
+
+    final layouts = _latestMarketplaceLayouts();
+    if (layouts.isEmpty) {
+      test('marketplace templates', () {},
+          skip: 'sample_layouts/templates not found (local only)');
+    }
+    for (final MapEntry(key: name, value: file) in layouts.entries) {
+      test(name, () async {
+        final layout =
+            jsonDecode(await file.readAsString()) as Map<String, dynamic>;
+        await render(name,
+            await worstSettings(InvoiceTemplate.classic, PageSize.a4,
+                blockLayout: layout),
+            a4: true);
       });
     }
   });

@@ -3,7 +3,48 @@ import 'package:invoiso/services/pdf/pdf_font_assets.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 class PdfFontService {
-  static Future<pw.ThemeData> loadTheme() async {
+  static pw.ThemeData? _cachedTheme;
+
+  /// Fonts never change at runtime: read + parse the 33 font files once and
+  /// reuse them for every PDF. A failed load is not cached, so it retries.
+  static Future<pw.ThemeData> loadTheme() async =>
+      _cachedTheme ??= await _loadTheme();
+
+  static pw.ThemeData? _cachedMonoTheme;
+
+  /// [loadTheme] with JetBrains Mono as the text font (₹ from IBM Plex
+  /// Mono), for layouts with `"font": "mono"`. Loaded only when such a
+  /// layout prints.
+  static Future<pw.ThemeData> loadMonoTheme() async =>
+      _cachedMonoTheme ??= monoTheme(
+          await loadTheme(),
+          pw.Font.ttf(await rootBundle.load(PdfFontAssets.mono)),
+          pw.Font.ttf(await rootBundle.load(PdfFontAssets.monoBold)),
+          pw.Font.ttf(await rootBundle.load(PdfFontAssets.monoFallback)));
+
+  /// [base] with [mono] / [monoBold] as the text font (italics stay upright
+  /// mono); [monoFallback] covers mono glyphs they lack (₹), then the regular
+  /// font and [base]'s fallbacks cover other scripts.
+  static pw.ThemeData monoTheme(
+      pw.ThemeData base, pw.Font mono, pw.Font monoBold, pw.Font monoFallback) {
+    final style = base.defaultTextStyle;
+    return base.copyWith(
+      defaultTextStyle: style.copyWith(
+        font: mono,
+        fontNormal: mono,
+        fontBold: monoBold,
+        fontItalic: mono,
+        fontBoldItalic: monoBold,
+        fontFallback: [
+          monoFallback,
+          if (style.fontNormal != null) style.fontNormal!,
+          ...style.fontFallback,
+        ],
+      ),
+    );
+  }
+
+  static Future<pw.ThemeData> _loadTheme() async {
     final fonts = await Future.wait([
       // 0-3: Primary fonts
       rootBundle.load(PdfFontAssets.regular),

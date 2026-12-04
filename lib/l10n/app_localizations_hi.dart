@@ -238,6 +238,22 @@ class AppLocalizationsHi extends AppLocalizations {
   String get navSettings => 'सेटिंग्स';
 
   @override
+  String get navMarketplace => 'मार्केटप्लेस';
+
+  @override
+  String get navNewBadge => 'नया';
+
+  @override
+  String get dashboardMarketplaceBannerTitle => 'नया: टेम्पलेट मार्केटप्लेस';
+
+  @override
+  String get dashboardMarketplaceBannerSubtitle =>
+      'आपके व्यवसाय के लिए पेशेवर इनवॉइस डिज़ाइन, मुफ़्त और प्रीमियम, इंस्टॉल के लिए तैयार।';
+
+  @override
+  String get dashboardMarketplaceBannerAction => 'टेम्पलेट देखें';
+
+  @override
   String get dashboardRoleAdmin => 'एडमिन';
 
   @override
@@ -2453,6 +2469,12 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String productMgmtRowValueTooLargeMessage(
+      int n, String column, String value) {
+    return 'पंक्ति $n: $column \"$value\" बहुत बड़ा है (अधिकतम 10 अंक) — छोड़ा गया';
+  }
+
+  @override
   String get productMgmtImportingTitle => 'उत्पाद आयात हो रहे हैं';
 
   @override
@@ -4039,6 +4061,29 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get pdfSettingsFontSizeLabel => 'PDF टेक्स्ट का आकार';
+
+  @override
+  String get pdfMarginLabel => 'पेज मार्जिन';
+
+  @override
+  String get pdfMarginTemplate => 'टेम्पलेट का अपना';
+
+  @override
+  String get pdfMarginNarrow => 'संकरा (5 मिमी)';
+
+  @override
+  String get pdfMarginNormal => 'सामान्य (8 मिमी)';
+
+  @override
+  String get pdfMarginWide => 'चौड़ा (15 मिमी)';
+
+  @override
+  String get pdfLetterheadTopLabel => 'लेटरहेड के लिए ऊपर जगह';
+
+  @override
+  String pdfLetterheadTopHelp(int max) {
+    return 'पहले से छपे लेटरहेड पेपर के लिए हर पेज पर अतिरिक्त जगह (0–$max मिमी)। थर्मल रसीदों पर लागू नहीं।';
+  }
 
   @override
   String get pdfSettingsSectionSizesLabel => 'सेक्शन के आकार';
@@ -6643,4 +6688,590 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get gstDocNatureDebitNote => 'Debit Note';
+
+  @override
+  String get pdfLayoutPreviewGenerating =>
+      'पूर्वावलोकन अभी बन रहा है, कृपया प्रतीक्षा करें...';
+
+  @override
+  String pdfLayoutPrintError(String error) {
+    return 'प्रिंट त्रुटि: $error';
+  }
+
+  @override
+  String get pdfLayoutRemoveTitle => 'कस्टम लेआउट हटाएं';
+
+  @override
+  String pdfLayoutRemoveConfirm(String name) {
+    return 'क्या आप वाकई \'$name\' हटाना चाहते हैं? डिफ़ॉल्ट टेम्पलेट हटाए नहीं जा सकते।';
+  }
+
+  @override
+  String pdfLayoutRemovedSnackbar(String name) {
+    return 'लेआउट \'$name\' हटाया गया';
+  }
+
+  @override
+  String get pdfLayoutAddTitle => 'टेम्पलेट जोड़ें';
+
+  @override
+  String get pdfLayoutAddSubtitle =>
+      'लेआउट आयात करें या बनाएं, Invoiso Template इंस्टॉल करें, या लाइसेंस कुंजी दर्ज करें।';
+
+  @override
+  String get pdfLayoutCreateEditJsonTitle => 'JSON बनाएं / संपादित करें';
+
+  @override
+  String get pdfLayoutCreateEditJsonSubtitle =>
+      'लेआउट कॉन्फ़िगरेशन पेस्ट या संपादित करें, साथ में तुरंत जाँच';
+
+  @override
+  String get pdfLayoutImportFileTitle => 'JSON फ़ाइल से आयात करें';
+
+  @override
+  String get pdfLayoutImportFileSubtitle => 'अपने डिवाइस से .json फ़ाइल चुनें';
+
+  @override
+  String get pdfLayoutSaveCurrentTitle =>
+      'मौजूदा सेटिंग्स को लेआउट के रूप में सहेजें';
+
+  @override
+  String get pdfLayoutSaveCurrentSubtitle =>
+      'मौजूदा विकल्पों से दोबारा उपयोग होने वाला टेम्पलेट बनाएं';
+
+  @override
+  String get pdfLayoutDefaultName => 'मेरा कस्टम लेआउट';
+
+  @override
+  String get pdfLayoutDefaultDescription =>
+      'व्यक्तिगत स्टाइल वाला कस्टम टेम्पलेट';
+
+  @override
+  String get pdfLayoutTooLarge => 'लेआउट बहुत बड़ा है (अधिकतम 512 KB)।';
+
+  @override
+  String get pdfLayoutCreateFromJsonTitle => 'JSON से लेआउट बनाएं';
+
+  @override
+  String get pdfLayoutEditJsonTitle => 'लेआउट JSON संपादित करें';
+
+  @override
+  String get pdfLayoutEditJsonHelp =>
+      'JSON कॉन्फ़िगरेशन संपादित करें। अमान्य JSON अस्वीकार होता है और सहेजे गए लेआउट को कभी नहीं बदलता।';
+
+  @override
+  String get pdfLayoutPreviewButton => 'पूर्वावलोकन';
+
+  @override
+  String get pdfLayoutSaveApplyButton => 'सहेजें और लागू करें';
+
+  @override
+  String get pdfLayoutAppliedToPreview =>
+      'लेआउट पूर्वावलोकन पर लागू हुआ। सक्रिय करने के लिए सेटिंग्स सहेजें।';
+
+  @override
+  String pdfLayoutCouldNotSave(String error) {
+    return 'लेआउट सहेजा नहीं जा सका: $error';
+  }
+
+  @override
+  String get pdfLayoutJsonError => 'JSON फ़ाइल में त्रुटि';
+
+  @override
+  String pdfLayoutImportedSnackbar(String name) {
+    return 'कस्टम लेआउट \'$name\' सफलतापूर्वक आयात हुआ!';
+  }
+
+  @override
+  String get pdfLayoutSaveAsTitle => 'कस्टम लेआउट के रूप में सहेजें';
+
+  @override
+  String get pdfLayoutNameLabel => 'लेआउट का नाम';
+
+  @override
+  String get pdfLayoutDescriptionLabel => 'विवरण';
+
+  @override
+  String get pdfLayoutSaveButton => 'लेआउट सहेजें';
+
+  @override
+  String get pdfLayoutFallbackName => 'कस्टम लेआउट';
+
+  @override
+  String pdfLayoutSavedSnackbar(String name) {
+    return 'कस्टम लेआउट \'$name\' सहेजा गया!';
+  }
+
+  @override
+  String get pdfLayoutAddButton => 'टेम्पलेट जोड़ें';
+
+  @override
+  String get pdfLayoutInsertedSection => 'आपके जोड़े गए लेआउट';
+
+  @override
+  String get pdfLayoutDefaultSection => 'डिफ़ॉल्ट टेम्पलेट';
+
+  @override
+  String get pdfLayoutInsertButton => 'लेआउट डालें';
+
+  @override
+  String get pdfLayoutPreviewModePdf => 'PDF';
+
+  @override
+  String get pdfLayoutPreviewModeMock => 'नमूना';
+
+  @override
+  String get pdfLayoutGeneratingPreview =>
+      'सटीक प्रिंट पूर्वावलोकन बन रहा है...';
+
+  @override
+  String get pdfLayoutEditTooltip => 'लेआउट JSON संपादित करें';
+
+  @override
+  String get pdfLayoutRemoveTooltip => 'जोड़ा गया लेआउट हटाएं';
+
+  @override
+  String get pdfLayoutInsertedBadge => 'जोड़ा गया';
+
+  @override
+  String get pdfLayoutPaperSizeLocked =>
+      'कागज़ का आकार चुने गए कस्टम टेम्पलेट से आता है।';
+
+  @override
+  String get pdfSettingsRepeatTableHeaderLabel =>
+      'हर पेज पर तालिका का हेडर दोहराएं';
+
+  @override
+  String get licencesTitle => 'लाइसेंस';
+
+  @override
+  String get licencesThisComputer => 'यह कंप्यूटर';
+
+  @override
+  String get licencesActivationCodeLabel => 'सक्रियण कोड';
+
+  @override
+  String get licencesActivationCodeHelp =>
+      'टेम्पलेट खरीदते समय यह कोड साथ भेजें। एक लाइसेंस इस कंप्यूटर की सभी कंपनियों के लिए काम करता है।';
+
+  @override
+  String get licencesCopy => 'कॉपी करें';
+
+  @override
+  String get licencesEnterKey => 'लाइसेंस कुंजी दर्ज करें';
+
+  @override
+  String get licencesGetMore => 'और टेम्पलेट पाएं…';
+
+  @override
+  String get licencesEmpty =>
+      'इस कंप्यूटर पर अभी कोई टेम्पलेट लाइसेंस नहीं है।';
+
+  @override
+  String get licencesOverdueBanner =>
+      '30 दिनों से आपका टेम्पलेट लाइसेंस सत्यापित नहीं हो सका। इंटरनेट से जुड़कर अभी जांचें, या ऑफ़लाइन नवीनीकरण करें।';
+
+  @override
+  String get licencesPendingBanner =>
+      'लाइसेंस सत्यापन लंबित: जांच सफल होने तक सशुल्क टेम्पलेट वॉटरमार्क के साथ प्रिंट होंगे।';
+
+  @override
+  String get licencesTemplatesAll => 'सभी Invoiso Templates (Template Pass)';
+
+  @override
+  String licencesLastCheck(String date) {
+    return 'अंतिम जांच: $date';
+  }
+
+  @override
+  String licencesValidUntil(String date) {
+    return '$date तक मान्य';
+  }
+
+  @override
+  String get licencesCheckNow => 'अभी जांचें';
+
+  @override
+  String get licencesRenewOffline => 'ऑफ़लाइन नवीनीकरण';
+
+  @override
+  String get licencesDeactivate => 'निष्क्रिय करें';
+
+  @override
+  String get licencesRemove => 'हटाएं';
+
+  @override
+  String get licencesDeactivateConfirm =>
+      'इस कंप्यूटर से यह लाइसेंस हटाएं? इसके बाद कुंजी दूसरे कंप्यूटर पर सक्रिय की जा सकती है।';
+
+  @override
+  String get licencesDeactivated => 'लाइसेंस इस कंप्यूटर से हटा दिया गया';
+
+  @override
+  String get licencesStatusActive => 'सक्रिय';
+
+  @override
+  String get licencesStatusOverdue => 'जांच बकाया';
+
+  @override
+  String get licencesStatusPending => 'सत्यापन लंबित';
+
+  @override
+  String get licencesStatusRevoked => 'रद्द';
+
+  @override
+  String get licencesStatusRefunded => 'धनवापसी हुई';
+
+  @override
+  String get licencesStatusExpired => 'समाप्त';
+
+  @override
+  String get licencesStatusMoved => 'दूसरे कंप्यूटर पर ले जाया गया';
+
+  @override
+  String get licencesKeyDialogTitle => 'लाइसेंस कुंजी दर्ज करें';
+
+  @override
+  String get licencesKeyLabel => 'लाइसेंस कुंजी';
+
+  @override
+  String get licencesEmailLabel => 'खरीदने में उपयोग किया गया ईमेल';
+
+  @override
+  String get licencesEmailHelp => 'जिस ईमेल पर लाइसेंस भेजा गया था';
+
+  @override
+  String get licencesKeyHelp =>
+      'खरीदने के बाद मिली कुंजी पेस्ट करें और खरीदारी वाला ईमेल दर्ज करें। यह इस कंप्यूटर को सक्रिय करती है।';
+
+  @override
+  String get licencesActivate => 'सक्रिय करें';
+
+  @override
+  String get licencesActivated => 'लाइसेंस सक्रिय हुआ';
+
+  @override
+  String get licencesChecked => 'लाइसेंस जांच पूरी हुई';
+
+  @override
+  String get licencesRenewTitle => 'ऑफ़लाइन नवीनीकरण';
+
+  @override
+  String get licencesRenewStep1 => '1. यह अनुरोध कोड हमें ईमेल करें:';
+
+  @override
+  String get licencesRenewStep2 => '2. मिला हुआ नवीनीकरण कोड पेस्ट करें:';
+
+  @override
+  String get licencesRenewCodeLabel => 'नवीनीकरण कोड';
+
+  @override
+  String get licencesRenewed => 'लाइसेंस नवीनीकृत हुआ';
+
+  @override
+  String get licencesStartupReminder =>
+      '30 दिनों से आपका टेम्पलेट लाइसेंस सत्यापित नहीं हो सका। जांचने या ऑफ़लाइन नवीनीकरण के लिए सेटिंग्स → लाइसेंस खोलें।';
+
+  @override
+  String get licenceErrInvalidKey =>
+      'लाइसेंस कुंजी या ईमेल सही नहीं है। दोनों जांचकर फिर से प्रयास करें।';
+
+  @override
+  String get licenceErrActiveElsewhere =>
+      'यह कुंजी दूसरे कंप्यूटर पर उपयोग में है। पहले उसे वहां या अपने खाता पेज पर निष्क्रिय करें।';
+
+  @override
+  String get licenceErrBadGstin =>
+      'कंपनी जानकारी में GSTIN मान्य नहीं है। उसे ठीक करके फिर से प्रयास करें।';
+
+  @override
+  String get licenceErrBadActivationCode =>
+      'इस कंप्यूटर का सक्रियण कोड अस्वीकार हुआ। कृपया हमसे संपर्क करें।';
+
+  @override
+  String get licenceErrTooManyMoves =>
+      'यह कुंजी बहुत बार कंप्यूटर बदल चुकी है। कृपया हमसे संपर्क करें।';
+
+  @override
+  String get licenceErrRevoked => 'यह लाइसेंस रद्द कर दिया गया।';
+
+  @override
+  String get licenceErrInvalidLicence =>
+      'यह लाइसेंस सत्यापित नहीं हो सका। कृपया हमसे संपर्क करें।';
+
+  @override
+  String get licenceErrRefunded => 'इस लाइसेंस की धनवापसी हो चुकी है।';
+
+  @override
+  String get licenceErrExpired => 'यह लाइसेंस समाप्त हो गया है।';
+
+  @override
+  String get licenceErrMoved => 'यह लाइसेंस अब दूसरे कंप्यूटर पर सक्रिय है।';
+
+  @override
+  String get licenceErrRateLimited =>
+      'बहुत अधिक प्रयास। कुछ मिनट रुककर फिर से प्रयास करें।';
+
+  @override
+  String get licenceErrNetwork =>
+      'लाइसेंस सर्वर तक नहीं पहुंच सके। इंटरनेट कनेक्शन जांचकर फिर से प्रयास करें।';
+
+  @override
+  String get licenceErrInvalidRenewal => 'यह नवीनीकरण कोड मान्य नहीं है।';
+
+  @override
+  String get licenceErrWrongLicence =>
+      'यह नवीनीकरण कोड किसी दूसरे लाइसेंस या कंप्यूटर के लिए है।';
+
+  @override
+  String licenceErrUnknown(String code) {
+    return 'कुछ गलत हो गया ($code)।';
+  }
+
+  @override
+  String get storeTitle => 'Invoiso Templates';
+
+  @override
+  String get marketplaceTabTemplates => 'टेम्पलेट';
+
+  @override
+  String get storeDownload => 'डाउनलोड';
+
+  @override
+  String get storeSubtitle =>
+      'तैयार इनवॉइस डिज़ाइन। मुफ़्त: टेम्पलेट के पेज से डाउनलोड करें, फिर यहाँ टेम्पलेट जोड़ें → टेम्पलेट इंस्टॉल करें… चुनें। सशुल्क: टेम्पलेट के पेज पर अनुरोध भेजें; हम भुगतान विवरण और आपकी लाइसेंस कुंजी के साथ जवाब देंगे।';
+
+  @override
+  String get storeOffline =>
+      'टेम्पलेट सूची लोड नहीं हो सकी। इंटरनेट कनेक्शन जांचें।';
+
+  @override
+  String get storeOfflineCached =>
+      'आप ऑफ़लाइन हैं — आख़िरी सहेजी गई सूची दिखाई जा रही है।';
+
+  @override
+  String get marketplaceSubtitle =>
+      'आपके व्यवसाय के लिए पेशेवर इनवॉइस टेम्पलेट';
+
+  @override
+  String get marketplaceTabMine => 'मेरे टेम्पलेट';
+
+  @override
+  String get storeSearchHint => 'टेम्पलेट खोजें…';
+
+  @override
+  String get storeFilterAll => 'सभी टेम्पलेट';
+
+  @override
+  String get storeFilterPaid => 'सशुल्क';
+
+  @override
+  String get storeFeatured => 'विशेष';
+
+  @override
+  String get storePreview => 'पूर्वावलोकन';
+
+  @override
+  String get storeNoMatches => 'आपकी खोज से कोई टेम्पलेट मेल नहीं खाता।';
+
+  @override
+  String get storeMineEmpty =>
+      'आप जो टेम्पलेट ख़रीदते या इंस्टॉल करते हैं, वे यहाँ दिखते हैं।';
+
+  @override
+  String get storeSamplePdf => 'नमूना PDF';
+
+  @override
+  String storeReviewCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count समीक्षाएँ',
+      one: '1 समीक्षा',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String storeDownloadCount(String count) {
+    return '$count डाउनलोड';
+  }
+
+  @override
+  String get storeOpenWebsite => 'वेबसाइट खोलें';
+
+  @override
+  String get storeFree => 'मुफ़्त';
+
+  @override
+  String storeOfferUntil(String date) {
+    return 'ऑफ़र $date तक';
+  }
+
+  @override
+  String get storeLicensed => 'लाइसेंस प्राप्त';
+
+  @override
+  String get storeComingSoon => 'जल्द आ रहा है';
+
+  @override
+  String get storeBuy => 'खरीदें';
+
+  @override
+  String get storeGetFree => 'मुफ़्त डाउनलोड करें';
+
+  @override
+  String get storeViewOnWebsite => 'वेबसाइट पर देखें';
+
+  @override
+  String storeNoEmailApp(String email) {
+    return 'कोई ईमेल ऐप नहीं मिला। $email पर लिखें।';
+  }
+
+  @override
+  String get pdfLayoutGetMoreTitle => 'और टेम्पलेट पाएं…';
+
+  @override
+  String get pdfLayoutGetMoreSubtitle =>
+      'Invoiso Templates देखें और डिज़ाइन खरीदें';
+
+  @override
+  String get pdfStoreCardTitle => 'और टेम्पलेट पाएं';
+
+  @override
+  String pdfStoreCardSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count डिज़ाइन जोड़ सकते हैं',
+      one: '1 डिज़ाइन जोड़ सकते हैं',
+      zero: 'मुफ़्त और सशुल्क इनवॉइस डिज़ाइन',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pdfLayoutEnterKeyTitle => 'लाइसेंस कुंजी दर्ज करें…';
+
+  @override
+  String get pdfLayoutEnterKeySubtitle => 'खरीदा हुआ टेम्पलेट सक्रिय करें';
+
+  @override
+  String get pdfPackInstallTitle => 'टेम्पलेट इंस्टॉल करें…';
+
+  @override
+  String get pdfPackInstallSubtitle =>
+      'Invoiso Template फ़ाइल (.invoiso) जोड़ें';
+
+  @override
+  String get pdfPackStatusFree => 'मुफ़्त';
+
+  @override
+  String get pdfPackStatusLicensed => 'लाइसेंस प्राप्त';
+
+  @override
+  String get pdfPackStatusPending => 'लाइसेंस सत्यापन लंबित';
+
+  @override
+  String get pdfPackStatusUnavailable => 'खोला नहीं जा सकता';
+
+  @override
+  String pdfPackVersion(int version) {
+    return 'संस्करण $version';
+  }
+
+  @override
+  String get pdfFixedSignatureNote =>
+      'इस टेम्पलेट में हस्ताक्षर की जगह तय है — हस्ताक्षर स्थिति सेटिंग लागू नहीं होती।';
+
+  @override
+  String pdfPackUpdated(String name, int version) {
+    return '$name संस्करण $version में अपडेट हुआ';
+  }
+
+  @override
+  String pdfPackAlreadyInstalled(String name) {
+    return '$name पहले से इंस्टॉल है';
+  }
+
+  @override
+  String pdfPackOlderThanInstalled(String name) {
+    return '$name का नया संस्करण पहले से इंस्टॉल है';
+  }
+
+  @override
+  String get pdfPackNotSupported =>
+      'Invoiso का यह संस्करण Invoiso Templates नहीं खोल सकता। invoiso.co.in से आधिकारिक ऐप डाउनलोड करें।';
+
+  @override
+  String get pdfPackNotGenuine => 'यह असली Invoiso टेम्पलेट फ़ाइल नहीं है।';
+
+  @override
+  String get pdfPackNeedsAppUpdate =>
+      'इस टेम्पलेट के लिए Invoiso का नया संस्करण चाहिए। कृपया ऐप अपडेट करें।';
+
+  @override
+  String pdfPackLicenceNeeded(String name) {
+    return '$name अपडेट करने के लिए लाइसेंस चाहिए। इंस्टॉल किया गया संस्करण रखा गया है।';
+  }
+
+  @override
+  String get pdfPackInstalledTitle => 'टेम्पलेट इंस्टॉल हुआ';
+
+  @override
+  String pdfPackUseNow(String name) {
+    return '$name इंस्टॉल हो गया। अभी उपयोग करें?';
+  }
+
+  @override
+  String get pdfPackUseButton => 'उपयोग करें';
+
+  @override
+  String get pdfPackLaterButton => 'बाद में';
+
+  @override
+  String get pdfPackRemoveTooltip => 'टेम्पलेट हटाएं';
+
+  @override
+  String pdfPackRemoveConfirm(String name) {
+    return '$name को इस कंप्यूटर से हटाएं? इसका उपयोग करने वाली कंपनियां बिल्ट-इन टेम्पलेट से प्रिंट करेंगी। आप इसे बाद में फिर इंस्टॉल कर सकते हैं।';
+  }
+
+  @override
+  String pdfPackRemoved(String name) {
+    return '$name हटाया गया';
+  }
+
+  @override
+  String get storeInstalled => 'इंस्टॉल है';
+
+  @override
+  String get pdfPackNoJsonCopy => 'Invoiso Template चुने होने पर उपलब्ध नहीं';
+
+  @override
+  String get storeDownloadFromAccount => 'खाता पेज से डाउनलोड करें';
+
+  @override
+  String licencesEndedReminder(String names, String reason) {
+    return '$names का लाइसेंस: $reason। इसे अब उपयोग नहीं किया जा सकता; इनवॉइस बिल्ट-इन टेम्पलेट से बनेंगे। सेटिंग्स → लाइसेंस देखें।';
+  }
+
+  @override
+  String get licencesStatusTrialNeedsCheck => 'ट्रायल – इंटरनेट चाहिए';
+
+  @override
+  String get pdfPackStatusNeedsLicence => 'लाइसेंस चाहिए';
+
+  @override
+  String get pdfPackStatusTrialEnded => 'ट्रायल समाप्त';
+
+  @override
+  String pdfPackStatusTrialUntil(String date) {
+    return 'ट्रायल · $date को समाप्त';
+  }
+
+  @override
+  String licencesTrialOfflineReminder(String names) {
+    return '$names के ट्रायल के लिए इंटरनेट चाहिए। इसे उपयोग करते रहने के लिए इस कंप्यूटर को इंटरनेट से जोड़ें।';
+  }
 }
