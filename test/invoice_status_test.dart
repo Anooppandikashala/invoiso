@@ -77,7 +77,7 @@ void main() {
     gstin: '',
   );
 
-  Future<Product> addProduct({int stock = 10}) async {
+  Future<Product> addProduct({int stock = 10, bool unlimited = false}) async {
     final p = Product(
       id: 'p1',
       name: 'Widget',
@@ -86,6 +86,7 @@ void main() {
       stock: stock,
       hsncode: '',
       tax_rate: 0,
+      unlimitedStock: unlimited,
     );
     await ProductService.insertProduct(p);
     return p;
@@ -626,7 +627,9 @@ void main() {
     AmountFormat.style = AmountSeparator.indian;
     addTearDown(() => AmountFormat.style = AmountSeparator.none);
     await pumpInvoiceList(tester, seed: () async {
-      final p = await addProduct();
+      // Display seed only (a 12,345-unit total for the number format) —
+      // unlimited stock so the M5 floor doesn't refuse a formatting fixture.
+      final p = await addProduct(unlimited: true);
       await InvoiceService.insertInvoice(Invoice(
         id: 'big',
         customer: customer,

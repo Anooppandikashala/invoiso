@@ -159,7 +159,10 @@ void main() {
       expect((await ProductService.getProductById('pA'))!.stock, 2);
     });
 
-    // Finalize again → Save anyway → finalized, stock goes negative.
+    // Finalize again → Save anyway → the service now refuses (M5 floor:
+    // stock may not go below zero), so the save fails, the draft stays a
+    // draft and the stock is untouched. The refusal surfaces as an error
+    // snackbar, not a crash.
     await tester.tap(find.byIcon(Icons.task_alt));
     await tester.pump();
     await waitFor(tester, find.textContaining('Keep '));
@@ -168,12 +171,13 @@ void main() {
     await waitFor(tester, find.text('Save anyway'));
     await tester.tap(find.text('Save anyway'));
     await tester.pump();
-    await waitUntil(tester, () async =>
-        !(await InvoiceService.getInvoiceById('00000001'))!.isDraft);
+    await settle(tester);
     await tester.runAsync(() async {
-      expect((await InvoiceService.getInvoiceById('00000001'))!.isDraft, isFalse);
-      expect((await ProductService.getProductById('pA'))!.stock, -3);
+      expect((await InvoiceService.getInvoiceById('00000001'))!.isDraft,
+          isTrue);
+      expect((await ProductService.getProductById('pA'))!.stock, 2);
     });
+    expect(find.textContaining('Error updating invoice'), findsOneWidget);
   });
 
   testWidgets('finalizing a back-dated draft: Use today + Payment choice',
@@ -239,5 +243,133 @@ void main() {
     final now = DateTime.now();
     expect(DateTime(saved.date.year, saved.date.month, saved.date.day),
         DateTime(now.year, now.month, now.day));
+  });
+
+  // ── M5: stock moves inside the invoice transaction ──
+
+  Future<Customer> txnCustomer(String id) async {
+    final c = Customer(
+        id: id, name: 'Txn Customer', email: '', phone: '', address: '', gstin: '');
+    await CustomerService.insertCustomer(c);
+    return c;
+  }
+
+  Product txnProduct(String id, {int stock = 5, bool unlimited = false}) =>
+      Product(
+        id: id,
+        name: 'Txn $id',
+        description: '',
+        price: 100,
+        stock: stock,
+        hsncode: '',
+        tax_rate: 0,
+        unlimitedStock: unlimited,
+      );
+
+  Invoice txnInvoice(String id, Customer c, List<InvoiceItem> items,
+          {bool isDraft = false, String type = 'Invoice'}) =>
+      Invoice(
+        id: id,
+        customer: c,
+        items: items,
+        date: DateTime(2026, 2, 1),
+        type: type,
+        isDraft: isDraft,
+      );
+
+  test('oversell on insert is rejected: no invoice, no stock movement',
+      () async {
+    final c = await txnCustomer('txn-c1');
+    await ProductService.insertProduct(txnProduct('txn-p1', stock: 5));
+    final p = (await ProductService.getProductById('txn-p1'))!;
+
+    await expectLater(
+      InvoiceService.insertInvoice(txnInvoice('txn-i1', c, [
+        InvoiceItem(product: p, quantity: 6),
+      ])),
+      throwsStateError,
+    );
+    expect(await InvoiceService.getInvoiceById('txn-i1'), isNull);
+    expect((await ProductService.getProductById('txn-p1'))!.stock, 5);
+  });
+
+  test('insert is atomic: one oversold line rolls back the whole invoice',
+      () async {
+    final c = await txnCustomer('txn-c2');
+    await ProductService.insertProduct(txnProduct('txn-p2', stock: 10));
+    await ProductService.insertProduct(txnProduct('txn-p3', stock: 2));
+    final ok = (await ProductService.getProductById('txn-p2'))!;
+    final short = (await ProductService.getProductById('txn-p3'))!;
+
+    // The first line could be deducted on its own; the second line's
+    // failure must roll the invoice AND the first line's deduction back.
+    await expectLater(
+      InvoiceService.insertInvoice(txnInvoice('txn-i2', c, [
+        InvoiceItem(product: ok, quantity: 4),
+        InvoiceItem(product: short, quantity: 5),
+      ])),
+      throwsStateError,
+    );
+    expect(await InvoiceService.getInvoiceById('txn-i2'), isNull);
+    expect((await ProductService.getProductById('txn-p2'))!.stock, 10);
+    expect((await ProductService.getProductById('txn-p3'))!.stock, 2);
+  });
+
+  test('unlimited_stock is exempt from the floor', () async {
+    final c = await txnCustomer('txn-c3');
+    await ProductService.insertProduct(
+        txnProduct('txn-p4', stock: 0, unlimited: true));
+    final p = (await ProductService.getProductById('txn-p4'))!;
+    await InvoiceService.insertInvoice(txnInvoice('txn-i3', c, [
+      InvoiceItem(product: p, quantity: 10),
+    ]));
+    expect(await InvoiceService.getInvoiceById('txn-i3'), isNotNull);
+    expect((await ProductService.getProductById('txn-p4'))!.stock, 0);
+  });
+
+  test('quotation and draft inserts never touch stock', () async {
+    final c = await txnCustomer('txn-c4');
+    await ProductService.insertProduct(txnProduct('txn-p5', stock: 5));
+    final p = (await ProductService.getProductById('txn-p5'))!;
+    await InvoiceService.insertInvoice(txnInvoice('txn-i4', c, [
+      InvoiceItem(product: p, quantity: 100),
+    ], type: 'Quotation'));
+    await InvoiceService.insertInvoice(txnInvoice('txn-i5', c, [
+      InvoiceItem(product: p, quantity: 100),
+    ], isDraft: true));
+    expect((await ProductService.getProductById('txn-p5'))!.stock, 5);
+  });
+
+  test('updateInvoice restore+deduct is atomic and enforces the floor',
+      () async {
+    final c = await txnCustomer('txn-c5');
+    await ProductService.insertProduct(txnProduct('txn-p6', stock: 10));
+    final p = (await ProductService.getProductById('txn-p6'))!;
+    await InvoiceService.insertInvoice(txnInvoice('txn-i6', c, [
+      InvoiceItem(product: p, quantity: 3),
+    ]));
+    expect((await ProductService.getProductById('txn-p6'))!.stock, 7);
+
+    // Raising the qty to 12 needs 12 against 7 + 3 restored = 10: refused,
+    // and the saved invoice and the stock are exactly as before.
+    await expectLater(
+      InvoiceService.updateInvoice(txnInvoice('txn-i6', c, [
+        InvoiceItem(product: p, quantity: 12),
+      ])),
+      throwsStateError,
+    );
+    expect(
+        (await InvoiceService.getInvoiceById('txn-i6'))!.items.single.quantity,
+        3);
+    expect((await ProductService.getProductById('txn-p6'))!.stock, 7);
+
+    // Raising it to 5 instead: restore 3 then deduct 5 → stock 5.
+    await InvoiceService.updateInvoice(txnInvoice('txn-i6', c, [
+      InvoiceItem(product: p, quantity: 5),
+    ]));
+    expect(
+        (await InvoiceService.getInvoiceById('txn-i6'))!.items.single.quantity,
+        5);
+    expect((await ProductService.getProductById('txn-p6'))!.stock, 5);
   });
 }
