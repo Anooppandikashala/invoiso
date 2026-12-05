@@ -316,7 +316,7 @@ final testAdmin = User(id: 'admin-1', username: 'admin', password: '', userType:
 
     // "New PC": template not installed.
     await TemplatePackStore().remove('gst-tax-invoice');
-    final r = await BackupManager().restoreBackup(backupPath: path);
+    final r = await BackupManager().restoreBackup(backupPath: path, actingUser: testAdmin);
     expect(r.success, isTrue, reason: r.message);
     expect((await TemplatePackStore().find('gst-tax-invoice'))!.version, 2);
     expect(await TemplatePackStore().bytesOf('gst-tax-invoice'), pack);
@@ -335,7 +335,7 @@ final testAdmin = User(id: 'admin-1', username: 'admin', password: '', userType:
     final path = await backup();
     await TemplatePackStore().install(Uint8List.fromList(pack(3)));
 
-    final r = await BackupManager().restoreBackup(backupPath: path);
+    final r = await BackupManager().restoreBackup(backupPath: path, actingUser: testAdmin);
     expect(r.success, isTrue, reason: r.message);
     expect((await TemplatePackStore().find('teal-services'))!.version, 3);
   });
