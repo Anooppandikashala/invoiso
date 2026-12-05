@@ -2495,6 +2495,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String productMgmtRowValueTooLargeMessage(
       int n, String column, String value) {
     return 'Fila $n: $column «$value» es demasiado grande (máx. 10 dígitos) — omitida';
+  }
+
+  @override
   String productMgmtRowInvalidNumberMessage(int n, String field, String value) {
     return 'Row $n: invalid $field \"$value\" — skipped';
   }

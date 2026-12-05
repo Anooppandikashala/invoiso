@@ -2459,6 +2459,9 @@ class AppLocalizationsBo extends AppLocalizations {
   String productMgmtRowValueTooLargeMessage(
       int n, String column, String value) {
     return 'ཐིག $n: $column \"$value\" ཆེ་དྲགས། (ཨང་གྲངས་ ༡༠ ལས་མང་བ་མི་ཆོག) — གྱོགས་སོང་།';
+  }
+
+  @override
   String productMgmtRowInvalidNumberMessage(int n, String field, String value) {
     return 'Row $n: invalid $field \"$value\" — skipped';
   }
