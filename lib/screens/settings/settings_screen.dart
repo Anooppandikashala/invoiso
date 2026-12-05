@@ -206,7 +206,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       case _idCompanyInfo:
         return const CompanyInfoScreen();
       case _idBackup:
-        return BackupManagementScreen();
+        return BackupManagementScreen(currentUser: widget.currentUser);
       case _idUsers:
         return UserManagementScreenV2(
           currentUser: widget.currentUser,

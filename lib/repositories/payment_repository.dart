@@ -1,5 +1,6 @@
 import 'package:invoiso/models/invoice.dart';
 import 'package:invoiso/models/invoice_payment.dart';
+import 'package:invoiso/models/user.dart';
 
 abstract class PaymentRepository {
   Future<InvoicePayment> addPayment({
@@ -29,7 +30,7 @@ abstract class PaymentRepository {
   Future<List<InvoicePayment>> getPaymentsForInvoice(String invoiceId);
   Future<double> getTotalPaidForInvoice(String invoiceId);
   Future<Map<String, double>> getTotalPaidBatch(List<String> invoiceIds);
-  Future<void> deletePayment(String paymentId);
+  Future<void> deletePayment(String paymentId, {required User actingUser});
   Future<List<InvoicePayment>> getAllPaymentsBetween(DateTime from, DateTime to);
   Future<double> getTaxPaidBetween(DateTime from, DateTime to);
 }
