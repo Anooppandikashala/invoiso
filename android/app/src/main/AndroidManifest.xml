@@ -1,13 +1,14 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
-
+    <!-- No storage permissions: all file access goes through the Storage
+         Access Framework via file_picker (pick/save dialogs), which needs
+         no READ/WRITE_EXTERNAL_STORAGE grant on any Android version. The
+         old permissions (and requestLegacyExternalStorage, meaningless
+         without them on modern Android) were removed in L12. -->
     <application
         android:label="invoiso"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher"
-        android:requestLegacyExternalStorage="true">
+        android:icon="@mipmap/ic_launcher">
         <activity
             android:name=".MainActivity"
             android:exported="true"
