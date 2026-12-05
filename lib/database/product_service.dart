@@ -346,6 +346,27 @@ class ProductService {
         where: 'id = ?', whereArgs: [id]);
   }
 
+  // M5 — txn-aware stock helpers. Inside a `db.transaction` callback the
+  // [Transaction] object must be used: the shared Database handle from
+  // [dbHelper] would deadlock, which is why stock used to be deducted
+  // outside the transaction (and could then half-apply). These two are the
+  // only stock access the invoice transaction uses.
+  static Future<Product?> getProductByIdTxn(Transaction txn, String id) async {
+    final maps = await txn.query(
+      'products',
+      where: 'id = ?',
+      whereArgs: [id],
+      limit: 1,
+    );
+    return maps.isNotEmpty ? Product.fromMap(maps.first) : null;
+  }
+
+  static Future<void> updateProductStockTxn(
+      Transaction txn, String id, int newStock) async {
+    await txn.update('products', {'stock': newStock},
+        where: 'id = ?', whereArgs: [id]);
+  }
+
   static Future<void> updatePurchaseInfo(
     String id, {
     required double purchasePrice,

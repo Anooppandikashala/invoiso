@@ -55,15 +55,15 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
       _errorMessage = null;
     });
 
-    // Validate new password length
-    if (newPassword.length < 8) {
-      setState(() => _errorMessage = 'New password must be at least 8 characters.');
-      return;
-    }
-
-    // Validate new password not same as username
-    if (newPassword.toLowerCase() == widget.user.username.toLowerCase()) {
-      setState(() => _errorMessage = 'Password cannot be the same as your username.');
+    // Shared policy (M9): min 8 chars, at least one letter and one digit,
+    // must not equal the username. The current-password check below is
+    // unchanged.
+    final policyError = PasswordPolicy.validate(
+      newPassword,
+      username: widget.user.username,
+    );
+    if (policyError != null) {
+      setState(() => _errorMessage = policyError);
       return;
     }
 

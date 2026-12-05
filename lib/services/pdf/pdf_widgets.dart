@@ -408,6 +408,25 @@ pw.Widget buildQrImageSection({
   );
 }
 
+/// Builds the `upi://pay` payload for the QR code. Every component is
+/// percent-encoded — including the UPI ID, so a crafted ID cannot inject
+/// extra parameters (e.g. `&am=0` silently changing the amount).
+String buildUpiPayUri({
+  required String upiId,
+  required String companyName,
+  required double amount,
+  required String currencyCode,
+  required String invoiceId,
+}) {
+  final encodedId = Uri.encodeComponent(upiId);
+  final encodedName = Uri.encodeComponent(companyName);
+  final encodedNote = Uri.encodeComponent('Invoice $invoiceId');
+  return 'upi://pay?pa=$encodedId&pn=$encodedName'
+      '&am=${amount.toStringAsFixed(2)}'
+      '&cu=${currencyCode.toUpperCase()}'
+      '&tn=$encodedNote';
+}
+
 /// Renders a bordered box with QR code, UPI ID, and amount.
 /// Uses pw.CustomPaint to draw QR matrix pixel-by-pixel (no Flutter widget dep).
 pw.Widget buildUpiQrSection({
@@ -423,12 +442,18 @@ pw.Widget buildUpiQrSection({
   double amountFontSize = 7,
   double padding = 8,
 }) {
-  final encodedName = Uri.encodeComponent(companyName);
-  final encodedNote = Uri.encodeComponent('Invoice $invoiceId');
-  final upiUri = 'upi://pay?pa=$upiId&pn=$encodedName'
-      '&am=${amount.toStringAsFixed(2)}'
-      '&cu=${currencyCode.toUpperCase()}'
-      '&tn=$encodedNote';
+  // UPI only supports INR — a QR for any other currency would encode a
+  // payment the UPI network cannot settle. Same empty box as the
+  // QR-generation failure path below. (Uploaded-image QRs, e.g. PayPal,
+  // are not UPI and are rendered by buildQrImageSection instead.)
+  if (currencyCode.toUpperCase() != 'INR') return pw.SizedBox();
+  final upiUri = buildUpiPayUri(
+    upiId: upiId,
+    companyName: companyName,
+    amount: amount,
+    currencyCode: currencyCode,
+    invoiceId: invoiceId,
+  );
 
   QrCode? qrCode;
   try {
@@ -565,7 +590,7 @@ pw.Widget buildEnhancedTotals(
       children: [
         pdfTotalRow(
           "Subtotal",
-          "$currencySymbol ${AmountFormat.money(invoice.totalDiscount > 0 ? invoice.grossSubtotal : invoice.subtotal)}",
+          "$currencySymbol ${AmountFormat.money(invoice.totalDiscount > 0 || invoice.invoiceDiscountAmount > 0 ? invoice.grossSubtotal : invoice.subtotal)}",
           fontSize: rowFontSize,
           horizontalPadding: rowHorizontalPadding,
           verticalPadding: rowVerticalPadding,

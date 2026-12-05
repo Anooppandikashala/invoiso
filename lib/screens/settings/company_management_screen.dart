@@ -21,8 +21,10 @@ import 'package:invoiso/widgets/company_avatar.dart';
 /// Lists every company registered on this device, with actions to switch,
 /// create, or (self-only) rename/delete. Reused from two entry points:
 /// - The Login screen's gear icon, before anyone is authenticated
-///   ([currentUser] is null). Switching/creating here is instant — nothing
-///   has read per-company data yet (see [_liveSwitchTo]).
+///   ([currentUser] is null). Switching here is instant — nothing
+///   has read per-company data yet (see [_liveSwitchTo]); creating is
+///   NOT available pre-login (L4: creating minted a new default-credential
+///   admin, so only a logged-in admin can create).
 /// - Settings, for the currently-logged-in admin ([currentUser] set).
 ///   Switching/creating here needs a restart, since the Dashboard has
 ///   already loaded the previous company's data into memory.
@@ -155,6 +157,10 @@ class _CompanyManagementScreenState
   }
 
   Future<void> _createCompany() async {
+    // Defence in depth for the canCreate gate in build(): creating a
+    // company mints a seeded admin, so it must never run pre-login or for
+    // a non-admin, even if a caller reaches this method directly.
+    if (widget.currentUser == null || !widget.currentUser!.isAdmin()) return;
     final l10n = AppLocalizations.of(context)!;
     final formKey = GlobalKey<FormState>();
     final nameController = TextEditingController();
@@ -491,9 +497,13 @@ class _CompanyManagementScreenState
     // never pre-login.
     final canManage = widget.currentUser?.isAdmin() ?? false;
     final isCloud = ref.read(appEditionConfigProvider).isCloud;
-    // Cloud: only the active company's owner creates companies
-    // (create_organization is owner-only).
-    final canCreate = canManage || !isCloud;
+    // Creating a company requires a logged-in admin, on desktop and cloud
+    // alike. The old `canManage || !isCloud` was true pre-login on desktop
+    // (no user → canManage false, but !isCloud true), so anyone at the
+    // login screen could mint a company — each one seeded with the default
+    // admin credential. Pre-login company SWITCHING stays available: it is
+    // how a user picks which company to log into.
+    final canCreate = canManage;
     final active = _companies.where((c) => c.id == _activeId).firstOrNull;
     final others = _companies.where((c) => c.id != _activeId).toList();
 

@@ -27,14 +27,72 @@ const _tag = 'InvoiceService';
 class InvoiceService {
   static final dbHelper = DatabaseHelper();
 
+  // M5 — stock movement inside the invoice transaction. Quantities are
+  // aggregated per product first (the same product can appear on several
+  // lines), then each tracked product is read and written through [txn]
+  // only. A deduction that would take a tracked product below zero throws
+  // [StateError], which rolls the whole transaction — invoice, items and
+  // stock — back. Products with no catalogue row (custom lines) and
+  // unlimited-stock products are untouched.
+  static Map<String, int> _stockQuantities(
+      Iterable<({String productId, double quantity})> lines) {
+    final quantities = <String, int>{};
+    for (final line in lines) {
+      quantities[line.productId] =
+          (quantities[line.productId] ?? 0) + line.quantity.round();
+    }
+    return quantities;
+  }
+
+  static Future<void> _deductStockTxn(
+      Transaction txn, Map<String, int> quantities) async {
+    for (final entry in quantities.entries) {
+      final product =
+          await ProductService.getProductByIdTxn(txn, entry.key);
+      if (product == null || product.unlimitedStock) continue;
+      final newStock = product.stock - entry.value;
+      if (newStock < 0) {
+        throw StateError(
+          'Not enough stock for ${product.name}: '
+          '${product.stock} available, ${entry.value} needed.',
+        );
+      }
+      await ProductService.updateProductStockTxn(txn, product.id, newStock);
+    }
+  }
+
+  static Future<void> _restoreStockTxn(
+      Transaction txn, Map<String, int> quantities) async {
+    for (final entry in quantities.entries) {
+      final product =
+          await ProductService.getProductByIdTxn(txn, entry.key);
+      if (product == null || product.unlimitedStock) continue;
+      await ProductService.updateProductStockTxn(
+          txn, product.id, product.stock + entry.value);
+    }
+  }
+
   // ─────────────────────────────────────────────
   // Insert Invoice + Items + Stock Deduction (transactional)
+  //
+  // M4: the authoritative invoice number is allocated inside the
+  // transaction (see generateNextInvoiceNumberTxn) and written back onto
+  // the passed [invoice] — callers must use invoice.invoiceNumber after
+  // this returns instead of re-reading the row for it.
   static Future<void> insertInvoice(Invoice invoice) async {
     final db = await dbHelper.database;
+    String? assignedNumber;
     await db.transaction((txn) async {
+      // M4: the number is allocated from this transaction — the number the
+      // UI pre-generated is display-only and is NOT saved. Drafts stay
+      // unnumbered until finalized (see _updateInvoice): a draft keeps
+      // whatever number it was given, normally null.
+      assignedNumber = invoice.isDraft
+          ? invoice.invoiceNumber
+          : await allocateNumberForInsertTxn(txn, invoice);
       await txn.insert('invoices', {
         'id': invoice.id,
-        'invoice_number': invoice.invoiceNumber,
+        'invoice_number': assignedNumber,
         'customer_id': invoice.customer.id,
         'customer_name': invoice.customer.name,
         'customer_email': invoice.customer.email,
@@ -129,21 +187,27 @@ class InvoiceService {
           whereArgs: [invoice.convertedFromInvoiceId],
         );
       }
+
+      // M5: stock deduction in the same transaction as the invoice write,
+      // so a failure anywhere rolls both back. Quotations are estimates,
+      // not completed sales — stock is only deducted once a quotation is
+      // converted to a real Invoice (a fresh insertInvoice call with
+      // type == 'Invoice' at conversion time). Drafts aren't a committed
+      // sale yet either — stock moves when the draft is finalized.
+      if (invoice.type != 'Quotation' && !invoice.isDraft) {
+        await _deductStockTxn(
+          txn,
+          _stockQuantities(invoice.items.map((item) => (
+                productId: item.product.id,
+                quantity: item.quantity,
+              ))),
+        );
+      }
     });
 
-    // Stock deduction happens outside the transaction to avoid nested DB calls.
-    // Quotations are estimates, not completed sales — stock is only deducted
-    // once a quotation is converted to a real Invoice (a fresh insertInvoice
-    // call with type == 'Invoice' at conversion time). Drafts aren't a
-    // committed sale yet either — stock moves when the draft is finalized.
-    if (invoice.type == 'Quotation' || invoice.isDraft) return;
-    for (var item in invoice.items) {
-      final product = await ProductService.getProductById(item.product.id);
-      if (product != null && !product.unlimitedStock) {
-        final newStock = product.stock - item.quantity.round();
-        await ProductService.updateProductStock(product.id, newStock);
-      }
-    }
+    // M4: write the assigned number back onto the passed invoice (see the
+    // method doc) — it is the number actually stored.
+    invoice.invoiceNumber = assignedNumber;
   }
 
   static Future<void> updateInvoice(Invoice invoice) async {
@@ -207,7 +271,23 @@ class InvoiceService {
     final oldWasDraft =
         oldInvoiceRow.isNotEmpty && (oldInvoiceRow.first['is_draft'] as int? ?? 0) == 1;
 
+    // M4: like insertInvoice, the number actually stored is written back
+    // onto the passed invoice below.
+    String? assignedNumber;
     await db.transaction((txn) async {
+      // M4: a duplicate custom number is rejected (readable error), and a
+      // draft being finalized gets its fresh number allocated from this
+      // transaction — the same race as insert. Any other edit keeps the
+      // number the row already has.
+      await checkCustomNumberUniqueTxn(
+        txn,
+        type: invoice.type,
+        customNumber: invoice.customInvoiceNumber,
+        excludeId: invoice.id,
+      );
+      assignedNumber = (oldWasDraft && !invoice.isDraft)
+          ? await generateNextInvoiceNumberTxn(txn, invoice.type)
+          : invoice.invoiceNumber;
       // 1. Update the main invoice row
       await txn.update(
         'invoices',
@@ -257,7 +337,7 @@ class InvoiceService {
               invoice.originalInvoiceDate?.toIso8601String(),
           'return_reason': invoice.returnReason,
           'credit_settlement': invoice.creditSettlement?.key,
-          'invoice_number': invoice.invoiceNumber,
+          'invoice_number': assignedNumber,
           'is_draft': invoice.isDraft ? 1 : 0,
         },
         where: 'id = ?',
@@ -304,38 +384,37 @@ class InvoiceService {
           'restocked': item.restocked ? 1 : 0,
         });
       }
+
+      // M5: stock restore + re-deduct in the same transaction as the
+      // invoice write. Quotations never touched stock on creation, so
+      // editing one doesn't touch it either. A draft never deducted, so
+      // there is nothing to restore for one; finalizing a draft is the
+      // point its stock gets committed for the first time.
+      if (invoice.type != 'Quotation') {
+        if (!oldWasDraft) {
+          await _restoreStockTxn(
+            txn,
+            _stockQuantities(oldItems.map((row) => (
+                  productId: row['product_id'] as String,
+                  quantity: (row['quantity'] as num).toDouble(),
+                ))),
+          );
+        }
+        if (!invoice.isDraft) {
+          await _deductStockTxn(
+            txn,
+            _stockQuantities(invoice.items.map((item) => (
+                  productId: item.product.id,
+                  quantity: item.quantity,
+                ))),
+          );
+        }
+      }
     });
 
-    // Quotations never touched stock on creation, so editing one doesn't
-    // touch it either — only a real Invoice's edit restores/re-deducts.
-    if (invoice.type == 'Quotation') return;
-
-    // Restore stock for old items (outside transaction) — only if it was
-    // actually deducted, i.e. the saved row wasn't a draft.
-    if (!oldWasDraft) {
-      for (var oldItem in oldItems) {
-        final product = await ProductService.getProductById(
-            oldItem['product_id'] as String);
-        if (product != null && !product.unlimitedStock) {
-          final rawQty = oldItem['quantity'];
-          final oldQty = rawQty is int ? rawQty : (rawQty as double).round();
-          final restoredStock = product.stock + oldQty;
-          await ProductService.updateProductStock(product.id, restoredStock);
-        }
-      }
-    }
-
-    // Deduct stock for new items — unless still a draft (finalizing a draft
-    // is the point stock actually gets committed for the first time).
-    if (!invoice.isDraft) {
-      for (var item in invoice.items) {
-        final product = await ProductService.getProductById(item.product.id);
-        if (product != null && !product.unlimitedStock) {
-          final newStock = product.stock - item.quantity.round();
-          await ProductService.updateProductStock(product.id, newStock);
-        }
-      }
-    }
+    // M4: write the stored number back onto the passed invoice (see
+    // insertInvoice's doc) — for a finalize this is the fresh number.
+    invoice.invoiceNumber = assignedNumber;
   }
 
   static Future<double> getPreviousBalanceDueForInvoice(Invoice invoice) async {
@@ -1237,8 +1316,16 @@ class InvoiceService {
 
   /// Returns invoice count, total revenue collected, and total outstanding
   /// using batch SQL — avoids loading full Invoice objects for summary data.
+  ///
+  /// Money is strictly per-currency (M10, same rule as ReportService):
+  /// [currencyCode] is REQUIRED and both [revenue] and [outstanding] sum
+  /// only invoices in that currency — amounts in different currencies are
+  /// never added together, as no exchange-rate conversion is performed.
+  /// Legacy rows with `currency_code IS NULL` count toward every currency
+  /// (they predate per-invoice currency). [count] is the only unscoped
+  /// figure: it counts invoices, not money, so it cannot mix currencies.
   static Future<({int count, double revenue, double outstanding})>
-      getDashboardFinancials() async {
+      getDashboardFinancials({required String currencyCode}) async {
     final db = await dbHelper.database;
 
     // Count — drafts aren't a committed transaction yet.
@@ -1255,8 +1342,9 @@ class InvoiceService {
       'FROM invoice_payments ip '
       'JOIN invoices i ON ip.invoice_id = i.id '
       'WHERE i.type = ? AND i.deleted_at IS NULL '
-      "AND i.is_draft = 0 AND (i.status IS NULL OR i.status != 'declined')",
-      ['Invoice'],
+      "AND i.is_draft = 0 AND (i.status IS NULL OR i.status != 'declined') "
+      'AND (i.currency_code = ? OR i.currency_code IS NULL)',
+      ['Invoice', currencyCode],
     );
     final revenue = (revenueResult.first['revenue'] as num?)?.toDouble() ?? 0.0;
 
@@ -1272,8 +1360,9 @@ class InvoiceService {
         'invoice_discount_value',
       ],
       where: "type = ? AND deleted_at IS NULL AND is_draft = 0 "
-          "AND (status IS NULL OR status != 'declined')",
-      whereArgs: ['Invoice'],
+          "AND (status IS NULL OR status != 'declined') "
+          'AND (currency_code = ? OR currency_code IS NULL)',
+      whereArgs: ['Invoice', currencyCode],
     );
 
     if (invoiceRows.isEmpty) {
@@ -1281,20 +1370,24 @@ class InvoiceService {
     }
 
     // Subquery instead of one `?` per id — see Issues.md #36.
-    const invoiceSubquery = "(SELECT id FROM invoices "
+    // Same currency scope as the queries above.
+    final invoiceSubquery = "(SELECT id FROM invoices "
         "WHERE type = 'Invoice' AND deleted_at IS NULL "
-        "AND (status IS NULL OR status != 'declined'))";
+        "AND (status IS NULL OR status != 'declined') "
+        "AND (currency_code = ? OR currency_code IS NULL))";
 
     final itemRows = await db.rawQuery(
       'SELECT invoice_id, unit_price, product_price, quantity, discount, '
       'discount_per_unit, discount_is_percent, extra_cost, product_tax_rate, product_price_includes_tax '
       'FROM invoice_items WHERE invoice_id IN $invoiceSubquery ORDER BY rowid ASC',
+      [currencyCode],
     );
 
     final paymentSums = await db.rawQuery(
       'SELECT invoice_id, COALESCE(SUM(amount_paid), 0.0) as paid '
       'FROM invoice_payments WHERE invoice_id IN $invoiceSubquery '
       'GROUP BY invoice_id',
+      [currencyCode],
     );
 
     final itemsByInvoice = <String, List<Map<String, dynamic>>>{};
@@ -1441,8 +1534,10 @@ class InvoiceService {
 
   /// Revenue grouped by month for the last [months] calendar months.
   /// Returns rows with keys 'month' (YYYY-MM string) and 'revenue' (double).
+  /// Per-currency like [getDashboardFinancials]: [currencyCode] is REQUIRED
+  /// so the chart never adds payments from different currencies together.
   static Future<List<Map<String, dynamic>>> getMonthlyRevenue(
-      {int months = 6}) async {
+      {required String currencyCode, int months = 6}) async {
     final db = await dbHelper.database;
     final cutoff = DateTime.now().subtract(Duration(days: months * 31));
     final cutoffStr =
@@ -1455,9 +1550,10 @@ class InvoiceService {
       "WHERE i.type = 'Invoice' AND i.deleted_at IS NULL AND i.is_draft = 0 "
       "AND (i.status IS NULL OR i.status != 'declined') "
       "AND substr(ip.date_paid, 1, 10) >= ? "
+      "AND (i.currency_code = ? OR i.currency_code IS NULL) "
       "GROUP BY substr(ip.date_paid, 1, 7) "
       "ORDER BY month ASC",
-      [cutoffStr],
+      [cutoffStr, currencyCode],
     );
     return rows
         .map((r) => {
@@ -1467,9 +1563,10 @@ class InvoiceService {
         .toList();
   }
 
-  /// Top [limit] customers by total payments received.
+  /// Top [limit] customers by total payments received, in [currencyCode]
+  /// only — payments in other currencies are never added to the total.
   static Future<List<Map<String, dynamic>>> getTopCustomers(
-      {int limit = 5}) async {
+      {required String currencyCode, int limit = 5}) async {
     final db = await dbHelper.database;
     final rows = await db.rawQuery(
       'SELECT i.customer_name, '
@@ -1479,10 +1576,11 @@ class InvoiceService {
       'LEFT JOIN invoice_payments ip ON i.id = ip.invoice_id '
       "WHERE i.type = 'Invoice' AND i.deleted_at IS NULL AND i.is_draft = 0 "
       "AND (i.status IS NULL OR i.status != 'declined') "
+      'AND (i.currency_code = ? OR i.currency_code IS NULL) '
       'GROUP BY i.customer_name '
       'ORDER BY total_paid DESC, invoice_count DESC '
       'LIMIT ?',
-      [limit],
+      [currencyCode, limit],
     );
     return rows
         .map((r) => {
@@ -1493,9 +1591,13 @@ class InvoiceService {
         .toList();
   }
 
-  /// Top [limit] products by total units sold across all invoices.
+  /// Top [limit] products by total units sold, in [currencyCode] only.
+  /// Quantities are unitless, but the ranking must describe the same
+  /// invoices as the currency-scoped revenue above it — a product ranked
+  /// on USD invoices while the dashboard shows INR revenue would be
+  /// incoherent.
   static Future<List<Map<String, dynamic>>> getTopProducts(
-      {int limit = 5}) async {
+      {required String currencyCode, int limit = 5}) async {
     final db = await dbHelper.database;
     final rows = await db.rawQuery(
       'SELECT ii.product_name, COALESCE(SUM(ii.quantity), 0) as total_qty '
@@ -1503,11 +1605,12 @@ class InvoiceService {
       'JOIN invoices i ON ii.invoice_id = i.id '
       "WHERE i.type = 'Invoice' AND i.deleted_at IS NULL AND i.is_draft = 0 "
       "AND (i.status IS NULL OR i.status != 'declined') "
+      'AND (i.currency_code = ? OR i.currency_code IS NULL) '
       "AND ii.product_name IS NOT NULL AND ii.product_name != '' "
       'GROUP BY ii.product_name '
       'ORDER BY total_qty DESC '
       'LIMIT ?',
-      [limit],
+      [currencyCode, limit],
     );
     return rows
         .map((r) => {
@@ -1554,6 +1657,48 @@ class InvoiceService {
   /// types) and the new `invoice_number` column (post-migration, per-type)
   /// for this type, so upgrading preserves numbering continuity for existing
   /// customers without any data migration.
+  // ─────────────────────────────────────────────
+  // Invoice number allocation (M4)
+  // ─────────────────────────────────────────────
+  //
+  // The number the UI pre-generates (via [generateNextInvoiceNumber] /
+  // [peekNextInvoiceNumber]) is display-only. The authoritative number is
+  // allocated from the SAME transaction as the insert by
+  // [generateNextInvoiceNumberTxn], so two inserts racing in separate
+  // transactions can never be handed the same number — SQLite serializes
+  // the writers and the second transaction sees the first one's row.
+  // The unique index on (type, invoice_number) (v63) is the backstop: if
+  // an insert ever hits it, the constraint error surfaces instead of a
+  // silent duplicate.
+
+  static int _parseInvoiceNumber(Object? value) {
+    if (value == null) return 0;
+    return int.tryParse(value.toString().replaceAll(RegExp(r'\D'), '')) ?? 0;
+  }
+
+  static String _deriveNextNumber({
+    required int fromId,
+    required int fromNum,
+    required String type,
+    String? startStr,
+  }) {
+    int nextNumber;
+    if (fromNum > 0) {
+      // Authoritative: this type already has real invoice_number rows.
+      nextNumber = fromNum + 1;
+    } else if (fromId > 0) {
+      // Legacy fallback: pre-migration rows of this type exist with an id
+      // but no invoice_number yet.
+      nextNumber = fromId + 1;
+    } else if (type.toLowerCase() == 'invoice') {
+      nextNumber = int.tryParse(startStr ?? '') ?? 1;
+      if (nextNumber < 1) nextNumber = 1;
+    } else {
+      nextNumber = 1;
+    }
+    return nextNumber.toString().padLeft(8, '0');
+  }
+
   static Future<String> generateNextInvoiceNumber(String type) async {
     final db = await dbHelper.database;
 
@@ -1566,32 +1711,102 @@ class InvoiceService {
 
     int fromId = 0;
     if (idResult.isNotEmpty) {
-      final idStr = idResult.first['id'] as String;
-      fromId = int.tryParse(idStr.replaceAll(RegExp(r'\D'), '')) ?? 0;
+      fromId = _parseInvoiceNumber(idResult.first['id']);
     }
     int fromNum = 0;
     if (numResult.isNotEmpty) {
-      final numStr = numResult.first['invoice_number'] as String;
-      fromNum = int.tryParse(numStr.replaceAll(RegExp(r'\D'), '')) ?? 0;
+      fromNum = _parseInvoiceNumber(numResult.first['invoice_number']);
     }
 
-    int nextNumber;
-    if (fromNum > 0) {
-      // Authoritative: this type already has real invoice_number rows.
-      nextNumber = fromNum + 1;
-    } else if (fromId > 0) {
-      // Legacy fallback: pre-migration rows of this type exist with an id
-      // but no invoice_number yet.
-      nextNumber = fromId + 1;
-    } else if (type.toLowerCase() == 'invoice') {
-      final startStr =
+    String? startStr;
+    if (fromNum == 0 && fromId == 0 && type.toLowerCase() == 'invoice') {
+      startStr =
           await SettingsService.getSetting(SettingKey.invoiceStartingNumber);
-      nextNumber = int.tryParse(startStr ?? '') ?? 1;
-      if (nextNumber < 1) nextNumber = 1;
-    } else {
-      nextNumber = 1;
+    }
+    return _deriveNextNumber(
+        fromId: fromId, fromNum: fromNum, type: type, startStr: startStr);
+  }
+
+  /// Transaction-aware [generateNextInvoiceNumber]. Reads the settings row
+  /// through [txn] (never [SettingsService], which would open a second
+  /// connection on the same database while this transaction is running).
+  static Future<String> generateNextInvoiceNumberTxn(
+      Transaction txn, String type) async {
+    final idResult = await txn.rawQuery(
+        "SELECT id FROM invoices WHERE type = ? AND is_draft = 0 ORDER BY id DESC LIMIT 1",
+        [type]);
+    final numResult = await txn.rawQuery(
+        "SELECT invoice_number FROM invoices WHERE type = ? AND invoice_number IS NOT NULL ORDER BY invoice_number DESC LIMIT 1",
+        [type]);
+
+    int fromId = 0;
+    if (idResult.isNotEmpty) {
+      fromId = _parseInvoiceNumber(idResult.first['id']);
+    }
+    int fromNum = 0;
+    if (numResult.isNotEmpty) {
+      fromNum = _parseInvoiceNumber(numResult.first['invoice_number']);
     }
 
-    return nextNumber.toString().padLeft(8, '0');
+    String? startStr;
+    if (fromNum == 0 && fromId == 0 && type.toLowerCase() == 'invoice') {
+      final startRows = await txn.query(
+        'settings',
+        columns: ['value'],
+        where: 'key = ?',
+        whereArgs: [SettingKey.invoiceStartingNumber.key],
+      );
+      startStr =
+          startRows.isNotEmpty ? startRows.first['value'] as String? : null;
+    }
+    return _deriveNextNumber(
+        fromId: fromId, fromNum: fromNum, type: type, startStr: startStr);
+  }
+
+  /// Custom invoice numbers are display-only (shown in the PDF when
+  /// hideInvoiceNumber is true), but they must still be unique per type —
+  /// two invoices showing the same display number is the same confusion
+  /// as two sharing invoice_number. Checked inside the caller's
+  /// transaction; [excludeId] skips the row being updated.
+  static Future<void> checkCustomNumberUniqueTxn(
+    Transaction txn, {
+    required String type,
+    required String? customNumber,
+    String? excludeId,
+  }) async {
+    final custom = customNumber?.trim();
+    if (custom == null || custom.isEmpty) return;
+    final where = excludeId == null
+        ? 'type = ? AND custom_invoice_number = ?'
+        : 'type = ? AND custom_invoice_number = ? AND id != ?';
+    final args = excludeId == null
+        ? <Object?>[type, custom]
+        : <Object?>[type, custom, excludeId];
+    final clash = await txn.query(
+      'invoices',
+      columns: ['id'],
+      where: where,
+      whereArgs: args,
+      limit: 1,
+    );
+    if (clash.isNotEmpty) {
+      throw StateError(
+        'Another $type already uses custom invoice number "$custom". '
+        'Choose a different custom number.',
+      );
+    }
+  }
+
+  /// Validates the custom number and allocates the authoritative invoice
+  /// number for a NEW invoice row, both inside [txn]. Returns the assigned
+  /// number — the caller must save it, not the UI's pre-generated one.
+  static Future<String> allocateNumberForInsertTxn(
+      Transaction txn, Invoice invoice) async {
+    await checkCustomNumberUniqueTxn(
+      txn,
+      type: invoice.type,
+      customNumber: invoice.customInvoiceNumber,
+    );
+    return generateNextInvoiceNumberTxn(txn, invoice.type);
   }
 }

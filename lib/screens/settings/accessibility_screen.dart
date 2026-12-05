@@ -10,6 +10,7 @@ import 'package:invoiso/providers/cash_exchange_settings_provider.dart';
 import 'package:invoiso/providers/purchase_bills_settings_provider.dart';
 import 'package:invoiso/providers/repositories.dart';
 import 'package:invoiso/providers/returns_settings_provider.dart';
+import 'package:invoiso/services/analytics/cloudflare_analytics_service.dart';
 
 class AccessibilityScreen extends ConsumerStatefulWidget {
   const AccessibilityScreen({super.key});
@@ -23,6 +24,7 @@ class _AccessibilityScreenState extends ConsumerState<AccessibilityScreen> {
   bool _cashExchangeEnabled = false;
   bool _reportsAdminOnly = false;
   bool _purchaseBillsAdminOnly = false;
+  bool _analyticsEnabled = false;
 
   @override
   void initState() {
@@ -30,6 +32,7 @@ class _AccessibilityScreenState extends ConsumerState<AccessibilityScreen> {
     _loadCashExchangeEnabled();
     _loadReportsAdminOnly();
     _loadPurchaseBillsAdminOnly();
+    _loadAnalyticsEnabled();
   }
 
   // Saved immediately and pushed to the provider so the dashboard sidebar
@@ -71,6 +74,25 @@ class _AccessibilityScreenState extends ConsumerState<AccessibilityScreen> {
         .setSetting(SettingKey.purchaseBillsAndSuppliersAdminOnly, value.toString());
     if (!mounted) return;
     setState(() => _purchaseBillsAdminOnly = value);
+  }
+
+  Future<void> _loadAnalyticsEnabled() async {
+    final v = await ref
+        .read(settingsRepositoryProvider)
+        .getSetting(SettingKey.analyticsEnabled);
+    if (!mounted) return;
+    setState(() => _analyticsEnabled = v == 'true');
+  }
+
+  // Saved immediately and pushed to the analytics service so the heartbeat
+  // starts/stops without a restart. Off by default (privacy-first).
+  Future<void> _setAnalyticsEnabled(bool value) async {
+    await ref
+        .read(settingsRepositoryProvider)
+        .setSetting(SettingKey.analyticsEnabled, value.toString());
+    CloudflareAnalyticsService.setAnalyticsEnabled(value);
+    if (!mounted) return;
+    setState(() => _analyticsEnabled = value);
   }
 
   Future<void> _loadCashExchangeEnabled() async {
@@ -267,6 +289,31 @@ class _AccessibilityScreenState extends ConsumerState<AccessibilityScreen> {
                                 .onSurfaceVariant)),
                     value: ref.watch(returnsEnabledProvider),
                     onChanged: _setReturnsEnabled,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Card(
+                  elevation: 0,
+                  color: Theme.of(context).colorScheme.surfaceContainer,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppBorderRadius.medium),
+                    side: BorderSide(
+                        color: Theme.of(context).colorScheme.outlineVariant),
+                  ),
+                  child: SwitchListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 20, vertical: 8),
+                    secondary: const Icon(Icons.analytics_outlined),
+                    title: Text(l10n.analyticsEnabledLabel,
+                        style: const TextStyle(fontWeight: FontWeight.w600)),
+                    subtitle: Text(l10n.analyticsEnabledSubtitle,
+                        style: TextStyle(
+                            fontSize: AppFontSize.xsmall,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurfaceVariant)),
+                    value: _analyticsEnabled,
+                    onChanged: _setAnalyticsEnabled,
                   ),
                 ),
                 const SizedBox(height: 12),

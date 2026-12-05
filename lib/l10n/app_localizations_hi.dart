@@ -2475,6 +2475,11 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String productMgmtRowInvalidNumberMessage(int n, String field, String value) {
+    return 'Row $n: invalid $field \"$value\" — skipped';
+  }
+
+  @override
   String get productMgmtImportingTitle => 'उत्पाद आयात हो रहे हैं';
 
   @override
@@ -4330,6 +4335,11 @@ class AppLocalizationsHi extends AppLocalizations {
       'कंपनी की जानकारी सफलतापूर्वक सहेजी गई';
 
   @override
+  String companyInfoInvalidUpiIdMessage(String upiId) {
+    return 'Invalid UPI ID “$upiId”: a UPI ID must not contain &, ?, # or spaces.';
+  }
+
+  @override
   String get companyInfoImageTooLargeMessage =>
       'छवि फ़ाइल 2 MB से कम होनी चाहिए।';
 
@@ -5055,6 +5065,20 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get accessibilityPurchaseBillsAdminOnlySubtitle =>
       'Hides the Purchase Bills and Suppliers menus from non-admin users.';
+
+  @override
+  String get analyticsEnabledLabel => 'Anonymous usage heartbeat';
+
+  @override
+  String get analyticsEnabledSubtitle =>
+      'Off by default. When on, the app sends an anonymous heartbeat when a session starts: a random installation ID, your platform and the app version only — no personal data.';
+
+  @override
+  String get analyticsNoticeTitle => 'Anonymous usage heartbeat';
+
+  @override
+  String get analyticsNoticeBody =>
+      'Invoiso can send an anonymous heartbeat when a session starts, so the developer can count active installs. It sends only a random installation ID, your platform (Windows, macOS, Linux or Android) and the app version — no names, emails, company details or invoice data. It is off by default; you can turn it on anytime in Settings → Accessibility.';
 
   @override
   String get cashExchangeCashLabel => 'नकद';

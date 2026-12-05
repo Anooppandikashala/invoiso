@@ -4116,6 +4116,12 @@ abstract class AppLocalizations {
   /// **'Row {n}: {column} \"{value}\" is too large (max 10 digits) — skipped'**
   String productMgmtRowValueTooLargeMessage(int n, String column, String value);
 
+  /// No description provided for @productMgmtRowInvalidNumberMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {n}: invalid {field} \"{value}\" — skipped'**
+  String productMgmtRowInvalidNumberMessage(int n, String field, String value);
+
   /// No description provided for @productMgmtImportingTitle.
   ///
   /// In en, this message translates to:
@@ -7302,6 +7308,12 @@ abstract class AppLocalizations {
   /// **'Company info saved successfully'**
   String get companyInfoSavedSuccessMessage;
 
+  /// No description provided for @companyInfoInvalidUpiIdMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid UPI ID “{upiId}”: a UPI ID must not contain &, ?, # or spaces.'**
+  String companyInfoInvalidUpiIdMessage(String upiId);
+
   /// No description provided for @companyInfoImageTooLargeMessage.
   ///
   /// In en, this message translates to:
@@ -8573,6 +8585,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hides the Purchase Bills and Suppliers menus from non-admin users.'**
   String get accessibilityPurchaseBillsAdminOnlySubtitle;
+
+  /// No description provided for @analyticsEnabledLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Anonymous usage heartbeat'**
+  String get analyticsEnabledLabel;
+
+  /// No description provided for @analyticsEnabledSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Off by default. When on, the app sends an anonymous heartbeat when a session starts: a random installation ID, your platform and the app version only — no personal data.'**
+  String get analyticsEnabledSubtitle;
+
+  /// No description provided for @analyticsNoticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Anonymous usage heartbeat'**
+  String get analyticsNoticeTitle;
+
+  /// No description provided for @analyticsNoticeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoiso can send an anonymous heartbeat when a session starts, so the developer can count active installs. It sends only a random installation ID, your platform (Windows, macOS, Linux or Android) and the app version — no names, emails, company details or invoice data. It is off by default; you can turn it on anytime in Settings → Accessibility.'**
+  String get analyticsNoticeBody;
 
   /// No description provided for @cashExchangeCashLabel.
   ///

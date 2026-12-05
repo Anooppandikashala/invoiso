@@ -4,7 +4,7 @@
   <h1>Invoiso</h1>
 
   <p><strong>Free offline invoice &amp; billing software for Windows, Linux &amp; macOS</strong></p>
-  <p>Create professional PDF invoices, track payments, manage customers, products and inventory — entirely offline. Built for small businesses, shops and freelancers. No subscription, no cloud, no account needed.</p>
+  <p>Create professional PDF invoices, track payments, manage customers, products and inventory — offline-first. Built for small businesses, shops and freelancers. No subscription, no cloud, no account needed.</p>
 
   <p>
     <a href="https://github.com/Anooppandikashala/invoiso/releases/latest">
@@ -54,8 +54,8 @@ Special thanks to [sparsh1220](https://github.com/sparsh1220) for thoroughly tes
 ## ✨ Features
 
 ### Invoicing
-- **100% Offline** — All data stored locally in SQLite. No internet required, ever.
-- **PDF Invoice Generation** — One-click professional PDFs in Classic, Modern, or Minimal templates.
+- **Offline-first** — All data stored locally in SQLite. The app checks for updates on launch and sends an anonymous install heartbeat (no personal data); both can be turned off in Settings.
+- **PDF Invoice Generation** — One-click professional PDFs in Classic, Modern, Minimal, Compact, Executive, GridClassic, Thermal templates.
 - **Invoice & Quotation** — Create both invoice and quotation documents with colour-coded status tracking.
 - **Invoice Cloning** — Duplicate any invoice or quotation in one click.
 - **Bulk Actions** — Multi-select invoices to bulk export CSV, generate PDFs, or move to trash.
@@ -70,7 +70,7 @@ Special thanks to [sparsh1220](https://github.com/sparsh1220) for thoroughly tes
 - **PDF Payment Summary** — Invoice PDFs show Amount Paid, Amount Due, and a PAID IN FULL stamp.
 
 ### Finance & Compliance
-- **Multi-Currency** — INR, USD, EUR, GBP, JPY, AED, SGD, AUD, CAD — stored per invoice.
+- **Multi-Currency** — INR, USD, EUR, GBP, JPY, AED, SGD, AUD, CAD — stored per invoice. Reports are shown per currency — amounts in different currencies are never added together, as no exchange-rate conversion is performed.
 - **GST Ready** — GSTIN fields, HSN codes, per-item or global tax rates for Indian businesses.
 - **UPI Payment QR** — Embed a scannable UPI QR code in every PDF (GPay, PhonePe, Paytm).
 
@@ -91,7 +91,7 @@ Special thanks to [sparsh1220](https://github.com/sparsh1220) for thoroughly tes
 ### Security & Access Control
 - **Multi-User Login** — Username and password authentication with session timeout.
 - **Role-Based Access** — Admin and standard user roles with separate permissions.
-- **Admin-Only Actions** — Company settings, PDF settings, backup/restore, and all deletes restricted to admins.
+- **Admin-Only Actions** — Company settings, PDF settings, backup/restore, and all deletes restricted to admins. Reports and Purchase Bills access can also be restricted to admins in Settings (off by default).
 - **Forced Password Change** — New users must change their password on first login.
 
 ### General
@@ -132,13 +132,13 @@ Special thanks to [sparsh1220](https://github.com/sparsh1220) for thoroughly tes
 
 ## ⬇️ Download
 
-**Latest version: v3.4.2**
+**Latest version: v4.6.0**
 
 | Platform | Format | Link |
 |----------|--------|------|
-| **Windows** | `.exe` Installer | [Download v3.4.2](https://invoiso.co.in/download.html) |
-| **Linux** | `.AppImage` (portable) | [Download v3.4.2](https://invoiso.co.in/download.html) |
-| **Linux** | `.deb` Package | [Download v3.4.2](https://invoiso.co.in/download.html) |
+| **Windows** | `.exe` Installer | [Download v4.6.0](https://invoiso.co.in/download.html) |
+| **Linux** | `.AppImage` (portable) | [Download v4.6.0](https://invoiso.co.in/download.html) |
+| **Linux** | `.deb` Package | [Download v4.6.0](https://invoiso.co.in/download.html) |
 | **macOS** | `.dmg` Installer | [GitHub Releases](https://github.com/Anooppandikashala/invoiso/releases/latest) |
 
 ### Linux Quick Install
@@ -156,6 +156,14 @@ curl -fsSL https://invoiso.co.in/install.sh | bash -s -- --appimage
 ```
 
 The quick-install script downloads the latest release from GitHub. DEB installs through `apt-get`; AppImage is saved to `~/Applications`.
+
+> **Verify before you install:** every GitHub release publishes a `SHA256SUMS` file (plus an SBOM listing the app's dependencies) alongside the installers. Before running the installer, download the installer file and `SHA256SUMS` from the [GitHub releases page](https://github.com/Anooppandikashala/invoiso/releases/latest) into the same folder and check the hash:
+>
+> ```bash
+> sha256sum -c SHA256SUMS
+> ```
+>
+> Only install if the hash matches. The quick-install script itself does not verify the download yet — verify the file yourself first, or install from the release page directly.
 
 > Always download from the [official website](https://invoiso.co.in/download.html) or the [GitHub releases page](https://github.com/Anooppandikashala/invoiso/releases/latest).
 

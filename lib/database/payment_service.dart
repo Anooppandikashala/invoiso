@@ -4,6 +4,7 @@ import 'package:invoiso/domain/invoice_calculator.dart';
 import 'package:invoiso/domain/payment_receipt_numbers.dart';
 import 'package:invoiso/models/invoice.dart';
 import 'package:invoiso/models/invoice_payment.dart';
+import 'package:invoiso/models/user.dart';
 import 'package:invoiso/utils/app_date.dart';
 import 'package:invoiso/utils/app_logger.dart';
 import 'database_helper.dart';
@@ -13,6 +14,37 @@ const _tag = 'PaymentService';
 class PaymentService {
   static final _dbHelper = DatabaseHelper();
   static const _uuid = Uuid();
+
+  // L10 — service-layer payment validation. The UI dialogs validate too
+  // (apply_payment_dialog 0 < n <= outstanding + ε; the create screen's
+  // payment choice), but the service is the record of truth: any caller
+  // that reaches here with a bad amount is refused, never silently
+  // recorded. Overpayments are rejected, not auto-converted to customer
+  // credit — that would change money behaviour beyond validation.
+  static void _checkPaymentPositive(double amountPaid, String invoiceId) {
+    if (amountPaid <= 0) {
+      throw StateError(
+        'Payment amount must be greater than zero (invoice $invoiceId).',
+      );
+    }
+  }
+
+  static void _checkPaymentNotOverpaid({
+    required double amountPaid,
+    required double previouslyPaid,
+    required double total,
+    required String invoiceId,
+  }) {
+    if (previouslyPaid + amountPaid >
+        total + InvoiceCalculator.moneyEpsilon) {
+      final outstanding =
+          InvoiceCalculator.outstanding(total: total, paid: previouslyPaid);
+      throw StateError(
+        'Payment of $amountPaid exceeds the outstanding balance of '
+        '$outstanding for invoice $invoiceId.',
+      );
+    }
+  }
 
   // ─────────────────────────────────────────────
   // Add a payment — all snapshot fields computed inside a transaction.
@@ -28,6 +60,7 @@ class PaymentService {
     if (invoice.isDraft) {
       throw StateError('Draft ${invoice.id} cannot take payments; finalize it first');
     }
+    _checkPaymentPositive(amountPaid, invoice.id);
     final db = await _dbHelper.database;
     late InvoicePayment saved;
 
@@ -38,6 +71,15 @@ class PaymentService {
         [invoice.id],
       );
       final previouslyPaid = (sumResult.first['total'] as num).toDouble();
+
+      // L10: refuse an overpayment against the DB truth, not the model's
+      // possibly stale amountPaid.
+      _checkPaymentNotOverpaid(
+        amountPaid: amountPaid,
+        previouslyPaid: previouslyPaid,
+        total: invoice.total,
+        invoiceId: invoice.id,
+      );
 
       // 2. Determine next receipt suffix using MAX to avoid reuse after deletions
       final suffixResult = await txn.rawQuery(
@@ -99,6 +141,23 @@ class PaymentService {
         final amountPaid = invoice.outstandingBalance;
         if (amountPaid <= InvoiceCalculator.moneyEpsilon) continue;
 
+        // L10: the batch amount comes from the model's outstanding, which
+        // may be stale (a payment recorded since the list loaded) — check
+        // it against the DB truth, and snapshot previouslyPaid from the DB
+        // too. An overpayment refuses the whole batch (one transaction),
+        // it is never silently recorded.
+        final sumResult = await txn.rawQuery(
+          'SELECT COALESCE(SUM(amount_paid), 0.0) AS total FROM invoice_payments WHERE invoice_id = ?',
+          [invoice.id],
+        );
+        final previouslyPaid = (sumResult.first['total'] as num).toDouble();
+        _checkPaymentNotOverpaid(
+          amountPaid: amountPaid,
+          previouslyPaid: previouslyPaid,
+          total: invoice.total,
+          invoiceId: invoice.id,
+        );
+
         final suffixResult = await txn.rawQuery(
           'SELECT receipt_number FROM invoice_payments WHERE invoice_id = ?',
           [invoice.id],
@@ -120,7 +179,7 @@ class PaymentService {
           receiptNumber: receiptNumber,
           amountPaid: amountPaid,
           taxAmountPaid: taxAmountPaid,
-          previouslyPaid: invoice.amountPaid,
+          previouslyPaid: previouslyPaid,
           balanceAfter: 0.0,
           datePaid: datePaid,
           paymentMethod: paymentMethod,
@@ -153,6 +212,13 @@ class PaymentService {
       for (final a in allocations) {
         final invoice = a.invoice;
         final amountPaid = a.amount;
+        // L10: a negative allocation is never legitimate. A zero one is
+        // still a no-op skip (the split dialog only sends positive rows,
+        // but a caller may pass an empty row for an invoice it isn't
+        // paying); an over-outstanding one throws below.
+        if (amountPaid < 0) {
+          _checkPaymentPositive(amountPaid, invoice.id);
+        }
         if (amountPaid <= InvoiceCalculator.moneyEpsilon) continue;
 
         final sumResult = await txn.rawQuery(
@@ -160,6 +226,13 @@ class PaymentService {
           [invoice.id],
         );
         final previouslyPaid = (sumResult.first['total'] as num).toDouble();
+
+        _checkPaymentNotOverpaid(
+          amountPaid: amountPaid,
+          previouslyPaid: previouslyPaid,
+          total: invoice.total,
+          invoiceId: invoice.id,
+        );
 
         final suffixResult = await txn.rawQuery(
           'SELECT receipt_number FROM invoice_payments WHERE invoice_id = ?',
@@ -251,11 +324,50 @@ class PaymentService {
   }
 
   // ─────────────────────────────────────────────
-  // Delete a single payment (admin action — hard delete)
-  static Future<void> deletePayment(String paymentId) async {
+  // Delete a single payment (admin action — hard delete). Phase-1
+  // service-layer admin check (M2): throws [StateError] for a non-admin
+  // actor before touching the database. The UI gate stays in place as well.
+  //
+  // L9 audit trail: the row being deleted is read first and an audit row is
+  // written to payment_deletes (who/when/amount/receipt) in the SAME
+  // transaction as the delete, so the audit row and the delete can never
+  // half-happen. Not a soft delete: soft-deleting would change every
+  // outstanding/paid aggregation that reads invoice_payments.
+  static Future<void> deletePayment(
+    String paymentId, {
+    required User actingUser,
+  }) async {
+    if (!actingUser.isAdmin()) {
+      throw StateError('Admin only');
+    }
     final db = await _dbHelper.database;
-    await db
-        .delete('invoice_payments', where: 'id = ?', whereArgs: [paymentId]);
+    await db.transaction((txn) async {
+      final rows = await txn.query(
+        'invoice_payments',
+        where: 'id = ?',
+        whereArgs: [paymentId],
+        limit: 1,
+      );
+      if (rows.isEmpty) {
+        AppLogger.d(_tag, 'Payment delete skipped: $paymentId not found');
+        return;
+      }
+      final row = rows.first;
+      await txn.insert('payment_deletes', {
+        'id': _uuid.v4(),
+        'payment_id': row['id'],
+        'invoice_id': row['invoice_id'],
+        'amount_paid': row['amount_paid'],
+        'receipt_number': row['receipt_number'],
+        'deleted_by_user_id': actingUser.id,
+        'deleted_at': DateTime.now().toIso8601String(),
+      });
+      await txn.delete(
+        'invoice_payments',
+        where: 'id = ?',
+        whereArgs: [paymentId],
+      );
+    });
     AppLogger.d(_tag, 'Payment deleted: $paymentId');
   }
 

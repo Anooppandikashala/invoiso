@@ -1568,6 +1568,20 @@
       }
     }
   },
+  "productMgmtRowInvalidNumberMessage": "Row {n}: invalid {field} \"{value}\" — skipped",
+  "@productMgmtRowInvalidNumberMessage": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "field": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "productMgmtImportingTitle": "Importing Products",
   "productMgmtDuplicatesMatchedByNameLabel": "Duplicates (matched by name):",
   "productMgmtWillImportMessage": "{total, plural, =1{Will import 1 product.} other{Will import {total} products.}}",
@@ -2384,6 +2398,14 @@
   "fieldBankAccountNameLabel": "Account Name",
   "tooltipShowOnInvoicePdf": "Show on invoice PDF",
   "companyInfoSavedSuccessMessage": "Company info saved successfully",
+  "companyInfoInvalidUpiIdMessage": "Invalid UPI ID “{upiId}”: a UPI ID must not contain &, ?, # or spaces.",
+  "@companyInfoInvalidUpiIdMessage": {
+    "placeholders": {
+      "upiId": {
+        "type": "String"
+      }
+    }
+  },
   "companyInfoImageTooLargeMessage": "Image file must be less than 2 MB.",
   "companyInfoInvalidImageMessage": "Invalid image file.",
   "companyInfoImageDimensionsMessage": "Image must be max 1080x1080 pixels.",
@@ -2757,6 +2779,10 @@
   "accessibilityAttachmentsSubtitle": "Shows the Attachments option in the invoice form and invoice list to add photos to invoices.",
   "accessibilityPurchaseBillsAdminOnlyLabel": "Purchase Bills & Suppliers: Admins Only",
   "accessibilityPurchaseBillsAdminOnlySubtitle": "Hides the Purchase Bills and Suppliers menus from non-admin users.",
+  "analyticsEnabledLabel": "Anonymous usage heartbeat",
+  "analyticsEnabledSubtitle": "Off by default. When on, the app sends an anonymous heartbeat when a session starts: a random installation ID, your platform and the app version only — no personal data.",
+  "analyticsNoticeTitle": "Anonymous usage heartbeat",
+  "analyticsNoticeBody": "Invoiso can send an anonymous heartbeat when a session starts, so the developer can count active installs. It sends only a random installation ID, your platform (Windows, macOS, Linux or Android) and the app version — no names, emails, company details or invoice data. It is off by default; you can turn it on anytime in Settings → Accessibility.",
   "cashExchangeCashLabel": "Cash",
   "cashExchangeUpiBankLabel": "UPI/Bank",
   "cashExchangeTotalLabel": "Total balance",

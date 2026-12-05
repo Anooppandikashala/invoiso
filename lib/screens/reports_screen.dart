@@ -51,8 +51,6 @@ enum _InvoiceFilter { all, paid, partial, unpaid, overdue }
 // Daily Report lines shown (Cash/UPI exchange feature on).
 enum _DailyView { all, invoices, exchanges }
 
-enum _CurrencyScope { selected, all }
-
 enum _CustomerReportMode { overview, statements }
 
 enum _DailyMode { today, last30, monthYear, custom }
@@ -79,7 +77,6 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   final Map<int, bool> _tabLoading = {};
 
   _DatePreset _preset = _DatePreset.last3m;
-  _CurrencyScope _currencyScope = _CurrencyScope.selected;
   String _sym = 'Rs.';
   String _currencyCode = 'INR';
   String _currencyName = 'Indian Rupee';
@@ -156,7 +153,6 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   List<CustomerStatementCustomer> _statementCustomers = [];
   List<CustomerStatement> _customerStatements = [];
   String? _statementCustomerKey;
-  String? _statementCurrencyCode;
   _CustomerReportMode _customerMode = _CustomerReportMode.overview;
 
   // Table pagination state
@@ -186,18 +182,17 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   // Formatting
   final _fmtInt = NumberFormat('#,##0');
 
-  String? get _reportCurrencyCode =>
-      _currencyScope == _CurrencyScope.selected ? _currencyCode : null;
+  // M10: reports are strictly per-currency. There is no "all currencies"
+  // scope any more — it summed INR + USD + … as raw numbers. Every load
+  // passes the selected (company) currency, so every total on screen is
+  // in that one currency.
+  String get _reportCurrencyCode => _currencyCode;
 
-  String get _currencyScopeLabel => switch (_currencyScope) {
-        _CurrencyScope.selected => _currencyCode,
-        _CurrencyScope.all =>
-          AppLocalizations.of(context)!.reportsAllCurrenciesLabel,
-      };
+  String get _currencyScopeLabel => _currencyCode;
 
   String _money(num value) {
     final amount = AmountFormat.moneyGrouped(value.toDouble());
-    return _currencyScope == _CurrencyScope.selected ? '$_sym $amount' : amount;
+    return '$_sym $amount';
   }
 
   String _statementMoney(CustomerStatement statement, num value) =>
@@ -212,23 +207,10 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     return null;
   }
 
-  List<CustomerStatement> get _visibleCustomerStatements {
-    if (_currencyScope != _CurrencyScope.all) return _customerStatements;
-    if (_customerStatements.isEmpty) return const [];
-    final code = _statementCurrencyCode;
-    if (code == null) return [_customerStatements.first];
-    final match = _customerStatements.where((s) => s.currencyCode == code);
-    return match.isEmpty ? [_customerStatements.first] : match.toList();
-  }
-
-  String? _resolvedStatementCurrency(List<CustomerStatement> statements) {
-    if (statements.isEmpty) return null;
-    final current = _statementCurrencyCode;
-    if (current != null && statements.any((s) => s.currencyCode == current)) {
-      return current;
-    }
-    return statements.first.currencyCode;
-  }
+  // M10: statements are loaded scoped to the report currency, so there
+  // is exactly one statement per customer and no currency switching.
+  List<CustomerStatement> get _visibleCustomerStatements =>
+      _customerStatements;
 
   String _formatDate(DateTime date) => DateFormat(_datePattern).format(date);
 
@@ -357,17 +339,6 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       _invoiceExactDay = null;
     });
     await _loadReportSettings();
-    _loadTab(_selectedIndex);
-  }
-
-  void _onCurrencyScopeChange(_CurrencyScope scope) {
-    if (_currencyScope == scope || !mounted) return;
-    setState(() {
-      _currencyScope = scope;
-      _statementCurrencyCode = null;
-      _loadedTabs.clear();
-      _tabLoading.clear();
-    });
     _loadTab(_selectedIndex);
   }
 
@@ -551,7 +522,6 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             _statementCustomers = statementCustomers;
             _statementCustomerKey = selectedCustomer;
             _customerStatements = statements;
-            _statementCurrencyCode = _resolvedStatementCurrency(statements);
             _customersPage = 0;
           });
         case 4:
@@ -665,7 +635,6 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       if (!mounted) return;
       setState(() {
         _customerStatements = statements;
-        _statementCurrencyCode = _resolvedStatementCurrency(statements);
         _tabLoading[3] = false;
       });
     } catch (_) {
@@ -1065,7 +1034,10 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                       fontSize: 12,
                       color: Theme.of(context).colorScheme.onSurfaceVariant)),
             ),
-          // ── Currency scope ── (inventory is a single-currency snapshot)
+          // ── Currency ── M10: reports are strictly per-currency (the
+          // selected/company currency); there is no "all currencies" view
+          // any more, so this is a label, not a picker. (Inventory is a
+          // single-currency snapshot.)
           if (_selectedIndex != 8 && _selectedIndex != 9 && !_isGstr1Section) ...[
             Padding(
               padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
@@ -1077,8 +1049,15 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                       letterSpacing: 0.8)),
             ),
-            _currencyScopeItem(_CurrencyScope.selected, primary),
-            _currencyScopeItem(_CurrencyScope.all, primary),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              child: Text(
+                  AppLocalizations.of(context)!
+                      .reportsCurrentSelectedCurrencyLabel(_currencyName),
+                  style: TextStyle(
+                      fontSize: 13,
+                      color: Theme.of(context).colorScheme.onSurface)),
+            ),
           ],
           if (_selectedIndex != 6 &&
               _selectedIndex != 7 &&
@@ -1129,42 +1108,6 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             ),
           ],
         ],
-      ),
-    );
-  }
-
-  Widget _currencyScopeItem(_CurrencyScope scope, Color primary) {
-    final sel = _currencyScope == scope;
-    final l10n = AppLocalizations.of(context)!;
-    final label = switch (scope) {
-      _CurrencyScope.selected =>
-        l10n.reportsCurrentSelectedCurrencyLabel(_currencyName),
-      _CurrencyScope.all => l10n.reportsAllCurrenciesLabel,
-    };
-    return InkWell(
-      onTap: () => _onCurrencyScopeChange(scope),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        child: Row(
-          children: [
-            Icon(
-              sel ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-              size: 15,
-              color:
-                  sel ? primary : Theme.of(context).colorScheme.outlineVariant,
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(label,
-                  style: TextStyle(
-                      fontSize: 13,
-                      color: sel
-                          ? Theme.of(context).colorScheme.onSurface
-                          : Theme.of(context).colorScheme.onSurfaceVariant,
-                      fontWeight: sel ? FontWeight.w600 : FontWeight.normal)),
-            ),
-          ],
-        ),
       ),
     );
   }
@@ -4209,37 +4152,6 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                   ),
                 ),
                 const SizedBox(width: 12),
-                if (_currencyScope == _CurrencyScope.all &&
-                    _customerStatements.isNotEmpty) ...[
-                  SizedBox(
-                    width: 180,
-                    child: DropdownButtonFormField<String>(
-                      value: _statementCurrencyCode ??
-                          _customerStatements.first.currencyCode,
-                      isExpanded: true,
-                      decoration: InputDecoration(
-                        labelText: l10n.onboardingCurrencyLabel,
-                        isDense: true,
-                        border: const OutlineInputBorder(),
-                      ),
-                      items: _customerStatements
-                          .map((statement) => DropdownMenuItem(
-                                value: statement.currencyCode,
-                                child: Text(
-                                  statement.currencyCode,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ))
-                          .toList(),
-                      onChanged: (value) {
-                        if (value != null && mounted) {
-                          setState(() => _statementCurrencyCode = value);
-                        }
-                      },
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                ],
                 Align(
                   alignment: Alignment.topCenter,
                   child: Row(

@@ -132,11 +132,23 @@ class _UserManagementScreenV2State extends ConsumerState<UserManagementScreenV2>
       setState(() => _isLoading = true);
 
       try {
+        // A newly created user must change their password on first login
+        // (login routes on !passwordChanged); an edit keeps the existing
+        // user's flag (updateUser does not touch the password columns).
+        final isNewUser = _editingUserId == null;
+        final preservedPasswordChanged = isNewUser
+            ? false
+            : _users
+                    .where((u) => u.id == _editingUserId)
+                    .map((u) => u.passwordChanged)
+                    .firstOrNull ??
+                true;
         final user = User(
           id: _editingUserId ?? UniqueKey().toString(),
           username: trimmedName,
           password: _passwordController.text,
           userType: _userTypeController.text,
+          passwordChanged: preservedPasswordChanged,
         );
 
         if (_editingUserId == null) {
@@ -317,10 +329,10 @@ class _UserManagementScreenV2State extends ConsumerState<UserManagementScreenV2>
                             if (value == null || value.isEmpty) {
                               return l10n.userMgmtNewPasswordRequiredMessage;
                             }
-                            if (value.length < 6) {
-                              return l10n.userMgmtPasswordMinLengthMessage;
-                            }
-                            return null;
+                            return PasswordPolicy.validate(
+                              value,
+                              username: username,
+                            );
                           },
                         ),
                         const SizedBox(height: 16),
@@ -514,7 +526,7 @@ class _UserManagementScreenV2State extends ConsumerState<UserManagementScreenV2>
               icon: const Icon(Icons.delete_forever),
               label: Text(l10n.actionDelete, style: const TextStyle(fontSize: 15)),
               onPressed: () async {
-                await ref.read(authRepositoryProvider).deleteUserSafely(user.id);
+                await ref.read(authRepositoryProvider).deleteUserSafely(user.id, actingUser: widget.currentUser);
                 if (!context.mounted) return;
                 Navigator.of(context).pop();
                 _showSnackBar(l10n.userMgmtDeletedMessage, Colors.orange);
@@ -786,7 +798,7 @@ class _UserManagementScreenV2State extends ConsumerState<UserManagementScreenV2>
     setState(() => _isLoading = true);
     try {
       for (final id in ids) {
-        await ref.read(authRepositoryProvider).deleteUserSafely(id);
+        await ref.read(authRepositoryProvider).deleteUserSafely(id, actingUser: widget.currentUser);
       }
       _showSnackBar(l10n.userMgmtBulkDeletedMessage(ids.length), Colors.orange);
       _selectedIdsV2.clear();
@@ -1424,8 +1436,10 @@ class _UserManagementScreenV2State extends ConsumerState<UserManagementScreenV2>
                           if (value == null || value.isEmpty) {
                             return l10n.userMgmtPasswordRequiredMessage;
                           }
-                          if (value.length < 6) return l10n.userMgmtMinimum6CharsMessage;
-                          return null;
+                          return PasswordPolicy.validate(
+                            value,
+                            username: _usernameController.text.trim(),
+                          );
                         },
                       ),
                     ],

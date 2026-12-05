@@ -20,7 +20,7 @@ class DatabaseHelper {
   static String? get path => _path;
   static Database? _database;
   static String _dbFileName = 'invoice_manager.db';
-  final dbVersion = 62;
+  final dbVersion = 63;
 
   /// Startup only, before anything has opened a connection yet — just points
   /// at the right file for the first `_initDB()` call. No close/reopen, so
@@ -49,6 +49,13 @@ class DatabaseHelper {
     return await openDatabase(
       _path!,
       version: dbVersion,
+      // WAL (M3): the default rollback journal leaves a bare file copy
+      // torn if a write lands mid-copy. WAL + a checkpoint before every
+      // copy (see BackupManager) makes the main file complete on its own.
+      onConfigure: (db) async {
+        await db.execute('PRAGMA journal_mode=WAL');
+        await db.execute('PRAGMA synchronous=NORMAL');
+      },
       onCreate: _createDB,
       onUpgrade: _upgradeDB,
     );
@@ -275,6 +282,11 @@ class DatabaseHelper {
       )
     ''');
 
+    // Audit trail for deleted payments (L9, v63): who deleted what, when.
+    // A hard delete plus an audit row — not a soft delete, which would
+    // change every outstanding/paid aggregation that reads invoice_payments.
+    await db.execute(_paymentDeletesTableSql);
+
     // product_metadata.supplier_name (above) is a pre-existing free-text
     // field. It is intentionally NOT reconciled with the normalized
     // `suppliers` table below — no fuzzy-match/reconciliation migration,
@@ -416,6 +428,10 @@ class DatabaseHelper {
     await db.execute('CREATE INDEX idx_inv_type_del_id ON invoices(type, deleted_at, id)');
     await db.execute('CREATE INDEX idx_inv_customer_id ON invoices(customer_id, type, date)');
     await db.execute('CREATE INDEX idx_inv_type_num ON invoices(type, invoice_number)');
+    // M4 (v63): invoice numbers are unique per type. The plain index above
+    // stays (other queries use it); this one enforces uniqueness.
+    await db.execute(
+      'CREATE UNIQUE INDEX idx_inv_type_num_unique ON invoices(type, invoice_number)');
     await db.execute('CREATE INDEX idx_inv_type_due ON invoices(type, due_date)');
     await db.execute('CREATE INDEX idx_products_name_nc ON products(name COLLATE NOCASE)');
     await db.execute('CREATE INDEX idx_customers_name_nc ON customers(name COLLATE NOCASE)');
@@ -1414,6 +1430,107 @@ class DatabaseHelper {
     }
 
     if (oldVersion < 62) await _upgradeTo62(db);
+
+    if (oldVersion < 63) {
+      await _runMigrationStep(db, 63, 'payment_deletes_table', () async {
+        await db.execute(_paymentDeletesTableSql);
+      });
+      await _runMigrationStep(db, 63, 'unique_invoice_number', () async {
+        // Returns false for synthetic fixtures whose invoices table lacks
+        // the columns (see _renumberDuplicateInvoiceNumbers); the index
+        // is then skipped too — creating it would throw the same way.
+        if (await _renumberDuplicateInvoiceNumbers(db)) {
+          await db.execute(
+            'CREATE UNIQUE INDEX idx_inv_type_num_unique '
+            'ON invoices(type, invoice_number)',
+          );
+        }
+      });
+    }
+  }
+
+  /// M4: renumbers the later rows of each (type, invoice_number) duplicate
+  /// group to MAX+1 for their type, so the unique index below can be
+  /// created. The earliest row (by invoice date, then id) keeps its number;
+  /// each renumber is logged to _migration_log. NULL invoice numbers are
+  /// untouched — SQLite treats NULLs as distinct in a unique index, so
+  /// legacy rows with no number are unaffected. Returns true when the
+  /// invoices table has the columns the unique index needs; false when the
+  /// step must be skipped entirely (synthetic fixtures only — see guard).
+  Future<bool> _renumberDuplicateInvoiceNumbers(Database db) async {
+    // Guard: minimal test fixtures may not have an invoices table, or may
+    // have one without the columns this step needs (e.g. the v52 fixture's
+    // `invoices (id TEXT PRIMARY KEY)`). A real database always has type +
+    // invoice_number by v63 (v23 adds invoice_number), so skipping here
+    // only ever affects synthetic fixtures — never a live upgrade.
+    final columns = (await db.rawQuery('PRAGMA table_info(invoices)'))
+        .map((row) => row['name'] as String?)
+        .whereType<String>()
+        .toSet();
+    if (!columns.containsAll(['id', 'type', 'invoice_number'])) {
+      AppLogger.d(_tag,
+          'Migration v63/renumber: invoices lacks id/type/invoice_number, skipping');
+      return false;
+    }
+    // Keep the earliest row per duplicate group (by invoice date, then id).
+    final orderBy =
+        columns.contains('date') ? 'date ASC, id ASC' : 'id ASC';
+
+    int parseNum(Object? value) {
+      if (value == null) return 0;
+      return int.tryParse(value.toString().replaceAll(RegExp(r'\D'), '')) ?? 0;
+    }
+
+    // Running MAX per type, computed before any renumber so a new number
+    // can never collide with an existing one.
+    final nextByType = <String, int>{};
+    final allNumbers = await db.rawQuery(
+      'SELECT type, invoice_number FROM invoices '
+      'WHERE invoice_number IS NOT NULL',
+    );
+    for (final row in allNumbers) {
+      final type = row['type'] as String? ?? '';
+      final n = parseNum(row['invoice_number']);
+      if (n > (nextByType[type] ?? 0)) nextByType[type] = n;
+    }
+
+    final dupGroups = await db.rawQuery(
+      'SELECT type, invoice_number, COUNT(*) c FROM invoices '
+      'WHERE invoice_number IS NOT NULL '
+      'GROUP BY type, invoice_number HAVING c > 1',
+    );
+    for (final group in dupGroups) {
+      final type = group['type'] as String;
+      final number = group['invoice_number'] as String;
+      final rows = await db.query(
+        'invoices',
+        columns: ['id'],
+        where: 'type = ? AND invoice_number = ?',
+        whereArgs: [type, number],
+        orderBy: orderBy,
+      );
+      for (final row in rows.skip(1)) {
+        final next = (nextByType[type] ?? 0) + 1;
+        nextByType[type] = next;
+        final newNumber = next.toString().padLeft(8, '0');
+        await db.update(
+          'invoices',
+          {'invoice_number': newNumber},
+          where: 'id = ?',
+          whereArgs: [row['id']],
+        );
+        await db.insert('_migration_log', {
+          'version': 63,
+          'step': 'renumber_duplicate_invoice_number',
+          'status': 'success',
+          'message': 'Invoice ${row['id']} ($type): $number -> $newNumber',
+          'applied_at': DateTime.now().toIso8601String(),
+        });
+        AppLogger.d(
+            _tag, 'Migration v63/renumber: ${row['id']} $number -> $newNumber');
+      }
+    }
+    return true;
   }
 
   /// v62 body (purchase GST reports, PurchaseGstReportsPlan.md P0).
@@ -1444,8 +1561,21 @@ class DatabaseHelper {
     }
   }
 
-  static const _invoiceAttachmentsTableSql = '''
-      CREATE TABLE IF NOT EXISTS invoice_attachments (
+  // L9 (v63): audit rows for deleted payments — written by
+  // PaymentService.deletePayment in the same transaction as the delete.
+  static const _paymentDeletesTableSql = '''
+      CREATE TABLE payment_deletes (
+        id                 TEXT PRIMARY KEY,
+        payment_id         TEXT NOT NULL,
+        invoice_id         TEXT NOT NULL,
+        amount_paid        REAL NOT NULL,
+        receipt_number     TEXT,
+        deleted_by_user_id TEXT,
+        deleted_at         TEXT NOT NULL
+      )
+    ''';
+
+  static const _invoiceAttachmentsTableSql = '''      CREATE TABLE IF NOT EXISTS invoice_attachments (
         id          TEXT PRIMARY KEY,
         invoice_id  TEXT NOT NULL,
         file_name   TEXT NOT NULL,

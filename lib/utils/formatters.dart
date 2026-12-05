@@ -62,6 +62,17 @@ class AppFormatters {
           newValue.text.replaceFirst('-', '').split('.').first.length > 10
               ? oldValue
               : newValue);
+
+  /// Largest magnitude a capped amount/quantity may hold: 10 digits before
+  /// the decimal point, matching [amountInputCap] — |value| < 10^10.
+  /// The programmatic twin of the input cap, for paths with no TextField
+  /// (CSV import): a value at or above this cannot be typed, so it is
+  /// rejected on import instead of being stored.
+  static const double maxInputMagnitude = 10000000000;
+
+  /// True when [value] is too large to type into a capped input.
+  static bool exceedsInputCap(num value) =>
+      value.abs() >= maxInputMagnitude;
 }
 
 /// Displayed amounts per the Number format setting (Settings → Invoice
