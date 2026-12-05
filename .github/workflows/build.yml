@@ -52,6 +52,20 @@ jobs:
       - name: Flutter Test
         run: flutter test
 
+      # SBOM: the Flutter dependency tree as JSON, published with
+      # every release by create-release. Generated here because
+      # this job already has Flutter and a resolved pubspec.lock.
+      # This is the existing toolchain's own output, not SPDX or
+      # CycloneDX — a SPDX/CycloneDX generator is a follow-up.
+      - name: Generate SBOM (Flutter dependency tree)
+        run: flutter pub deps --json > sbom-flutter-deps.json
+
+      - name: Upload SBOM
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: Invoiso-SBOM
+          path: sbom-flutter-deps.json
+
   # ─────────────────────────────────────────────────────────────
   # Windows — build .exe installer
   # ─────────────────────────────────────────────────────────────
@@ -130,7 +144,7 @@ jobs:
 
       # Symbols to decode obfuscated stack traces (flutter symbolize). Not attached to the release.
       - name: Upload debug symbols
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: debug-symbols-build-windows
           path: build/symbols
@@ -151,7 +165,7 @@ jobs:
       - name: Upload unsigned Windows Installer
         if: ${{ vars.SIGN_PATH_SIGN == 'true' }}
         id: upload-unsigned
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: Invoiso-Windows-Installer-unsigned
           path: dist/*/invoiso-*-windows-setup.exe
@@ -170,7 +184,7 @@ jobs:
           output-artifact-directory: signed
 
       - name: Upload Windows Installer
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: Invoiso-Windows-Installer
           path: ${{ vars.SIGN_PATH_SIGN == 'true' && 'signed/*/*.exe' || 'dist/*/invoiso-*-windows-setup.exe' }}
@@ -250,14 +264,14 @@ jobs:
 
       # Symbols to decode obfuscated stack traces (flutter symbolize). Not attached to the release.
       - name: Upload debug symbols
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: debug-symbols-build-linux
           path: build/symbols
           retention-days: 90
 
       - name: Upload .deb
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: Invoiso-Ubuntu22.deb
           path: Invoiso-*-ubuntu22.deb
@@ -374,14 +388,14 @@ jobs:
 
       # Symbols to decode obfuscated stack traces (flutter symbolize). Not attached to the release.
       - name: Upload debug symbols
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: debug-symbols-build-linux-ubuntu24
           path: build/symbols
           retention-days: 90
 
       - name: Upload .deb
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: Invoiso-Ubuntu24.deb
           path: Invoiso-*-ubuntu24.deb
@@ -461,7 +475,7 @@ jobs:
 #          appimage-builder --recipe AppImageBuilder.yml --skip-test
 #
 #      - name: Upload AppImage
-#        uses: actions/upload-artifact@v4
+#        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
 #        with:
 #          name: Invoiso-AppImage
 #          path: "*.AppImage"
@@ -534,7 +548,7 @@ jobs:
 
       # Symbols to decode obfuscated stack traces (flutter symbolize). Not attached to the release.
       - name: Upload debug symbols
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: debug-symbols-build-appimage-ubuntu24
           path: build/symbols
@@ -596,8 +610,17 @@ jobs:
           VERSION="${VERSION#test-v}"
           VERSION="${VERSION#v}"
 
+          # appimagetool pinned to versioned release 1.9.1 of the
+          # standalone AppImage/appimagetool repo (2025-11-18; the
+          # newest versioned release — AppImageKit itself has no
+          # versioned release newer than 13, marked obsolete, and
+          # its `continuous` tag is mutable). SHA-256 verified
+          # before executing; the job fails if the hash mismatches.
+          APPIMAGETOOL_VERSION="1.9.1"
+          APPIMAGETOOL_SHA256="ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0"
           wget -q -O /tmp/appimagetool.AppImage \
-            https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage
+            "https://github.com/AppImage/appimagetool/releases/download/${APPIMAGETOOL_VERSION}/appimagetool-x86_64.AppImage"
+          echo "${APPIMAGETOOL_SHA256}  /tmp/appimagetool.AppImage" | sha256sum -c -
           chmod +x /tmp/appimagetool.AppImage
 
           ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 \
@@ -605,7 +628,7 @@ jobs:
             "Invoiso-${VERSION}-ubuntu24-x86_64.AppImage"
 
       - name: Upload AppImage
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: Invoiso-AppImage-Ubuntu24
           path: "Invoiso-*-ubuntu24-x86_64.AppImage"
@@ -676,7 +699,7 @@ jobs:
 
       # Symbols to decode obfuscated stack traces (flutter symbolize). Not attached to the release.
       - name: Upload debug symbols
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: debug-symbols-build-appimage
           path: build/symbols
@@ -738,8 +761,17 @@ jobs:
           VERSION="${VERSION#test-v}"
           VERSION="${VERSION#v}"
 
+          # appimagetool pinned to versioned release 1.9.1 of the
+          # standalone AppImage/appimagetool repo (2025-11-18; the
+          # newest versioned release — AppImageKit itself has no
+          # versioned release newer than 13, marked obsolete, and
+          # its `continuous` tag is mutable). SHA-256 verified
+          # before executing; the job fails if the hash mismatches.
+          APPIMAGETOOL_VERSION="1.9.1"
+          APPIMAGETOOL_SHA256="ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0"
           wget -q -O /tmp/appimagetool.AppImage \
-            https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage
+            "https://github.com/AppImage/appimagetool/releases/download/${APPIMAGETOOL_VERSION}/appimagetool-x86_64.AppImage"
+          echo "${APPIMAGETOOL_SHA256}  /tmp/appimagetool.AppImage" | sha256sum -c -
           chmod +x /tmp/appimagetool.AppImage
 
           ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 \
@@ -747,7 +779,7 @@ jobs:
             "Invoiso-${VERSION}-x86_64.AppImage"
 
       - name: Upload AppImage
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: Invoiso-AppImage
           path: "Invoiso-*-x86_64.AppImage"
@@ -836,7 +868,7 @@ jobs:
 
       # Symbols to decode obfuscated stack traces (flutter symbolize). Not attached to the release.
       - name: Upload debug symbols
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: debug-symbols-build-macos
           path: build/symbols
@@ -858,14 +890,28 @@ jobs:
           echo "Renamed to: $FINAL_DMG"
 
       - name: Upload macOS DMG
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: Invoiso-macOS
           path: dist/invoiso-*-macos.dmg
 
   # ─────────────────────────────────────────────────────────────
   # Release — collect artifacts and publish GitHub Release
-  # Runs only after all three build jobs succeed
+  # Runs after the test gate and all build jobs. It FAILS if any
+  # required build failed (see the first step): a release can no
+  # longer publish with builds silently missing.
+  # NOTE on `if: always()`: it is kept at job level on purpose.
+  # All six build jobs are vars-gated (skipped when their
+  # BUILD_* var is not 'true'), so removing always() would skip
+  # the release entirely whenever any platform is disabled.
+  # The gate step below is what now enforces failure: it fails
+  # on any needs result of 'failure'/'cancelled', while 'skipped'
+  # (a disabled platform) stays allowed — and each download below
+  # is attempted only when its build succeeded, with no
+  # continue-on-error, so a successful build that produced no
+  # artifact fails the job instead of publishing without it.
+  # No artifact download keeps continue-on-error: there are no
+  # genuinely optional artifacts in this release.
   # ─────────────────────────────────────────────────────────────
   create-release:
     needs: [test, build-windows, build-linux, build-linux-ubuntu24, build-appimage, build-appimage-ubuntu24, build-macos]
@@ -873,51 +919,82 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Fail if any required build failed
+        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: |
+          echo "ERROR: a required job failed or was cancelled — refusing to publish a partial release."
+          echo "test=${{ needs.test.result }} windows=${{ needs.build-windows.result }} linux22=${{ needs.build-linux.result }} linux24=${{ needs.build-linux-ubuntu24.result }} appimage22=${{ needs.build-appimage.result }} appimage24=${{ needs.build-appimage-ubuntu24.result }} macos=${{ needs.build-macos.result }}"
+          exit 1
+
       - name: Download Windows artifact
+        if: ${{ needs.build-windows.result == 'success' }}
         uses: actions/download-artifact@v4
         with:
           name: Invoiso-Windows-Installer
           path: release-assets/
-        continue-on-error: true
-
 
       - name: Download Ubuntu22 .deb
+        if: ${{ needs.build-linux.result == 'success' }}
         uses: actions/download-artifact@v4
         with:
           name: Invoiso-Ubuntu22.deb
           path: release-assets/
-        continue-on-error: true
 
       - name: Download AppImage
+        if: ${{ needs.build-appimage.result == 'success' }}
         uses: actions/download-artifact@v4
         with:
           name: Invoiso-AppImage
           path: release-assets/
-        continue-on-error: true
 
       - name: Download Ubuntu24 .deb
+        if: ${{ needs.build-linux-ubuntu24.result == 'success' }}
         uses: actions/download-artifact@v4
         with:
           name: Invoiso-Ubuntu24.deb
           path: release-assets/
-        continue-on-error: true
 
       - name: Download Ubuntu24 AppImage
+        if: ${{ needs.build-appimage-ubuntu24.result == 'success' }}
         uses: actions/download-artifact@v4
         with:
           name: Invoiso-AppImage-Ubuntu24
           path: release-assets/
-        continue-on-error: true
 
       - name: Download macOS DMG
+        if: ${{ needs.build-macos.result == 'success' }}
         uses: actions/download-artifact@v4
         with:
           name: Invoiso-macOS
           path: release-assets/
-        continue-on-error: true
+
+      # SBOM (flutter pub deps --json) is generated by the test job,
+      # which always runs, so this download is unconditional and
+      # required: a missing SBOM fails the release.
+      - name: Download SBOM
+        uses: actions/download-artifact@v4
+        with:
+          name: Invoiso-SBOM
+          path: release-assets/
 
       - name: List release assets
-        run: find release-assets -type f
+        run: |
+          find release-assets -type f
+          if [ -z "$(find release-assets -type f -print -quit)" ]; then
+            echo "ERROR: no release assets downloaded — refusing to publish an empty release."
+            exit 1
+          fi
+
+      # SHA256SUMS covers every file in release-assets/ (installers
+      # plus the SBOM), so users can verify a download before
+      # installing. It is generated after all downloads, and is
+      # itself published with the release (but is not hashed).
+      - name: Generate SHA256SUMS
+        run: |
+          cd release-assets
+          rm -f SHA256SUMS
+          for f in *; do [ -f "$f" ] && sha256sum "$f"; done > SHA256SUMS
+          cat SHA256SUMS
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
