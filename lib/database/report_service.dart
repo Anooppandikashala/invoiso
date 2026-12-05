@@ -207,14 +207,13 @@ class ReportService {
       final outstanding =
           InvoiceCalculator.outstanding(total: total, paid: paid);
 
-      // Invoice-level discount applies to the whole pre-discount total; give
-      // the tax-exclusive product-revenue portion its proportional share so
-      // profit stays consistent with `billed`.
-      final netRevenue = totals.preDiscountTotal <= 0
-          ? totals.subtotal
-          : totals.subtotal -
-              totals.invoiceDiscountAmount *
-                  (totals.subtotal / totals.preDiscountTotal);
+      // The invoice-level discount applies to item lines only, and
+      // [totals.subtotal] is already net of it — the tax-exclusive
+      // product revenue needs no further share taken off. (The old formula
+      // subtracted invoiceDiscountAmount × subtotal/preDiscountTotal here,
+      // which double-counted the discount once the subtotal itself became
+      // discounted.)
+      final netRevenue = totals.subtotal;
       final cogs = items.fold<double>(
           0.0,
           (s, r) =>
