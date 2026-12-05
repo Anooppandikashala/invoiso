@@ -7,6 +7,7 @@ import 'package:invoiso/database/database_helper.dart';
 import 'package:invoiso/database/invoice_attachment_service.dart';
 import 'package:invoiso/services/templates/template_pack_store.dart';
 import 'package:archive/archive_io.dart';
+import 'package:crypto/crypto.dart';
 import 'package:invoiso/utils/fs_utils.dart';
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
@@ -167,7 +168,12 @@ class BackupManager {
   }
 
   // Create database file backup — copies the live DB file while it is open.
-  // SQLite WAL mode on desktop keeps the file consistent during a copy.
+  // WAL alone does NOT make a bare copy safe: un-checkpointed pages still
+  // live in the -wal file. So the open connection is checkpointed
+  // (TRUNCATE) immediately before the copy, which folds every committed
+  // page into the main file; only then is the file copied (and zipped).
+  // A SHA-256 sidecar (<backupName>.sha256) is written next to the backup
+  // so verifyBackup() can detect a tampered or truncated copy.
   Future<String> _createDatabaseBackup(
       String backupName,
       String? customPath,
@@ -179,12 +185,18 @@ class BackupManager {
         : await _getBackupDirectory(companyId);
     final backupPath = join(backupDir, '$backupName$_backupExtension');
 
+    // Checkpoint first so the main file is complete on its own — the -wal
+    // sidecar is NOT copied with it.
+    final db = await DatabaseHelper().database;
+    await db.execute('PRAGMA wal_checkpoint(TRUNCATE)');
+
     final photos = await _attachmentFiles();
     final template = await _activeTemplateFile();
     if (photos.isEmpty && template == null) {
       // No photos or template: a bare SQLite file, exactly as before — older
       // app versions can still restore it.
       await File(dbPath).copy(backupPath);
+      await _writeChecksumSidecar(backupPath, backupName, backupDir);
       return backupPath;
     }
 
@@ -204,7 +216,34 @@ class BackupManager {
           '$_zipTemplatesDir/${template.$1}.invoiso', template.$2.length, template.$2));
     }
     await encoder.close();
+    await _writeChecksumSidecar(backupPath, backupName, backupDir);
     return backupPath;
+  }
+
+  // Sidecar path for a database backup: <backupName>.sha256 next to the file.
+  String _checksumSidecarPath(String backupPath) {
+    final dir = dirname(backupPath);
+    final stem = basenameWithoutExtension(backupPath);
+    return join(dir, '$stem.sha256');
+  }
+
+  // SHA-256 of the backup file, written to its sidecar. verifyBackup()
+  // recomputes and compares; a missing sidecar means a pre-checksum backup
+  // and is accepted (legacy), a present-but-mismatched one is refused.
+  Future<void> _writeChecksumSidecar(
+      String backupPath, String backupName, String backupDir) async {
+    final bytes = await File(backupPath).readAsBytes();
+    final digest = sha256.convert(bytes).toString();
+    await File(join(backupDir, '$backupName.sha256')).writeAsString(digest);
+  }
+
+  // Returns true when the sidecar (if present) matches the file's bytes.
+  Future<bool> _checksumSidecarMatches(String backupPath) async {
+    final sidecar = File(_checksumSidecarPath(backupPath));
+    if (!await sidecar.exists()) return true; // Pre-checksum backup.
+    final expected = (await sidecar.readAsString()).trim();
+    final actual = sha256.convert(await File(backupPath).readAsBytes()).toString();
+    return expected == actual;
   }
 
   // Every file in the active company's attachments folder.
@@ -315,12 +354,20 @@ class BackupManager {
       backupData[tableName] = tableData;
     }
 
+    // SHA-256 over the table data only (never over _metadata itself, so
+    // the checksum is verifiable from the file alone). verifyBackup()
+    // recomputes it the same way; a file without one is a pre-checksum
+    // backup and is accepted as legacy.
+    final digest =
+        sha256.convert(utf8.encode(jsonEncode(backupData))).toString();
+
     backupData['_metadata'] = {
       'created_at': DateTime.now().toIso8601String(),
       'version': '1.0',
       'app_name': AppConfig.name,
       'backup_type': 'json_export',
       'record_count': backupData.length - 1,
+      'sha256': digest,
     };
 
     return backupData;
@@ -436,6 +483,12 @@ class BackupManager {
     final stamp = DateTime.now().millisecondsSinceEpoch;
     final safetyPath = '$dbPath.pre_restore_backup_$stamp';
 
+    // Checkpoint first: with WAL enabled the live file alone may be
+    // missing committed pages still in the -wal, so a safety copy taken
+    // before the checkpoint would be stale.
+    final liveDb = await DatabaseHelper().database;
+    await liveDb.execute('PRAGMA wal_checkpoint(TRUNCATE)');
+
     // Safety copy of current database
     await File(dbPath).copy(safetyPath);
     // Current photos belong to the database being replaced: set them aside.
@@ -447,6 +500,16 @@ class BackupManager {
     try {
       // Close singleton and null its reference
       await DatabaseHelper().close();
+
+      // WAL sidecars belong to the OLD file: a stale -wal left beside the
+      // replaced file would be replayed onto the restored database on the
+      // next open and resurrect replaced rows. Closing the last connection
+      // checkpoints and normally removes them, but delete explicitly so a
+      // leftover can never resurrect data after a restore.
+      for (final suffix in ['-wal', '-shm']) {
+        final sidecar = File('$dbPath$suffix');
+        if (await sidecar.exists()) await sidecar.delete();
+      }
 
       // Replace the database file on disk
       await File(backupPath).copy(dbPath);
@@ -535,9 +598,12 @@ class BackupManager {
 
     // Same timestamped safety copy of the live DB as _restoreDatabaseFile
     // takes: kept if the restore fails, deleted once it succeeds.
+    // Checkpoint first (WAL): otherwise the copy may miss committed pages
+    // still in the -wal.
     final dbPath = DatabaseHelper.path!;
     final stamp = DateTime.now().millisecondsSinceEpoch;
     final safetyPath = '$dbPath.pre_restore_backup_$stamp';
+    await database.execute('PRAGMA wal_checkpoint(TRUNCATE)');
     await File(dbPath).copy(safetyPath);
     var keepSafetyCopy = false;
     try {
@@ -650,12 +716,14 @@ class BackupManager {
     return list;
   }
 
-  // Delete backup file
+  // Delete backup file (and its checksum sidecar, if it has one).
   Future<bool> deleteBackup(String backupPath) async {
     try {
       final file = File(backupPath);
       if (await file.exists()) {
         await file.delete();
+        final sidecar = File(_checksumSidecarPath(backupPath));
+        if (await sidecar.exists()) await sidecar.delete();
         return true;
       }
       return false;
@@ -791,6 +859,8 @@ class BackupManager {
       final extension = backupPath.split('.').last;
 
       if (extension == _backupExtension.replaceAll('.', '')) {
+        // A present sidecar that doesn't match means tampered/truncated.
+        if (!await _checksumSidecarMatches(backupPath)) return false;
         if (await _isZip(backupPath)) {
           final tempDir = await Directory.systemTemp.createTemp('invoiso_verify_');
           try {
@@ -816,6 +886,14 @@ class BackupManager {
         if (metadata != null) {
           final backupVersion = metadata['version'] as String?;
           if (backupVersion != null && backupVersion != '1.0') return false;
+          // Stored checksum (if any) must match the table data.
+          final stored = metadata['sha256'] as String?;
+          if (stored != null) {
+            final tables = Map<String, dynamic>.from(data)..remove('_metadata');
+            final actual =
+                sha256.convert(utf8.encode(jsonEncode(tables))).toString();
+            if (actual != stored) return false;
+          }
         }
         return true;
       }
