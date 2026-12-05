@@ -29,12 +29,25 @@ class InvoiceService {
 
   // ─────────────────────────────────────────────
   // Insert Invoice + Items + Stock Deduction (transactional)
+  //
+  // M4: the authoritative invoice number is allocated inside the
+  // transaction (see generateNextInvoiceNumberTxn) and written back onto
+  // the passed [invoice] — callers must use invoice.invoiceNumber after
+  // this returns instead of re-reading the row for it.
   static Future<void> insertInvoice(Invoice invoice) async {
     final db = await dbHelper.database;
+    String? assignedNumber;
     await db.transaction((txn) async {
+      // M4: the number is allocated from this transaction — the number the
+      // UI pre-generated is display-only and is NOT saved. Drafts stay
+      // unnumbered until finalized (see _updateInvoice): a draft keeps
+      // whatever number it was given, normally null.
+      assignedNumber = invoice.isDraft
+          ? invoice.invoiceNumber
+          : await allocateNumberForInsertTxn(txn, invoice);
       await txn.insert('invoices', {
         'id': invoice.id,
-        'invoice_number': invoice.invoiceNumber,
+        'invoice_number': assignedNumber,
         'customer_id': invoice.customer.id,
         'customer_name': invoice.customer.name,
         'customer_email': invoice.customer.email,
@@ -131,6 +144,10 @@ class InvoiceService {
       }
     });
 
+    // M4: write the assigned number back onto the passed invoice (see the
+    // method doc) — it is the number actually stored.
+    invoice.invoiceNumber = assignedNumber;
+
     // Stock deduction happens outside the transaction to avoid nested DB calls.
     // Quotations are estimates, not completed sales — stock is only deducted
     // once a quotation is converted to a real Invoice (a fresh insertInvoice
@@ -207,7 +224,23 @@ class InvoiceService {
     final oldWasDraft =
         oldInvoiceRow.isNotEmpty && (oldInvoiceRow.first['is_draft'] as int? ?? 0) == 1;
 
+    // M4: like insertInvoice, the number actually stored is written back
+    // onto the passed invoice below.
+    String? assignedNumber;
     await db.transaction((txn) async {
+      // M4: a duplicate custom number is rejected (readable error), and a
+      // draft being finalized gets its fresh number allocated from this
+      // transaction — the same race as insert. Any other edit keeps the
+      // number the row already has.
+      await checkCustomNumberUniqueTxn(
+        txn,
+        type: invoice.type,
+        customNumber: invoice.customInvoiceNumber,
+        excludeId: invoice.id,
+      );
+      assignedNumber = (oldWasDraft && !invoice.isDraft)
+          ? await generateNextInvoiceNumberTxn(txn, invoice.type)
+          : invoice.invoiceNumber;
       // 1. Update the main invoice row
       await txn.update(
         'invoices',
@@ -257,7 +290,7 @@ class InvoiceService {
               invoice.originalInvoiceDate?.toIso8601String(),
           'return_reason': invoice.returnReason,
           'credit_settlement': invoice.creditSettlement?.key,
-          'invoice_number': invoice.invoiceNumber,
+          'invoice_number': assignedNumber,
           'is_draft': invoice.isDraft ? 1 : 0,
         },
         where: 'id = ?',
@@ -305,6 +338,10 @@ class InvoiceService {
         });
       }
     });
+
+    // M4: write the stored number back onto the passed invoice (see
+    // insertInvoice's doc) — for a finalize this is the fresh number.
+    invoice.invoiceNumber = assignedNumber;
 
     // Quotations never touched stock on creation, so editing one doesn't
     // touch it either — only a real Invoice's edit restores/re-deducts.
@@ -1554,6 +1591,48 @@ class InvoiceService {
   /// types) and the new `invoice_number` column (post-migration, per-type)
   /// for this type, so upgrading preserves numbering continuity for existing
   /// customers without any data migration.
+  // ─────────────────────────────────────────────
+  // Invoice number allocation (M4)
+  // ─────────────────────────────────────────────
+  //
+  // The number the UI pre-generates (via [generateNextInvoiceNumber] /
+  // [peekNextInvoiceNumber]) is display-only. The authoritative number is
+  // allocated from the SAME transaction as the insert by
+  // [generateNextInvoiceNumberTxn], so two inserts racing in separate
+  // transactions can never be handed the same number — SQLite serializes
+  // the writers and the second transaction sees the first one's row.
+  // The unique index on (type, invoice_number) (v63) is the backstop: if
+  // an insert ever hits it, the constraint error surfaces instead of a
+  // silent duplicate.
+
+  static int _parseInvoiceNumber(Object? value) {
+    if (value == null) return 0;
+    return int.tryParse(value.toString().replaceAll(RegExp(r'\D'), '')) ?? 0;
+  }
+
+  static String _deriveNextNumber({
+    required int fromId,
+    required int fromNum,
+    required String type,
+    String? startStr,
+  }) {
+    int nextNumber;
+    if (fromNum > 0) {
+      // Authoritative: this type already has real invoice_number rows.
+      nextNumber = fromNum + 1;
+    } else if (fromId > 0) {
+      // Legacy fallback: pre-migration rows of this type exist with an id
+      // but no invoice_number yet.
+      nextNumber = fromId + 1;
+    } else if (type.toLowerCase() == 'invoice') {
+      nextNumber = int.tryParse(startStr ?? '') ?? 1;
+      if (nextNumber < 1) nextNumber = 1;
+    } else {
+      nextNumber = 1;
+    }
+    return nextNumber.toString().padLeft(8, '0');
+  }
+
   static Future<String> generateNextInvoiceNumber(String type) async {
     final db = await dbHelper.database;
 
@@ -1566,32 +1645,102 @@ class InvoiceService {
 
     int fromId = 0;
     if (idResult.isNotEmpty) {
-      final idStr = idResult.first['id'] as String;
-      fromId = int.tryParse(idStr.replaceAll(RegExp(r'\D'), '')) ?? 0;
+      fromId = _parseInvoiceNumber(idResult.first['id']);
     }
     int fromNum = 0;
     if (numResult.isNotEmpty) {
-      final numStr = numResult.first['invoice_number'] as String;
-      fromNum = int.tryParse(numStr.replaceAll(RegExp(r'\D'), '')) ?? 0;
+      fromNum = _parseInvoiceNumber(numResult.first['invoice_number']);
     }
 
-    int nextNumber;
-    if (fromNum > 0) {
-      // Authoritative: this type already has real invoice_number rows.
-      nextNumber = fromNum + 1;
-    } else if (fromId > 0) {
-      // Legacy fallback: pre-migration rows of this type exist with an id
-      // but no invoice_number yet.
-      nextNumber = fromId + 1;
-    } else if (type.toLowerCase() == 'invoice') {
-      final startStr =
+    String? startStr;
+    if (fromNum == 0 && fromId == 0 && type.toLowerCase() == 'invoice') {
+      startStr =
           await SettingsService.getSetting(SettingKey.invoiceStartingNumber);
-      nextNumber = int.tryParse(startStr ?? '') ?? 1;
-      if (nextNumber < 1) nextNumber = 1;
-    } else {
-      nextNumber = 1;
+    }
+    return _deriveNextNumber(
+        fromId: fromId, fromNum: fromNum, type: type, startStr: startStr);
+  }
+
+  /// Transaction-aware [generateNextInvoiceNumber]. Reads the settings row
+  /// through [txn] (never [SettingsService], which would open a second
+  /// connection on the same database while this transaction is running).
+  static Future<String> generateNextInvoiceNumberTxn(
+      Transaction txn, String type) async {
+    final idResult = await txn.rawQuery(
+        "SELECT id FROM invoices WHERE type = ? AND is_draft = 0 ORDER BY id DESC LIMIT 1",
+        [type]);
+    final numResult = await txn.rawQuery(
+        "SELECT invoice_number FROM invoices WHERE type = ? AND invoice_number IS NOT NULL ORDER BY invoice_number DESC LIMIT 1",
+        [type]);
+
+    int fromId = 0;
+    if (idResult.isNotEmpty) {
+      fromId = _parseInvoiceNumber(idResult.first['id']);
+    }
+    int fromNum = 0;
+    if (numResult.isNotEmpty) {
+      fromNum = _parseInvoiceNumber(numResult.first['invoice_number']);
     }
 
-    return nextNumber.toString().padLeft(8, '0');
+    String? startStr;
+    if (fromNum == 0 && fromId == 0 && type.toLowerCase() == 'invoice') {
+      final startRows = await txn.query(
+        'settings',
+        columns: ['value'],
+        where: 'key = ?',
+        whereArgs: [SettingKey.invoiceStartingNumber.key],
+      );
+      startStr =
+          startRows.isNotEmpty ? startRows.first['value'] as String? : null;
+    }
+    return _deriveNextNumber(
+        fromId: fromId, fromNum: fromNum, type: type, startStr: startStr);
+  }
+
+  /// Custom invoice numbers are display-only (shown in the PDF when
+  /// hideInvoiceNumber is true), but they must still be unique per type —
+  /// two invoices showing the same display number is the same confusion
+  /// as two sharing invoice_number. Checked inside the caller's
+  /// transaction; [excludeId] skips the row being updated.
+  static Future<void> checkCustomNumberUniqueTxn(
+    Transaction txn, {
+    required String type,
+    required String? customNumber,
+    String? excludeId,
+  }) async {
+    final custom = customNumber?.trim();
+    if (custom == null || custom.isEmpty) return;
+    final where = excludeId == null
+        ? 'type = ? AND custom_invoice_number = ?'
+        : 'type = ? AND custom_invoice_number = ? AND id != ?';
+    final args = excludeId == null
+        ? <Object?>[type, custom]
+        : <Object?>[type, custom, excludeId];
+    final clash = await txn.query(
+      'invoices',
+      columns: ['id'],
+      where: where,
+      whereArgs: args,
+      limit: 1,
+    );
+    if (clash.isNotEmpty) {
+      throw StateError(
+        'Another $type already uses custom invoice number "$custom". '
+        'Choose a different custom number.',
+      );
+    }
+  }
+
+  /// Validates the custom number and allocates the authoritative invoice
+  /// number for a NEW invoice row, both inside [txn]. Returns the assigned
+  /// number — the caller must save it, not the UI's pre-generated one.
+  static Future<String> allocateNumberForInsertTxn(
+      Transaction txn, Invoice invoice) async {
+    await checkCustomNumberUniqueTxn(
+      txn,
+      type: invoice.type,
+      customNumber: invoice.customInvoiceNumber,
+    );
+    return generateNextInvoiceNumberTxn(txn, invoice.type);
   }
 }

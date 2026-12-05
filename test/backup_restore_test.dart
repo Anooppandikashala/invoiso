@@ -164,6 +164,10 @@ final testAdmin = User(id: 'admin-1', username: 'admin', password: '', userType:
     // A partial backup carrying only an (empty) settings table.
     final path = writeJson('partial.json', {'settings': <Map<String, dynamic>>[]});
 
+    // M2: restoreBackup() requires the acting user. M8 (rebase 4.5.4):
+    // upstream 4.5.4 added this test asserting the old wipe-everything
+    // behaviour; a partial backup now replaces only the tables it carries
+    // and absent tables keep their live rows.
     final result = await BackupManager()
         .restoreBackup(backupPath: path, actingUser: testAdmin);
     expect(result.success, isTrue, reason: result.message);

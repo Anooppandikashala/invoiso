@@ -48,14 +48,28 @@ class ReturnService {
     final db = await _dbHelper.database;
     final settlement = creditNote.creditSettlement;
     final total = creditNote.total;
+    String? assignedNumber;
 
     await db.transaction((txn) async {
       if (replaceDraft) await _deleteDraftRow(txn, creditNote.id);
-      await txn.insert('invoices', _invoiceRow(creditNote));
+      // M4: the credit note's number is allocated from this transaction
+      // (same as InvoiceService.insertInvoice); the UI's pre-generated
+      // number is display-only. A draft note stays unnumbered.
+      final row = _invoiceRow(creditNote);
+      assignedNumber = creditNote.isDraft
+          ? creditNote.invoiceNumber
+          : await InvoiceService.allocateNumberForInsertTxn(txn, creditNote);
+      row['invoice_number'] = assignedNumber;
+      await txn.insert('invoices', row);
       for (final item in creditNote.items) {
         await txn.insert('invoice_items', _itemRow(item, creditNote.id));
       }
     });
+
+    // M4: write the assigned number back onto the passed note (same
+    // contract as InvoiceService.insertInvoice) so the settlement notes
+    // below reference the stored number — no re-read of the row needed.
+    creditNote.invoiceNumber = assignedNumber;
 
     // Settlement — each step is self-contained, run after the row is committed
     // (same shape as InvoiceService doing stock outside its insert txn).
@@ -112,14 +126,25 @@ class ReturnService {
   }) async {
     assert(debitNote.type == 'Debit Note');
     final db = await _dbHelper.database;
+    var assignedNumber = debitNote.invoiceNumber;
     await db.transaction((txn) async {
       if (replaceDraft) await _deleteDraftRow(txn, debitNote.id);
-      await txn.insert('invoices', _invoiceRow(debitNote));
+      // M4: same in-transaction number allocation as createCreditNote.
+      // A draft note stays unnumbered.
+      final row = _invoiceRow(debitNote);
+      assignedNumber = debitNote.isDraft
+          ? debitNote.invoiceNumber
+          : await InvoiceService.allocateNumberForInsertTxn(txn, debitNote);
+      row['invoice_number'] = assignedNumber;
+      await txn.insert('invoices', row);
       for (final item in debitNote.items) {
         await txn.insert('invoice_items', _itemRow(item, debitNote.id));
       }
     });
-    AppLogger.d(_tag, 'Debit note ${debitNote.invoiceNumber} created');
+    // M4: write the assigned number back onto the passed note (same
+    // contract as createCreditNote).
+    debitNote.invoiceNumber = assignedNumber;
+    AppLogger.d(_tag, 'Debit note $assignedNumber created');
   }
 
   // ─────────────────────────────────────────────────────────────────────
