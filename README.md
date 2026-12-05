@@ -4,7 +4,7 @@
   <h1>Invoiso</h1>
 
   <p><strong>Free offline invoice &amp; billing software for Windows, Linux &amp; macOS</strong></p>
-  <p>Create professional PDF invoices, track payments, manage customers, products and inventory — entirely offline. Built for small businesses, shops and freelancers. No subscription, no cloud, no account needed.</p>
+  <p>Create professional PDF invoices, track payments, manage customers, products and inventory — offline-first. Built for small businesses, shops and freelancers. No subscription, no cloud, no account needed.</p>
 
   <p>
     <a href="https://github.com/Anooppandikashala/invoiso/releases/latest">
@@ -156,6 +156,14 @@ curl -fsSL https://invoiso.co.in/install.sh | bash -s -- --appimage
 ```
 
 The quick-install script downloads the latest release from GitHub. DEB installs through `apt-get`; AppImage is saved to `~/Applications`.
+
+> **Verify before you install:** every GitHub release publishes a `SHA256SUMS` file (plus an SBOM listing the app's dependencies) alongside the installers. Before running the installer, download the installer file and `SHA256SUMS` from the [GitHub releases page](https://github.com/Anooppandikashala/invoiso/releases/latest) into the same folder and check the hash:
+>
+> ```bash
+> sha256sum -c SHA256SUMS
+> ```
+>
+> Only install if the hash matches. The quick-install script itself does not verify the download yet — verify the file yourself first, or install from the release page directly.
 
 > Always download from the [official website](https://invoiso.co.in/download.html) or the [GitHub releases page](https://github.com/Anooppandikashala/invoiso/releases/latest).
 
