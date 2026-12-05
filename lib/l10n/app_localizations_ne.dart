@@ -2482,6 +2482,8 @@ class AppLocalizationsNe extends AppLocalizations {
   String productMgmtRowValueTooLargeMessage(
       int n, String column, String value) {
     return 'पङ्क्ति $n: $column \"$value\" धेरै ठूलो छ (अधिकतम 10 अङ्क) — छोडियो';
+  String productMgmtRowInvalidNumberMessage(int n, String field, String value) {
+    return 'Row $n: invalid $field \"$value\" — skipped';
   }
 
   @override

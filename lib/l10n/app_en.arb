@@ -1568,6 +1568,20 @@
       }
     }
   },
+  "productMgmtRowInvalidNumberMessage": "Row {n}: invalid {field} \"{value}\" — skipped",
+  "@productMgmtRowInvalidNumberMessage": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "field": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "productMgmtImportingTitle": "Importing Products",
   "productMgmtDuplicatesMatchedByNameLabel": "Duplicates (matched by name):",
   "productMgmtWillImportMessage": "{total, plural, =1{Will import 1 product.} other{Will import {total} products.}}",
