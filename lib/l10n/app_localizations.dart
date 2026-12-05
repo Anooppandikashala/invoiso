@@ -4115,6 +4115,7 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Row {n}: {column} \"{value}\" is too large (max 10 digits) — skipped'**
   String productMgmtRowValueTooLargeMessage(int n, String column, String value);
+
   /// No description provided for @productMgmtRowInvalidNumberMessage.
   ///
   /// In en, this message translates to:
