@@ -1568,20 +1568,32 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
     if (!mounted) return;
     setState(() => isLoading = true);
 
+    // The dashboard is strictly per-currency (M10 rule): revenue,
+    // outstanding, monthly revenue and the top lists are all scoped to the
+    // company's currency, so amounts in different currencies are never
+    // added together. Load it first — the scoped calls below need it.
+    // (The in-list getCurrency() at index 6 stays as the display currency.)
+    final dashboardCurrency =
+        await ref.read(settingsRepositoryProvider).getCurrency();
+
     final results = await Future.wait([
       ref.read(customerRepositoryProvider).getTotalCustomerCount(), // 0
       ref.read(productRepositoryProvider).getTotalProductCount(), // 1
-      ref.read(invoiceRepositoryProvider).getDashboardFinancials(), // 2
+      ref.read(invoiceRepositoryProvider).getDashboardFinancials(
+          currencyCode: dashboardCurrency.code), // 2
       ref.read(invoiceRepositoryProvider).getRecentInvoices(limit: 5), // 3
       ref.read(invoiceRepositoryProvider).getDueSoonInvoices(), // 4
       ref.read(invoiceRepositoryProvider).getOverdueInvoices(limit: 10), // 5
       ref.read(settingsRepositoryProvider).getCurrency(), // 6
-      ref.read(invoiceRepositoryProvider).getMonthlyRevenue(), // 7
+      ref.read(invoiceRepositoryProvider)
+          .getMonthlyRevenue(currencyCode: dashboardCurrency.code), // 7
       ref
           .read(settingsRepositoryProvider)
           .getSetting(SettingKey.dashboardLayout), // 8
-      ref.read(invoiceRepositoryProvider).getTopCustomers(), // 9
-      ref.read(invoiceRepositoryProvider).getTopProducts(), // 10
+      ref.read(invoiceRepositoryProvider)
+          .getTopCustomers(currencyCode: dashboardCurrency.code), // 9
+      ref.read(invoiceRepositoryProvider)
+          .getTopProducts(currencyCode: dashboardCurrency.code), // 10
       ref
           .read(settingsRepositoryProvider)
           .getSetting(SettingKey.layoutBannerDismissed), // 11

@@ -104,8 +104,8 @@ class SqliteInvoiceRepository implements InvoiceRepository {
   Future<int> getTotalInvoiceCountIncludingTrashed() =>
       InvoiceService.getTotalInvoiceCountIncludingTrashed();
   @override
-  Future<({int count, double revenue, double outstanding})> getDashboardFinancials() =>
-      InvoiceService.getDashboardFinancials();
+  Future<({int count, double revenue, double outstanding})> getDashboardFinancials({required String currencyCode}) =>
+      InvoiceService.getDashboardFinancials(currencyCode: currencyCode);
   @override
   Future<List<Invoice>> getRecentInvoices({int limit = 5}) => InvoiceService.getRecentInvoices(limit: limit);
   @override
@@ -119,11 +119,14 @@ class SqliteInvoiceRepository implements InvoiceRepository {
   Future<List<({String id, String name})>> getCustomersWithInvoices({String? filterType}) =>
       InvoiceService.getCustomersWithInvoices(filterType: filterType);
   @override
-  Future<List<Map<String, dynamic>>> getMonthlyRevenue() => InvoiceService.getMonthlyRevenue();
+  Future<List<Map<String, dynamic>>> getMonthlyRevenue({required String currencyCode}) =>
+      InvoiceService.getMonthlyRevenue(currencyCode: currencyCode);
   @override
-  Future<List<Map<String, dynamic>>> getTopCustomers() => InvoiceService.getTopCustomers();
+  Future<List<Map<String, dynamic>>> getTopCustomers({required String currencyCode}) =>
+      InvoiceService.getTopCustomers(currencyCode: currencyCode);
   @override
-  Future<List<Map<String, dynamic>>> getTopProducts() => InvoiceService.getTopProducts();
+  Future<List<Map<String, dynamic>>> getTopProducts({required String currencyCode}) =>
+      InvoiceService.getTopProducts(currencyCode: currencyCode);
 
   @override
   Future<String> generateNextId() {
