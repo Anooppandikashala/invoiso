@@ -621,7 +621,6 @@ class _InvoiceSettingsScreenV2State
   }) {
     return Container(
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(AppBorderRadius.xsmall),
         border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
@@ -1508,7 +1507,6 @@ class _InvoiceSettingsScreenV2State
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(AppBorderRadius.xsmall),
         border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
