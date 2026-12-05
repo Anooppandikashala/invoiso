@@ -4402,6 +4402,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'Información de la empresa guardada correctamente';
 
   @override
+  String companyInfoInvalidUpiIdMessage(String upiId) {
+    return 'Invalid UPI ID “$upiId”: a UPI ID must not contain &, ?, # or spaces.';
+  }
+
+  @override
   String get companyInfoImageTooLargeMessage =>
       'El archivo de imagen debe ser menor de 2 MB.';
 

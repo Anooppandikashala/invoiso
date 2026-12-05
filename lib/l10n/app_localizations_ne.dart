@@ -4357,6 +4357,11 @@ class AppLocalizationsNe extends AppLocalizations {
       'कम्पनी जानकारी सफलतापूर्वक सुरक्षित भयो';
 
   @override
+  String companyInfoInvalidUpiIdMessage(String upiId) {
+    return 'Invalid UPI ID “$upiId”: a UPI ID must not contain &, ?, # or spaces.';
+  }
+
+  @override
   String get companyInfoImageTooLargeMessage =>
       'छवि फाइल 2 MB भन्दा कम हुनुपर्छ।';
 

@@ -4319,6 +4319,11 @@ class AppLocalizationsBo extends AppLocalizations {
       'ཚོང་ལས་ཆ་འཕྲིན་ལེགས་པར་ཉར་ཚགས་བྱུང་།';
 
   @override
+  String companyInfoInvalidUpiIdMessage(String upiId) {
+    return 'Invalid UPI ID “$upiId”: a UPI ID must not contain &, ?, # or spaces.';
+  }
+
+  @override
   String get companyInfoImageTooLargeMessage =>
       'པར་རིས་ཡིག་ཆ་ 2 MB ལས་ཉུང་དགོས།';
 

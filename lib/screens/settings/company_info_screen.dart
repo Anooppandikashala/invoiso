@@ -257,6 +257,23 @@ class _CompanyInfoScreenState extends ConsumerState<CompanyInfoScreen> {
         ));
       }
 
+      // Reject UPI IDs that would break the `upi://pay` query string —
+      // `&`, `?`, `#` or whitespace could inject extra parameters into
+      // the QR payload. The QR builder percent-encodes the ID as well
+      // (defence in depth), but a bad ID is refused at the source and the
+      // save is aborted so it can never be persisted.
+      for (final entry in upiEntries) {
+        if (!UpiEntry.isValidId(entry.id)) {
+          if (!mounted) return;
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+                content:
+                    Text(l10n.companyInfoInvalidUpiIdMessage(entry.id))),
+          );
+          return;
+        }
+      }
+
       final bankAccounts = <BankAccount>[];
       for (int i = 0; i < _bankControllers.length; i++) {
         final accountNum = _bankControllers[i].accountNumber.text.trim();
