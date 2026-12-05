@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:invoiso/common/constants.dart';
 import 'package:invoiso/l10n/app_localizations.dart';
+import 'package:invoiso/database/supplier_service.dart';
 import 'package:invoiso/models/supplier.dart';
 import 'package:invoiso/models/user.dart';
 import 'package:invoiso/providers/repositories.dart';
@@ -444,7 +445,9 @@ class _SupplierManagementScreenState
       final newSuppliers = <Supplier>[];
       final matched = <Supplier>[];
       final errors = <String>[];
-      // GSTIN / phone / email → first row using it: a repeat inside the file is skipped.
+      // GSTIN / phone / email / name → first row using it: a repeat inside
+      // the file is skipped. Keys come from SupplierService so the phone
+      // normalisation and the name key match findDuplicate's rule (N2).
       final seenInFile = <String, int>{};
       for (var i = 1; i < rows.length; i++) {
         final row = rows[i];
@@ -456,11 +459,12 @@ class _SupplierManagementScreenState
         final gstin = cell(row, 'gstin').toUpperCase();
         final phone = cell(row, 'phone');
         final email = cell(row, 'email');
-        final keys = [
-          if (gstin.isNotEmpty) 'g:$gstin',
-          if (phone.isNotEmpty) 'p:$phone',
-          if (email.isNotEmpty) 'e:${email.toLowerCase()}',
-        ];
+        final keys = SupplierService.inFileDedupKeys(
+          name: name,
+          gstin: gstin,
+          phone: phone,
+          email: email,
+        );
         final firstRow = keys.map((k) => seenInFile[k]).nonNulls.firstOrNull;
         if (firstRow != null) {
           errors.add(l10n.customerMgmtRowDuplicateInFileMessage(i + 1, firstRow));
