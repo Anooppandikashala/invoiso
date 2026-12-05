@@ -70,7 +70,11 @@ class BackupManager {
   // set to "any existing table". Currently empty: product_metadata,
   // cash_ledger and cash_ledger_history moved into [_restoreTableOrder]
   // upstream (4.5.4), so listing them here too would insert them twice.
-  static const List<String> _extraJsonRestoreTables = [];
+  // L9 audit rows: deleting them on restore would erase the deletion
+  // history, so payment_deletes restores like any other app-data table.
+  static const List<String> _extraJsonRestoreTables = [
+    'payment_deletes',
+  ];
 
   // The ONLY tables a JSON backup may restore. Every key of a parsed JSON
   // backup is checked against this set before any SQL runs (see
@@ -98,6 +102,7 @@ class BackupManager {
     'product_metadata',
     'cash_ledger',
     'cash_ledger_history',
+    'payment_deletes',
   };
 
   @visibleForTesting
