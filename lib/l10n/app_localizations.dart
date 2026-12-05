@@ -8574,6 +8574,30 @@ abstract class AppLocalizations {
   /// **'Hides the Purchase Bills and Suppliers menus from non-admin users.'**
   String get accessibilityPurchaseBillsAdminOnlySubtitle;
 
+  /// No description provided for @analyticsEnabledLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Anonymous usage heartbeat'**
+  String get analyticsEnabledLabel;
+
+  /// No description provided for @analyticsEnabledSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Off by default. When on, the app sends an anonymous heartbeat when a session starts: a random installation ID, your platform and the app version only — no personal data.'**
+  String get analyticsEnabledSubtitle;
+
+  /// No description provided for @analyticsNoticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Anonymous usage heartbeat'**
+  String get analyticsNoticeTitle;
+
+  /// No description provided for @analyticsNoticeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoiso can send an anonymous heartbeat when a session starts, so the developer can count active installs. It sends only a random installation ID, your platform (Windows, macOS, Linux or Android) and the app version — no names, emails, company details or invoice data. It is off by default; you can turn it on anytime in Settings → Accessibility.'**
+  String get analyticsNoticeBody;
+
   /// No description provided for @cashExchangeCashLabel.
   ///
   /// In en, this message translates to:

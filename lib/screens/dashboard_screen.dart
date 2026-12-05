@@ -40,6 +40,7 @@ import 'package:invoiso/services/pdf_service.dart';
 import 'package:invoiso/utils/formatters.dart';
 import 'package:invoiso/widgets/apply_payment_dialog.dart';
 import 'package:invoiso/widgets/customer_info_button.dart';
+import 'package:invoiso/services/analytics/cloudflare_analytics_service.dart';
 import 'package:invoiso/utils/session_manager.dart';
 
 import 'package:invoiso/models/user.dart';
@@ -138,7 +139,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       if (mounted) setState(() {});
     });
     _loadCompanies();
-    SessionManager.initialize(_onSessionTimeout);
+    _startSession();
     if (ref.read(appEditionConfigProvider).enableUpdateCheck) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _checkForUpdates());
     }
@@ -153,6 +154,50 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       WidgetsBinding.instance
           .addPostFrameCallback((_) => _shortcutsFocusNode.requestFocus());
     }
+  }
+
+  // Session start is async on purpose: the analytics opt-in must be read
+  // (and cached in CloudflareAnalyticsService) BEFORE
+  // SessionManager.initialize fires its first heartbeat, so a disabled
+  // toggle means no HTTP call at all — not even one. The resume-after-expiry
+  // heartbeat in SessionManager.onUserActivity goes through the same
+  // sendHeartbeat() gate, so it is covered too.
+  Future<void> _startSession() async {
+    final v = await ref
+        .read(settingsRepositoryProvider)
+        .getSetting(SettingKey.analyticsEnabled);
+    CloudflareAnalyticsService.setAnalyticsEnabled(v == 'true');
+    if (!mounted) return;
+    SessionManager.initialize(_onSessionTimeout);
+    WidgetsBinding.instance
+        .addPostFrameCallback((_) => _maybeShowAnalyticsNotice());
+  }
+
+  /// First-run notice, shown once: explains what the heartbeat sends
+  /// (installation ID, platform, app version — no personal data) and that
+  /// it is off by default. The toggle lives in Settings → Accessibility.
+  Future<void> _maybeShowAnalyticsNotice() async {
+    final shown = await ref
+        .read(settingsRepositoryProvider)
+        .getSetting(SettingKey.analyticsNoticeShown);
+    if (shown == '1' || !mounted) return;
+    final l10n = AppLocalizations.of(context)!;
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.analyticsNoticeTitle),
+        content: Text(l10n.analyticsNoticeBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(l10n.actionOk),
+          ),
+        ],
+      ),
+    );
+    await ref
+        .read(settingsRepositoryProvider)
+        .setSetting(SettingKey.analyticsNoticeShown, '1');
   }
 
   Future<void> _loadCompanies() async {
