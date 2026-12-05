@@ -163,8 +163,11 @@ void main() {
     await settle(tester);
   }
 
+  // L4: creating a company needs a logged-in admin, so the local
+  // create-dialog test runs as admin (a non-admin no longer sees the
+  // button — see prelogin_company_gate_test.dart).
   testWidgets('local: New Company asks for an admin account', (tester) async {
-    await pumpScreen(tester, cloud: false, userType: 'user');
+    await pumpScreen(tester, cloud: false, userType: 'admin');
     expect(find.text('Alpha'), findsOneWidget);
     expect(find.text('Beta'), findsOneWidget);
     await tester.tap(find.text('+ New Company'));
