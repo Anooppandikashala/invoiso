@@ -8430,6 +8430,60 @@ abstract class AppLocalizations {
   /// **'Failed to record payment: {error}'**
   String paymentDialogRecordFailedMessage(String error);
 
+  /// No description provided for @paymentWriteOffAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Write off'**
+  String get paymentWriteOffAction;
+
+  /// No description provided for @paymentWriteOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Write off balance'**
+  String get paymentWriteOffTitle;
+
+  /// No description provided for @paymentWriteOffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} will be closed as bad debt — not received. The invoice and its payments are kept, and you can cancel the write-off later.'**
+  String paymentWriteOffBody(String amount);
+
+  /// No description provided for @paymentWriteOffReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason (optional)'**
+  String get paymentWriteOffReasonLabel;
+
+  /// No description provided for @paymentWrittenOffLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Written off'**
+  String get paymentWrittenOffLabel;
+
+  /// No description provided for @paymentPartlyWrittenOffLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Partly written off'**
+  String get paymentPartlyWrittenOffLabel;
+
+  /// No description provided for @paymentCancelWriteOffAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel write-off'**
+  String get paymentCancelWriteOffAction;
+
+  /// No description provided for @paymentCancelWriteOffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} goes back to outstanding.'**
+  String paymentCancelWriteOffBody(String amount);
+
+  /// No description provided for @paymentWriteOffDoneMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance written off'**
+  String get paymentWriteOffDoneMessage;
+
   /// No description provided for @paymentDialogDeleteTitle.
   ///
   /// In en, this message translates to:

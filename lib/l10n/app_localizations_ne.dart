@@ -5004,6 +5004,37 @@ class AppLocalizationsNe extends AppLocalizations {
   }
 
   @override
+  String get paymentWriteOffAction => 'अपलेखन गर्नुहोस्';
+
+  @override
+  String get paymentWriteOffTitle => 'बाँकी अपलेखन गर्नुहोस्';
+
+  @override
+  String paymentWriteOffBody(String amount) {
+    return '$amount अशोध्य ऋणको रूपमा बन्द हुनेछ — प्राप्त भएको होइन। बिल र यसका भुक्तानीहरू रहनेछन्, र तपाईं पछि रद्द गर्न सक्नुहुन्छ।';
+  }
+
+  @override
+  String get paymentWriteOffReasonLabel => 'कारण (ऐच्छिक)';
+
+  @override
+  String get paymentWrittenOffLabel => 'अपलेखित';
+
+  @override
+  String get paymentPartlyWrittenOffLabel => 'आंशिक अपलेखित';
+
+  @override
+  String get paymentCancelWriteOffAction => 'अपलेखन रद्द गर्नुहोस्';
+
+  @override
+  String paymentCancelWriteOffBody(String amount) {
+    return '$amount फेरि बाँकीमा फर्किन्छ।';
+  }
+
+  @override
+  String get paymentWriteOffDoneMessage => 'बाँकी अपलेखन गरियो';
+
+  @override
   String get paymentDialogDeleteTitle => 'भुक्तानी मेटाउनुहोस्';
 
   @override

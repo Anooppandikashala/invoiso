@@ -2716,6 +2716,29 @@
       }
     }
   },
+  "paymentWriteOffAction": "Write off",
+  "paymentWriteOffTitle": "Write off balance",
+  "paymentWriteOffBody": "{amount} will be closed as bad debt — not received. The invoice and its payments are kept, and you can cancel the write-off later.",
+  "@paymentWriteOffBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentWriteOffReasonLabel": "Reason (optional)",
+  "paymentWrittenOffLabel": "Written off",
+  "paymentPartlyWrittenOffLabel": "Partly written off",
+  "paymentCancelWriteOffAction": "Cancel write-off",
+  "paymentCancelWriteOffBody": "{amount} goes back to outstanding.",
+  "@paymentCancelWriteOffBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentWriteOffDoneMessage": "Balance written off",
   "paymentDialogDeleteTitle": "Delete Payment",
   "paymentDialogDeleteConfirmBody": "Delete receipt {receiptNumber}?\n\nThis cannot be undone.",
   "@paymentDialogDeleteConfirmBody": {

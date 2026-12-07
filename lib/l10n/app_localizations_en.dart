@@ -4960,6 +4960,37 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get paymentWriteOffAction => 'Write off';
+
+  @override
+  String get paymentWriteOffTitle => 'Write off balance';
+
+  @override
+  String paymentWriteOffBody(String amount) {
+    return '$amount will be closed as bad debt — not received. The invoice and its payments are kept, and you can cancel the write-off later.';
+  }
+
+  @override
+  String get paymentWriteOffReasonLabel => 'Reason (optional)';
+
+  @override
+  String get paymentWrittenOffLabel => 'Written off';
+
+  @override
+  String get paymentPartlyWrittenOffLabel => 'Partly written off';
+
+  @override
+  String get paymentCancelWriteOffAction => 'Cancel write-off';
+
+  @override
+  String paymentCancelWriteOffBody(String amount) {
+    return '$amount goes back to outstanding.';
+  }
+
+  @override
+  String get paymentWriteOffDoneMessage => 'Balance written off';
+
+  @override
   String get paymentDialogDeleteTitle => 'Delete Payment';
 
   @override

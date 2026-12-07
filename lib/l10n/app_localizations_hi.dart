@@ -4978,6 +4978,37 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get paymentWriteOffAction => 'बट्टे खाते डालें';
+
+  @override
+  String get paymentWriteOffTitle => 'बकाया बट्टे खाते डालें';
+
+  @override
+  String paymentWriteOffBody(String amount) {
+    return '$amount डूबत ऋण के रूप में बंद हो जाएगा — प्राप्त नहीं। बिल और उसके भुगतान बने रहेंगे, और आप बाद में इसे रद्द कर सकते हैं।';
+  }
+
+  @override
+  String get paymentWriteOffReasonLabel => 'कारण (वैकल्पिक)';
+
+  @override
+  String get paymentWrittenOffLabel => 'बट्टे खाते में';
+
+  @override
+  String get paymentPartlyWrittenOffLabel => 'आंशिक बट्टे खाते में';
+
+  @override
+  String get paymentCancelWriteOffAction => 'बट्टा खाता रद्द करें';
+
+  @override
+  String paymentCancelWriteOffBody(String amount) {
+    return '$amount फिर से बकाया हो जाएगा।';
+  }
+
+  @override
+  String get paymentWriteOffDoneMessage => 'बकाया बट्टे खाते में डाला गया';
+
+  @override
   String get paymentDialogDeleteTitle => 'भुगतान हटाएं';
 
   @override

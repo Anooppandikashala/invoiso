@@ -4766,6 +4766,37 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get paymentWriteOffAction => '核销';
+
+  @override
+  String get paymentWriteOffTitle => '核销余额';
+
+  @override
+  String paymentWriteOffBody(String amount) {
+    return '$amount 将作为坏账关闭——并未收到。发票及其付款记录会保留，之后可以取消核销。';
+  }
+
+  @override
+  String get paymentWriteOffReasonLabel => '原因（可选）';
+
+  @override
+  String get paymentWrittenOffLabel => '已核销';
+
+  @override
+  String get paymentPartlyWrittenOffLabel => '部分核销';
+
+  @override
+  String get paymentCancelWriteOffAction => '取消核销';
+
+  @override
+  String paymentCancelWriteOffBody(String amount) {
+    return '$amount 将重新计入未结金额。';
+  }
+
+  @override
+  String get paymentWriteOffDoneMessage => '余额已核销';
+
+  @override
   String get paymentDialogDeleteTitle => '删除付款';
 
   @override

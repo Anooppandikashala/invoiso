@@ -4502,7 +4502,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                       fontWeight: FontWeight.w600,
                       color: line.type == 'Payment'
                           ? const Color(0xFF16A34A)
-                          : Theme.of(context).primaryColor))),
+                          : line.type == 'Written off'
+                              ? const Color(0xFFEA580C)
+                              : Theme.of(context).primaryColor))),
           Expanded(
               flex: 3,
               child: Text(line.reference,

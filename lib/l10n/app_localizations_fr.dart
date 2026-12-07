@@ -5071,6 +5071,37 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get paymentWriteOffAction => 'Passer en perte';
+
+  @override
+  String get paymentWriteOffTitle => 'Passer le solde en perte';
+
+  @override
+  String paymentWriteOffBody(String amount) {
+    return '$amount sera clôturé en créance irrécouvrable — non reçu. La facture et ses paiements sont conservés, et vous pourrez annuler plus tard.';
+  }
+
+  @override
+  String get paymentWriteOffReasonLabel => 'Motif (facultatif)';
+
+  @override
+  String get paymentWrittenOffLabel => 'Passé en perte';
+
+  @override
+  String get paymentPartlyWrittenOffLabel => 'Passé en perte en partie';
+
+  @override
+  String get paymentCancelWriteOffAction => 'Annuler la perte';
+
+  @override
+  String paymentCancelWriteOffBody(String amount) {
+    return '$amount redevient dû.';
+  }
+
+  @override
+  String get paymentWriteOffDoneMessage => 'Solde passé en perte';
+
+  @override
   String get paymentDialogDeleteTitle => 'Supprimer le paiement';
 
   @override

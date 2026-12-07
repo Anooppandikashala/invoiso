@@ -5057,6 +5057,37 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get paymentWriteOffAction => 'Castigar';
+
+  @override
+  String get paymentWriteOffTitle => 'Castigar saldo';
+
+  @override
+  String paymentWriteOffBody(String amount) {
+    return '$amount se cerrará como deuda incobrable — no recibido. La factura y sus pagos se conservan, y puedes anular el castigo más tarde.';
+  }
+
+  @override
+  String get paymentWriteOffReasonLabel => 'Motivo (opcional)';
+
+  @override
+  String get paymentWrittenOffLabel => 'Castigado';
+
+  @override
+  String get paymentPartlyWrittenOffLabel => 'Castigado en parte';
+
+  @override
+  String get paymentCancelWriteOffAction => 'Anular castigo';
+
+  @override
+  String paymentCancelWriteOffBody(String amount) {
+    return '$amount vuelve a estar pendiente.';
+  }
+
+  @override
+  String get paymentWriteOffDoneMessage => 'Saldo castigado';
+
+  @override
   String get paymentDialogDeleteTitle => 'Eliminar pago';
 
   @override

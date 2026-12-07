@@ -2423,7 +2423,13 @@ class _InvoiceManagementScreenV2State
                 alignment: Alignment.centerLeft,
                 child: invoice.status == 'declined'
                     ? _statusPill(AppLocalizations.of(context)!.invoiceStatusDeclinedBadge, Colors.red)
-                    : _buildPaymentStatusChip(invoice.paymentStatus),
+                    : invoice.isWrittenOff && invoice.paymentStatus == PaymentStatus.paid
+                        ? _statusPill(
+                            invoice.amountPaid > InvoiceCalculator.moneyEpsilon
+                                ? AppLocalizations.of(context)!.paymentPartlyWrittenOffLabel
+                                : AppLocalizations.of(context)!.paymentWrittenOffLabel,
+                            const Color(0xFFEA580C))
+                        : _buildPaymentStatusChip(invoice.paymentStatus),
               ),
             ),
             Expanded(

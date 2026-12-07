@@ -2310,7 +2310,12 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
                                             ),
                                             if (invoice.type == 'Invoice')
                                               _buildPaymentStatusChip(
-                                                  invoice.paymentStatus),
+                                                  invoice.paymentStatus,
+                                                  writtenOff:
+                                                      invoice.isWrittenOff,
+                                                  partly: invoice.amountPaid >
+                                                      InvoiceCalculator
+                                                          .moneyEpsilon),
                                           ],
                                         ),
                                         const SizedBox(height: 6),
@@ -3296,11 +3301,17 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
     );
   }
 
-  Widget _buildPaymentStatusChip(PaymentStatus status) {
+  Widget _buildPaymentStatusChip(PaymentStatus status,
+      {bool writtenOff = false, bool partly = false}) {
     final l10n = AppLocalizations.of(context)!;
     final Color color;
     final String label;
     switch (status) {
+      case PaymentStatus.paid when writtenOff:
+        color = const Color(0xFFEA580C);
+        label = partly
+            ? l10n.paymentPartlyWrittenOffLabel
+            : l10n.paymentWrittenOffLabel;
       case PaymentStatus.paid:
         color = Colors.green;
         label = l10n.paymentStatusPaid;
@@ -4175,6 +4186,12 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
       statusLabel = l10n.invoiceStatusDeclinedBadge;
     } else {
       switch (status) {
+        case PaymentStatus.paid when inv.isWrittenOff:
+          statusColor = const Color(0xFFEA580C);
+          statusLabel = inv.amountPaid > InvoiceCalculator.moneyEpsilon
+              ? l10n.paymentPartlyWrittenOffLabel
+              : l10n.paymentWrittenOffLabel;
+          break;
         case PaymentStatus.paid:
           statusColor = const Color(0xFF2E7D32);
           statusLabel = l10n.paymentStatusPaid;
