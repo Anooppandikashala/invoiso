@@ -3000,6 +3000,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get reportsNavDailyReportLabel => 'Rapport quotidien';
 
   @override
+  String get reportsNavWrittenOffLabel => 'Pertes';
+
+  @override
+  String get reportsWrittenOffHint =>
+      'Créances irrécouvrables / soldes perdus, par date de passage en perte. Non comptés comme encaissés.';
+
+  @override
+  String get reportsWrittenOffEmptyMessage => 'Aucune perte sur cette période';
+
+  @override
+  String get reportsWrittenOffDateLabel => 'Passé en perte le';
+
+  @override
   String get reportsNavCollectionsLabel => 'Encaissements';
 
   @override

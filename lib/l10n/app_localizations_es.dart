@@ -2992,6 +2992,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get reportsNavDailyReportLabel => 'Informe diario';
 
   @override
+  String get reportsNavWrittenOffLabel => 'Castigados';
+
+  @override
+  String get reportsWrittenOffHint =>
+      'Deudas incobrables / saldos irrecuperables, por fecha de castigo. No cuentan como dinero recibido.';
+
+  @override
+  String get reportsWrittenOffEmptyMessage => 'No hay castigos en este período';
+
+  @override
+  String get reportsWrittenOffDateLabel => 'Castigado el';
+
+  @override
   String get reportsNavCollectionsLabel => 'Cobros';
 
   @override

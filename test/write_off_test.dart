@@ -23,6 +23,7 @@ import 'package:invoiso/repositories/sqlite/sqlite_payment_repository.dart';
 import 'package:invoiso/repositories/sqlite/sqlite_return_repository.dart';
 import 'package:invoiso/repositories/sqlite/sqlite_settings_repository.dart';
 import 'package:invoiso/services/backend_services.dart';
+import 'package:invoiso/utils/app_date.dart';
 
 final _customer = Customer(
   id: 'c1',
@@ -197,6 +198,37 @@ void main() {
     back = await _load('i1');
     expect(back.amountPaid, 300);
     expect(back.outstandingBalance, 0);
+  });
+
+  test('Written Off report: by write-off date, with bill total and paid',
+      () async {
+    await seedWrittenOff(); // ₹300 bill (3 days ago), ₹200 paid, ₹100 today
+    final w = await ReportService.getWriteOffs(today, today);
+    expect(w.single.invoiceId, 'i1');
+    expect(w.single.date, AppDate.dateKey(today));
+    expect(w.single.invoiceDate, AppDate.dateKey(billDay));
+    expect(w.single.total, 300);
+    expect(w.single.paid, 200);
+    expect(w.single.writtenOff, 100);
+    expect(w.single.reason, 'Customer moved away');
+    // Bill date in range but write-off not → not listed.
+    expect(await ReportService.getWriteOffs(billDay, billDay), isEmpty);
+    expect(await ReportService.getWriteOffs(today, today, currencyCode: 'USD'),
+        isEmpty);
+  });
+
+  test('Written Off report: cancelled and deleted write-offs drop out',
+      () async {
+    final inv = await seedWrittenOff();
+    await _bill('i2', billDay, total: 50);
+    await PaymentService.writeOff(invoice: await _load('i2'), date: today);
+    expect((await ReportService.getWriteOffs(from, today)).length, 2);
+
+    await PaymentService.deletePayment(
+        inv.payments.singleWhere((p) => p.isWriteOff).id);
+    await db.update('invoices', {'deleted_at': '2026-12-07T10:00:00.000'},
+        where: 'id = ?', whereArgs: ['i2']);
+    expect(await ReportService.getWriteOffs(from, today), isEmpty);
   });
 
   test('refused on a fully paid, declined or draft invoice', () async {

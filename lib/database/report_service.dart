@@ -112,6 +112,7 @@ class ReportService {
     DateTime? to,
     String? currencyCode,
     String? customerKey,
+    (DateTime, DateTime)? writtenOffBetween, // only bills written off then
   }) async {
     final db = await _db.database;
 
@@ -133,6 +134,15 @@ class ReportService {
     if (customerKey != null) {
       sb.write(" AND COALESCE(NULLIF(customer_id, ''), customer_name) = ?");
       args.add(customerKey);
+    }
+    if (writtenOffBetween != null) {
+      sb.write(' AND id IN (SELECT invoice_id FROM invoice_payments '
+          'WHERE payment_method = ? AND date_paid >= ? AND date_paid <= ?)');
+      args.addAll([
+        badDebtPaymentMethod,
+        AppDate.dateKey(writtenOffBetween.$1),
+        AppDate.dateKeyEnd(writtenOffBetween.$2),
+      ]);
     }
 
     final invRows = await db.query(
@@ -370,6 +380,62 @@ class ReportService {
         for (final r in refundRows) r['d'] as String: (r['s'] as num).toDouble(),
       },
     );
+  }
+
+  /// Written Off report: bad-debt write-offs dated in the range (write-off
+  /// date, not bill date), with each bill's total and what was paid on it.
+  static Future<List<WriteOffRow>> getWriteOffs(DateTime from, DateTime to,
+      {String? currencyCode}) async {
+    final db = await _db.database;
+    final cc = currencyCode != null
+        ? 'AND (i.currency_code = ? OR i.currency_code IS NULL) '
+        : '';
+    final rows = await db.rawQuery(
+      'SELECT ip.invoice_id, ip.date_paid, ip.amount_paid, ip.notes, '
+      'ip.invoice_number, i.date AS invoice_date, i.customer_name, i.type '
+      'FROM invoice_payments ip JOIN invoices i ON i.id = ip.invoice_id '
+      'WHERE i.deleted_at IS NULL AND i.is_draft = 0 '
+      "AND (i.status IS NULL OR i.status != 'declined') "
+      'AND ip.payment_method = ? AND ip.date_paid >= ? AND ip.date_paid <= ? '
+      '$cc'
+      'ORDER BY ip.date_paid, ip.rowid',
+      [
+        badDebtPaymentMethod,
+        AppDate.dateKey(from),
+        AppDate.dateKeyEnd(to),
+        if (currencyCode != null) currencyCode,
+      ],
+    );
+    if (rows.isEmpty) return [];
+    // Bill totals + paid, batched per document type (Invoice / Debit Note).
+    final bills = <String, _InvRow>{
+      for (final type in rows.map((r) => r['type'] as String).toSet())
+        for (final b in await _loadRows(
+            type: type,
+            currencyCode: currencyCode,
+            writtenOffBetween: (from, to)))
+          b.id: b,
+    };
+    String day(Object? v) {
+      final s = v as String? ?? '';
+      return s.length >= 10 ? s.substring(0, 10) : s;
+    }
+
+    return [
+      for (final r in rows)
+        if (bills[r['invoice_id']] case final b?)
+          WriteOffRow(
+            date: day(r['date_paid']),
+            invoiceId: b.id,
+            invoiceNumber: r['invoice_number'] as String? ?? b.id,
+            invoiceDate: day(r['invoice_date']),
+            customerName: r['customer_name'] as String? ?? '',
+            total: b.total,
+            paid: b.paid,
+            writtenOff: (r['amount_paid'] as num).toDouble(),
+            reason: r['notes'] as String? ?? '',
+          ),
+    ];
   }
 
   // ── 1. Revenue KPIs ────────────────────────────────────────────────────────
@@ -2216,6 +2282,105 @@ class ReportService {
                   ),
               ],
             ),
+          ),
+        ],
+      ),
+    );
+    return doc.save();
+  }
+
+  /// Written Off: every bad-debt write-off in the range, with totals.
+  static Future<Uint8List> exportWriteOffsPdf(
+    List<WriteOffRow> rows, {
+    required String currencySymbol,
+    required String dateRangeLabel,
+    bool showFooterBranding = true,
+  }) async {
+    final theme = await PdfFontService.loadTheme();
+    final doc = pw.Document(theme: theme);
+    final company = await BackendServices.companyInfo.getCompanyInfo();
+    final dateFmt = (await BackendServices.settings.getDateFormat()).key;
+    final generatedOn = DateFormat(dateFmt).format(DateTime.now());
+
+    String money(double v) => '$currencySymbol ${v.toStringAsFixed(2)}';
+    String fmtDate(String v) {
+      final d = DateTime.tryParse(v);
+      return d == null ? v : DateFormat(dateFmt).format(d);
+    }
+
+    double sum(double Function(WriteOffRow) f) =>
+        rows.fold(0.0, (a, r) => a + f(r));
+    final headers = ['Written off on', 'Invoice', 'Bill date', 'Customer',
+      'Total', 'Paid', 'Written off', 'Reason'];
+    const left = {0, 1, 2, 3, 7};
+    doc.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a4.landscape,
+        margin: const pw.EdgeInsets.all(24),
+        header: (context) => pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [
+            PdfReportHeader.build(
+                company: company,
+                title: 'WRITTEN OFF REPORT',
+                generatedOn: generatedOn),
+            pw.Text('Bad debts / unrecoverable balances  •  $dateRangeLabel',
+                style: const pw.TextStyle(
+                    fontSize: 10, color: PdfColors.grey700)),
+            pw.SizedBox(height: 12),
+          ],
+        ),
+        footer: (context) => pw.Container(
+          alignment: pw.Alignment.centerRight,
+          margin: const pw.EdgeInsets.only(top: 16),
+          child: pw.Text(
+            showFooterBranding
+                ? "Page ${context.pageNumber} of ${context.pagesCount}  -  Generated by Invoiso"
+                : "Page ${context.pageNumber} of ${context.pagesCount}",
+            style: pw.TextStyle(
+                fontSize: PdfLayout.footerBrandingFontSize,
+                color: PdfColors.grey600),
+          ),
+        ),
+        build: (context) => [
+          pw.TableHelper.fromTextArray(
+            headers: headers,
+            data: [
+              for (final r in rows)
+                [
+                  fmtDate(r.date),
+                  r.invoiceNumber,
+                  fmtDate(r.invoiceDate),
+                  r.customerName,
+                  money(r.total),
+                  money(r.paid),
+                  money(r.writtenOff),
+                  r.reason,
+                ],
+              [
+                'Total (${rows.length})', '', '', '',
+                money(sum((r) => r.total)),
+                money(sum((r) => r.paid)),
+                money(sum((r) => r.writtenOff)),
+                '',
+              ],
+            ],
+            headerStyle: pw.TextStyle(
+                fontWeight: pw.FontWeight.bold,
+                fontSize: 9,
+                color: PdfColors.white),
+            cellStyle: const pw.TextStyle(fontSize: 9),
+            headerDecoration:
+                const pw.BoxDecoration(color: PdfReportHeader.accentColor),
+            cellAlignments: {
+              for (var i = 0; i < headers.length; i++)
+                i: left.contains(i)
+                    ? pw.Alignment.centerLeft
+                    : pw.Alignment.centerRight,
+            },
+            cellHeight: 22,
+            oddRowDecoration:
+                const pw.BoxDecoration(color: PdfColor.fromInt(0xFFF8FAFC)),
           ),
         ],
       ),

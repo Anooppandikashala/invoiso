@@ -183,6 +183,31 @@ class Collections {
   }
 }
 
+/// One bad-debt write-off, for the Written Off report.
+class WriteOffRow {
+  final String date; // write-off date, yyyy-MM-dd
+  final String invoiceId;
+  final String invoiceNumber;
+  final String invoiceDate; // yyyy-MM-dd
+  final String customerName;
+  final double total;
+  final double paid; // settled before the write-off
+  final double writtenOff;
+  final String reason;
+
+  const WriteOffRow({
+    required this.date,
+    required this.invoiceId,
+    required this.invoiceNumber,
+    required this.invoiceDate,
+    required this.customerName,
+    required this.total,
+    required this.paid,
+    required this.writtenOff,
+    required this.reason,
+  });
+}
+
 class StatusBreakdown {
   final int paid;
   final int partial;

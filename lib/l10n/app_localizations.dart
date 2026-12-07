@@ -4908,6 +4908,30 @@ abstract class AppLocalizations {
   /// **'Daily Report'**
   String get reportsNavDailyReportLabel;
 
+  /// No description provided for @reportsNavWrittenOffLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Written Off'**
+  String get reportsNavWrittenOffLabel;
+
+  /// No description provided for @reportsWrittenOffHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Bad debts / unrecoverable balances, by write-off date. Not counted as money received.'**
+  String get reportsWrittenOffHint;
+
+  /// No description provided for @reportsWrittenOffEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No write-offs in this period'**
+  String get reportsWrittenOffEmptyMessage;
+
+  /// No description provided for @reportsWrittenOffDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Written off on'**
+  String get reportsWrittenOffDateLabel;
+
   /// No description provided for @reportsNavCollectionsLabel.
   ///
   /// In en, this message translates to:

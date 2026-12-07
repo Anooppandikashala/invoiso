@@ -2847,6 +2847,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reportsNavDailyReportLabel => '每日报告';
 
   @override
+  String get reportsNavWrittenOffLabel => '已核销';
+
+  @override
+  String get reportsWrittenOffHint => '坏账 / 无法收回的余额，按核销日期。不计入已收款。';
+
+  @override
+  String get reportsWrittenOffEmptyMessage => '此期间没有核销';
+
+  @override
+  String get reportsWrittenOffDateLabel => '核销日期';
+
+  @override
   String get reportsNavCollectionsLabel => '收款';
 
   @override

@@ -2972,6 +2972,19 @@ class AppLocalizationsNe extends AppLocalizations {
   String get reportsNavDailyReportLabel => 'दैनिक प्रतिवेदन';
 
   @override
+  String get reportsNavWrittenOffLabel => 'अपलेखित';
+
+  @override
+  String get reportsWrittenOffHint =>
+      'अशोध्य ऋण / असुल नहुने बाँकी, अपलेखन मितिअनुसार। प्राप्त रकममा गनिँदैन।';
+
+  @override
+  String get reportsWrittenOffEmptyMessage => 'यस अवधिमा कुनै अपलेखन छैन';
+
+  @override
+  String get reportsWrittenOffDateLabel => 'अपलेखन मिति';
+
+  @override
   String get reportsNavCollectionsLabel => 'सङ्कलन';
 
   @override

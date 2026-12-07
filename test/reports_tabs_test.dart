@@ -181,6 +181,57 @@ void main() {
     expect(find.text('A/R Aging Summary'), findsOneWidget);
   });
 
+  testWidgets('Written Off tab: write-off listed with reason and totals',
+      (tester) async {
+    final now = DateTime.now();
+    await tester.runAsync(() async {
+      await InvoiceService.insertInvoice(Invoice(
+          id: 'wo1', invoiceNumber: '00000301',
+          customer: Customer(id: 'c30', name: 'Gone Traders', email: '',
+              phone: '', address: '', gstin: ''),
+          items: [InvoiceItem(product: p('8888'), quantity: 1)],
+          date: now, type: 'Invoice', taxMode: TaxMode.perItem));
+      var inv = (await InvoiceService.getInvoiceById('wo1'))!;
+      await PaymentService.addPayment(
+          invoice: inv, amountPaid: 18, datePaid: now, paymentMethod: 'Cash');
+      inv = (await InvoiceService.getInvoiceById('wo1'))!;
+      await PaymentService.writeOff(
+          invoice: inv, date: now, reason: 'Shop closed');
+    });
+    addTearDown(() => tester.runAsync(() async {
+          final db = await DatabaseHelper().database;
+          for (final t in ['invoice_payments', 'invoice_items']) {
+            await db.delete(t, where: 'invoice_id = ?', whereArgs: ['wo1']);
+          }
+          await db.delete('invoices', where: 'id = ?', whereArgs: ['wo1']);
+        }));
+    final onError = FlutterError.onError;
+    FlutterError.onError = (d) {
+      if (!d.exceptionAsString().contains('overflowed')) onError?.call(d);
+    };
+    addTearDown(() => FlutterError.onError = onError);
+    tester.view.physicalSize = const Size(1600, 3000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(ProviderScope(
+      overrides: sqliteRepositoryOverrides,
+      child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const Scaffold(body: ReportsScreen()),
+      ),
+    ));
+    await settle(tester);
+    await tester.tap(find.text('Written Off').first);
+    await settle(tester);
+
+    // ₹118 bill (100 + 18% tax), ₹18 paid, ₹100 written off.
+    expect(find.text('#00000301'), findsOneWidget);
+    expect(find.text('Gone Traders'), findsOneWidget);
+    expect(find.text('Shop closed'), findsOneWidget);
+    expect(find.textContaining('100.00'), findsNWidgets(3)); // KPI, row, total
+  });
+
   testWidgets('Collections tab: today shows a payment on an older bill',
       (tester) async {
     final now = DateTime.now();

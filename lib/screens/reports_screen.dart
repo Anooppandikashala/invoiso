@@ -107,6 +107,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   DateTime? _colCustomFrom;
   DateTime? _colCustomTo;
   final Set<String> _colOpenDays = {};
+  // Written Off tab (11): bad-debt write-offs by write-off date.
+  List<WriteOffRow>? _writeOffs;
   _DailyMode _invoiceDateMode = _DailyMode.last30;
   int _invoiceYear = DateTime.now().year;
   int _invoiceMonth = DateTime.now().month;
@@ -660,6 +662,12 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             _collections = c;
             _colOpenDays.clear();
           });
+        case 11:
+          final w = await ref
+              .read(reportRepositoryProvider)
+              .getWriteOffs(from, to, currencyCode: _reportCurrencyCode);
+          if (!mounted) return;
+          setState(() => _writeOffs = w);
         case 8:
           final r = await Future.wait([
             ref.read(reportRepositoryProvider).getInventoryValuationSummary(),
@@ -1007,6 +1015,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     (Icons.warehouse_outlined, Icons.warehouse),
     (Icons.shopping_cart_outlined, Icons.shopping_cart),
     (Icons.payments_outlined, Icons.payments),
+    (Icons.money_off_outlined, Icons.money_off),
   ];
 
   String _presetLabel(_DatePreset preset) {
@@ -1035,6 +1044,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       7 => l10n.reportsNavDailyReportLabel,
       9 => l10n.reportsNavPurchasesLabel,
       10 => l10n.reportsNavCollectionsLabel,
+      11 => l10n.reportsNavWrittenOffLabel,
       _ => l10n.reportsNavInventoryLabel,
     };
   }
@@ -1102,8 +1112,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         children: [
           const SizedBox(height: 8),
           // ── Nav items ──
-          // Collections (10) sits under Daily Report.
-          for (final i in const [0, 1, 2, 3, 4, 5, 6, 7, 10, 8, 9])
+          // Collections (10) and Written Off (11) sit under Daily Report.
+          for (final i in const [0, 1, 2, 3, 4, 5, 6, 7, 10, 11, 8, 9])
             if (!(_hideCost && i == 8) && (i != 9 || _showPurchases))
               _navItem(i, primary),
           Padding(
@@ -1311,6 +1321,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       8 => _buildInventoryValuation(),
       9 => _buildPurchases(),
       10 => _buildCollections(),
+      11 => _buildWriteOffs(),
       _ => const SizedBox.shrink(),
     };
   }
@@ -5905,6 +5916,189 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                         ),
                         for (final d in days)
                           _collectionDayRow(d, byDay[d.date] ?? const []),
+                      ],
+                    ],
+                  ),
+                ))));
+  }
+
+  Widget _buildWriteOffs() {
+    final l10n = AppLocalizations.of(context)!;
+    final scheme = Theme.of(context).colorScheme;
+    const orange = Color(0xFFEA580C);
+    final rows = _writeOffs ?? const <WriteOffRow>[];
+    double sum(double Function(WriteOffRow) f) =>
+        rows.fold(0.0, (a, r) => a + f(r));
+    Widget cell(int flex, String text,
+            {Color? color, bool bold = false, bool right = true}) =>
+        Expanded(
+            flex: flex,
+            child: Text(text,
+                textAlign: right ? TextAlign.right : TextAlign.left,
+                overflow: TextOverflow.ellipsis,
+                maxLines: 2,
+                style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: bold ? FontWeight.w600 : null,
+                    color: color ?? scheme.onSurfaceVariant)));
+    Widget line(List<Widget> cells, {Color? bg}) => Container(
+          decoration: BoxDecoration(
+              color: bg,
+              border: Border(top: BorderSide(color: scheme.outlineVariant))),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 11),
+          child: Row(children: cells),
+        );
+
+    return SingleChildScrollView(
+        padding: const EdgeInsets.only(bottom: 24),
+        child: Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+                constraints:
+                    const BoxConstraints(maxWidth: AppLayout.maxWidthNormal),
+                child: _sectionCard(
+                  padding: EdgeInsets.zero,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+                        child: _cardTitle(
+                          l10n.reportsNavWrittenOffLabel,
+                          trailing: rows.isEmpty
+                              ? null
+                              : _exportBtn(l10n.customerMgmtExportPdfMenuLabel,
+                                  () async {
+                                  final (from, to) = _range;
+                                  final bytes =
+                                      await ReportService.exportWriteOffsPdf(
+                                    rows,
+                                    currencySymbol: _sym,
+                                    showFooterBranding: _showFooterBranding,
+                                    dateRangeLabel:
+                                        '${_formatDate(from)} – ${_formatDate(to)}  •  $_currencyScopeLabel',
+                                  );
+                                  await _savePdf(bytes,
+                                      'written_off_${DateTime.now().millisecondsSinceEpoch}.pdf');
+                                }),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                        child: Text(l10n.reportsWrittenOffHint,
+                            style: TextStyle(
+                                fontSize: 12, color: scheme.onSurfaceVariant)),
+                      ),
+                      if (rows.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 20),
+                          child:
+                              _emptyState(l10n.reportsWrittenOffEmptyMessage),
+                        )
+                      else ...[
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                          child: Wrap(spacing: 12, runSpacing: 12, children: [
+                            SizedBox(
+                                width: 220,
+                                child: IntrinsicHeight(
+                                    child: _kpiCard(
+                                        l10n.paymentWrittenOffLabel,
+                                        _money(sum((r) => r.writtenOff)),
+                                        orange,
+                                        Icons.money_off,
+                                        outlined: true))),
+                            SizedBox(
+                                width: 160,
+                                child: IntrinsicHeight(
+                                    child: _kpiCard(
+                                        l10n.reportsCountColumnLabel,
+                                        _fmtInt.format(rows.length),
+                                        const Color(0xFF7C3AED),
+                                        Icons.receipt_outlined,
+                                        outlined: true))),
+                          ]),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 20, vertical: 8),
+                          color: scheme.surfaceContainerHighest,
+                          child: Row(children: [
+                            Expanded(
+                                flex: 2,
+                                child: _TableHead(
+                                    l10n.reportsWrittenOffDateLabel)),
+                            Expanded(
+                                flex: 2,
+                                child: _TableHead(l10n.reportsInvoiceIdLabel)),
+                            Expanded(
+                                flex: 3,
+                                child: _TableHead(l10n.labelCustomer)),
+                            Expanded(
+                                flex: 2,
+                                child: _TableHead(l10n.fieldTotalLabel,
+                                    right: true)),
+                            Expanded(
+                                flex: 2,
+                                child: _TableHead(l10n.paymentStatusPaid,
+                                    right: true)),
+                            Expanded(
+                                flex: 2,
+                                child: _TableHead(l10n.paymentWrittenOffLabel,
+                                    right: true)),
+                            const SizedBox(width: 16),
+                            Expanded(
+                                flex: 3,
+                                child: _TableHead(l10n.returnReasonLabel)),
+                          ]),
+                        ),
+                        for (final r in rows)
+                          line([
+                            cell(2, _formatStoredDate(r.date), right: false),
+                            Expanded(
+                              flex: 2,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('#${r.invoiceNumber}',
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                          fontSize: 12,
+                                          fontFamily: 'monospace',
+                                          color: scheme.onSurface)),
+                                  Text(
+                                      l10n.reportsCollectionsBillDateLabel(
+                                          _formatStoredDate(r.invoiceDate)),
+                                      style: TextStyle(
+                                          fontSize: 11,
+                                          color: scheme.onSurfaceVariant)),
+                                ],
+                              ),
+                            ),
+                            cell(3, r.customerName,
+                                color: scheme.onSurface, right: false),
+                            cell(2, _money(r.total)),
+                            cell(2, _money(r.paid),
+                                color: const Color(0xFF16A34A)),
+                            cell(2, _money(r.writtenOff),
+                                color: orange, bold: true),
+                            const SizedBox(width: 16),
+                            cell(3, r.reason.isEmpty ? '—' : r.reason,
+                                right: false),
+                          ]),
+                        line([
+                          cell(2, l10n.reportsTotalRowLabel,
+                              color: scheme.onSurface, bold: true,
+                              right: false),
+                          const Spacer(flex: 5),
+                          cell(2, _money(sum((r) => r.total)), bold: true),
+                          cell(2, _money(sum((r) => r.paid)),
+                              color: const Color(0xFF16A34A), bold: true),
+                          cell(2, _money(sum((r) => r.writtenOff)),
+                              color: orange, bold: true),
+                          const SizedBox(width: 16),
+                          const Spacer(flex: 3),
+                        ], bg: scheme.surfaceContainerHighest),
                       ],
                     ],
                   ),

@@ -2946,6 +2946,19 @@ class AppLocalizationsBo extends AppLocalizations {
   String get reportsNavDailyReportLabel => 'ཉིན་རེའི་སྙན་ཞུ།';
 
   @override
+  String get reportsNavWrittenOffLabel => 'Written Off';
+
+  @override
+  String get reportsWrittenOffHint =>
+      'Bad debts / unrecoverable balances, by write-off date. Not counted as money received.';
+
+  @override
+  String get reportsWrittenOffEmptyMessage => 'No write-offs in this period';
+
+  @override
+  String get reportsWrittenOffDateLabel => 'Written off on';
+
+  @override
   String get reportsNavCollectionsLabel => 'Collections';
 
   @override

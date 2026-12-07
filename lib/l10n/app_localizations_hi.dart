@@ -2959,6 +2959,19 @@ class AppLocalizationsHi extends AppLocalizations {
   String get reportsNavDailyReportLabel => 'दैनिक रिपोर्ट';
 
   @override
+  String get reportsNavWrittenOffLabel => 'बट्टे खाते';
+
+  @override
+  String get reportsWrittenOffHint =>
+      'डूबत ऋण / वसूल न होने वाली बकाया राशि, बट्टे खाते की तारीख के अनुसार। प्राप्त राशि में नहीं गिना जाता।';
+
+  @override
+  String get reportsWrittenOffEmptyMessage => 'इस अवधि में कोई बट्टा खाता नहीं';
+
+  @override
+  String get reportsWrittenOffDateLabel => 'बट्टे खाते की तारीख';
+
+  @override
   String get reportsNavCollectionsLabel => 'कलेक्शन';
 
   @override
