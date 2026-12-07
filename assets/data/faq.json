@@ -1,6 +1,6 @@
 {
-  "version": 18,
-  "updated_at": "2026-12-04",
+  "version": 19,
+  "updated_at": "2026-12-07",
   "categories": [
     { "id": "general", "label": "General" },
     { "id": "data-privacy", "label": "Data & Privacy" },
@@ -281,6 +281,20 @@
       "question": "Can I save an invoice as a draft and finish it later?",
       "answer": "Yes. Click **Save Draft** at the bottom of the create screen. A draft:\n\n- has **no invoice number** yet — the header only previews the number it's likely to get,\n- **doesn't reduce stock**,\n- doesn't count in reports, balances or payments,\n- shows a **DRAFT** badge in the list,\n- can be checked with **PDF Preview** (the number shows as **DRAFT**), but can't be downloaded or printed until it's finalized.\n\nTo finish it, click **Edit** on the draft, make your changes and click **Finalize** (for example **Finalize Invoice**). That gives it the next number, reduces stock and records any payment chosen in the **Payment** section. If the draft is dated before today, Invoiso asks whether to keep that date or use today's, so numbers stay in date order.\n\nDrafts work the same way for receipts, quotations and credit/debit notes. A purchase bill draft doesn't add stock until you open it and click **Save Purchase Bill**.",
       "keywords": ["draft", "save draft", "finish later", "unfinished invoice", "finalize", "pending invoice"]
+    },
+    {
+      "id": "faq_collections",
+      "category": "features",
+      "question": "How do I see how much money I received today, including payments on old bills?",
+      "answer": "Open **Reports → Collections**. It counts money on the day it was **received**, whatever the bill's date — so a payment today on last week's bill shows under today.\n\n- Pick **Today**, **Last 30 days**, a **month**, or **Custom Range** (one day or up to 31 days); **×** clears the range.\n- Cards show **Received**, **Refunds**, **Net received** and the number of payments, plus totals by method (Cash, UPI, Bank Transfer…).\n- Click a day to see each payment: invoice, customer, receipt number and an orange **Bill date** tag when it paid an older bill.\n- **Export PDF** for the period.\n\nCredit-note settlements, customer credit and write-offs aren't money received, so they're left out. **Revenue → Collected** uses the same figures.",
+      "keywords": ["collections", "daily collection", "money received", "payment date", "cash received today", "old bill payment", "receipts by day"]
+    },
+    {
+      "id": "faq_write_off",
+      "category": "features",
+      "question": "A customer will never pay the balance. How do I write it off as bad debt?",
+      "answer": "Open the invoice's **Apply Payment** dialog and click **Write off**. Pick the date and add a reason (optional, e.g. *Shop closed*), then confirm. The whole remaining balance is closed:\n\n- The invoice shows **Written off** (nothing was paid) or **Partly written off** (part paid, rest written off) and drops out of outstanding, aging and the overdue / due-soon lists. It still counts under the **Paid** filter.\n- It is **not money received** — Collections, Revenue → Collected and the dashboard leave it out.\n- **Reports → Written Off** lists every write-off by write-off date, with the reason — export the PDF for your accountant.\n- The customer statement shows a **Written off** line.\n- Invoice PDFs and receipts still print the real **Balance Due** (and the UPI QR still asks for it) — a write-off is your own book entry, not a discount for the customer.\n\nIf the customer pays later, click the undo icon on the write-off row (**Cancel write-off**) to bring the balance back, then record the payment.",
+      "keywords": ["write off", "bad debt", "unrecoverable", "customer won't pay", "written off", "cancel write-off", "irrecoverable balance"]
     },
     {
       "id": "faq_cancel_invoice",
