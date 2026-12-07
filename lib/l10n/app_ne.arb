@@ -1296,6 +1296,7 @@
   "paymentMethodCheck": "चेक",
   "paymentMethodOnline": "अनलाइन",
   "paymentMethodUpi": "UPI",
+  "paymentMethodCard": "कार्ड",
   "paymentMethodOther": "अन्य",
   "navServices": "नगद विनिमय सेवाहरू",
   "accessibilityOptionalFeaturesSectionTitle": "वैकल्पिक सुविधाहरू",

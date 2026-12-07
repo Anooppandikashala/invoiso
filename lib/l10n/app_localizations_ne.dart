@@ -5120,6 +5120,9 @@ class AppLocalizationsNe extends AppLocalizations {
   String get paymentMethodUpi => 'UPI';
 
   @override
+  String get paymentMethodCard => 'कार्ड';
+
+  @override
   String get paymentMethodOther => 'अन्य';
 
   @override

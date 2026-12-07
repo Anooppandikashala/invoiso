@@ -10,7 +10,7 @@ import 'package:invoiso/services/payment_receipt_service.dart';
 import 'package:invoiso/utils/app_date.dart';
 import 'package:invoiso/utils/formatters.dart';
 
-const paymentMethods = ['Cash', 'UPI', 'Bank Transfer', 'Check', 'Online', 'Other'];
+const paymentMethods = ['Cash', 'UPI', 'Card', 'Bank Transfer', 'Check', 'Online', 'Other'];
 
 String paymentMethodLabel(AppLocalizations l10n, String method) {
   switch (method) {
@@ -18,6 +18,8 @@ String paymentMethodLabel(AppLocalizations l10n, String method) {
       return l10n.paymentMethodCash;
     case 'UPI':
       return l10n.paymentMethodUpi;
+    case 'Card':
+      return l10n.paymentMethodCard;
     case 'Bank Transfer':
       return l10n.paymentMethodBankTransfer;
     case 'Check':

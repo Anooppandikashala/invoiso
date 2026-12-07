@@ -1296,6 +1296,7 @@
   "paymentMethodCheck": "支票",
   "paymentMethodOnline": "在线支付",
   "paymentMethodUpi": "UPI",
+  "paymentMethodCard": "银行卡",
   "paymentMethodOther": "其他",
   "navServices": "现金兑换服务",
   "accessibilityOptionalFeaturesSectionTitle": "可选功能",

@@ -8640,6 +8640,12 @@ abstract class AppLocalizations {
   /// **'UPI'**
   String get paymentMethodUpi;
 
+  /// No description provided for @paymentMethodCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Card'**
+  String get paymentMethodCard;
+
   /// No description provided for @paymentMethodOther.
   ///
   /// In en, this message translates to:

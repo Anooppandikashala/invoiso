@@ -295,4 +295,22 @@ void main() {
     expect(trend.single.collected, c.net);
     expect(c.byMethod, {'Bank Transfer': 700, 'Cash': 200});
   });
+
+  test('each day splits received by method, Card included', () async {
+    final a = await _bill('i1', yesterday, price: 1000);
+    await _pay(a, 400, yesterday);
+    await _pay((await InvoiceService.getInvoiceById('i1'))!, 300, yesterday,
+        method: 'Card');
+    await _pay((await InvoiceService.getInvoiceById('i1'))!, 200, today,
+        method: 'UPI');
+    await _pay((await InvoiceService.getInvoiceById('i1'))!, 100, today,
+        method: 'Card');
+
+    final byDay = {
+      for (final d in (await ReportService.getCollections(yesterday, today)).days)
+        d.date: d.byMethod
+    };
+    expect(byDay['2026-12-06'], {'Cash': 400, 'Card': 300});
+    expect(byDay['2026-12-07'], {'UPI': 200, 'Card': 100});
+  });
 }

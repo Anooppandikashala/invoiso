@@ -132,12 +132,14 @@ class CollectionDay {
   final int count;
   final double received;
   final double refunds;
+  final Map<String, double> byMethod; // payment method → received that day
 
   const CollectionDay({
     required this.date,
     required this.count,
     required this.received,
     required this.refunds,
+    this.byMethod = const {},
   });
 
   double get net => received - refunds;
@@ -166,9 +168,12 @@ class Collections {
   List<CollectionDay> get days {
     final count = <String, int>{};
     final received = <String, double>{};
+    final methods = <String, Map<String, double>>{};
     for (final p in payments) {
       count[p.datePaid] = (count[p.datePaid] ?? 0) + 1;
       received[p.datePaid] = (received[p.datePaid] ?? 0) + p.amount;
+      final m = methods[p.datePaid] ??= {};
+      m[p.method] = (m[p.method] ?? 0) + p.amount;
     }
     final dates = {...received.keys, ...refundsByDay.keys}.toList()..sort();
     return [
@@ -178,6 +183,7 @@ class Collections {
           count: count[d] ?? 0,
           received: received[d] ?? 0,
           refunds: refundsByDay[d] ?? 0,
+          byMethod: methods[d] ?? const {},
         ),
     ];
   }

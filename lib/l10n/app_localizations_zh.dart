@@ -4881,6 +4881,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get paymentMethodUpi => 'UPI';
 
   @override
+  String get paymentMethodCard => '银行卡';
+
+  @override
   String get paymentMethodOther => '其他';
 
   @override

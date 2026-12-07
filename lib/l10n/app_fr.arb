@@ -1296,6 +1296,7 @@
   "paymentMethodCheck": "Chèque",
   "paymentMethodOnline": "En ligne",
   "paymentMethodUpi": "UPI",
+  "paymentMethodCard": "Carte",
   "paymentMethodOther": "Autre",
   "navServices": "Services de change d'espèces",
   "accessibilityOptionalFeaturesSectionTitle": "Fonctionnalités optionnelles",

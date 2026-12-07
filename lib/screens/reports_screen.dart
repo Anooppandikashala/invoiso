@@ -6132,30 +6132,48 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             decoration: BoxDecoration(
                 border: Border(top: BorderSide(color: scheme.outlineVariant))),
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                    flex: 2,
-                    child: Text(_formatStoredDate(d.date),
-                        style:
-                            TextStyle(fontSize: 13, color: scheme.onSurface))),
-                cell(1, _fmtInt.format(d.count)),
-                cell(2, _money(d.received),
-                    color: const Color(0xFF16A34A), bold: true),
-                cell(2, d.refunds == 0 ? '—' : _money(d.refunds),
-                    color: d.refunds == 0 ? null : const Color(0xFFDC2626)),
-                cell(2, _money(d.net),
-                    color: d.net < 0
-                        ? const Color(0xFFDC2626)
-                        : scheme.onSurface,
-                    bold: true),
-                SizedBox(
-                  width: 28,
-                  child: payments.isEmpty
-                      ? null
-                      : Icon(open ? Icons.expand_less : Icons.expand_more,
-                          size: 18, color: scheme.onSurfaceVariant),
+                Row(
+                  children: [
+                    Expanded(
+                        flex: 2,
+                        child: Text(_formatStoredDate(d.date),
+                            style:
+                                TextStyle(fontSize: 13, color: scheme.onSurface))),
+                    cell(1, _fmtInt.format(d.count)),
+                    cell(2, _money(d.received),
+                        color: const Color(0xFF16A34A), bold: true),
+                    cell(2, d.refunds == 0 ? '—' : _money(d.refunds),
+                        color: d.refunds == 0 ? null : const Color(0xFFDC2626)),
+                    cell(2, _money(d.net),
+                        color: d.net < 0
+                            ? const Color(0xFFDC2626)
+                            : scheme.onSurface,
+                        bold: true),
+                    SizedBox(
+                      width: 28,
+                      child: payments.isEmpty
+                          ? null
+                          : Icon(open ? Icons.expand_less : Icons.expand_more,
+                              size: 18, color: scheme.onSurfaceVariant),
+                    ),
+                  ],
                 ),
+                // That day's money by method: "Cash ₹4,000 · UPI ₹2,500".
+                if (d.byMethod.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(
+                        (d.byMethod.entries.toList()
+                              ..sort((a, b) => b.value.compareTo(a.value)))
+                            .map((e) =>
+                                '${paymentMethodLabel(l10n, e.key)} ${_money(e.value)}')
+                            .join('  ·  '),
+                        style: TextStyle(
+                            fontSize: 12, color: scheme.onSurfaceVariant)),
+                  ),
               ],
             ),
           ),

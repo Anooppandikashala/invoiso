@@ -283,6 +283,7 @@ void main() {
     expect(find.text('Money received by day'), findsOneWidget);
     expect(find.textContaining('UPI: '), findsOneWidget);
     expect(find.textContaining('Cash: '), findsNothing);
+    expect(find.textContaining(RegExp(r'^UPI \S')), findsOneWidget); // day line
     expect(find.text('#00000201 · Collect Co'), findsNothing); // collapsed
 
     await tester.tap(find.byIcon(Icons.expand_more));

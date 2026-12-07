@@ -5175,6 +5175,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get paymentMethodUpi => 'UPI';
 
   @override
+  String get paymentMethodCard => 'Tarjeta';
+
+  @override
   String get paymentMethodOther => 'Otro';
 
   @override

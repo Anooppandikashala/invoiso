@@ -2789,6 +2789,7 @@
   "paymentMethodCheck": "Check",
   "paymentMethodOnline": "Online",
   "paymentMethodUpi": "UPI",
+  "paymentMethodCard": "Card",
   "paymentMethodOther": "Other",
   "accessibilityOptionalFeaturesSectionTitle": "Optional features",
   "accessibilityCashExchangeLabel": "Cash / UPI Exchange Service",

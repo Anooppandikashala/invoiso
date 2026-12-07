@@ -5081,6 +5081,9 @@ class AppLocalizationsBo extends AppLocalizations {
   String get paymentMethodUpi => 'UPI';
 
   @override
+  String get paymentMethodCard => 'Card';
+
+  @override
   String get paymentMethodOther => 'གཞན།';
 
   @override

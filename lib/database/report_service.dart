@@ -2488,13 +2488,17 @@ class ReportService {
             ),
           ),
           pw.SizedBox(height: 12),
+          // One column per method used in the period, largest first.
           table(
-            ['Date', 'Payments', 'Received', 'Refunds', 'Net'],
+            ['Date', 'Payments', for (final e in methods) e.key, 'Received',
+              'Refunds', 'Net'],
             [
               for (final d in days)
                 [
                   fmtDate(d.date),
                   '${d.count}',
+                  for (final e in methods)
+                    d.byMethod[e.key] == null ? '-' : money(d.byMethod[e.key]!),
                   money(d.received),
                   money(d.refunds),
                   money(d.net),
