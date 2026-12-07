@@ -67,6 +67,7 @@ class _CompanyInfoScreenState extends ConsumerState<CompanyInfoScreen> {
   bool _showEmail = true;
   bool _showCompanyName = true;
   bool _showPan = true;
+  bool _showTaxId = true; // GSTIN / VAT No on PDFs (own setting; unset = Enable GST)
   bool _showFssai = true;
   bool _showWebsite = true;
   bool _showAddress = true;
@@ -104,6 +105,8 @@ class _CompanyInfoScreenState extends ConsumerState<CompanyInfoScreen> {
       settingsRepo.getShowLogo(),
       settingsRepo.getSetting(SettingKey.paymentQrSource),
       settingsRepo.getSetting(SettingKey.paymentQrEntries),
+      settingsRepo.getSetting(SettingKey.showTaxIdInPdf), // 17
+      settingsRepo.getShowGstFields(), // 18
     ]);
 
     if (!mounted) return;
@@ -125,6 +128,8 @@ class _CompanyInfoScreenState extends ConsumerState<CompanyInfoScreen> {
     final showLogo = results[14] as bool;
     final paymentQrSource = results[15] as String?;
     final qrEntries = PaymentQrEntry.listFromJson(results[16] as String?);
+    final taxIdSetting = results[17] as String?;
+    final showTaxId = taxIdSetting == null ? results[18] as bool : taxIdSetting == 'true';
 
     if (info == null) return;
 
@@ -150,6 +155,7 @@ class _CompanyInfoScreenState extends ConsumerState<CompanyInfoScreen> {
       _showEmail = showEmail;
       _showCompanyName = showCompanyName;
       _showPan = showPan;
+      _showTaxId = showTaxId;
       _showFssai = showFssai;
       _showWebsite = showWebsite;
       _showAddress = showAddress;
@@ -301,6 +307,7 @@ class _CompanyInfoScreenState extends ConsumerState<CompanyInfoScreen> {
         settingsRepo.setShowEmail(_showEmail),
         settingsRepo.setShowCompanyName(_showCompanyName),
         settingsRepo.setShowPan(_showPan),
+        settingsRepo.setSetting(SettingKey.showTaxIdInPdf, _showTaxId.toString()),
         settingsRepo.setShowFssai(_showFssai),
         settingsRepo.setShowWebsite(_showWebsite),
         settingsRepo.setShowAddress(_showAddress),
@@ -724,6 +731,8 @@ class _CompanyInfoScreenState extends ConsumerState<CompanyInfoScreen> {
                                         : l10n.fieldTaxVatNoLabel,
                                 icon: Icons.receipt_long_rounded,
                                 maxLength: 50,
+                                trailing: _pdfVisibilityToggle(_showTaxId,
+                                    (val) => setState(() => _showTaxId = val)),
                               ),
                             ),
                           ],

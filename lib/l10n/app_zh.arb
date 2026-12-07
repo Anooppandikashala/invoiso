@@ -906,7 +906,7 @@
   "invoiceSettingsTaxModePerItem": "按项目",
   "invoiceSettingsWatermarkImageSubtitle": "显示在发票 PDF 上（不会打印在热敏小票上）",
   "invoiceSettingsSectionTax": "税费与 GST",
-  "invoiceSettingsShowGstFieldsSubtitle": "在发票、PDF 和 CSV 导出中显示 GSTIN 字段（HSN/SAC）",
+  "invoiceSettingsShowGstFieldsSubtitle": "适用于在印度注册 GST 的企业：邦、供应地、反向征收、CGST/SGST、GST 单位和 GST 报表",
   "invoiceSettingsShowPrevBalanceLabel": "显示以前的欠款余额",
   "invoiceSettingsAllowFractionalQtySubtitle": "启用小数数量（例如 1.5 小时、0.5 千克）",
   "invoiceSettingsShowAliasNameSubtitle": "在 PDF 上打印产品的本地语言别名（如已设置）而非其实际名称",

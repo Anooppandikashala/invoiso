@@ -824,7 +824,8 @@ pw.Widget buildInvoiceTable(Invoice invoice,
     PdfPageFormat pageFormat,
     {PdfColor headerColor = PdfColors.grey200,
     PdfColor textColor = PdfColors.black,
-    bool showGst = true,
+    bool showHsn = true, // HSN/SAC column
+    String hsnLabel = 'HSN/SAC', // 'HS Code' outside India
     bool showSlNo = true,
     bool showQuantity = true,
     bool showDiscount = true,
@@ -877,10 +878,10 @@ pw.Widget buildInvoiceTable(Invoice invoice,
   int col = 0;
   final Map<int, pw.TableColumnWidth> colWidths = {
     if (showSlNo) col++: pw.FlexColumnWidth(getSlNumberFlex(pageFormat,template,isLandscape)),
-    col++: showGst ? const pw.FlexColumnWidth(3) : const pw.FlexColumnWidth(4),
-    if (showGst) col: const pw.FlexColumnWidth(1.4),
+    col++: showHsn ? const pw.FlexColumnWidth(3) : const pw.FlexColumnWidth(4),
+    if (showHsn) col: const pw.FlexColumnWidth(1.4),
   };
-  if (showGst) col++;
+  if (showHsn) col++;
   for (final k in metaKeys) {
     colWidths[col++] = pw.FlexColumnWidth(pdfMetaColFlex(k));
   }
@@ -915,11 +916,11 @@ pw.Widget buildInvoiceTable(Invoice invoice,
   for (final item in invoice.items) {
     fitTexts[nameCol].add(
         (text: item.product.displayName(showAliasName), size: tableFontSize * 0.9, bold: false));
-    if (showGst) {
+    if (showHsn) {
       fitTexts[nameCol + 1].add((text: item.product.hsncode, size: tableFontSize, bold: false));
     }
     for (var m = 0; m < metaKeys.length; m++) {
-      fitTexts[nameCol + (showGst ? 2 : 1) + m].add((
+      fitTexts[nameCol + (showHsn ? 2 : 1) + m].add((
         text: pdfMetaCellValue(item, metaKeys[m], metadataDatePattern),
         size: tableFontSize,
         bold: false,
@@ -1004,8 +1005,8 @@ pw.Widget buildInvoiceTable(Invoice invoice,
           fontSize: headerFontSize,
           cellPaddingH: cellPaddingH,
           cellPaddingV: cellPaddingV),
-      if (showGst)
-        buildTableCell('HSN/SAC',
+      if (showHsn)
+        buildTableCell(hsnLabel,
             isHeader: true,
             textColor: textColor,
             fontSize: headerFontSize,
@@ -1156,7 +1157,7 @@ pw.Widget buildInvoiceTable(Invoice invoice,
             ],
           ),
         ),
-        if (showGst)
+        if (showHsn)
           buildTableCell(item.product.hsncode,
               fontSize: tableFontSize,
               cellPaddingH: cellPaddingH,
@@ -1298,7 +1299,7 @@ pw.Widget buildInvoiceTable(Invoice invoice,
                 fontSize: tableFontSize,
                 cellPaddingH: cellPaddingH,
                 cellPaddingV: cellPaddingV),
-            if (showGst)
+            if (showHsn)
               buildTableCell('',
                   fontSize: tableFontSize,
                   cellPaddingH: cellPaddingH,

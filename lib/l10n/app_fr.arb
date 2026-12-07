@@ -906,7 +906,7 @@
   "invoiceSettingsTaxModePerItem": "Par article",
   "invoiceSettingsWatermarkImageSubtitle": "Affiché sur les PDF de facture (non imprimé sur les reçus thermiques)",
   "invoiceSettingsSectionTax": "Taxe et TPS",
-  "invoiceSettingsShowGstFieldsSubtitle": "Afficher les champs GSTIN (HSN/SAC) sur les factures, PDF et exports CSV",
+  "invoiceSettingsShowGstFieldsSubtitle": "Pour les entreprises inscrites à la GST en Inde : État, lieu de fourniture, autoliquidation, CGST/SGST, unité GST et rapports GST",
   "invoiceSettingsShowPrevBalanceLabel": "Afficher le solde précédent dû",
   "invoiceSettingsAllowFractionalQtySubtitle": "Activer les quantités décimales (ex. 1,5 h, 0,5 kg)",
   "invoiceSettingsShowAliasNameSubtitle": "Imprimer l'alias en langue locale d'un produit (s'il est défini) au lieu de son nom réel sur les PDF",

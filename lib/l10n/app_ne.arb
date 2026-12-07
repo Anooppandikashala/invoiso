@@ -906,7 +906,7 @@
   "invoiceSettingsTaxModePerItem": "प्रति वस्तु",
   "invoiceSettingsWatermarkImageSubtitle": "बीजक PDF मा देखाइन्छ (थर्मल रसिदमा छापिँदैन)",
   "invoiceSettingsSectionTax": "कर र GST",
-  "invoiceSettingsShowGstFieldsSubtitle": "बीजक, PDF, र CSV निर्यातमा GSTIN फिल्डहरू (HSN/SAC) देखाउनुहोस्",
+  "invoiceSettingsShowGstFieldsSubtitle": "भारतमा GST दर्ता भएका व्यवसायहरूका लागि: राज्य, आपूर्ति स्थान, रिभर्स चार्ज, CGST/SGST, GST एकाइ र GST रिपोर्टहरू",
   "invoiceSettingsShowPrevBalanceLabel": "अघिल्लो बाँकी रकम देखाउनुहोस्",
   "invoiceSettingsAllowFractionalQtySubtitle": "दशमलव परिमाण सक्षम गर्नुहोस् (जस्तै 1.5 घण्टा, 0.5 किलो)",
   "invoiceSettingsShowAliasNameSubtitle": "PDF मा उत्पादनको वास्तविक नामको सट्टा स्थानीय-भाषा उपनाम (यदि सेट गरिएको छ भने) छाप्नुहोस्",

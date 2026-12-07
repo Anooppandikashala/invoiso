@@ -567,6 +567,8 @@ class _PdfSettingsScreenV2State extends ConsumerState<PdfSettingsScreenV2> {
         quotationPrefix: base.quotationPrefix,
         receiptPrefix: base.receiptPrefix,
         showGst: base.showGst,
+        showTaxIdSetting: base.showTaxIdSetting,
+        showHsnColumnSetting: base.showHsnColumnSetting,
         showQuantity: base.showQuantity,
         showDiscount: base.showDiscount,
         showTypeTag: base.showTypeTag,

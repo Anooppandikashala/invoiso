@@ -226,10 +226,10 @@ class ThermalPrinterService {
         company!.website,
     ]);
     packedLine([
-      if (settings.showGst && (company?.gstin ?? '').isNotEmpty)
+      if (settings.showTaxId && (company?.gstin ?? '').isNotEmpty)
         '${taxLabel(company?.country)}: ${company!.gstin}',
       if (settings.showPan && (company?.panNumber ?? '').isNotEmpty)
-        'PAN: ${company!.panNumber}',
+        '${panLabel(company?.country)}: ${company!.panNumber}',
       if (settings.showFssai &&
           (company?.fssaiCode ?? '').isNotEmpty &&
           isIndiaCountry(company?.country))
@@ -270,7 +270,7 @@ class ThermalPrinterService {
     if (settings.showCustomerEmail && invoice.customer.email.isNotEmpty) {
       line(invoice.customer.email);
     }
-    if (settings.showGst &&
+    if (settings.showTaxId &&
         settings.showCustomerGstin &&
         invoice.customer.gstin.isNotEmpty) {
       line('${taxLabel(company?.country)}: ${invoice.customer.gstin}');
@@ -370,8 +370,8 @@ class ThermalPrinterService {
         detailParts.add(total);
         line('  ${detailParts.join('  ')}');
       }
-      if (settings.showGst && item.product.hsncode.trim().isNotEmpty) {
-        line('  HSN: ${item.product.hsncode}');
+      if (settings.showHsnColumn && item.product.hsncode.trim().isNotEmpty) {
+        line('  ${isIndiaCountry(company?.country) ? 'HSN' : 'HS Code'}: ${item.product.hsncode}');
       }
       if (settings.showDescription && item.printedDescription.isNotEmpty) {
         line('  ${item.printedDescription}');

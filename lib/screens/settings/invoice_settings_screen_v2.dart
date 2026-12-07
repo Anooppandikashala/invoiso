@@ -53,6 +53,7 @@ class _InvoiceSettingsScreenV2State
   bool _showTimeInPdf = true;
   String _pdfTimeFormat = '24';
   bool _showGstFields = true;
+  bool _showHsnColumn = true; // own setting; unset = follows Enable GST
   bool _showSlNoInPdf = true;
   bool _fractionalQuantity = false;
   bool _showQuantity = true;
@@ -165,6 +166,7 @@ class _InvoiceSettingsScreenV2State
       settingsRepo.getInvoicePdfMetadataColumns(),
       settingsRepo.getSetting(SettingKey.showTaxColumn),
       settingsRepo.getAmountSeparator(), // 44
+      settingsRepo.getSetting(SettingKey.showHsnColumn), // 45
     ]);
 
     if (!mounted) return;
@@ -247,6 +249,8 @@ class _InvoiceSettingsScreenV2State
       receiptPrefixController.text = receiptPrefix ?? '';
       _showTaxColumn = (results[43] as String?) != 'false';
       _amountSeparator = results[44] as AmountSeparator;
+      final hsnSetting = results[45] as String?;
+      _showHsnColumn = hsnSetting == null ? _showGstFields : hsnSetting == 'true';
       _isLoading = false;
     });
   }
@@ -309,6 +313,8 @@ class _InvoiceSettingsScreenV2State
             SettingKey.showCgstSgst, _showCgstSgst.toString()),
         settingsRepo.setSetting(
             SettingKey.showTaxColumn, _showTaxColumn.toString()),
+        settingsRepo.setSetting(
+            SettingKey.showHsnColumn, _showHsnColumn.toString()),
         settingsRepo.setSetting(SettingKey.defaultTaxMode, _defaultTaxMode),
         settingsRepo.setSetting(
             SettingKey.chargesIncludeTax, _chargesIncludeTax.toString()),
@@ -1418,8 +1424,8 @@ class _InvoiceSettingsScreenV2State
           title: l10n.invoiceSettingsColumnHsnLabel,
           subtitle: l10n.invoiceSettingsColumnHsnSubtitle,
           icon: Icons.receipt_long_rounded,
-          value: _showGstFields,
-          onChanged: (val) => setState(() => _showGstFields = val),
+          value: _showHsnColumn,
+          onChanged: (val) => setState(() => _showHsnColumn = val),
         ),
         _toggleCardV2(
           title: l10n.invoiceSettingsShowQuantityLabel,

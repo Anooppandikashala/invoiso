@@ -3509,7 +3509,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get invoiceSettingsColumnHsnSubtitle =>
-      'Print the HSN/SAC code column (tied to Enable GST)';
+      'Print the HSN/SAC code column (HS Code outside India). Hidden when no item on the invoice has a code';
 
   @override
   String get invoiceSettingsColumnTaxLabel => 'Show tax column';
@@ -3575,7 +3575,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get invoiceSettingsShowCustomerGstinSubtitle =>
-      'Print the customer\'s GSTIN / tax id (requires Enable GST)';
+      'Print the customer\'s GSTIN / VAT No when your own tax ID is shown on the PDF (Company Info)';
 
   @override
   String get invoiceSettingsCustomerFieldsHeader => 'ग्राहक फ़ील्ड';
@@ -3815,7 +3815,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get invoiceSettingsShowGstFieldsSubtitle =>
-      'इनवॉइस, PDF और CSV एक्सपोर्ट पर GSTIN फ़ील्ड (HSN/SAC) दिखाएं';
+      'भारत में GST-पंजीकृत व्यवसायों के लिए: राज्य, आपूर्ति का स्थान, रिवर्स चार्ज, CGST/SGST, GST यूनिट और GST रिपोर्ट';
 
   @override
   String get invoiceSettingsShowCgstSgstLabel => 'CGST/SGST दिखाएं';

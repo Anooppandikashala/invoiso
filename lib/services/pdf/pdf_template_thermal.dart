@@ -17,6 +17,9 @@ pw.Page buildThermalTemplate(
   String currencySymbol,
   String invoicePrefix, {
   bool showGst = true,
+  bool showTaxId = true, // company / customer tax ID (GSTIN, VAT No…)
+  bool showHsn = true, // HSN/SAC per item
+  String hsnLabel = 'HSN', // 'HS Code' outside India
   bool showQuantity = true,
   bool showDiscount = true,
   bool showAliasName = false,
@@ -138,11 +141,11 @@ pw.Page buildThermalTemplate(
   final detailIndent = showSlNo ? 12.0 : 0.0;
   final tableIndent = showSlNo ? 14.0 : 0.0;
 
-  pw.Widget? hsnLine(String hsn, double indent) => showGst &&
+  pw.Widget? hsnLine(String hsn, double indent) => showHsn &&
           hsn.trim().isNotEmpty
       ? pw.Padding(
           padding: pw.EdgeInsets.only(left: indent),
-          child: pw.Text('HSN: $hsn',
+          child: pw.Text('$hsnLabel: $hsn',
               style: const pw.TextStyle(
                   fontSize: smallFs, color: PdfColors.grey700)),
         )
@@ -359,10 +362,10 @@ pw.Page buildThermalTemplate(
           company!.website,
       ]),
       packedLine([
-        if (showGst && (company?.gstin ?? '').isNotEmpty)
+        if (showTaxId && (company?.gstin ?? '').isNotEmpty)
           '${taxLabel(company?.country)}: ${company!.gstin}',
         if (showPan && (company?.panNumber ?? '').isNotEmpty)
-          'PAN: ${company!.panNumber}',
+          '${panLabel(company?.country)}: ${company!.panNumber}',
         if (showFssai &&
             (company?.fssaiCode ?? '').isNotEmpty &&
             isIndiaCountry(company?.country))
@@ -413,7 +416,7 @@ pw.Page buildThermalTemplate(
       if (showCustomerEmail && invoice.customer.email.isNotEmpty)
         pw.Text(invoice.customer.email,
             style: const pw.TextStyle(fontSize: smallFs)),
-      if (showGst && showCustomerGstin && invoice.customer.gstin.isNotEmpty)
+      if (showTaxId && showCustomerGstin && invoice.customer.gstin.isNotEmpty)
         pw.Text('${taxLabel(company?.country)}: ${invoice.customer.gstin}',
             style: const pw.TextStyle(fontSize: smallFs)),
       for (final (label, value) in gstSupplyLines(invoice, showGst: showGst))

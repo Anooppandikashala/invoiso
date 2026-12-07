@@ -79,6 +79,9 @@ class PDFService {
     _watermarkBase64Cache = null;
   }
 
+  /// 'true' / 'false' → bool; never set → null (the caller's default applies).
+  static bool? _boolSetting(String? v) => v == null ? null : v == 'true';
+
   /// Fetch all PDF generation settings in one parallel batch.
   /// Call once before a bulk export, then pass to [generateInvoicePDFWithSettings].
   static Future<PdfGenerationSettings> fetchPdfSettings({
@@ -159,6 +162,8 @@ class PDFService {
       BackendServices.settings.getSetting(SettingKey.activeTemplatePack), // 70
       BackendServices.settings.getSetting(SettingKey.pdfMarginPreset), // 71
       BackendServices.settings.getSetting(SettingKey.pdfLetterheadTopMm), // 72
+      BackendServices.settings.getSetting(SettingKey.showTaxIdInPdf), // 73
+      BackendServices.settings.getSetting(SettingKey.showHsnColumn), // 74
     ]);
     // Installed .invoiso template, decoded in memory only; replaces a custom layout.
     final pack = await loadActiveTemplatePack(results[70] as String?);
@@ -195,6 +200,8 @@ class PDFService {
       quotationPrefix: optionalDashed(results[63] as String?),
       receiptPrefix: optionalDashed(results[64] as String?),
       showGst: results[3] as bool,
+      showTaxIdSetting: _boolSetting(results[73] as String?),
+      showHsnColumnSetting: _boolSetting(results[74] as String?),
       showQuantity: results[4] as bool,
       showDiscount: results[5] as bool,
       showTypeTag: results[6] as bool,
@@ -368,7 +375,7 @@ class PDFService {
             datePattern: s.datePattern,
             timeFormat: s.pdfTimeFormat,
             showTime: s.showTimeInPdf,
-            showGst: s.showGst,
+            showGst: s.showTaxId,
             showAliasName: s.showAliasName,
             showDescription: s.showDescription,
             signaturePosition: s.signaturePosition,
@@ -423,6 +430,11 @@ class PDFService {
       }
     }
 
+    // HSN/SAC column (HS Code outside India): own setting, and only when a line has a code.
+    final showHsnColumn = s.showHsnColumn &&
+        invoice.items.any((i) => i.product.hsncode.trim().isNotEmpty);
+    final hsnLabel = isIndiaCountry(s.company?.country) ? 'HSN/SAC' : 'HS Code';
+
     switch (s.template) {
       case InvoiceTemplate.classic:
         pdf.addPage(buildClassicTemplate(
@@ -443,6 +455,9 @@ class PDFService {
           qrLabel: qrLabel,
           showUpiQr: showUpiQr,
           showGst: s.showGst,
+          showTaxId: s.showTaxId,
+          showHsn: showHsnColumn,
+          hsnLabel: hsnLabel,
           showSlNo: s.showSlNo,
           showQuantity: s.showQuantity,
           showDiscount: s.showDiscount,
@@ -510,6 +525,9 @@ class PDFService {
           qrLabel: qrLabel,
           showUpiQr: showUpiQr,
           showGst: s.showGst,
+          showTaxId: s.showTaxId,
+          showHsn: showHsnColumn,
+          hsnLabel: hsnLabel,
           showSlNo: s.showSlNo,
           showQuantity: s.showQuantity,
           showDiscount: s.showDiscount,
@@ -577,6 +595,9 @@ class PDFService {
           qrLabel: qrLabel,
           showUpiQr: showUpiQr,
           showGst: s.showGst,
+          showTaxId: s.showTaxId,
+          showHsn: showHsnColumn,
+          hsnLabel: hsnLabel,
           showSlNo: s.showSlNo,
           showQuantity: s.showQuantity,
           showDiscount: s.showDiscount,
@@ -644,6 +665,9 @@ class PDFService {
           qrLabel: qrLabel,
           showUpiQr: showUpiQr,
           showGst: s.showGst,
+          showTaxId: s.showTaxId,
+          showHsn: showHsnColumn,
+          hsnLabel: hsnLabel,
           showSlNo: s.showSlNo,
           showQuantity: s.showQuantity,
           showDiscount: s.showDiscount,
@@ -709,6 +733,9 @@ class PDFService {
           qrLabel: qrLabel,
           showUpiQr: showUpiQr,
           showGst: s.showGst,
+          showTaxId: s.showTaxId,
+          showHsn: showHsnColumn,
+          hsnLabel: hsnLabel,
           showSlNo: s.showSlNo,
           showQuantity: s.showQuantity,
           showDiscount: s.showDiscount,
@@ -769,6 +796,9 @@ class PDFService {
           showTimeInPdf: s.showTimeInPdf,
           pdfTimeFormat: s.pdfTimeFormat,
           showGst: s.showGst,
+          showTaxId: s.showTaxId,
+          showHsn: s.showHsnColumn,
+          hsnLabel: isIndiaCountry(s.company?.country) ? 'HSN' : 'HS Code',
           showQuantity: s.showQuantity,
           showDiscount: s.showDiscount,
           showAliasName: s.showAliasName,
@@ -819,6 +849,9 @@ class PDFService {
           qrLabel: qrLabel,
           showUpiQr: showUpiQr,
           showGst: s.showGst,
+          showTaxId: s.showTaxId,
+          showHsn: showHsnColumn,
+          hsnLabel: hsnLabel,
           showSlNo: s.showSlNo,
           showQuantity: s.showQuantity,
           showDiscount: s.showDiscount,

@@ -93,7 +93,7 @@ Map<String, dynamic> buildTemplateData(
             'phone': show(s.showPhone, company.phone),
             'email': show(s.showEmail, company.email),
             'website': show(s.showWebsite, company.website),
-            'gstin': show(s.showGst, company.gstin),
+            'gstin': show(s.showTaxId, company.gstin),
             'pan': show(s.showPan, company.panNumber),
             'fssai': show(s.showFssai, company.fssaiCode),
             'country': company.country,
@@ -109,7 +109,7 @@ Map<String, dynamic> buildTemplateData(
       'address': show(s.showCustomerAddress, customer.address),
       'phone': show(s.showCustomerPhone, customer.phone),
       'email': show(s.showCustomerEmail, customer.email),
-      'gstin': show(s.showGst && s.showCustomerGstin, customer.gstin),
+      'gstin': show(s.showTaxId && s.showCustomerGstin, customer.gstin),
       'stateCode': customer.stateCode,
       'state': stateName(customer.stateCode),
       // Additional fields (age / DOB / gender + custom fields, per-field
@@ -336,14 +336,25 @@ Map<String, dynamic> buildTemplateData(
     },
     'bank': {
       'name': bankAccount?.bankName ?? '',
+      'accountName': bankAccount?.label ?? '', // "Account Name" on the built-ins
       'account': bankAccount?.accountNumber ?? '',
       'ifsc': bankAccount?.ifscCode ?? '',
+      // Label for the code when it isn't an IFSC (Routing Number, Sort Code,
+      // SWIFT/BIC…); empty for IFSC so layouts keep their own IFSC wording.
+      'codeLabel': (bankAccount == null || bankAccount.codeLabel == 'IFSC Code')
+          ? ''
+          : bankAccount.codeLabel,
       'iban': bankAccount?.iban ?? '',
       'upi': show(showUpiQr, upiId),
     },
     // Column / row switches for layout `if` conditions.
     'settings': {
       'showGst': s.showGst,
+      // HSN/SAC column: own setting, only when a line has a code. hsnLabel is
+      // always set (layouts use it to tell this app from 4.6.0).
+      'showHsn': s.showHsnColumn &&
+          invoice.items.any((i) => i.product.hsncode.trim().isNotEmpty),
+      'hsnLabel': isIndiaCountry(company?.country) ? 'HSN/SAC' : 'HS Code',
       'showQuantity': s.showQuantity,
       'showDiscount': s.showDiscount,
       // Like the built-ins: the Product/Service tag only when the business

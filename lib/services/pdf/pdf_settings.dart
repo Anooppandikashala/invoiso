@@ -16,6 +16,12 @@ class PdfGenerationSettings {
   final String? quotationPrefix; // null = use invoicePrefix
   final String? receiptPrefix; // null = use invoicePrefix
   final bool showGst;
+  // Company / customer tax ID (GSTIN, VAT No…) and the HSN/SAC column have
+  // their own settings; null (never set) = follow Enable GST like before.
+  final bool? showTaxIdSetting;
+  final bool? showHsnColumnSetting;
+  bool get showTaxId => showTaxIdSetting ?? showGst;
+  bool get showHsnColumn => showHsnColumnSetting ?? showGst;
   final bool showQuantity;
   final bool showDiscount;
   final bool showTypeTag;
@@ -108,6 +114,8 @@ class PdfGenerationSettings {
     this.quotationPrefix,
     this.receiptPrefix,
     required this.showGst,
+    this.showTaxIdSetting,
+    this.showHsnColumnSetting,
     required this.showQuantity,
     required this.showDiscount,
     required this.showTypeTag,

@@ -21,6 +21,9 @@ pw.MultiPage buildCompactTemplate(
   Uint8List? qrImageBytes, // uploaded payment QR (replaces the UPI QR)
   String? qrLabel,
   bool showGst = true,
+  bool showTaxId = true, // company / customer tax ID (GSTIN, VAT No…)
+  bool showHsn = true, // HSN/SAC column
+  String hsnLabel = 'HSN/SAC',
   bool showSlNo = true,
   bool showQuantity = true,
   bool showDiscount = true,
@@ -123,7 +126,7 @@ pw.MultiPage buildCompactTemplate(
   final panNumber = company?.panNumber ?? '';
   final fssaiCode = company?.fssaiCode ?? '';
   final companyIdParts = <String>[
-    if (showGst && gstin.isNotEmpty) '$gstLabel: $gstin',
+    if (showTaxId && gstin.isNotEmpty) '$gstLabel: $gstin',
     if (showPan && panNumber.isNotEmpty) '${panLabel(company?.country)}: $panNumber',
     if (showFssai && fssaiCode.isNotEmpty && isIndiaCountry(company?.country))
       'FSSAI: $fssaiCode',
@@ -265,7 +268,7 @@ pw.MultiPage buildCompactTemplate(
                           style: pw.TextStyle(
                               fontSize: addressFont,
                               color: PdfColors.grey700)),
-                    if (showGst &&
+                    if (showTaxId &&
                         showCustomerGstin &&
                         invoice.customer.gstin.isNotEmpty)
                       pw.Text(
@@ -385,7 +388,8 @@ pw.MultiPage buildCompactTemplate(
         pageFormat,
         headerColor: PdfColors.grey200,
         textColor: PdfColors.black,
-        showGst: showGst,
+        showHsn: showHsn,
+        hsnLabel: hsnLabel,
         showSlNo: showSlNo,
         showQuantity: showQuantity,
         showDiscount: showDiscount,
