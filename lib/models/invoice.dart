@@ -193,6 +193,12 @@ class Invoice {
 
   PaymentStatus get paymentStatus => InvoiceCalculator.paymentStatus(
       total: total, paid: amountPaid + writtenOff);
+
+  /// Balance printed on documents (PDF, thermal, UPI QR): total less money
+  /// received. Ignores write-offs — an internal entry; the customer still
+  /// owes it. Equals [outstandingBalance] when nothing is written off.
+  double get balanceDue =>
+      InvoiceCalculator.outstanding(total: total, paid: amountPaid);
 }
 
 extension _InvoiceItemTotals on InvoiceItem {

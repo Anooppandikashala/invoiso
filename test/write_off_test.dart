@@ -231,6 +231,16 @@ void main() {
     expect(await ReportService.getWriteOffs(from, today), isEmpty);
   });
 
+  test('previous balance due on a new bill leaves written-off amounts out',
+      () async {
+    await seedWrittenOff(); // ₹100 of i1 written off
+    Future<double> prev() => InvoiceService.getPreviousBalanceDueForCustomer(
+        customerId: 'c1', currencyCode: 'INR', asOfDate: today);
+    expect(await prev(), 0);
+    await _bill('i2', billDay, total: 40); // a real unpaid bill still counts
+    expect(await prev(), 40);
+  });
+
   test('refused on a fully paid, declined or draft invoice', () async {
     final paid = await _bill('i1', billDay);
     await PaymentService.addPayment(

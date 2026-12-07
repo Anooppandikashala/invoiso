@@ -611,12 +611,12 @@ pw.Page buildThermalTemplate(
           mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
           children: [
             pw.Text(
-                invoice.outstandingBalance <= 0 ? 'PAID IN FULL' : 'Balance Due',
+                invoice.balanceDue <= 0 ? 'PAID IN FULL' : 'Balance Due',
                 style: pw.TextStyle(
                     fontSize: bodyFs, fontWeight: pw.FontWeight.bold)),
-            if (invoice.outstandingBalance > 0)
+            if (invoice.balanceDue > 0)
               pw.Text(
-                  '$currencySymbol ${AmountFormat.money(invoice.outstandingBalance)}',
+                  '$currencySymbol ${AmountFormat.money(invoice.balanceDue)}',
                   style: pw.TextStyle(
                       fontSize: bodyFs, fontWeight: pw.FontWeight.bold)),
           ],
