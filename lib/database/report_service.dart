@@ -29,7 +29,8 @@ class _InvRow {
   final String date;
   final String? dueDate;
   final double total;
-  final double paid;
+  final double paid; // money received (write-offs left out)
+  final double writtenOff; // bad-debt write-offs
   final double outstanding;
   // Tax-exclusive product revenue after the invoice-level discount (its
   // net-subtotal share), and cost of goods sold — for profit reporting.
@@ -46,6 +47,7 @@ class _InvRow {
     this.dueDate,
     required this.total,
     required this.paid,
+    this.writtenOff = 0.0,
     required this.outstanding,
     required this.netRevenue,
     required this.cogs,
@@ -166,7 +168,11 @@ class ReportService {
     );
 
     final payRows = await db.rawQuery(
-      'SELECT invoice_id, COALESCE(SUM(amount_paid), 0.0) AS paid '
+      'SELECT invoice_id, '
+      "COALESCE(SUM(CASE WHEN payment_method = '$badDebtPaymentMethod' "
+      'THEN 0 ELSE amount_paid END), 0.0) AS paid, '
+      "COALESCE(SUM(CASE WHEN payment_method = '$badDebtPaymentMethod' "
+      'THEN amount_paid ELSE 0 END), 0.0) AS written_off '
       'FROM invoice_payments WHERE invoice_id IN $invSubquery '
       'GROUP BY invoice_id',
       args,
@@ -182,6 +188,10 @@ class ReportService {
       for (final r in payRows)
         r['invoice_id'] as String: (r['paid'] as num).toDouble()
     };
+    final writtenOffByInv = <String, double>{
+      for (final r in payRows)
+        r['invoice_id'] as String: (r['written_off'] as num).toDouble()
+    };
 
     return invRows.map((inv) {
       final id = inv['id'] as String;
@@ -189,6 +199,7 @@ class ReportService {
       final taxRate = (inv['tax_rate'] as num?)?.toDouble() ?? 0.0;
       final items = itemsByInv[id] ?? [];
       final paid = paidByInv[id] ?? 0.0;
+      final writtenOff = writtenOffByInv[id] ?? 0.0;
 
       final totals = InvoiceTotalsCalculator.totals(
         lines: items.map((r) => InvoiceTotalsCalculator.lineFromDbRow(r,
@@ -204,8 +215,8 @@ class ReportService {
             (inv['invoice_discount_value'] as num?)?.toDouble() ?? 0.0,
       );
       final total = totals.total;
-      final outstanding =
-          InvoiceCalculator.outstanding(total: total, paid: paid);
+      final outstanding = InvoiceCalculator.outstanding(
+          total: total, paid: paid + writtenOff);
 
       // Invoice-level discount applies to the whole pre-discount total; give
       // the tax-exclusive product-revenue portion its proportional share so
@@ -234,6 +245,7 @@ class ReportService {
         dueDate: inv['due_date'] as String?,
         total: total,
         paid: paid,
+        writtenOff: writtenOff,
         outstanding: outstanding,
         netRevenue: netRevenue,
         cogs: cogs,
@@ -285,7 +297,11 @@ class ReportService {
 
   /// Payment methods that settle a balance without money coming in — left
   /// out of every "collected" figure.
-  static const nonCashPaymentMethods = ['Credit Note', 'Customer Credit'];
+  static const nonCashPaymentMethods = [
+    'Credit Note',
+    'Customer Credit',
+    badDebtPaymentMethod,
+  ];
 
   /// Payments ([invoice_payments] `ip` joined to [invoices] `i`) that are real
   /// money received on a live sale document.
@@ -615,7 +631,8 @@ class ReportService {
         await _loadRows(from: from, to: to, currencyCode: currencyCode);
     int paid = 0, partial = 0, unpaid = 0;
     for (final r in rows) {
-      switch (InvoiceCalculator.paymentStatus(total: r.total, paid: r.paid)) {
+      switch (InvoiceCalculator.paymentStatus(
+          total: r.total, paid: r.paid + r.writtenOff)) {
         case PaymentStatus.unpaid:
           unpaid++;
         case PaymentStatus.paid:
@@ -1306,8 +1323,23 @@ class ReportService {
         if (date.compareTo(f) < 0) {
           opening -= amount;
         } else if (date.compareTo(t) <= 0) {
-          paid += amount;
           final method = payment['payment_method'] as String?;
+          if (method == badDebtPaymentMethod) {
+            final reason = payment['notes'] as String? ?? '';
+            drafts.add(_StatementLineDraft(
+              date: date,
+              order: 1,
+              type: 'Written off',
+              reference: invoice.id,
+              description: reason.isEmpty
+                  ? 'Written off for ${invoice.id}'
+                  : 'Written off for ${invoice.id} ($reason)',
+              debit: 0,
+              credit: amount,
+            ));
+            continue;
+          }
+          paid += amount;
           drafts.add(_StatementLineDraft(
             date: date,
             order: 1,
@@ -1993,7 +2025,8 @@ class ReportService {
           InvoiceCalculator.daysOverdue(dueDate: dueDate, asOf: now);
 
       final status = switch (
-          InvoiceCalculator.paymentStatus(total: r.total, paid: r.paid)) {
+          InvoiceCalculator.paymentStatus(
+              total: r.total, paid: r.paid + r.writtenOff)) {
         PaymentStatus.paid => 'Paid',
         PaymentStatus.partial => 'Partial',
         PaymentStatus.unpaid => 'Unpaid',

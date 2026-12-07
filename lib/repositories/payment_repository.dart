@@ -29,6 +29,13 @@ abstract class PaymentRepository {
   Future<List<InvoicePayment>> getPaymentsForInvoice(String invoiceId);
   Future<double> getTotalPaidForInvoice(String invoiceId);
   Future<Map<String, double>> getTotalPaidBatch(List<String> invoiceIds);
+  /// Closes the remaining balance of [invoice] as bad debt (Write off).
+  /// Cancel write-off = [deletePayment] on the returned row.
+  Future<InvoicePayment> writeOff({
+    required Invoice invoice,
+    required DateTime date,
+    String? reason,
+  });
   Future<void> deletePayment(String paymentId);
   Future<List<InvoicePayment>> getAllPaymentsBetween(DateTime from, DateTime to);
   Future<double> getTaxPaidBetween(DateTime from, DateTime to);

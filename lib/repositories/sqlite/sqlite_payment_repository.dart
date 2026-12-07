@@ -5,6 +5,13 @@ import 'package:invoiso/repositories/payment_repository.dart';
 
 class SqlitePaymentRepository implements PaymentRepository {
   @override
+  Future<InvoicePayment> writeOff({
+    required Invoice invoice,
+    required DateTime date,
+    String? reason,
+  }) =>
+      PaymentService.writeOff(invoice: invoice, date: date, reason: reason);
+  @override
   Future<InvoicePayment> addPayment({
     required Invoice invoice,
     required double amountPaid,

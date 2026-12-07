@@ -1255,7 +1255,8 @@ class InvoiceService {
       'FROM invoice_payments ip '
       'JOIN invoices i ON ip.invoice_id = i.id '
       'WHERE i.type = ? AND i.deleted_at IS NULL '
-      "AND i.is_draft = 0 AND (i.status IS NULL OR i.status != 'declined')",
+      "AND i.is_draft = 0 AND (i.status IS NULL OR i.status != 'declined') "
+      "AND (ip.payment_method IS NULL OR ip.payment_method != '$badDebtPaymentMethod')",
       ['Invoice'],
     );
     final revenue = (revenueResult.first['revenue'] as num?)?.toDouble() ?? 0.0;
@@ -1454,6 +1455,7 @@ class InvoiceService {
       "JOIN invoices i ON ip.invoice_id = i.id "
       "WHERE i.type = 'Invoice' AND i.deleted_at IS NULL AND i.is_draft = 0 "
       "AND (i.status IS NULL OR i.status != 'declined') "
+      "AND (ip.payment_method IS NULL OR ip.payment_method != '$badDebtPaymentMethod') "
       "AND substr(ip.date_paid, 1, 10) >= ? "
       "GROUP BY substr(ip.date_paid, 1, 7) "
       "ORDER BY month ASC",
@@ -1473,7 +1475,8 @@ class InvoiceService {
     final db = await dbHelper.database;
     final rows = await db.rawQuery(
       'SELECT i.customer_name, '
-      'COALESCE(SUM(ip.amount_paid), 0.0) as total_paid, '
+      "COALESCE(SUM(CASE WHEN ip.payment_method = '$badDebtPaymentMethod' "
+      'THEN 0 ELSE ip.amount_paid END), 0.0) as total_paid, '
       'COUNT(DISTINCT i.id) as invoice_count '
       'FROM invoices i '
       'LEFT JOIN invoice_payments ip ON i.id = ip.invoice_id '

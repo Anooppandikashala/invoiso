@@ -178,13 +178,21 @@ class Invoice {
 
   double get total => _totals.total;
 
-  double get amountPaid => payments.fold(0.0, (sum, p) => sum + p.amountPaid);
+  /// Money received — write-offs ([writtenOff]) left out.
+  double get amountPaid => payments.fold(
+      0.0, (sum, p) => p.isWriteOff ? sum : sum + p.amountPaid);
 
-  double get outstandingBalance =>
-      InvoiceCalculator.outstanding(total: total, paid: amountPaid);
+  /// Balance closed as bad debt (Write off).
+  double get writtenOff => payments.fold(
+      0.0, (sum, p) => p.isWriteOff ? sum + p.amountPaid : sum);
 
-  PaymentStatus get paymentStatus =>
-      InvoiceCalculator.paymentStatus(total: total, paid: amountPaid);
+  bool get isWrittenOff => writtenOff > InvoiceCalculator.moneyEpsilon;
+
+  double get outstandingBalance => InvoiceCalculator.outstanding(
+      total: total, paid: amountPaid + writtenOff);
+
+  PaymentStatus get paymentStatus => InvoiceCalculator.paymentStatus(
+      total: total, paid: amountPaid + writtenOff);
 }
 
 extension _InvoiceItemTotals on InvoiceItem {

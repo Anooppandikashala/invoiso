@@ -1,3 +1,4 @@
+import 'package:invoiso/common/common.dart';
 import 'package:invoiso/utils/app_date.dart';
 
 class InvoicePayment {
@@ -26,6 +27,9 @@ class InvoicePayment {
     this.paymentMethod,
     this.notes,
   });
+
+  /// A bad-debt write-off, not money received.
+  bool get isWriteOff => paymentMethod == badDebtPaymentMethod;
 
   Map<String, dynamic> toMap() => {
         'id': id,
