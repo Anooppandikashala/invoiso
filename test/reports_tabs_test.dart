@@ -244,6 +244,23 @@ void main() {
     await settle(tester);
     expect(find.textContaining('Cash: '), findsOneWidget);
     expect(find.byIcon(Icons.expand_more), findsNWidgets(2));
+
+    // Custom Range: back to Today, then pick a range → both days again.
+    await tester.tap(find.text('Today').last);
+    await settle(tester);
+    expect(find.textContaining('Cash: '), findsNothing);
+    await tester.tap(find.text('Custom Range').last);
+    await settle(tester);
+    await tester.tap(find.text('Apply')); // default: last 30 days
+    await settle(tester);
+    expect(find.textContaining('Cash: '), findsOneWidget);
+    expect(find.byIcon(Icons.expand_more), findsNWidgets(2));
+
+    // Clear → back to the default (Today).
+    await tester.tap(find.byTooltip('Clear'));
+    await settle(tester);
+    expect(find.textContaining('Cash: '), findsNothing);
+    expect(find.byTooltip('Clear'), findsNothing);
   });
 
   testWidgets('GSTR-1 sub-tab: last month preview and export gate', (tester) async {

@@ -104,6 +104,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   _DailyMode _colMode = _DailyMode.today;
   int _colYear = DateTime.now().year;
   int _colMonth = DateTime.now().month;
+  DateTime? _colCustomFrom;
+  DateTime? _colCustomTo;
   final Set<String> _colOpenDays = {};
   _DailyMode _invoiceDateMode = _DailyMode.last30;
   int _invoiceYear = DateTime.now().year;
@@ -292,6 +294,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     }
     if (_colMode == _DailyMode.last30) {
       return (now.subtract(const Duration(days: 30)), now);
+    }
+    if (_colMode == _DailyMode.custom) {
+      return (_colCustomFrom ?? now, _colCustomTo ?? now);
     }
     final start = DateTime(_colYear, _colMonth, 1);
     final end = DateTime(_colYear, _colMonth + 1, 1)
@@ -853,11 +858,34 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   }
 
   Future<void> _pickDailyCustomRange() async {
+    final r = await _pickDayRange(_dailyCustomFrom, _dailyCustomTo);
+    if (r == null) return;
+    _dailyCustomFrom = r.$1;
+    _dailyCustomTo = r.$2;
+    if (!mounted) return;
+    setState(() => _dailyMode = _DailyMode.custom);
+    _loadTab(7);
+  }
+
+  Future<void> _pickCollectionsCustomRange() async {
+    final r = await _pickDayRange(_colCustomFrom, _colCustomTo);
+    if (r == null) return;
+    _colCustomFrom = r.$1;
+    _colCustomTo = r.$2;
+    if (!mounted) return;
+    setState(() => _colMode = _DailyMode.custom);
+    _loadTab(10);
+  }
+
+  /// One day or a range of up to 31 days (a longer pick is cut to 31 days,
+  /// with a message). Null when cancelled. Daily Report + Collections.
+  Future<(DateTime, DateTime)?> _pickDayRange(
+      DateTime? from, DateTime? to) async {
     final rawNow = DateTime.now();
     final now = DateTime(rawNow.year, rawNow.month, rawNow.day);
     final initialRange = DateTimeRange(
-      start: _dailyCustomFrom ?? now.subtract(const Duration(days: 30)),
-      end: _dailyCustomTo ?? now,
+      start: from ?? now.subtract(const Duration(days: 30)),
+      end: to ?? now,
     );
     final picked = await showDateRangePicker(
       context: context,
@@ -881,11 +909,11 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         ),
       ),
     );
-    if (picked == null) return;
+    if (picked == null) return null;
 
     final days = picked.end.difference(picked.start).inDays;
     if (days > 31) {
-      if (!mounted) return;
+      if (!mounted) return null;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(AppLocalizations.of(context)!
@@ -893,15 +921,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           duration: const Duration(seconds: 3),
         ),
       );
-      _dailyCustomFrom = picked.start;
-      _dailyCustomTo = picked.start.add(const Duration(days: 31));
-    } else {
-      _dailyCustomFrom = picked.start;
-      _dailyCustomTo = picked.end;
+      return (picked.start, picked.start.add(const Duration(days: 31)));
     }
-    if (!mounted) return;
-    setState(() => _dailyMode = _DailyMode.custom);
-    _loadTab(7);
+    return (picked.start, picked.end);
   }
 
   Future<void> _saveCsv(String csv, String filename) async {
@@ -5249,15 +5271,17 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                             month: _dailyMonth,
                             showToday: true,
                             onCustomTap: _pickDailyCustomRange,
-                            customRangeLabel: _dailyCustomFrom != null &&
-                                    _dailyCustomTo != null
-                                ? _dailyCustomFrom!.isAtSameMomentAs(
-                                            _dailyCustomTo!) ||
-                                        _formatDate(_dailyCustomFrom!) ==
-                                            _formatDate(_dailyCustomTo!)
-                                    ? _formatDate(_dailyCustomFrom!)
-                                    : '${_formatDate(_dailyCustomFrom!)} – ${_formatDate(_dailyCustomTo!)}'
-                                : null,
+                            customRangeLabel:
+                                _dayRangeLabel(_dailyCustomFrom, _dailyCustomTo),
+                            onCustomClear: () {
+                              if (!mounted) return;
+                              setState(() {
+                                _dailyMode = _DailyMode.today;
+                                _dailyCustomFrom = null;
+                                _dailyCustomTo = null;
+                              });
+                              _loadTab(7);
+                            },
                             onModeChanged: (m) {
                               if (!mounted) return;
                               setState(() => _dailyMode = m);
@@ -5343,6 +5367,14 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 ))));
   }
 
+  /// "12/06/2026" for one day, "01/06/2026 – 12/06/2026" for a range.
+  String? _dayRangeLabel(DateTime? from, DateTime? to) {
+    if (from == null || to == null) return null;
+    return _formatDate(from) == _formatDate(to)
+        ? _formatDate(from)
+        : '${_formatDate(from)} – ${_formatDate(to)}';
+  }
+
   // Locale-correct month name (follows the active app language via
   // Intl.defaultLocale) rather than a hardcoded English list.
   static String _monthName(int month) =>
@@ -5358,6 +5390,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     bool showToday = false,
     VoidCallback? onCustomTap,
     String? customRangeLabel,
+    VoidCallback? onCustomClear,
   }) {
     final now = DateTime.now();
     final years = [for (int y = now.year; y >= now.year - 5; y--) y];
@@ -5388,6 +5421,14 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 style: TextStyle(
                     fontSize: 12,
                     color: Theme.of(context).colorScheme.onSurfaceVariant)),
+          // Clear the picked range → back to the default (Today).
+          if (mode == _DailyMode.custom && onCustomClear != null)
+            IconButton(
+              icon: const Icon(Icons.close, size: 16),
+              tooltip: l10n.actionClear,
+              visualDensity: VisualDensity.compact,
+              onPressed: onCustomClear,
+            ),
           if (mode == _DailyMode.monthYear) ...[
             DropdownButton<int>(
               value: month,
@@ -5736,6 +5777,14 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                         year: _colYear,
                         month: _colMonth,
                         showToday: true,
+                        onCustomTap: _pickCollectionsCustomRange,
+                        customRangeLabel:
+                            _dayRangeLabel(_colCustomFrom, _colCustomTo),
+                        onCustomClear: () => reload(() {
+                          _colMode = _DailyMode.today;
+                          _colCustomFrom = null;
+                          _colCustomTo = null;
+                        }),
                         onModeChanged: (m) => reload(() => _colMode = m),
                         onMonthChanged: (m) => reload(() => _colMonth = m),
                         onYearChanged: (y) => reload(() => _colYear = y),
