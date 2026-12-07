@@ -1835,6 +1835,21 @@
   "reportsMonthColumnLabel": "Month",
   "reportsTotalRowLabel": "Total",
   "reportsNavDailyReportLabel": "Daily Report",
+  "reportsNavCollectionsLabel": "Collections",
+  "reportsCollectionsTitle": "Money received by day",
+  "reportsCollectionsHint": "Payments count on the day they're received, even for older bills. Tap a day to see its payments.",
+  "reportsCollectionsReceivedLabel": "Received",
+  "reportsCollectionsRefundsLabel": "Refunds",
+  "reportsCollectionsNetLabel": "Net received",
+  "reportsCollectionsEmptyMessage": "No payments received in this period",
+  "reportsCollectionsBillDateLabel": "Bill {date}",
+  "@reportsCollectionsBillDateLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "reportsNavInventoryLabel": "Inventory",
   "reportsNavInvoiceStatusLabel": "Invoice Status",
   "reportsNavReceivablesLabel": "Receivables",

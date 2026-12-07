@@ -6,6 +6,9 @@ class SqliteReportRepository implements ReportRepository {
   Future<RevenueKpi> getRevenueSummary(DateTime from, DateTime to, {String? currencyCode}) =>
       ReportService.getRevenueSummary(from, to, currencyCode: currencyCode);
   @override
+  Future<Collections> getCollections(DateTime from, DateTime to, {String? currencyCode}) =>
+      ReportService.getCollections(from, to, currencyCode: currencyCode);
+  @override
   Future<List<MonthlyPoint>> getMonthlyRevenueTrend(DateTime from, DateTime to, {String? currencyCode}) =>
       ReportService.getMonthlyRevenueTrend(from, to, currencyCode: currencyCode);
   @override

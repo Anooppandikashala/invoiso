@@ -2959,6 +2959,34 @@ class AppLocalizationsHi extends AppLocalizations {
   String get reportsNavDailyReportLabel => 'दैनिक रिपोर्ट';
 
   @override
+  String get reportsNavCollectionsLabel => 'कलेक्शन';
+
+  @override
+  String get reportsCollectionsTitle => 'दिन के अनुसार प्राप्त राशि';
+
+  @override
+  String get reportsCollectionsHint =>
+      'भुगतान उसी दिन गिने जाते हैं जिस दिन मिलते हैं, पुराने बिलों के लिए भी। किसी दिन के भुगतान देखने के लिए उस पर टैप करें।';
+
+  @override
+  String get reportsCollectionsReceivedLabel => 'प्राप्त';
+
+  @override
+  String get reportsCollectionsRefundsLabel => 'रिफ़ंड';
+
+  @override
+  String get reportsCollectionsNetLabel => 'शुद्ध प्राप्त';
+
+  @override
+  String get reportsCollectionsEmptyMessage =>
+      'इस अवधि में कोई भुगतान प्राप्त नहीं हुआ';
+
+  @override
+  String reportsCollectionsBillDateLabel(String date) {
+    return 'बिल $date';
+  }
+
+  @override
   String get reportsNavInventoryLabel => 'Inventory';
 
   @override

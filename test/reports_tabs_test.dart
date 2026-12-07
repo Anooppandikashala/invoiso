@@ -12,6 +12,7 @@ import 'package:invoiso/common/common.dart';
 import 'package:invoiso/database/company_info_service.dart';
 import 'package:invoiso/database/database_helper.dart';
 import 'package:invoiso/database/invoice_service.dart';
+import 'package:invoiso/database/payment_service.dart';
 import 'package:invoiso/providers/purchase_bills_settings_provider.dart';
 import 'package:invoiso/models/purchase_bill_item.dart';
 import 'package:invoiso/models/purchase_bill.dart';
@@ -178,6 +179,71 @@ void main() {
     await tester.tap(find.text('Aging summary'));
     await settle(tester);
     expect(find.text('A/R Aging Summary'), findsOneWidget);
+  });
+
+  testWidgets('Collections tab: today shows a payment on an older bill',
+      (tester) async {
+    final now = DateTime.now();
+    final yesterday = DateTime(now.year, now.month, now.day - 1);
+    await tester.runAsync(() async {
+      await InvoiceService.insertInvoice(Invoice(
+          id: 'col1', invoiceNumber: '00000201',
+          customer: Customer(id: 'c20', name: 'Collect Co', email: '',
+              phone: '', address: '', gstin: ''),
+          items: [InvoiceItem(product: p('7777'), quantity: 15)], // 1500 + tax
+          date: yesterday, type: 'Invoice', taxMode: TaxMode.perItem));
+      var inv = (await InvoiceService.getInvoiceById('col1'))!;
+      await PaymentService.addPayment(
+          invoice: inv, amountPaid: 1000, datePaid: yesterday,
+          paymentMethod: 'Cash');
+      inv = (await InvoiceService.getInvoiceById('col1'))!;
+      await PaymentService.addPayment(
+          invoice: inv, amountPaid: 500, datePaid: now, paymentMethod: 'UPI');
+    });
+    // Shared DB file: leave nothing behind for the GSTR / period tests.
+    addTearDown(() => tester.runAsync(() async {
+          final db = await DatabaseHelper().database;
+          for (final t in ['invoice_payments', 'invoice_items']) {
+            await db.delete(t, where: 'invoice_id = ?', whereArgs: ['col1']);
+          }
+          await db.delete('invoices', where: 'id = ?', whereArgs: ['col1']);
+        }));
+    final onError = FlutterError.onError;
+    FlutterError.onError = (d) {
+      if (!d.exceptionAsString().contains('overflowed')) onError?.call(d);
+    };
+    addTearDown(() => FlutterError.onError = onError);
+    tester.view.physicalSize = const Size(1600, 3000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(ProviderScope(
+      overrides: sqliteRepositoryOverrides,
+      child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const Scaffold(body: ReportsScreen()),
+      ),
+    ));
+    await settle(tester);
+    await tester.tap(find.text('Collections').first);
+    await settle(tester);
+
+    // Today (default): only the ₹500 received today, from yesterday's bill.
+    expect(find.text('Money received by day'), findsOneWidget);
+    expect(find.textContaining('UPI: '), findsOneWidget);
+    expect(find.textContaining('Cash: '), findsNothing);
+    expect(find.text('#00000201 · Collect Co'), findsNothing); // collapsed
+
+    await tester.tap(find.byIcon(Icons.expand_more));
+    await settle(tester);
+    expect(find.text('#00000201 · Collect Co'), findsOneWidget);
+    expect(find.textContaining('Bill '), findsOneWidget);
+
+    // Last 30 days: yesterday's ₹1,000 cash shows too.
+    await tester.tap(find.text('Last 30 days').last);
+    await settle(tester);
+    expect(find.textContaining('Cash: '), findsOneWidget);
+    expect(find.byIcon(Icons.expand_more), findsNWidgets(2));
   });
 
   testWidgets('GSTR-1 sub-tab: last month preview and export gate', (tester) async {

@@ -245,10 +245,9 @@ class ReportService {
 
   // ── Return adjustments (shared by the money reports) ───────────────────────
 
-  /// Period totals for credit notes (to subtract) and debit notes (to add),
-  /// plus refunds paid out (to subtract from collected). Same date/currency
-  /// filters as [_loadRows]. `refunds` are matched to their credit note's
-  /// currency.
+  /// Period totals for credit notes (to subtract) and debit notes (to add).
+  /// Same date/currency filters as [_loadRows]. Refunds are in
+  /// [getCollections].
   static Future<
       ({
         double cnTotal,
@@ -256,7 +255,6 @@ class ReportService {
         double dnTotal,
         double dnMargin,
         double dnPaid,
-        double refunds,
       })> _returnAdjustments(DateTime from, DateTime to,
       {String? currencyCode}) async {
     final cn = await _loadRows(
@@ -274,27 +272,87 @@ class ReportService {
       dnPaid += r.paid;
     }
 
-    final db = await _db.database;
-    final f = AppDate.dateKeyStart(from);
-    final t = AppDate.dateKeyEnd(to);
-    final cc = currencyCode != null
-        ? 'AND (i.currency_code = ? OR i.currency_code IS NULL) '
-        : '';
-    final refRows = await db.rawQuery(
-      'SELECT COALESCE(SUM(r.amount), 0.0) AS s '
-      'FROM refunds r JOIN invoices i ON i.id = r.credit_note_id '
-      'WHERE r.date_refunded >= ? AND r.date_refunded <= ? $cc',
-      [f, t, if (currencyCode != null) currencyCode],
-    );
-    final refunds = (refRows.first['s'] as num).toDouble();
-
     return (
       cnTotal: cnTotal,
       cnMargin: cnMargin,
       dnTotal: dnTotal,
       dnMargin: dnMargin,
       dnPaid: dnPaid,
-      refunds: refunds,
+    );
+  }
+
+  // ── 0. Collections (money received, payment-date basis) ───────────────────
+
+  /// Payment methods that settle a balance without money coming in — left
+  /// out of every "collected" figure.
+  static const nonCashPaymentMethods = ['Credit Note', 'Customer Credit'];
+
+  /// Payments ([invoice_payments] `ip` joined to [invoices] `i`) that are real
+  /// money received on a live sale document.
+  static final String _cashReceiptSql =
+      "i.deleted_at IS NULL AND i.is_draft = 0 "
+      "AND i.type IN ('Invoice', 'Debit Note') "
+      "AND (i.status IS NULL OR i.status != 'declined') "
+      "AND (ip.payment_method IS NULL OR ip.payment_method NOT IN "
+      "(${nonCashPaymentMethods.map((m) => "'$m'").join(', ')})) ";
+
+  /// Payments received and refunds paid out in [from]..[to], each by its own
+  /// date — not the bill's. Payment / refund dates are stored as yyyy-MM-dd,
+  /// so the lower bound is the bare day key (a `T00:00` key would skip [from]).
+  /// Shared by the Collections report, Revenue "Collected" and the monthly
+  /// trend, so all three agree.
+  static Future<Collections> getCollections(DateTime from, DateTime to,
+      {String? currencyCode}) async {
+    final db = await _db.database;
+    final cc = currencyCode != null
+        ? 'AND (i.currency_code = ? OR i.currency_code IS NULL) '
+        : '';
+    final args = [
+      AppDate.dateKey(from),
+      AppDate.dateKeyEnd(to),
+      if (currencyCode != null) currencyCode,
+    ];
+    final rows = await db.rawQuery(
+      'SELECT ip.date_paid, ip.invoice_id, ip.invoice_number, '
+      'ip.receipt_number, ip.amount_paid, ip.payment_method, '
+      'i.date AS invoice_date, i.customer_name '
+      'FROM invoice_payments ip JOIN invoices i ON i.id = ip.invoice_id '
+      'WHERE $_cashReceiptSql'
+      'AND ip.date_paid >= ? AND ip.date_paid <= ? $cc'
+      'ORDER BY ip.date_paid, ip.rowid',
+      args,
+    );
+    final refundRows = await db.rawQuery(
+      'SELECT substr(r.date_refunded, 1, 10) AS d, '
+      'COALESCE(SUM(r.amount), 0.0) AS s '
+      'FROM refunds r JOIN invoices i ON i.id = r.credit_note_id '
+      'WHERE i.deleted_at IS NULL '
+      'AND r.date_refunded >= ? AND r.date_refunded <= ? $cc'
+      'GROUP BY d',
+      args,
+    );
+    String day(Object? v) {
+      final s = v as String? ?? '';
+      return s.length >= 10 ? s.substring(0, 10) : s;
+    }
+
+    return Collections(
+      payments: [
+        for (final r in rows)
+          CollectionPayment(
+            datePaid: day(r['date_paid']),
+            invoiceId: r['invoice_id'] as String,
+            invoiceNumber: r['invoice_number'] as String? ?? '',
+            invoiceDate: day(r['invoice_date']),
+            receiptNumber: r['receipt_number'] as String? ?? '',
+            customerName: r['customer_name'] as String? ?? '',
+            method: r['payment_method'] as String? ?? 'Other',
+            amount: (r['amount_paid'] as num).toDouble(),
+          ),
+      ],
+      refundsByDay: {
+        for (final r in refundRows) r['d'] as String: (r['s'] as num).toDouble(),
+      },
     );
   }
 
@@ -306,18 +364,21 @@ class ReportService {
         await _loadRows(from: from, to: to, currencyCode: currencyCode);
     final adj =
         await _returnAdjustments(from, to, currencyCode: currencyCode);
-    if (rows.isEmpty && adj.cnTotal == 0 && adj.dnTotal == 0) {
+    final cash = await getCollections(from, to, currencyCode: currencyCode);
+    if (rows.isEmpty &&
+        adj.cnTotal == 0 &&
+        adj.dnTotal == 0 &&
+        cash.payments.isEmpty &&
+        cash.refundsByDay.isEmpty) {
       return RevenueKpi.empty;
     }
 
     double billed = 0,
-        collected = 0,
         outstanding = 0,
         profit = 0,
         realizedProfit = 0;
     for (final r in rows) {
       billed += r.total;
-      collected += r.paid;
       outstanding += r.outstanding;
       final margin = r.netRevenue - r.cogs;
       profit += margin;
@@ -326,29 +387,10 @@ class ReportService {
       realizedProfit += margin * collectedRatio;
     }
 
-    // Net off returns. "collected" is cash — back out the synthetic credit-note
-    // / customer-credit payments (paper settlements, not money in) and the
-    // refunds paid out.
-    final db = await _db.database;
-    final cc = currencyCode != null
-        ? 'AND (i.currency_code = ? OR i.currency_code IS NULL) '
-        : '';
-    final synthRows = await db.rawQuery(
-      "SELECT COALESCE(SUM(ip.amount_paid), 0.0) AS s "
-      "FROM invoice_payments ip JOIN invoices i ON i.id = ip.invoice_id "
-      "WHERE i.deleted_at IS NULL AND i.type = 'Invoice' "
-      "AND ip.payment_method IN ('Credit Note', 'Customer Credit') $cc"
-      "AND ip.date_paid >= ? AND ip.date_paid <= ?",
-      [
-        if (currencyCode != null) currencyCode,
-        AppDate.dateKeyStart(from),
-        AppDate.dateKeyEnd(to),
-      ],
-    );
-    final syntheticPaid = (synthRows.first['s'] as num).toDouble();
-
+    // "Collected" is money received in the period, by payment date (bills of
+    // any date), less refunds paid out — see [getCollections].
+    var collected = cash.net;
     billed += adj.dnTotal - adj.cnTotal;
-    collected -= syntheticPaid + adj.refunds;
     if (collected < 0) collected = 0;
     profit += adj.dnMargin - adj.cnMargin;
     realizedProfit += adj.dnMargin - adj.cnMargin;
@@ -404,57 +446,15 @@ class ReportService {
       {String? currencyCode}) async {
     final rows =
         await _loadRows(from: from, to: to, currencyCode: currencyCode);
-    final db = await _db.database;
 
-    final f = AppDate.dateKeyStart(from);
-    final t = AppDate.dateKeyEnd(to);
-    final currencyFilter = currencyCode != null
-        ? 'AND (i.currency_code = ? OR i.currency_code IS NULL) '
-        : '';
-    final args = <Object?>[
-      if (currencyCode != null) currencyCode,
-      f,
-      t,
-    ];
-
-    // Collected grouped by payment date (more accurate for cash-flow view).
-    // Excludes synthetic credit-note / customer-credit settlements (not cash).
-    final collectedRows = await db.rawQuery(
-      "SELECT strftime('%Y-%m', ip.date_paid) AS month, "
-      "COALESCE(SUM(ip.amount_paid), 0.0) AS collected "
-      "FROM invoice_payments ip "
-      "JOIN invoices i ON ip.invoice_id = i.id "
-      "WHERE i.deleted_at IS NULL AND i.type = 'Invoice' "
-      "AND i.is_draft = 0 "
-      "AND (ip.payment_method IS NULL "
-      "OR ip.payment_method NOT IN ('Credit Note', 'Customer Credit')) "
-      "AND (i.status IS NULL OR i.status != 'declined') "
-      "$currencyFilter"
-      "AND ip.date_paid >= ? AND ip.date_paid <= ? "
-      "GROUP BY month ORDER BY month",
-      args,
-    );
-
-    // Refunds paid out, grouped by refund month — reduce net cash collected.
-    final refundRows = await db.rawQuery(
-      "SELECT strftime('%Y-%m', r.date_refunded) AS month, "
-      "COALESCE(SUM(r.amount), 0.0) AS refunded "
-      "FROM refunds r JOIN invoices i ON i.id = r.credit_note_id "
-      "WHERE i.deleted_at IS NULL "
-      "$currencyFilter"
-      "AND r.date_refunded >= ? AND r.date_refunded <= ? "
-      "GROUP BY month",
-      args,
-    );
-
-    final collectedByMonth = <String, double>{
-      for (final r in collectedRows)
-        r['month'] as String: (r['collected'] as num).toDouble()
-    };
-    for (final r in refundRows) {
-      final m = r['month'] as String;
-      collectedByMonth[m] =
-          (collectedByMonth[m] ?? 0) - (r['refunded'] as num).toDouble();
+    // Collected by payment month, less refunds by refund month — same source
+    // as the Revenue KPI and the Collections report.
+    final collectedByMonth = <String, double>{};
+    for (final d in (await getCollections(from, to,
+            currencyCode: currencyCode))
+        .days) {
+      final m = d.date.substring(0, 7);
+      collectedByMonth[m] = (collectedByMonth[m] ?? 0) + d.net;
     }
 
     // Billed / net sales / COGS / outstanding / count grouped by invoice date
@@ -2184,6 +2184,150 @@ class ReportService {
               ],
             ),
           ),
+        ],
+      ),
+    );
+    return doc.save();
+  }
+
+  /// Collections: money received per day (payment date), then every payment.
+  static Future<Uint8List> exportCollectionsPdf(
+    Collections c, {
+    required String currencySymbol,
+    required String dateRangeLabel,
+    bool showFooterBranding = true,
+  }) async {
+    final theme = await PdfFontService.loadTheme();
+    final doc = pw.Document(theme: theme);
+    final company = await BackendServices.companyInfo.getCompanyInfo();
+    final dateFmt = (await BackendServices.settings.getDateFormat()).key;
+    final generatedOn = DateFormat(dateFmt).format(DateTime.now());
+
+    String money(double v) => '$currencySymbol ${v.toStringAsFixed(2)}';
+    String fmtDate(String v) {
+      final d = DateTime.tryParse(v);
+      return d == null ? v : DateFormat(dateFmt).format(d);
+    }
+
+    pw.Widget table(List<String> headers, List<List<String>> data,
+            Set<int> leftCols) =>
+        pw.TableHelper.fromTextArray(
+          headers: headers,
+          data: data,
+          headerStyle: pw.TextStyle(
+              fontWeight: pw.FontWeight.bold,
+              fontSize: 9,
+              color: PdfColors.white),
+          cellStyle: const pw.TextStyle(fontSize: 9),
+          headerDecoration:
+              const pw.BoxDecoration(color: PdfReportHeader.accentColor),
+          cellAlignments: {
+            for (var i = 0; i < headers.length; i++)
+              i: leftCols.contains(i)
+                  ? pw.Alignment.centerLeft
+                  : pw.Alignment.centerRight,
+          },
+          cellHeight: 22,
+          oddRowDecoration:
+              const pw.BoxDecoration(color: PdfColor.fromInt(0xFFF8FAFC)),
+        );
+
+    final days = c.days;
+    final methods = c.byMethod.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    doc.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a4,
+        margin: const pw.EdgeInsets.all(24),
+        header: (context) => pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [
+            PdfReportHeader.build(
+                company: company,
+                title: 'COLLECTIONS REPORT',
+                generatedOn: generatedOn),
+            pw.Text(dateRangeLabel,
+                style: const pw.TextStyle(
+                    fontSize: 10, color: PdfColors.grey700)),
+            pw.SizedBox(height: 12),
+          ],
+        ),
+        footer: (context) => pw.Container(
+          alignment: pw.Alignment.centerRight,
+          margin: const pw.EdgeInsets.only(top: 16),
+          child: pw.Text(
+            showFooterBranding
+                ? "Page ${context.pageNumber} of ${context.pagesCount}  -  Generated by Invoiso"
+                : "Page ${context.pageNumber} of ${context.pagesCount}",
+            style: pw.TextStyle(
+                fontSize: PdfLayout.footerBrandingFontSize,
+                color: PdfColors.grey600),
+          ),
+        ),
+        build: (context) => [
+          pw.Container(
+            width: double.infinity,
+            padding: const pw.EdgeInsets.all(10),
+            decoration: pw.BoxDecoration(
+              color: PdfColors.grey100,
+              borderRadius: pw.BorderRadius.circular(4),
+            ),
+            child: pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                pw.Text(
+                  'Payments: ${c.payments.length}   Received: ${money(c.received)}   '
+                  'Refunds: ${money(c.refunds)}   Net received: ${money(c.net)}',
+                  style: pw.TextStyle(
+                      fontSize: 10, fontWeight: pw.FontWeight.bold),
+                ),
+                if (methods.isNotEmpty)
+                  pw.Text(
+                    methods.map((e) => '${e.key}: ${money(e.value)}').join('   '),
+                    style: const pw.TextStyle(fontSize: 9),
+                  ),
+              ],
+            ),
+          ),
+          pw.SizedBox(height: 12),
+          table(
+            ['Date', 'Payments', 'Received', 'Refunds', 'Net'],
+            [
+              for (final d in days)
+                [
+                  fmtDate(d.date),
+                  '${d.count}',
+                  money(d.received),
+                  money(d.refunds),
+                  money(d.net),
+                ],
+            ],
+            {0},
+          ),
+          if (c.payments.isNotEmpty) ...[
+            pw.SizedBox(height: 16),
+            pw.Text('Payments',
+                style: pw.TextStyle(
+                    fontSize: 11, fontWeight: pw.FontWeight.bold)),
+            pw.SizedBox(height: 6),
+            table(
+              ['Date', 'Receipt', 'Invoice', 'Bill date', 'Customer',
+                'Method', 'Amount'],
+              [
+                for (final p in c.payments)
+                  [
+                    fmtDate(p.datePaid),
+                    p.receiptNumber,
+                    p.invoiceNumber,
+                    fmtDate(p.invoiceDate),
+                    p.customerName,
+                    p.method,
+                    money(p.amount),
+                  ],
+              ],
+              {0, 1, 2, 3, 4, 5},
+            ),
+          ],
         ],
       ),
     );

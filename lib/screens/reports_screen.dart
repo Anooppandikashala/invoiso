@@ -32,6 +32,7 @@ import 'package:invoiso/models/purchase_bill.dart';
 
 import '../common/supported_currencies.dart';
 import 'package:invoiso/utils/formatters.dart';
+import 'package:invoiso/widgets/apply_payment_dialog.dart' show paymentMethodLabel;
 
 // ─── Date preset enum ─────────────────────────────────────────────────────────
 
@@ -98,6 +99,12 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   int _dailyMonth = DateTime.now().month;
   DateTime? _dailyCustomFrom;
   DateTime? _dailyCustomTo;
+  // Collections tab (10): money received by payment date.
+  Collections? _collections;
+  _DailyMode _colMode = _DailyMode.today;
+  int _colYear = DateTime.now().year;
+  int _colMonth = DateTime.now().month;
+  final Set<String> _colOpenDays = {};
   _DailyMode _invoiceDateMode = _DailyMode.last30;
   int _invoiceYear = DateTime.now().year;
   int _invoiceMonth = DateTime.now().month;
@@ -274,6 +281,20 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     }
     final start = DateTime(_dailyYear, _dailyMonth, 1);
     final end = DateTime(_dailyYear, _dailyMonth + 1, 1)
+        .subtract(const Duration(days: 1));
+    return (start, end.isAfter(now) ? now : end);
+  }
+
+  (DateTime, DateTime) get _collectionsRange {
+    final now = DateTime.now();
+    if (_colMode == _DailyMode.today) {
+      return (DateTime(now.year, now.month, now.day), now);
+    }
+    if (_colMode == _DailyMode.last30) {
+      return (now.subtract(const Duration(days: 30)), now);
+    }
+    final start = DateTime(_colYear, _colMonth, 1);
+    final end = DateTime(_colYear, _colMonth + 1, 1)
         .subtract(const Duration(days: 1));
     return (start, end.isAfter(now) ? now : end);
   }
@@ -624,6 +645,16 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             _payables = null;
           });
           if (_purchaseSection >= 1) await _loadPayables();
+        case 10:
+          final (cFrom, cTo) = _collectionsRange;
+          final c = await ref.read(reportRepositoryProvider).getCollections(
+              cFrom, cTo,
+              currencyCode: _reportCurrencyCode);
+          if (!mounted) return;
+          setState(() {
+            _collections = c;
+            _colOpenDays.clear();
+          });
         case 8:
           final r = await Future.wait([
             ref.read(reportRepositoryProvider).getInventoryValuationSummary(),
@@ -953,6 +984,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     (Icons.calendar_today_outlined, Icons.calendar_today),
     (Icons.warehouse_outlined, Icons.warehouse),
     (Icons.shopping_cart_outlined, Icons.shopping_cart),
+    (Icons.payments_outlined, Icons.payments),
   ];
 
   String _presetLabel(_DatePreset preset) {
@@ -980,6 +1012,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       6 => l10n.reportsNavInvoiceStatusLabel,
       7 => l10n.reportsNavDailyReportLabel,
       9 => l10n.reportsNavPurchasesLabel,
+      10 => l10n.reportsNavCollectionsLabel,
       _ => l10n.reportsNavInventoryLabel,
     };
   }
@@ -1047,7 +1080,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         children: [
           const SizedBox(height: 8),
           // ── Nav items ──
-          for (int i = 0; i < _navIcons.length; i++)
+          // Collections (10) sits under Daily Report.
+          for (final i in const [0, 1, 2, 3, 4, 5, 6, 7, 10, 8, 9])
             if (!(_hideCost && i == 8) && (i != 9 || _showPurchases))
               _navItem(i, primary),
           Padding(
@@ -1083,6 +1117,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           if (_selectedIndex != 6 &&
               _selectedIndex != 7 &&
               _selectedIndex != 8 &&
+              _selectedIndex != 10 &&
               !(_selectedIndex == 9 && _purchaseSection == 1) &&
               !_isGstr1Section) ...[
             Padding(
@@ -1253,6 +1288,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       7 => _buildDailyReport(),
       8 => _buildInventoryValuation(),
       9 => _buildPurchases(),
+      10 => _buildCollections(),
       _ => const SizedBox.shrink(),
     };
   }
@@ -5634,6 +5670,303 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  // ─── Collections (10): money received by payment date ──────────────────────
+
+  Widget _buildCollections() {
+    final l10n = AppLocalizations.of(context)!;
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    final c = _collections;
+    final ts = DateTime.now().millisecondsSinceEpoch;
+    final days = c?.days ?? const <CollectionDay>[];
+    final byDay = <String, List<CollectionPayment>>{};
+    for (final p in c?.payments ?? const <CollectionPayment>[]) {
+      (byDay[p.datePaid] ??= []).add(p);
+    }
+    final methods = (c?.byMethod.entries.toList() ?? [])
+      ..sort((a, b) => b.value.compareTo(a.value));
+    void reload(VoidCallback change) {
+      if (!mounted) return;
+      setState(change);
+      _loadTab(10);
+    }
+
+    return SingleChildScrollView(
+        padding: const EdgeInsets.only(bottom: 24),
+        child: Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+                constraints:
+                    const BoxConstraints(maxWidth: AppLayout.maxWidthNormal),
+                child: _sectionCard(
+                  padding: EdgeInsets.zero,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+                        child: _cardTitle(
+                          l10n.reportsCollectionsTitle,
+                          trailing: c == null || days.isEmpty
+                              ? null
+                              : _exportBtn(l10n.customerMgmtExportPdfMenuLabel,
+                                  () async {
+                                  final (from, to) = _collectionsRange;
+                                  final bytes =
+                                      await ReportService.exportCollectionsPdf(
+                                    c,
+                                    currencySymbol: _sym,
+                                    showFooterBranding: _showFooterBranding,
+                                    dateRangeLabel:
+                                        '${_formatDate(from)} – ${_formatDate(to)}  •  $_currencyScopeLabel',
+                                  );
+                                  await _savePdf(bytes, 'collections_$ts.pdf');
+                                }),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                        child: Text(l10n.reportsCollectionsHint,
+                            style: TextStyle(fontSize: 12, color: muted)),
+                      ),
+                      _rangeModeSelector(
+                        mode: _colMode,
+                        year: _colYear,
+                        month: _colMonth,
+                        showToday: true,
+                        onModeChanged: (m) => reload(() => _colMode = m),
+                        onMonthChanged: (m) => reload(() => _colMonth = m),
+                        onYearChanged: (y) => reload(() => _colYear = y),
+                      ),
+                      if (c != null)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                          child: LayoutBuilder(builder: (context, box) {
+                            final cards = [
+                              _kpiCard(
+                                  l10n.reportsCollectionsReceivedLabel,
+                                  _money(c.received),
+                                  const Color(0xFF16A34A),
+                                  Icons.payments_outlined,
+                                  outlined: true),
+                              _kpiCard(
+                                  l10n.reportsCollectionsRefundsLabel,
+                                  _money(c.refunds),
+                                  const Color(0xFFDC2626),
+                                  Icons.undo,
+                                  outlined: true),
+                              _kpiCard(
+                                  l10n.reportsCollectionsNetLabel,
+                                  _money(c.net),
+                                  c.net < 0
+                                      ? const Color(0xFFDC2626)
+                                      : const Color(0xFF1D4ED8),
+                                  Icons.account_balance_wallet_outlined,
+                                  outlined: true),
+                              _kpiCard(
+                                  l10n.reportsCountColumnLabel,
+                                  _fmtInt.format(c.payments.length),
+                                  const Color(0xFF7C3AED),
+                                  Icons.receipt_outlined,
+                                  outlined: true),
+                            ];
+                            // As many cards per line as fit at >= 150px each.
+                            const minW = 150.0, gap = 12.0;
+                            final perRow = ((box.maxWidth + gap) / (minW + gap))
+                                .floor()
+                                .clamp(1, cards.length);
+                            final w =
+                                (box.maxWidth - gap * (perRow - 1)) / perRow;
+                            return Wrap(
+                              spacing: gap,
+                              runSpacing: gap,
+                              children: [
+                                for (final k in cards)
+                                  SizedBox(
+                                      width: w,
+                                      child: IntrinsicHeight(child: k)),
+                              ],
+                            );
+                          }),
+                        ),
+                      if (methods.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                          child: Wrap(
+                            spacing: 16,
+                            runSpacing: 4,
+                            children: [
+                              for (final e in methods)
+                                Text(
+                                    '${paymentMethodLabel(l10n, e.key)}: ${_money(e.value)}',
+                                    style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .onSurface)),
+                            ],
+                          ),
+                        ),
+                      if (days.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 20),
+                          child: _emptyState(
+                              l10n.reportsCollectionsEmptyMessage),
+                        )
+                      else ...[
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 20, vertical: 8),
+                          color: Theme.of(context)
+                              .colorScheme
+                              .surfaceContainerHighest,
+                          child: Row(
+                            children: [
+                              Expanded(
+                                  flex: 2,
+                                  child: _TableHead(l10n.invoiceMgmtColDate)),
+                              Expanded(
+                                  flex: 1,
+                                  child: _TableHead(
+                                      l10n.reportsCountColumnLabel,
+                                      right: true)),
+                              Expanded(
+                                  flex: 2,
+                                  child: _TableHead(
+                                      l10n.reportsCollectionsReceivedLabel,
+                                      right: true)),
+                              Expanded(
+                                  flex: 2,
+                                  child: _TableHead(
+                                      l10n.reportsCollectionsRefundsLabel,
+                                      right: true)),
+                              Expanded(
+                                  flex: 2,
+                                  child: _TableHead(
+                                      l10n.reportsCollectionsNetLabel,
+                                      right: true)),
+                              const SizedBox(width: 28),
+                            ],
+                          ),
+                        ),
+                        for (final d in days)
+                          _collectionDayRow(d, byDay[d.date] ?? const []),
+                      ],
+                    ],
+                  ),
+                ))));
+  }
+
+  // One day of the Collections table; tap to list that day's payments.
+  Widget _collectionDayRow(CollectionDay d, List<CollectionPayment> payments) {
+    final l10n = AppLocalizations.of(context)!;
+    final scheme = Theme.of(context).colorScheme;
+    final open = _colOpenDays.contains(d.date);
+    Widget cell(int flex, String text, {Color? color, bool bold = false}) =>
+        Expanded(
+            flex: flex,
+            child: Text(text,
+                textAlign: TextAlign.right,
+                style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: bold ? FontWeight.w600 : null,
+                    color: color ?? scheme.onSurfaceVariant)));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        InkWell(
+          onTap: payments.isEmpty
+              ? null
+              : () => setState(() => open
+                  ? _colOpenDays.remove(d.date)
+                  : _colOpenDays.add(d.date)),
+          child: Container(
+            decoration: BoxDecoration(
+                border: Border(top: BorderSide(color: scheme.outlineVariant))),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            child: Row(
+              children: [
+                Expanded(
+                    flex: 2,
+                    child: Text(_formatStoredDate(d.date),
+                        style:
+                            TextStyle(fontSize: 13, color: scheme.onSurface))),
+                cell(1, _fmtInt.format(d.count)),
+                cell(2, _money(d.received),
+                    color: const Color(0xFF16A34A), bold: true),
+                cell(2, d.refunds == 0 ? '—' : _money(d.refunds),
+                    color: d.refunds == 0 ? null : const Color(0xFFDC2626)),
+                cell(2, _money(d.net),
+                    color: d.net < 0
+                        ? const Color(0xFFDC2626)
+                        : scheme.onSurface,
+                    bold: true),
+                SizedBox(
+                  width: 28,
+                  child: payments.isEmpty
+                      ? null
+                      : Icon(open ? Icons.expand_less : Icons.expand_more,
+                          size: 18, color: scheme.onSurfaceVariant),
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (open)
+          for (final p in payments)
+            Container(
+              color: scheme.surfaceContainerHighest.withValues(alpha: 0.5),
+              padding: const EdgeInsets.fromLTRB(36, 8, 48, 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    flex: 4,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                            [
+                              if (p.invoiceNumber.isNotEmpty)
+                                '#${p.invoiceNumber}',
+                              p.customerName,
+                            ].where((s) => s.isNotEmpty).join(' · '),
+                            style: TextStyle(
+                                fontSize: 13, color: scheme.onSurface)),
+                        Text(
+                            [
+                              p.receiptNumber,
+                              if (p.isEarlierBill)
+                                l10n.reportsCollectionsBillDateLabel(
+                                    _formatStoredDate(p.invoiceDate)),
+                            ].where((s) => s.isNotEmpty).join(' · '),
+                            style: TextStyle(
+                                fontSize: 11,
+                                color: p.isEarlierBill
+                                    ? const Color(0xFFEA580C)
+                                    : scheme.onSurfaceVariant)),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                      flex: 2,
+                      child: Text(paymentMethodLabel(l10n, p.method),
+                          style: TextStyle(
+                              fontSize: 12, color: scheme.onSurfaceVariant))),
+                  Expanded(
+                      flex: 2,
+                      child: Text(_money(p.amount),
+                          textAlign: TextAlign.right,
+                          style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: scheme.onSurface))),
+                ],
+              ),
+            ),
+      ],
     );
   }
 

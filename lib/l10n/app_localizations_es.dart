@@ -2992,6 +2992,34 @@ class AppLocalizationsEs extends AppLocalizations {
   String get reportsNavDailyReportLabel => 'Informe diario';
 
   @override
+  String get reportsNavCollectionsLabel => 'Cobros';
+
+  @override
+  String get reportsCollectionsTitle => 'Dinero recibido por día';
+
+  @override
+  String get reportsCollectionsHint =>
+      'Los pagos cuentan el día en que se reciben, incluso de facturas anteriores. Toca un día para ver sus pagos.';
+
+  @override
+  String get reportsCollectionsReceivedLabel => 'Recibido';
+
+  @override
+  String get reportsCollectionsRefundsLabel => 'Reembolsos';
+
+  @override
+  String get reportsCollectionsNetLabel => 'Neto recibido';
+
+  @override
+  String get reportsCollectionsEmptyMessage =>
+      'No se recibieron pagos en este período';
+
+  @override
+  String reportsCollectionsBillDateLabel(String date) {
+    return 'Factura $date';
+  }
+
+  @override
   String get reportsNavInventoryLabel => 'Inventory';
 
   @override

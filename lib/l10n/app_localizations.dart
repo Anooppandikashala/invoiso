@@ -4908,6 +4908,54 @@ abstract class AppLocalizations {
   /// **'Daily Report'**
   String get reportsNavDailyReportLabel;
 
+  /// No description provided for @reportsNavCollectionsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Collections'**
+  String get reportsNavCollectionsLabel;
+
+  /// No description provided for @reportsCollectionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Money received by day'**
+  String get reportsCollectionsTitle;
+
+  /// No description provided for @reportsCollectionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments count on the day they\'re received, even for older bills. Tap a day to see its payments.'**
+  String get reportsCollectionsHint;
+
+  /// No description provided for @reportsCollectionsReceivedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get reportsCollectionsReceivedLabel;
+
+  /// No description provided for @reportsCollectionsRefundsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunds'**
+  String get reportsCollectionsRefundsLabel;
+
+  /// No description provided for @reportsCollectionsNetLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Net received'**
+  String get reportsCollectionsNetLabel;
+
+  /// No description provided for @reportsCollectionsEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No payments received in this period'**
+  String get reportsCollectionsEmptyMessage;
+
+  /// No description provided for @reportsCollectionsBillDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill {date}'**
+  String reportsCollectionsBillDateLabel(String date);
+
   /// No description provided for @reportsNavInventoryLabel.
   ///
   /// In en, this message translates to:

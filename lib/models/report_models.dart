@@ -100,6 +100,89 @@ class DailyPoint {
 /// ledger activity ([exchange]).
 typedef DailyLine = ({DailyPoint d, bool exchange});
 
+/// One payment received, for the Collections report (payment-date basis).
+class CollectionPayment {
+  final String datePaid; // yyyy-MM-dd
+  final String invoiceId;
+  final String invoiceNumber;
+  final String invoiceDate; // yyyy-MM-dd
+  final String receiptNumber;
+  final String customerName;
+  final String method;
+  final double amount;
+
+  const CollectionPayment({
+    required this.datePaid,
+    required this.invoiceId,
+    required this.invoiceNumber,
+    required this.invoiceDate,
+    required this.receiptNumber,
+    required this.customerName,
+    required this.method,
+    required this.amount,
+  });
+
+  /// Paid on a later day than the bill was made.
+  bool get isEarlierBill => invoiceDate.compareTo(datePaid) < 0;
+}
+
+/// One day of the Collections report.
+class CollectionDay {
+  final String date; // yyyy-MM-dd
+  final int count;
+  final double received;
+  final double refunds;
+
+  const CollectionDay({
+    required this.date,
+    required this.count,
+    required this.received,
+    required this.refunds,
+  });
+
+  double get net => received - refunds;
+}
+
+/// Money actually received in a period: payments by the day they were
+/// received (whatever the bill's date) and refunds by the day paid out.
+class Collections {
+  final List<CollectionPayment> payments;
+  final Map<String, double> refundsByDay; // yyyy-MM-dd → refunded
+
+  const Collections({required this.payments, required this.refundsByDay});
+
+  double get received => payments.fold(0.0, (s, p) => s + p.amount);
+  double get refunds => refundsByDay.values.fold(0.0, (s, v) => s + v);
+  double get net => received - refunds;
+
+  Map<String, double> get byMethod {
+    final m = <String, double>{};
+    for (final p in payments) {
+      m[p.method] = (m[p.method] ?? 0) + p.amount;
+    }
+    return m;
+  }
+
+  List<CollectionDay> get days {
+    final count = <String, int>{};
+    final received = <String, double>{};
+    for (final p in payments) {
+      count[p.datePaid] = (count[p.datePaid] ?? 0) + 1;
+      received[p.datePaid] = (received[p.datePaid] ?? 0) + p.amount;
+    }
+    final dates = {...received.keys, ...refundsByDay.keys}.toList()..sort();
+    return [
+      for (final d in dates)
+        CollectionDay(
+          date: d,
+          count: count[d] ?? 0,
+          received: received[d] ?? 0,
+          refunds: refundsByDay[d] ?? 0,
+        ),
+    ];
+  }
+}
+
 class StatusBreakdown {
   final int paid;
   final int partial;

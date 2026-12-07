@@ -2847,6 +2847,32 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reportsNavDailyReportLabel => '每日报告';
 
   @override
+  String get reportsNavCollectionsLabel => '收款';
+
+  @override
+  String get reportsCollectionsTitle => '每日收款';
+
+  @override
+  String get reportsCollectionsHint => '付款按收到当天计入，即使是较早的账单。点按某一天查看当天的付款。';
+
+  @override
+  String get reportsCollectionsReceivedLabel => '已收';
+
+  @override
+  String get reportsCollectionsRefundsLabel => '退款';
+
+  @override
+  String get reportsCollectionsNetLabel => '净收款';
+
+  @override
+  String get reportsCollectionsEmptyMessage => '此期间未收到付款';
+
+  @override
+  String reportsCollectionsBillDateLabel(String date) {
+    return '账单 $date';
+  }
+
+  @override
   String get reportsNavInventoryLabel => 'Inventory';
 
   @override
