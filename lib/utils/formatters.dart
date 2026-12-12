@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:invoiso/common/common.dart';
@@ -22,6 +24,31 @@ String stripCsvFormulaGuard(String s) =>
     s.length > 1 && s[0] == "'" && _csvFormulaTriggers.contains(s[1])
         ? s.substring(1)
         : s;
+
+/// Windows-1252 characters for bytes 0x80–0x9F (0 = unassigned, kept as-is).
+const _cp1252High = [
+  0x20AC, 0, 0x201A, 0x0192, 0x201E, 0x2026, 0x2020, 0x2021,
+  0x02C6, 0x2030, 0x0160, 0x2039, 0x0152, 0, 0x017D, 0,
+  0, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2013, 0x2014,
+  0x02DC, 0x2122, 0x0161, 0x203A, 0x0153, 0, 0x017E, 0x0178,
+];
+
+/// Decodes an imported CSV file: strips a UTF-8 BOM, falls back to
+/// Windows-1252 when the bytes aren't valid UTF-8 (Excel "CSV (Comma
+/// delimited)"), and normalises CRLF / CR line endings to `\n`.
+String decodeCsvBytes(List<int> bytes) {
+  if (bytes.length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF) {
+    bytes = bytes.sublist(3);
+  }
+  String text;
+  try {
+    text = utf8.decode(bytes);
+  } on FormatException {
+    text = String.fromCharCodes(bytes.map((b) =>
+        b >= 0x80 && b <= 0x9F && _cp1252High[b - 0x80] != 0 ? _cp1252High[b - 0x80] : b));
+  }
+  return text.replaceAll(RegExp(r'\r\n?'), '\n');
+}
 
 /// Converts a list of rows to CSV with every field double-quoted.
 /// Internal double quotes are escaped by doubling them (RFC 4180).
