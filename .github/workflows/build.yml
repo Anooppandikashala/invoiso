@@ -43,6 +43,10 @@ jobs:
           INVT_SIGN_PUBLIC_KEY: ${{ secrets.INVT_SIGN_PUBLIC_KEY }}
         run: bash _template_packs/apply.sh . && rm -rf _template_packs
 
+      # Runner image 20261207+ dropped unzip from Git Bash; flutter-action needs it.
+      - name: Install unzip
+        run: choco install unzip -y --no-progress
+
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
