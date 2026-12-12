@@ -142,9 +142,12 @@ Map<String, dynamic> buildTemplateData(
       'numberLabel': '${invoice.type} No.',
       'status': invoice.status ?? '',
       'notes': invoice.notes ?? '',
-      'paymentMethod': invoice.payments.isEmpty
-          ? ''
-          : (invoice.payments.last.paymentMethod ?? ''),
+      // Last money payment — a write-off isn't a payment method.
+      'paymentMethod': invoice.payments
+              .where((p) => !p.isWriteOff)
+              .lastOrNull
+              ?.paymentMethod ??
+          '',
       'salesperson': customField(['salesperson', 'sales person', 'sales']),
       'poNumber': customField(['po', 'purchase order', 'po number']),
       'date': invoice.date.toIso8601String(),
@@ -292,7 +295,7 @@ Map<String, dynamic> buildTemplateData(
       'tax': invoice.tax,
       'total': invoice.total,
       'amountPaid': invoice.amountPaid,
-      'balance': invoice.outstandingBalance,
+      'balance': invoice.balanceDue,
       'previousBalance': invoice.previousBalance,
       'amountInWords': AmountInWords.amount(invoice.total),
       'taxable': hsnLines.fold<double>(0, (sum, l) => sum + l.taxable),
@@ -324,11 +327,11 @@ Map<String, dynamic> buildTemplateData(
       'upiPayload': showUpiQr && (upiId ?? '').trim().isNotEmpty
           ? 'upi://pay?pa=${upiId!.trim()}'
               '&pn=${Uri.encodeComponent(company?.name ?? '')}'
-              '&am=${invoice.outstandingBalance.toStringAsFixed(2)}'
+              '&am=${invoice.balanceDue.toStringAsFixed(2)}'
               '&cu=${invoice.currencyCode.toUpperCase()}'
               '&tn=${Uri.encodeComponent('Invoice ${invoice.id}')}'
           : '',
-      'upiAmount': invoice.outstandingBalance,
+      'upiAmount': invoice.balanceDue,
       'qrLabel': qrLabel ?? '',
       // QR box title: the uploaded QR's label, else "Pay via UPI"; empty when
       // no QR prints.

@@ -3000,6 +3000,47 @@ class AppLocalizationsFr extends AppLocalizations {
   String get reportsNavDailyReportLabel => 'Rapport quotidien';
 
   @override
+  String get reportsNavWrittenOffLabel => 'Pertes';
+
+  @override
+  String get reportsWrittenOffHint =>
+      'Créances irrécouvrables / soldes perdus, par date de passage en perte. Non comptés comme encaissés.';
+
+  @override
+  String get reportsWrittenOffEmptyMessage => 'Aucune perte sur cette période';
+
+  @override
+  String get reportsWrittenOffDateLabel => 'Passé en perte le';
+
+  @override
+  String get reportsNavCollectionsLabel => 'Encaissements';
+
+  @override
+  String get reportsCollectionsTitle => 'Argent reçu par jour';
+
+  @override
+  String get reportsCollectionsHint =>
+      'Les paiements comptent le jour où ils sont reçus, même pour des factures plus anciennes. Touchez un jour pour voir ses paiements.';
+
+  @override
+  String get reportsCollectionsReceivedLabel => 'Reçu';
+
+  @override
+  String get reportsCollectionsRefundsLabel => 'Remboursements';
+
+  @override
+  String get reportsCollectionsNetLabel => 'Net reçu';
+
+  @override
+  String get reportsCollectionsEmptyMessage =>
+      'Aucun paiement reçu sur cette période';
+
+  @override
+  String reportsCollectionsBillDateLabel(String date) {
+    return 'Facture $date';
+  }
+
+  @override
   String get reportsNavInventoryLabel => 'Inventory';
 
   @override
@@ -5043,6 +5084,37 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get paymentWriteOffAction => 'Passer en perte';
+
+  @override
+  String get paymentWriteOffTitle => 'Passer le solde en perte';
+
+  @override
+  String paymentWriteOffBody(String amount) {
+    return '$amount sera clôturé en créance irrécouvrable — non reçu. La facture et ses paiements sont conservés, et vous pourrez annuler plus tard.';
+  }
+
+  @override
+  String get paymentWriteOffReasonLabel => 'Motif (facultatif)';
+
+  @override
+  String get paymentWrittenOffLabel => 'Passé en perte';
+
+  @override
+  String get paymentPartlyWrittenOffLabel => 'Passé en perte en partie';
+
+  @override
+  String get paymentCancelWriteOffAction => 'Annuler la perte';
+
+  @override
+  String paymentCancelWriteOffBody(String amount) {
+    return '$amount redevient dû.';
+  }
+
+  @override
+  String get paymentWriteOffDoneMessage => 'Solde passé en perte';
+
+  @override
   String get paymentDialogDeleteTitle => 'Supprimer le paiement';
 
   @override
@@ -5113,6 +5185,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get paymentMethodUpi => 'UPI';
+
+  @override
+  String get paymentMethodCard => 'Carte';
 
   @override
   String get paymentMethodOther => 'Autre';

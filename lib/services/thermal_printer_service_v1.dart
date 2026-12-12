@@ -469,10 +469,10 @@ class ThermalPrinterService {
     if (invoice.amountPaid > 0) {
       hr();
       twoCol('Paid:', '$currency ${AmountFormat.money(invoice.amountPaid)}');
-      if (invoice.outstandingBalance <= 0) {
+      if (invoice.balanceDue <= 0) {
         twoCol('PAID IN FULL', '', bold: true);
       } else {
-        twoCol('Balance Due', '$currency ${AmountFormat.money(invoice.outstandingBalance)}',
+        twoCol('Balance Due', '$currency ${AmountFormat.money(invoice.balanceDue)}',
             bold: true);
       }
     }

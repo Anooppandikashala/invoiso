@@ -128,6 +128,7 @@ void main() {
     await invoicePayment('p5', 'i1', 500, 'Online', '2026-09-26');
     await invoicePayment('p6', 'i1', 600, 'Check', '2026-09-26'); // not counted
     await invoicePayment('p7', 'i2', 700, 'Cash', '2026-09-26'); // deleted inv
+    await invoicePayment('p8', 'i1', 800, 'Card', '2026-09-26'); // to bank
 
     // No opening balance yet → invoice payments aren't counted.
     var b = await CashLedgerService.balancesOn(db);
@@ -137,7 +138,7 @@ void main() {
     await opening(0, 0, day);
     b = await CashLedgerService.balancesOn(db);
     expect(b.cash, 200);
-    expect(b.upiBank, 300 + 400 + 500);
+    expect(b.upiBank, 300 + 400 + 500 + 800);
   });
 
   test('history merges counted invoice payments, newest first', () async {

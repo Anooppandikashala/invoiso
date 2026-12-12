@@ -18,7 +18,7 @@ class CashLedgerService {
 
   /// Invoice payment methods that land in the UPI/Bank account. 'Check' and
   /// 'Other' aren't money in hand until cleared, so they don't count.
-  static const upiBankPaymentMethods = ['UPI', 'Bank Transfer', 'Online'];
+  static const upiBankPaymentMethods = ['UPI', 'Card', 'Bank Transfer', 'Online']; // card settles to bank
 
   // ── Builders: the only place the delta rules live ──────────────────────
 

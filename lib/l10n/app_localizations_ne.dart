@@ -2972,6 +2972,47 @@ class AppLocalizationsNe extends AppLocalizations {
   String get reportsNavDailyReportLabel => 'दैनिक प्रतिवेदन';
 
   @override
+  String get reportsNavWrittenOffLabel => 'अपलेखित';
+
+  @override
+  String get reportsWrittenOffHint =>
+      'अशोध्य ऋण / असुल नहुने बाँकी, अपलेखन मितिअनुसार। प्राप्त रकममा गनिँदैन।';
+
+  @override
+  String get reportsWrittenOffEmptyMessage => 'यस अवधिमा कुनै अपलेखन छैन';
+
+  @override
+  String get reportsWrittenOffDateLabel => 'अपलेखन मिति';
+
+  @override
+  String get reportsNavCollectionsLabel => 'सङ्कलन';
+
+  @override
+  String get reportsCollectionsTitle => 'दिनअनुसार प्राप्त रकम';
+
+  @override
+  String get reportsCollectionsHint =>
+      'भुक्तानी प्राप्त भएकै दिन गनिन्छ, पुराना बिलका लागि पनि। कुनै दिनको भुक्तानी हेर्न त्यसमा ट्याप गर्नुहोस्।';
+
+  @override
+  String get reportsCollectionsReceivedLabel => 'प्राप्त';
+
+  @override
+  String get reportsCollectionsRefundsLabel => 'फिर्ता';
+
+  @override
+  String get reportsCollectionsNetLabel => 'खुद प्राप्त';
+
+  @override
+  String get reportsCollectionsEmptyMessage =>
+      'यस अवधिमा कुनै भुक्तानी प्राप्त भएन';
+
+  @override
+  String reportsCollectionsBillDateLabel(String date) {
+    return 'बिल $date';
+  }
+
+  @override
   String get reportsNavInventoryLabel => 'Inventory';
 
   @override
@@ -4976,6 +5017,37 @@ class AppLocalizationsNe extends AppLocalizations {
   }
 
   @override
+  String get paymentWriteOffAction => 'अपलेखन गर्नुहोस्';
+
+  @override
+  String get paymentWriteOffTitle => 'बाँकी अपलेखन गर्नुहोस्';
+
+  @override
+  String paymentWriteOffBody(String amount) {
+    return '$amount अशोध्य ऋणको रूपमा बन्द हुनेछ — प्राप्त भएको होइन। बिल र यसका भुक्तानीहरू रहनेछन्, र तपाईं पछि रद्द गर्न सक्नुहुन्छ।';
+  }
+
+  @override
+  String get paymentWriteOffReasonLabel => 'कारण (ऐच्छिक)';
+
+  @override
+  String get paymentWrittenOffLabel => 'अपलेखित';
+
+  @override
+  String get paymentPartlyWrittenOffLabel => 'आंशिक अपलेखित';
+
+  @override
+  String get paymentCancelWriteOffAction => 'अपलेखन रद्द गर्नुहोस्';
+
+  @override
+  String paymentCancelWriteOffBody(String amount) {
+    return '$amount फेरि बाँकीमा फर्किन्छ।';
+  }
+
+  @override
+  String get paymentWriteOffDoneMessage => 'बाँकी अपलेखन गरियो';
+
+  @override
   String get paymentDialogDeleteTitle => 'भुक्तानी मेटाउनुहोस्';
 
   @override
@@ -5046,6 +5118,9 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get paymentMethodUpi => 'UPI';
+
+  @override
+  String get paymentMethodCard => 'कार्ड';
 
   @override
   String get paymentMethodOther => 'अन्य';

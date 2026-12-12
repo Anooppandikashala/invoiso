@@ -467,6 +467,10 @@ enum PaymentStatus {
   paid,
 }
 
+/// Payment method of a write-off row: an unrecoverable balance closed as bad
+/// debt. Settles the balance but is not money received.
+const badDebtPaymentMethod = 'Bad Debt';
+
 extension LogoPositionExtension on LogoPosition {
   String get key {
     switch (this) {

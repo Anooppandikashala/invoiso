@@ -8,6 +8,7 @@ import 'package:invoiso/models/customer_field_settings.dart';
 import 'package:invoiso/models/company_info.dart';
 import 'package:invoiso/models/invoice.dart';
 import 'package:invoiso/models/invoice_item.dart';
+import 'package:invoiso/models/invoice_payment.dart';
 import 'package:invoiso/models/product.dart';
 import 'package:invoiso/services/gst/gstr1_builder.dart';
 import 'package:invoiso/services/pdf/pdf_preview_sample.dart';
@@ -93,6 +94,41 @@ Map<String, dynamic> _data(Invoice inv,
     buildTemplateData(inv, settings ?? _settings(), previousBalanceDue: prev);
 
 void main() {
+  test('write-off is ignored on documents: balance, UPI amount, method (B4)',
+      () {
+    final base = _invoice();
+    InvoicePayment pay(double amount, String method) => InvoicePayment(
+        id: method, invoiceId: 't', invoiceNumber: '0042',
+        receiptNumber: 't-R1', amountPaid: amount, taxAmountPaid: 0,
+        previouslyPaid: 0, balanceAfter: 0, datePaid: DateTime(2026, 11, 22),
+        paymentMethod: method);
+    final inv = Invoice(
+      id: base.id,
+      invoiceNumber: base.invoiceNumber,
+      customer: base.customer,
+      items: base.items,
+      date: base.date,
+      type: 'Invoice',
+      taxMode: TaxMode.perItem,
+      currencyCode: 'INR',
+      payments: [
+        pay(100, 'Cash'),
+        pay(base.total - 100, badDebtPaymentMethod),
+      ],
+    );
+    expect(inv.outstandingBalance, 0); // books: settled
+    expect(inv.balanceDue, closeTo(inv.total - 100, 0.001)); // documents
+
+    final data = buildTemplateData(inv, _settings(),
+        upiId: 'sample@upi', showUpiQr: true);
+    expect(data['totals']['amountPaid'], 100);
+    expect(data['totals']['balance'], closeTo(inv.total - 100, 0.001));
+    expect(data['payment']['upiAmount'], closeTo(inv.total - 100, 0.001));
+    expect(data['payment']['upiPayload'],
+        contains('&am=${(inv.total - 100).toStringAsFixed(2)}'));
+    expect(data['invoice']['paymentMethod'], 'Cash');
+  });
+
   test('tax summary matches the GST report lines and the invoice tax', () {
     final inv = _invoice();
     final data = _data(inv);

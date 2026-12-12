@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:invoiso/common/common.dart';
 import 'package:invoiso/domain/invoice_calculator.dart';
 import 'package:invoiso/l10n/app_localizations.dart';
 import 'package:invoiso/models/invoice.dart';
@@ -9,7 +10,7 @@ import 'package:invoiso/services/payment_receipt_service.dart';
 import 'package:invoiso/utils/app_date.dart';
 import 'package:invoiso/utils/formatters.dart';
 
-const paymentMethods = ['Cash', 'UPI', 'Bank Transfer', 'Check', 'Online', 'Other'];
+const paymentMethods = ['Cash', 'UPI', 'Card', 'Bank Transfer', 'Check', 'Online', 'Other'];
 
 String paymentMethodLabel(AppLocalizations l10n, String method) {
   switch (method) {
@@ -17,12 +18,16 @@ String paymentMethodLabel(AppLocalizations l10n, String method) {
       return l10n.paymentMethodCash;
     case 'UPI':
       return l10n.paymentMethodUpi;
+    case 'Card':
+      return l10n.paymentMethodCard;
     case 'Bank Transfer':
       return l10n.paymentMethodBankTransfer;
     case 'Check':
       return l10n.paymentMethodCheck;
     case 'Online':
       return l10n.paymentMethodOnline;
+    case badDebtPaymentMethod:
+      return l10n.paymentWrittenOffLabel;
     default:
       return l10n.paymentMethodOther;
   }
@@ -83,9 +88,12 @@ class _ApplyPaymentDialogState extends ConsumerState<ApplyPaymentDialog> {
     }
   }
 
-  double get _totalPaid => _payments.fold(0.0, (s, p) => s + p.amountPaid);
+  double get _totalPaid =>
+      _payments.fold(0.0, (s, p) => p.isWriteOff ? s : s + p.amountPaid);
+  double get _writtenOff =>
+      _payments.fold(0.0, (s, p) => p.isWriteOff ? s + p.amountPaid : s);
   double get _outstanding => InvoiceCalculator.outstanding(
-      total: widget.invoice.total, paid: _totalPaid);
+      total: widget.invoice.total, paid: _totalPaid + _writtenOff);
   double get _enteredAmount =>
       double.tryParse(_amountController.text.trim()) ?? 0.0;
   double get _taxOnEnteredAmount {
@@ -175,6 +183,129 @@ class _ApplyPaymentDialogState extends ConsumerState<ApplyPaymentDialog> {
     await _loadPayments();
   }
 
+  static const _writeOffColor = Color(0xFFEA580C);
+
+  /// Closes the remaining balance as bad debt after a confirm with date and
+  /// optional reason.
+  Future<void> _writeOff() async {
+    final l10n = AppLocalizations.of(context)!;
+    final amount =
+        '${widget.invoice.currencySymbol} ${AmountFormat.money(_outstanding)}';
+    var date = DateTime.now();
+    var reason = '';
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          title: Text(l10n.paymentWriteOffTitle),
+          content: SizedBox(
+            width: 420,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.paymentWriteOffBody(amount)),
+                const SizedBox(height: 16),
+                InkWell(
+                  onTap: () async {
+                    final picked = await showDatePicker(
+                      context: ctx,
+                      initialDate: date,
+                      firstDate: DateTime(2000),
+                      lastDate: DateTime.now(),
+                    );
+                    if (picked != null) setDialogState(() => date = picked);
+                  },
+                  child: InputDecorator(
+                    decoration: InputDecoration(
+                      labelText: l10n.invoiceMgmtColDate,
+                      border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8)),
+                      suffixIcon: const Icon(Icons.calendar_today, size: 18),
+                    ),
+                    child: Text(AppDate.format(date)),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  decoration: InputDecoration(
+                    labelText: l10n.paymentWriteOffReasonLabel,
+                    border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8)),
+                  ),
+                  maxLines: 2,
+                  onChanged: (v) => reason = v,
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(l10n.actionCancel)),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              style: TextButton.styleFrom(foregroundColor: _writeOffColor),
+              child: Text(l10n.paymentWriteOffAction),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() => _isSaving = true);
+    try {
+      await ref
+          .read(paymentRepositoryProvider)
+          .writeOff(invoice: widget.invoice, date: date, reason: reason);
+      widget.onPaymentRecorded();
+      await _loadPayments();
+      if (mounted) {
+        setState(() => _isSaving = false);
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(l10n.paymentWriteOffDoneMessage),
+            backgroundColor: _writeOffColor));
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isSaving = false);
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(l10n.paymentDialogRecordFailedMessage(e.toString())),
+            backgroundColor: Colors.red));
+      }
+    }
+  }
+
+  /// Deletes the write-off row: its amount is outstanding again.
+  Future<void> _cancelWriteOff(InvoicePayment writeOff) async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        title: Text(l10n.paymentCancelWriteOffAction),
+        content: Text(l10n.paymentCancelWriteOffBody(
+            '${widget.invoice.currencySymbol} ${AmountFormat.money(writeOff.amountPaid)}')),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l10n.actionClose)),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: TextButton.styleFrom(foregroundColor: _writeOffColor),
+            child: Text(l10n.paymentCancelWriteOffAction),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    await ref.read(paymentRepositoryProvider).deletePayment(writeOff.id);
+    widget.onPaymentRecorded();
+    await _loadPayments();
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -256,6 +387,15 @@ class _ApplyPaymentDialogState extends ConsumerState<ApplyPaymentDialog> {
                           color: Colors.green,
                         ),
                         const SizedBox(width: 12),
+                        if (_writtenOff > InvoiceCalculator.moneyEpsilon) ...[
+                          const SizedBox(width: 12),
+                          PaymentSummaryCard(
+                            label: l10n.paymentWrittenOffLabel,
+                            value: '$sym ${AmountFormat.money(_writtenOff)}',
+                            color: _writeOffColor,
+                          ),
+                        ],
+                        const SizedBox(width: 12),
                         PaymentSummaryCard(
                           label: l10n.dashboardOutstandingLabel,
                           value: '$sym ${AmountFormat.money(_outstanding)}',
@@ -307,34 +447,50 @@ class _ApplyPaymentDialogState extends ConsumerState<ApplyPaymentDialog> {
                     else
                       _buildPaymentHistoryTable(sym, l10n),
 
-                    // Paid-in-full banner
+                    // Paid-in-full (or written-off) banner
                     if (!_readOnly &&
                         !_isLoadingPayments &&
                         _outstanding <= InvoiceCalculator.moneyEpsilon) ...[
                       const SizedBox(height: 16),
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.symmetric(
-                            vertical: 12, horizontal: 16),
-                        decoration: BoxDecoration(
-                          color: Colors.green.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(
-                              color: Colors.green.withValues(alpha: 0.4)),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Icon(Icons.check_circle,
-                                color: Colors.green, size: 20),
-                            const SizedBox(width: 8),
-                            Text(l10n.paymentDialogFullyPaidBannerLabel,
-                                style: const TextStyle(
-                                    color: Colors.green,
-                                    fontWeight: FontWeight.w600)),
-                          ],
-                        ),
-                      ),
+                      Builder(builder: (_) {
+                        final writtenOff =
+                            _writtenOff > InvoiceCalculator.moneyEpsilon;
+                        final color =
+                            writtenOff ? _writeOffColor : Colors.green;
+                        return Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 12, horizontal: 16),
+                          decoration: BoxDecoration(
+                            color: color.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                                color: color.withValues(alpha: 0.4)),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                  writtenOff
+                                      ? Icons.money_off
+                                      : Icons.check_circle,
+                                  color: color,
+                                  size: 20),
+                              const SizedBox(width: 8),
+                              Text(
+                                  !writtenOff
+                                      ? l10n.paymentDialogFullyPaidBannerLabel
+                                      : _totalPaid >
+                                              InvoiceCalculator.moneyEpsilon
+                                          ? l10n.paymentPartlyWrittenOffLabel
+                                          : l10n.paymentWrittenOffLabel,
+                                  style: TextStyle(
+                                      color: color,
+                                      fontWeight: FontWeight.w600)),
+                            ],
+                          ),
+                        );
+                      }),
                     ],
 
                     // New payment form (only if outstanding > 0)
@@ -504,6 +660,19 @@ class _ApplyPaymentDialogState extends ConsumerState<ApplyPaymentDialog> {
                       !_isLoadingPayments &&
                       _outstanding > InvoiceCalculator.moneyEpsilon) ...[
                     const SizedBox(width: 12),
+                    OutlinedButton.icon(
+                      onPressed: _isSaving ? null : _writeOff,
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: _writeOffColor,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 12),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8)),
+                      ),
+                      icon: const Icon(Icons.money_off, size: 18),
+                      label: Text(l10n.paymentWriteOffAction),
+                    ),
+                    const SizedBox(width: 12),
                     ElevatedButton.icon(
                       onPressed: _isSaving ? null : _savePayment,
                       style: ElevatedButton.styleFrom(
@@ -618,15 +787,17 @@ class _ApplyPaymentDialogState extends ConsumerState<ApplyPaymentDialog> {
           Expanded(
             child: Text(
               '$sym ${AmountFormat.money(payment.amountPaid)}',
-              style: const TextStyle(
+              style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
-                  color: Colors.green),
+                  color: payment.isWriteOff ? _writeOffColor : Colors.green),
             ),
           ),
           Expanded(
             child: Text(
-              '$sym ${AmountFormat.money(payment.taxAmountPaid)}',
+              payment.isWriteOff
+                  ? '—'
+                  : '$sym ${AmountFormat.money(payment.taxAmountPaid)}',
               style: TextStyle(
                   fontSize: 13,
                   color: Theme.of(context).colorScheme.onSurfaceVariant),
@@ -634,13 +805,31 @@ class _ApplyPaymentDialogState extends ConsumerState<ApplyPaymentDialog> {
           ),
           SizedBox(
             width: 100,
-            child: Text(
-              payment.paymentMethod == null
-                  ? '—'
-                  : paymentMethodLabel(l10n, payment.paymentMethod!),
-              style: TextStyle(
-                  fontSize: 13,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  payment.paymentMethod == null
+                      ? '—'
+                      : paymentMethodLabel(l10n, payment.paymentMethod!),
+                  style: TextStyle(
+                      fontSize: 13,
+                      color: payment.isWriteOff
+                          ? _writeOffColor
+                          : Theme.of(context).colorScheme.onSurfaceVariant),
+                ),
+                // Write-off reason.
+                if (payment.isWriteOff && (payment.notes ?? '').isNotEmpty)
+                  Text(
+                    payment.notes!,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        fontSize: 11,
+                        fontStyle: FontStyle.italic,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant),
+                  ),
+              ],
             ),
           ),
           SizedBox(
@@ -648,6 +837,8 @@ class _ApplyPaymentDialogState extends ConsumerState<ApplyPaymentDialog> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
+                // No receipt for a write-off — no money was received.
+                if (!payment.isWriteOff)
                 Tooltip(
                   message: l10n.paymentDialogDownloadReceiptTooltip,
                   child: InkWell(
@@ -661,7 +852,22 @@ class _ApplyPaymentDialogState extends ConsumerState<ApplyPaymentDialog> {
                     ),
                   ),
                 ),
-                if (!_readOnly)
+                if (!_readOnly && payment.isWriteOff)
+                  Tooltip(
+                    message: l10n.paymentCancelWriteOffAction,
+                    child: InkWell(
+                      onTap: () => _cancelWriteOff(payment),
+                      borderRadius: BorderRadius.circular(4),
+                      child: const Padding(
+                        padding: EdgeInsets.all(6),
+                        child:
+                            Icon(Icons.undo, size: 17, color: _writeOffColor),
+                      ),
+                    ),
+                  )
+                // Written off: cancel the write-off before touching payments.
+                else if (!_readOnly &&
+                    _writtenOff <= InvoiceCalculator.moneyEpsilon)
                   Tooltip(
                     message: l10n.paymentDialogDeletePaymentTooltip,
                     child: InkWell(

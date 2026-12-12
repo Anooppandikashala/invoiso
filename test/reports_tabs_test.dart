@@ -12,6 +12,7 @@ import 'package:invoiso/common/common.dart';
 import 'package:invoiso/database/company_info_service.dart';
 import 'package:invoiso/database/database_helper.dart';
 import 'package:invoiso/database/invoice_service.dart';
+import 'package:invoiso/database/payment_service.dart';
 import 'package:invoiso/providers/purchase_bills_settings_provider.dart';
 import 'package:invoiso/models/purchase_bill_item.dart';
 import 'package:invoiso/models/purchase_bill.dart';
@@ -178,6 +179,140 @@ void main() {
     await tester.tap(find.text('Aging summary'));
     await settle(tester);
     expect(find.text('A/R Aging Summary'), findsOneWidget);
+  });
+
+  testWidgets('Written Off tab: write-off listed with reason and totals',
+      (tester) async {
+    final now = DateTime.now();
+    await tester.runAsync(() async {
+      await InvoiceService.insertInvoice(Invoice(
+          id: 'wo1', invoiceNumber: '00000301',
+          customer: Customer(id: 'c30', name: 'Gone Traders', email: '',
+              phone: '', address: '', gstin: ''),
+          items: [InvoiceItem(product: p('8888'), quantity: 1)],
+          date: now, type: 'Invoice', taxMode: TaxMode.perItem));
+      var inv = (await InvoiceService.getInvoiceById('wo1'))!;
+      await PaymentService.addPayment(
+          invoice: inv, amountPaid: 18, datePaid: now, paymentMethod: 'Cash');
+      inv = (await InvoiceService.getInvoiceById('wo1'))!;
+      await PaymentService.writeOff(
+          invoice: inv, date: now, reason: 'Shop closed');
+    });
+    addTearDown(() => tester.runAsync(() async {
+          final db = await DatabaseHelper().database;
+          for (final t in ['invoice_payments', 'invoice_items']) {
+            await db.delete(t, where: 'invoice_id = ?', whereArgs: ['wo1']);
+          }
+          await db.delete('invoices', where: 'id = ?', whereArgs: ['wo1']);
+        }));
+    final onError = FlutterError.onError;
+    FlutterError.onError = (d) {
+      if (!d.exceptionAsString().contains('overflowed')) onError?.call(d);
+    };
+    addTearDown(() => FlutterError.onError = onError);
+    tester.view.physicalSize = const Size(1600, 3000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(ProviderScope(
+      overrides: sqliteRepositoryOverrides,
+      child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const Scaffold(body: ReportsScreen()),
+      ),
+    ));
+    await settle(tester);
+    await tester.tap(find.text('Written Off').first);
+    await settle(tester);
+
+    // ₹118 bill (100 + 18% tax), ₹18 paid, ₹100 written off.
+    expect(find.text('#00000301'), findsOneWidget);
+    expect(find.text('Gone Traders'), findsOneWidget);
+    expect(find.text('Shop closed'), findsOneWidget);
+    expect(find.textContaining('100.00'), findsNWidgets(3)); // KPI, row, total
+  });
+
+  testWidgets('Collections tab: today shows a payment on an older bill',
+      (tester) async {
+    final now = DateTime.now();
+    final yesterday = DateTime(now.year, now.month, now.day - 1);
+    await tester.runAsync(() async {
+      await InvoiceService.insertInvoice(Invoice(
+          id: 'col1', invoiceNumber: '00000201',
+          customer: Customer(id: 'c20', name: 'Collect Co', email: '',
+              phone: '', address: '', gstin: ''),
+          items: [InvoiceItem(product: p('7777'), quantity: 15)], // 1500 + tax
+          date: yesterday, type: 'Invoice', taxMode: TaxMode.perItem));
+      var inv = (await InvoiceService.getInvoiceById('col1'))!;
+      await PaymentService.addPayment(
+          invoice: inv, amountPaid: 1000, datePaid: yesterday,
+          paymentMethod: 'Cash');
+      inv = (await InvoiceService.getInvoiceById('col1'))!;
+      await PaymentService.addPayment(
+          invoice: inv, amountPaid: 500, datePaid: now, paymentMethod: 'UPI');
+    });
+    // Shared DB file: leave nothing behind for the GSTR / period tests.
+    addTearDown(() => tester.runAsync(() async {
+          final db = await DatabaseHelper().database;
+          for (final t in ['invoice_payments', 'invoice_items']) {
+            await db.delete(t, where: 'invoice_id = ?', whereArgs: ['col1']);
+          }
+          await db.delete('invoices', where: 'id = ?', whereArgs: ['col1']);
+        }));
+    final onError = FlutterError.onError;
+    FlutterError.onError = (d) {
+      if (!d.exceptionAsString().contains('overflowed')) onError?.call(d);
+    };
+    addTearDown(() => FlutterError.onError = onError);
+    tester.view.physicalSize = const Size(1600, 3000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(ProviderScope(
+      overrides: sqliteRepositoryOverrides,
+      child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const Scaffold(body: ReportsScreen()),
+      ),
+    ));
+    await settle(tester);
+    await tester.tap(find.text('Collections').first);
+    await settle(tester);
+
+    // Today (default): only the ₹500 received today, from yesterday's bill.
+    expect(find.text('Money received by day'), findsOneWidget);
+    expect(find.textContaining('UPI: '), findsOneWidget);
+    expect(find.textContaining('Cash: '), findsNothing);
+    expect(find.textContaining(RegExp(r'^UPI \S')), findsOneWidget); // day line
+    expect(find.text('#00000201 · Collect Co'), findsNothing); // collapsed
+
+    await tester.tap(find.byIcon(Icons.expand_more));
+    await settle(tester);
+    expect(find.text('#00000201 · Collect Co'), findsOneWidget);
+    expect(find.textContaining('Bill '), findsOneWidget);
+
+    // Last 30 days: yesterday's ₹1,000 cash shows too.
+    await tester.tap(find.text('Last 30 days').last);
+    await settle(tester);
+    expect(find.textContaining('Cash: '), findsOneWidget);
+    expect(find.byIcon(Icons.expand_more), findsNWidgets(2));
+
+    // Custom Range: back to Today, then pick a range → both days again.
+    await tester.tap(find.text('Today').last);
+    await settle(tester);
+    expect(find.textContaining('Cash: '), findsNothing);
+    await tester.tap(find.text('Custom Range').last);
+    await settle(tester);
+    await tester.tap(find.text('Apply')); // default: last 30 days
+    await settle(tester);
+    expect(find.textContaining('Cash: '), findsOneWidget);
+    expect(find.byIcon(Icons.expand_more), findsNWidgets(2));
+
+    // Clear → back to the default (Today).
+    await tester.tap(find.byTooltip('Clear'));
+    await settle(tester);
+    expect(find.textContaining('Cash: '), findsNothing);
+    expect(find.byTooltip('Clear'), findsNothing);
   });
 
   testWidgets('GSTR-1 sub-tab: last month preview and export gate', (tester) async {

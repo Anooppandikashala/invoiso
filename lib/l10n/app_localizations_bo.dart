@@ -2946,6 +2946,47 @@ class AppLocalizationsBo extends AppLocalizations {
   String get reportsNavDailyReportLabel => 'ཉིན་རེའི་སྙན་ཞུ།';
 
   @override
+  String get reportsNavWrittenOffLabel => 'Written Off';
+
+  @override
+  String get reportsWrittenOffHint =>
+      'Bad debts / unrecoverable balances, by write-off date. Not counted as money received.';
+
+  @override
+  String get reportsWrittenOffEmptyMessage => 'No write-offs in this period';
+
+  @override
+  String get reportsWrittenOffDateLabel => 'Written off on';
+
+  @override
+  String get reportsNavCollectionsLabel => 'Collections';
+
+  @override
+  String get reportsCollectionsTitle => 'Money received by day';
+
+  @override
+  String get reportsCollectionsHint =>
+      'Payments count on the day they\'re received, even for older bills. Tap a day to see its payments.';
+
+  @override
+  String get reportsCollectionsReceivedLabel => 'Received';
+
+  @override
+  String get reportsCollectionsRefundsLabel => 'Refunds';
+
+  @override
+  String get reportsCollectionsNetLabel => 'Net received';
+
+  @override
+  String get reportsCollectionsEmptyMessage =>
+      'No payments received in this period';
+
+  @override
+  String reportsCollectionsBillDateLabel(String date) {
+    return 'Bill $date';
+  }
+
+  @override
   String get reportsNavInventoryLabel => 'Inventory';
 
   @override
@@ -4936,6 +4977,37 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
+  String get paymentWriteOffAction => 'Write off';
+
+  @override
+  String get paymentWriteOffTitle => 'Write off balance';
+
+  @override
+  String paymentWriteOffBody(String amount) {
+    return '$amount will be closed as bad debt — not received. The invoice and its payments are kept, and you can cancel the write-off later.';
+  }
+
+  @override
+  String get paymentWriteOffReasonLabel => 'Reason (optional)';
+
+  @override
+  String get paymentWrittenOffLabel => 'Written off';
+
+  @override
+  String get paymentPartlyWrittenOffLabel => 'Partly written off';
+
+  @override
+  String get paymentCancelWriteOffAction => 'Cancel write-off';
+
+  @override
+  String paymentCancelWriteOffBody(String amount) {
+    return '$amount goes back to outstanding.';
+  }
+
+  @override
+  String get paymentWriteOffDoneMessage => 'Balance written off';
+
+  @override
   String get paymentDialogDeleteTitle => 'འཇལ་བ་བསུབ།';
 
   @override
@@ -5007,6 +5079,9 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String get paymentMethodUpi => 'UPI';
+
+  @override
+  String get paymentMethodCard => 'Card';
 
   @override
   String get paymentMethodOther => 'གཞན།';

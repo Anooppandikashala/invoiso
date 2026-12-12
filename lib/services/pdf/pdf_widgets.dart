@@ -522,7 +522,7 @@ pw.Widget buildEnhancedTotals(
     bool showIgst = false,
     bool showRoundOff = false}) {
   final hasPaid = invoice.amountPaid > 0;
-  final isPaidInFull = invoice.outstandingBalance <= 0;
+  final isPaidInFull = invoice.balanceDue <= 0;
   final hasPreviousBalance = previousBalanceDue > 0;
   final totalDue = invoice.total + previousBalanceDue;
   final netTotal = roundNetTotal(hasPreviousBalance ? totalDue : invoice.total);
@@ -750,7 +750,7 @@ pw.Widget buildEnhancedTotals(
                 ),
                 if (!isPaidInFull)
                   pw.Text(
-                    "$currencySymbol ${AmountFormat.money(invoice.outstandingBalance)}",
+                    "$currencySymbol ${AmountFormat.money(invoice.balanceDue)}",
                     style: pw.TextStyle(
                         fontSize: highlightFontSize,
                         fontWeight: pw.FontWeight.bold,

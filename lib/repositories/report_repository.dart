@@ -2,6 +2,9 @@ import 'package:invoiso/models/report_models.dart';
 
 abstract class ReportRepository {
   Future<RevenueKpi> getRevenueSummary(DateTime from, DateTime to, {String? currencyCode});
+  /// Payments received + refunds paid out in the period, by their own dates.
+  Future<Collections> getCollections(DateTime from, DateTime to, {String? currencyCode});
+  Future<List<WriteOffRow>> getWriteOffs(DateTime from, DateTime to, {String? currencyCode});
   Future<List<MonthlyPoint>> getMonthlyRevenueTrend(DateTime from, DateTime to, {String? currencyCode});
   Future<List<DailyPoint>> getDailyRevenueTrend(DateTime from, DateTime to, {String? currencyCode});
   Future<StatusBreakdown> getPaymentStatusBreakdown(DateTime from, DateTime to, {String? currencyCode});

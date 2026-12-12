@@ -1,5 +1,6 @@
 import 'package:uuid/uuid.dart';
 
+import 'package:invoiso/common/common.dart';
 import 'package:invoiso/domain/invoice_calculator.dart';
 import 'package:invoiso/domain/payment_receipt_numbers.dart';
 import 'package:invoiso/models/invoice.dart';
@@ -248,6 +249,33 @@ class PaymentService {
       for (final row in rows)
         row['invoice_id'] as String: (row['total'] as num).toDouble()
     };
+  }
+
+  /// Closes the whole remaining balance of [invoice] as bad debt: one
+  /// [badDebtPaymentMethod] row, [reason] in its notes. Not money received —
+  /// reports leave it out of every collected figure. Refused on a draft,
+  /// a declined invoice or one with nothing outstanding.
+  static Future<InvoicePayment> writeOff({
+    required Invoice invoice,
+    required DateTime date,
+    String? reason,
+  }) async {
+    if (invoice.status == 'declined') {
+      throw StateError('Declined ${invoice.id} cannot be written off');
+    }
+    final outstanding = InvoiceCalculator.outstanding(
+        total: invoice.total, paid: await getTotalPaidForInvoice(invoice.id));
+    if (outstanding <= InvoiceCalculator.moneyEpsilon) {
+      throw StateError('${invoice.id} has no balance to write off');
+    }
+    final trimmed = reason?.trim() ?? '';
+    return addPayment(
+      invoice: invoice,
+      amountPaid: outstanding,
+      datePaid: date,
+      paymentMethod: badDebtPaymentMethod,
+      notes: trimmed.isEmpty ? null : trimmed,
+    );
   }
 
   // ─────────────────────────────────────────────

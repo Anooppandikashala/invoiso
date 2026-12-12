@@ -2959,6 +2959,47 @@ class AppLocalizationsHi extends AppLocalizations {
   String get reportsNavDailyReportLabel => 'दैनिक रिपोर्ट';
 
   @override
+  String get reportsNavWrittenOffLabel => 'बट्टे खाते';
+
+  @override
+  String get reportsWrittenOffHint =>
+      'डूबत ऋण / वसूल न होने वाली बकाया राशि, बट्टे खाते की तारीख के अनुसार। प्राप्त राशि में नहीं गिना जाता।';
+
+  @override
+  String get reportsWrittenOffEmptyMessage => 'इस अवधि में कोई बट्टा खाता नहीं';
+
+  @override
+  String get reportsWrittenOffDateLabel => 'बट्टे खाते की तारीख';
+
+  @override
+  String get reportsNavCollectionsLabel => 'कलेक्शन';
+
+  @override
+  String get reportsCollectionsTitle => 'दिन के अनुसार प्राप्त राशि';
+
+  @override
+  String get reportsCollectionsHint =>
+      'भुगतान उसी दिन गिने जाते हैं जिस दिन मिलते हैं, पुराने बिलों के लिए भी। किसी दिन के भुगतान देखने के लिए उस पर टैप करें।';
+
+  @override
+  String get reportsCollectionsReceivedLabel => 'प्राप्त';
+
+  @override
+  String get reportsCollectionsRefundsLabel => 'रिफ़ंड';
+
+  @override
+  String get reportsCollectionsNetLabel => 'शुद्ध प्राप्त';
+
+  @override
+  String get reportsCollectionsEmptyMessage =>
+      'इस अवधि में कोई भुगतान प्राप्त नहीं हुआ';
+
+  @override
+  String reportsCollectionsBillDateLabel(String date) {
+    return 'बिल $date';
+  }
+
+  @override
   String get reportsNavInventoryLabel => 'Inventory';
 
   @override
@@ -4950,6 +4991,37 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get paymentWriteOffAction => 'बट्टे खाते डालें';
+
+  @override
+  String get paymentWriteOffTitle => 'बकाया बट्टे खाते डालें';
+
+  @override
+  String paymentWriteOffBody(String amount) {
+    return '$amount डूबत ऋण के रूप में बंद हो जाएगा — प्राप्त नहीं। बिल और उसके भुगतान बने रहेंगे, और आप बाद में इसे रद्द कर सकते हैं।';
+  }
+
+  @override
+  String get paymentWriteOffReasonLabel => 'कारण (वैकल्पिक)';
+
+  @override
+  String get paymentWrittenOffLabel => 'बट्टे खाते में';
+
+  @override
+  String get paymentPartlyWrittenOffLabel => 'आंशिक बट्टे खाते में';
+
+  @override
+  String get paymentCancelWriteOffAction => 'बट्टा खाता रद्द करें';
+
+  @override
+  String paymentCancelWriteOffBody(String amount) {
+    return '$amount फिर से बकाया हो जाएगा।';
+  }
+
+  @override
+  String get paymentWriteOffDoneMessage => 'बकाया बट्टे खाते में डाला गया';
+
+  @override
   String get paymentDialogDeleteTitle => 'भुगतान हटाएं';
 
   @override
@@ -5020,6 +5092,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get paymentMethodUpi => 'UPI';
+
+  @override
+  String get paymentMethodCard => 'कार्ड';
 
   @override
   String get paymentMethodOther => 'अन्य';

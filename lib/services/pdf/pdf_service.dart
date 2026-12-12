@@ -334,7 +334,7 @@ class PDFService {
         invoice.status != 'declined' &&
         ((effectiveUpiId != null && effectiveUpiId.isNotEmpty) ||
             qrImageBytes != null) &&
-        invoice.outstandingBalance > 0;
+        invoice.balanceDue > 0;
 
     BankAccount? effectiveBank;
     if (s.showBankDetails) {

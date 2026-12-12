@@ -1835,6 +1835,25 @@
   "reportsMonthColumnLabel": "Month",
   "reportsTotalRowLabel": "Total",
   "reportsNavDailyReportLabel": "Daily Report",
+  "reportsNavWrittenOffLabel": "Written Off",
+  "reportsWrittenOffHint": "Bad debts / unrecoverable balances, by write-off date. Not counted as money received.",
+  "reportsWrittenOffEmptyMessage": "No write-offs in this period",
+  "reportsWrittenOffDateLabel": "Written off on",
+  "reportsNavCollectionsLabel": "Collections",
+  "reportsCollectionsTitle": "Money received by day",
+  "reportsCollectionsHint": "Payments count on the day they're received, even for older bills. Tap a day to see its payments.",
+  "reportsCollectionsReceivedLabel": "Received",
+  "reportsCollectionsRefundsLabel": "Refunds",
+  "reportsCollectionsNetLabel": "Net received",
+  "reportsCollectionsEmptyMessage": "No payments received in this period",
+  "reportsCollectionsBillDateLabel": "Bill {date}",
+  "@reportsCollectionsBillDateLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "reportsNavInventoryLabel": "Inventory",
   "reportsNavInvoiceStatusLabel": "Invoice Status",
   "reportsNavReceivablesLabel": "Receivables",
@@ -2701,6 +2720,29 @@
       }
     }
   },
+  "paymentWriteOffAction": "Write off",
+  "paymentWriteOffTitle": "Write off balance",
+  "paymentWriteOffBody": "{amount} will be closed as bad debt — not received. The invoice and its payments are kept, and you can cancel the write-off later.",
+  "@paymentWriteOffBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentWriteOffReasonLabel": "Reason (optional)",
+  "paymentWrittenOffLabel": "Written off",
+  "paymentPartlyWrittenOffLabel": "Partly written off",
+  "paymentCancelWriteOffAction": "Cancel write-off",
+  "paymentCancelWriteOffBody": "{amount} goes back to outstanding.",
+  "@paymentCancelWriteOffBody": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentWriteOffDoneMessage": "Balance written off",
   "paymentDialogDeleteTitle": "Delete Payment",
   "paymentDialogDeleteConfirmBody": "Delete receipt {receiptNumber}?\n\nThis cannot be undone.",
   "@paymentDialogDeleteConfirmBody": {
@@ -2747,6 +2789,7 @@
   "paymentMethodCheck": "Check",
   "paymentMethodOnline": "Online",
   "paymentMethodUpi": "UPI",
+  "paymentMethodCard": "Card",
   "paymentMethodOther": "Other",
   "accessibilityOptionalFeaturesSectionTitle": "Optional features",
   "accessibilityCashExchangeLabel": "Cash / UPI Exchange Service",
