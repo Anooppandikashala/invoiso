@@ -410,12 +410,7 @@ class _SupplierManagementScreenState
 
     try {
       final bytes = await File(path).readAsBytes();
-      final content = utf8.decode(
-        bytes.length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF
-            ? bytes.sublist(3)
-            : bytes,
-      );
-      final rows = const CsvToListConverter(eol: '\n').convert(content);
+      final rows = const CsvToListConverter(eol: '\n').convert(decodeCsvBytes(bytes));
       String? problem;
       final headers = rows.isEmpty
           ? <String>[]

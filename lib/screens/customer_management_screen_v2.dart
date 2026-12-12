@@ -789,14 +789,7 @@ class _CustomerManagementScreenV2State extends ConsumerState<CustomerManagementS
     var progressDialogShown = false;
     try {
       final bytes = await File(result.files.single.path!).readAsBytes();
-      // Strip UTF-8 BOM if present
-      final content = utf8.decode(
-        bytes.length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF
-            ? bytes.sublist(3)
-            : bytes,
-      );
-
-      final rows = const CsvToListConverter(eol: '\n').convert(content);
+      final rows = const CsvToListConverter(eol: '\n').convert(decodeCsvBytes(bytes));
       if (rows.isEmpty) {
         _showSnackBar(l10n.customerMgmtCsvEmptyMessage, isError: true);
         if(!mounted) return;
