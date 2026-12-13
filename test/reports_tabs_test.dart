@@ -34,6 +34,7 @@ import 'package:invoiso/repositories/sqlite/sqlite_return_repository.dart';
 import 'package:invoiso/repositories/sqlite/sqlite_settings_repository.dart';
 import 'package:invoiso/screens/reports_screen.dart';
 import 'package:invoiso/services/backend_services.dart';
+import 'package:invoiso/models/user.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -196,7 +197,14 @@ void main() {
           invoice: inv, amountPaid: 18, datePaid: now, paymentMethod: 'Cash');
       inv = (await InvoiceService.getInvoiceById('wo1'))!;
       await PaymentService.writeOff(
-          invoice: inv, date: now, reason: 'Shop closed');
+          invoice: inv,
+          date: now,
+          reason: 'Shop closed',
+          actingUser: User(
+              id: 'admin-1',
+              username: 'admin',
+              password: '',
+              userType: 'admin'));
     });
     addTearDown(() => tester.runAsync(() async {
           final db = await DatabaseHelper().database;

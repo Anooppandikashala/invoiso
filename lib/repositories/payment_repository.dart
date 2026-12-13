@@ -43,6 +43,7 @@ abstract class PaymentRepository {
     required Invoice invoice,
     required DateTime date,
     String? reason,
+    required User actingUser,
   });
   Future<void> deletePayment(String paymentId, {required User actingUser});
   Future<List<InvoicePayment>> getAllPaymentsBetween(DateTime from, DateTime to);

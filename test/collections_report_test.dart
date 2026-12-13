@@ -117,21 +117,21 @@ void main() {
     await _pay((await InvoiceService.getInvoiceById('i1'))!, 500, today,
         method: 'UPI');
 
-    final t = await ReportService.getCollections(today, today);
+    final t = await ReportService.getCollections(today, today, currencyCode: 'INR');
     expect(t.received, 500);
     expect(t.payments.single.method, 'UPI');
     expect(t.payments.single.isEarlierBill, isTrue);
     expect(t.days.single.date, '2026-12-07');
 
-    final y = await ReportService.getCollections(yesterday, yesterday);
+    final y = await ReportService.getCollections(yesterday, yesterday, currencyCode: 'INR');
     expect(y.received, 1000);
     expect(y.payments.single.isEarlierBill, isFalse);
 
     // KPI for "today" has no bill dated today but still shows the ₹500.
-    expect((await ReportService.getRevenueSummary(today, today)).collected,
+    expect((await ReportService.getRevenueSummary(today, today, currencyCode: 'INR')).collected,
         500);
     expect(
-        (await ReportService.getRevenueSummary(yesterday, yesterday)).collected,
+        (await ReportService.getRevenueSummary(yesterday, yesterday, currencyCode: 'INR')).collected,
         1000);
   });
 
@@ -141,8 +141,8 @@ void main() {
 
     final dec = DateTime(2026, 12, 1);
     final decEnd = DateTime(2026, 12, 31);
-    expect((await ReportService.getCollections(dec, decEnd)).received, 700);
-    final trend = await ReportService.getMonthlyRevenueTrend(dec, decEnd);
+    expect((await ReportService.getCollections(dec, decEnd, currencyCode: 'INR')).received, 700);
+    final trend = await ReportService.getMonthlyRevenueTrend(dec, decEnd, currencyCode: 'INR');
     expect(trend.single.month, '2026-12');
     expect(trend.single.collected, 700);
   });
@@ -178,10 +178,10 @@ void main() {
     );
 
     final from = DateTime(2026, 12, 1), to = DateTime(2026, 12, 7);
-    final c = await ReportService.getCollections(from, to);
+    final c = await ReportService.getCollections(from, to, currencyCode: 'INR');
     expect(c.received, 400);
     expect(c.payments.any((p) => p.method == 'Credit Note'), isFalse);
-    expect((await ReportService.getRevenueSummary(from, to)).collected, 400);
+    expect((await ReportService.getRevenueSummary(from, to, currencyCode: 'INR')).collected, 400);
   });
 
   test('customer-credit settlement in a later month is not counted as cash',
@@ -191,11 +191,13 @@ void main() {
     await _pay(inv, 800, DateTime(2027, 1, 3), method: 'Customer Credit');
 
     final dec = await ReportService.getRevenueSummary(
-        DateTime(2026, 12, 1), DateTime(2026, 12, 31));
+        DateTime(2026, 12, 1), DateTime(2026, 12, 31),
+        currencyCode: 'INR');
     expect(dec.collected, 0);
     expect(dec.billed, 800);
     final jan = await ReportService.getCollections(
-        DateTime(2027, 1, 1), DateTime(2027, 1, 31));
+        DateTime(2027, 1, 1), DateTime(2027, 1, 31),
+        currencyCode: 'INR');
     expect(jan.payments, isEmpty);
   });
 
@@ -227,7 +229,7 @@ void main() {
       immediateRefund: (amount: 200, method: 'Cash', date: today, notes: null),
     );
 
-    final c = await ReportService.getCollections(yesterday, today);
+    final c = await ReportService.getCollections(yesterday, today, currencyCode: 'INR');
     expect(c.received, 1000);
     expect(c.refunds, 200);
     expect(c.net, 800);
@@ -252,7 +254,7 @@ void main() {
     await db.update('invoices', {'status': 'declined'},
         where: 'id = ?', whereArgs: ['i3']);
 
-    final col = await ReportService.getCollections(today, today);
+    final col = await ReportService.getCollections(today, today, currencyCode: 'INR');
     expect(col.received, 150);
     expect(col.payments.map((p) => p.invoiceId).toSet(), {'i1', 'd1'});
   });
@@ -287,9 +289,9 @@ void main() {
         method: 'Customer Credit');
 
     final from = DateTime(2026, 12, 1), to = DateTime(2026, 12, 31);
-    final c = await ReportService.getCollections(from, to);
-    final kpi = await ReportService.getRevenueSummary(from, to);
-    final trend = await ReportService.getMonthlyRevenueTrend(from, to);
+    final c = await ReportService.getCollections(from, to, currencyCode: 'INR');
+    final kpi = await ReportService.getRevenueSummary(from, to, currencyCode: 'INR');
+    final trend = await ReportService.getMonthlyRevenueTrend(from, to, currencyCode: 'INR');
     expect(c.net, 900);
     expect(kpi.collected, c.net);
     expect(trend.single.collected, c.net);
@@ -307,7 +309,7 @@ void main() {
         method: 'Card');
 
     final byDay = {
-      for (final d in (await ReportService.getCollections(yesterday, today)).days)
+      for (final d in (await ReportService.getCollections(yesterday, today, currencyCode: 'INR')).days)
         d.date: d.byMethod
     };
     expect(byDay['2026-12-06'], {'Cash': 400, 'Card': 300});
