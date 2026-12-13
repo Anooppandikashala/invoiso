@@ -12,8 +12,10 @@ class SqlitePaymentRepository implements PaymentRepository {
     required Invoice invoice,
     required DateTime date,
     String? reason,
+    required User actingUser,
   }) =>
-      PaymentService.writeOff(invoice: invoice, date: date, reason: reason);
+      PaymentService.writeOff(
+          invoice: invoice, date: date, reason: reason, actingUser: actingUser);
   @override
   Future<InvoicePayment> addPayment({
     required Invoice invoice,

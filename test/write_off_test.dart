@@ -14,6 +14,7 @@ import 'package:invoiso/models/customer.dart';
 import 'package:invoiso/models/invoice.dart';
 import 'package:invoiso/models/invoice_item.dart';
 import 'package:invoiso/models/product.dart';
+import 'package:invoiso/models/user.dart';
 import 'package:invoiso/repositories/sqlite/sqlite_company_info_repository.dart';
 import 'package:invoiso/repositories/sqlite/sqlite_company_registry_repository.dart';
 import 'package:invoiso/repositories/sqlite/sqlite_installation_repository.dart';
@@ -24,6 +25,8 @@ import 'package:invoiso/repositories/sqlite/sqlite_return_repository.dart';
 import 'package:invoiso/repositories/sqlite/sqlite_settings_repository.dart';
 import 'package:invoiso/services/backend_services.dart';
 import 'package:invoiso/utils/app_date.dart';
+
+final _admin = User(id: 'admin-1', username: 'admin', password: '', userType: 'admin');
 
 final _customer = Customer(
   id: 'c1',
@@ -113,7 +116,10 @@ void main() {
         datePaid: billDay,
         paymentMethod: 'Cash');
     await PaymentService.writeOff(
-        invoice: await _load('i1'), date: today, reason: 'Customer moved away');
+        invoice: await _load('i1'),
+        date: today,
+        reason: 'Customer moved away',
+        actingUser: _admin);
     return _load('i1');
   }
 
@@ -133,41 +139,41 @@ void main() {
   test('write-off is not money received in any collected figure', () async {
     await seedWrittenOff();
 
-    final c = await ReportService.getCollections(from, today);
+    final c = await ReportService.getCollections(from, today, currencyCode: 'INR');
     expect(c.received, 200);
     expect(c.payments.any((p) => p.method == badDebtPaymentMethod), isFalse);
 
-    final kpi = await ReportService.getRevenueSummary(from, today);
+    final kpi = await ReportService.getRevenueSummary(from, today, currencyCode: 'INR');
     expect(kpi.collected, 200);
     expect(kpi.billed, 300);
     expect(kpi.outstanding, 0);
 
-    final trend = await ReportService.getMonthlyRevenueTrend(from, today);
+    final trend = await ReportService.getMonthlyRevenueTrend(from, today, currencyCode: 'INR');
     expect(trend.fold<double>(0, (a, p) => a + p.collected), 200);
 
-    final top = await ReportService.getTopCustomers(from, today);
+    final top = await ReportService.getTopCustomers(from, today, currencyCode: 'INR');
     expect(top.single.collected, 200);
     expect(top.single.outstanding, 0);
 
-    final status = await ReportService.getInvoiceStatusList(from, today);
+    final status = await ReportService.getInvoiceStatusList(from, today, currencyCode: 'INR');
     expect(status.single.paid, 200);
     expect(status.single.outstanding, 0);
 
-    final dash = await InvoiceService.getDashboardFinancials();
+    final dash = await InvoiceService.getDashboardFinancials(currencyCode: 'INR');
     expect(dash.revenue, 200);
     expect(dash.outstanding, 0);
-    final monthly = await InvoiceService.getMonthlyRevenue();
+    final monthly = await InvoiceService.getMonthlyRevenue(currencyCode: 'INR');
     expect(monthly.fold<double>(0, (a, m) => a + (m['revenue'] as double)),
         200);
-    final dashTop = await InvoiceService.getTopCustomers();
+    final dashTop = await InvoiceService.getTopCustomers(currencyCode: 'INR');
     expect(dashTop.single['total_paid'], 200);
   });
 
   test('written-off invoice leaves receivables', () async {
     await seedWrittenOff();
-    expect(await ReportService.getAgedReceivables(), isEmpty);
-    expect(await ReportService.getOutstandingByCustomer(), isEmpty);
-    final breakdown = await ReportService.getPaymentStatusBreakdown(from, today);
+    expect(await ReportService.getAgedReceivables(currencyCode: 'INR'), isEmpty);
+    expect(await ReportService.getOutstandingByCustomer(currencyCode: 'INR'), isEmpty);
+    final breakdown = await ReportService.getPaymentStatusBreakdown(from, today, currencyCode: 'INR');
     expect(breakdown.paid, 1);
     expect(breakdown.partial, 0);
   });
@@ -175,8 +181,8 @@ void main() {
   test('customer statement shows a Written off line; closing balance 0',
       () async {
     await seedWrittenOff();
-    final key = (await ReportService.getStatementCustomers()).single.key;
-    final s = (await ReportService.getCustomerStatements(key, from, today))
+    final key = (await ReportService.getStatementCustomers(currencyCode: 'INR')).single.key;
+    final s = (await ReportService.getCustomerStatements(key, from, today, currencyCode: 'INR'))
         .single;
     expect(s.paid, 200);
     expect(s.closingBalance, 0);
@@ -189,7 +195,8 @@ void main() {
       () async {
     final inv = await seedWrittenOff();
     await PaymentService.deletePayment(
-        inv.payments.singleWhere((p) => p.isWriteOff).id);
+        inv.payments.singleWhere((p) => p.isWriteOff).id,
+        actingUser: _admin);
     var back = await _load('i1');
     expect(back.outstandingBalance, 100);
     expect(back.isWrittenOff, isFalse);
@@ -203,7 +210,7 @@ void main() {
   test('Written Off report: by write-off date, with bill total and paid',
       () async {
     await seedWrittenOff(); // ₹300 bill (3 days ago), ₹200 paid, ₹100 today
-    final w = await ReportService.getWriteOffs(today, today);
+    final w = await ReportService.getWriteOffs(today, today, currencyCode: 'INR');
     expect(w.single.invoiceId, 'i1');
     expect(w.single.date, AppDate.dateKey(today));
     expect(w.single.invoiceDate, AppDate.dateKey(billDay));
@@ -212,7 +219,7 @@ void main() {
     expect(w.single.writtenOff, 100);
     expect(w.single.reason, 'Customer moved away');
     // Bill date in range but write-off not → not listed.
-    expect(await ReportService.getWriteOffs(billDay, billDay), isEmpty);
+    expect(await ReportService.getWriteOffs(billDay, billDay, currencyCode: 'INR'), isEmpty);
     expect(await ReportService.getWriteOffs(today, today, currencyCode: 'USD'),
         isEmpty);
   });
@@ -221,14 +228,16 @@ void main() {
       () async {
     final inv = await seedWrittenOff();
     await _bill('i2', billDay, total: 50);
-    await PaymentService.writeOff(invoice: await _load('i2'), date: today);
-    expect((await ReportService.getWriteOffs(from, today)).length, 2);
+    await PaymentService.writeOff(
+        invoice: await _load('i2'), date: today, actingUser: _admin);
+    expect((await ReportService.getWriteOffs(from, today, currencyCode: 'INR')).length, 2);
 
     await PaymentService.deletePayment(
-        inv.payments.singleWhere((p) => p.isWriteOff).id);
+        inv.payments.singleWhere((p) => p.isWriteOff).id,
+        actingUser: _admin);
     await db.update('invoices', {'deleted_at': '2026-12-07T10:00:00.000'},
         where: 'id = ?', whereArgs: ['i2']);
-    expect(await ReportService.getWriteOffs(from, today), isEmpty);
+    expect(await ReportService.getWriteOffs(from, today, currencyCode: 'INR'), isEmpty);
   });
 
   test('previous balance due on a new bill leaves written-off amounts out',
@@ -247,7 +256,7 @@ void main() {
         invoice: paid, amountPaid: 300, datePaid: billDay);
     await expectLater(
         () async => PaymentService.writeOff(
-            invoice: await _load('i1'), date: today),
+            invoice: await _load('i1'), date: today, actingUser: _admin),
         throwsStateError);
 
     await _bill('i2', billDay);
@@ -255,11 +264,12 @@ void main() {
         where: 'id = ?', whereArgs: ['i2']);
     await expectLater(
         () async => PaymentService.writeOff(
-            invoice: await _load('i2'), date: today),
+            invoice: await _load('i2'), date: today, actingUser: _admin),
         throwsStateError);
 
     final draft = await _bill('i3', billDay, draft: true);
-    await expectLater(() => PaymentService.writeOff(invoice: draft, date: today),
+    await expectLater(() => PaymentService.writeOff(
+            invoice: draft, date: today, actingUser: _admin),
         throwsStateError);
   });
 }
