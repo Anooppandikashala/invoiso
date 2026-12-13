@@ -185,6 +185,9 @@ void main() {
   testWidgets('Written Off tab: write-off listed with reason and totals',
       (tester) async {
     final now = DateTime.now();
+    // M4: insert allocates the next sequential invoice number, so the
+    // number on screen is the allocated one, not the supplied '00000301'.
+    late String woNumber;
     await tester.runAsync(() async {
       await InvoiceService.insertInvoice(Invoice(
           id: 'wo1', invoiceNumber: '00000301',
@@ -193,6 +196,7 @@ void main() {
           items: [InvoiceItem(product: p('8888'), quantity: 1)],
           date: now, type: 'Invoice', taxMode: TaxMode.perItem));
       var inv = (await InvoiceService.getInvoiceById('wo1'))!;
+      woNumber = inv.invoiceNumber!;
       await PaymentService.addPayment(
           invoice: inv, amountPaid: 18, datePaid: now, paymentMethod: 'Cash');
       inv = (await InvoiceService.getInvoiceById('wo1'))!;
@@ -234,7 +238,7 @@ void main() {
     await settle(tester);
 
     // ₹118 bill (100 + 18% tax), ₹18 paid, ₹100 written off.
-    expect(find.text('#00000301'), findsOneWidget);
+    expect(find.text('#$woNumber'), findsOneWidget);
     expect(find.text('Gone Traders'), findsOneWidget);
     expect(find.text('Shop closed'), findsOneWidget);
     expect(find.textContaining('100.00'), findsNWidgets(3)); // KPI, row, total
@@ -244,6 +248,9 @@ void main() {
       (tester) async {
     final now = DateTime.now();
     final yesterday = DateTime(now.year, now.month, now.day - 1);
+    // M4: insert allocates the next sequential invoice number, so the
+    // number on screen is the allocated one, not the supplied '00000201'.
+    late String colNumber;
     await tester.runAsync(() async {
       await InvoiceService.insertInvoice(Invoice(
           id: 'col1', invoiceNumber: '00000201',
@@ -252,6 +259,7 @@ void main() {
           items: [InvoiceItem(product: p('7777'), quantity: 15)], // 1500 + tax
           date: yesterday, type: 'Invoice', taxMode: TaxMode.perItem));
       var inv = (await InvoiceService.getInvoiceById('col1'))!;
+      colNumber = inv.invoiceNumber!;
       await PaymentService.addPayment(
           invoice: inv, amountPaid: 1000, datePaid: yesterday,
           paymentMethod: 'Cash');
@@ -292,11 +300,11 @@ void main() {
     expect(find.textContaining('UPI: '), findsOneWidget);
     expect(find.textContaining('Cash: '), findsNothing);
     expect(find.textContaining(RegExp(r'^UPI \S')), findsOneWidget); // day line
-    expect(find.text('#00000201 · Collect Co'), findsNothing); // collapsed
+    expect(find.text('#$colNumber · Collect Co'), findsNothing); // collapsed
 
     await tester.tap(find.byIcon(Icons.expand_more));
     await settle(tester);
-    expect(find.text('#00000201 · Collect Co'), findsOneWidget);
+    expect(find.text('#$colNumber · Collect Co'), findsOneWidget);
     expect(find.textContaining('Bill '), findsOneWidget);
 
     // Last 30 days: yesterday's ₹1,000 cash shows too.
