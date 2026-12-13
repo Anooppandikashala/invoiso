@@ -268,7 +268,11 @@ class _ApplyPaymentDialogState extends ConsumerState<ApplyPaymentDialog> {
     try {
       await ref
           .read(paymentRepositoryProvider)
-          .writeOff(invoice: widget.invoice, date: date, reason: reason);
+          .writeOff(
+              invoice: widget.invoice,
+              date: date,
+              reason: reason,
+              actingUser: widget.currentUser);
       widget.onPaymentRecorded();
       await _loadPayments();
       if (mounted) {
