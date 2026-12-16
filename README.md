@@ -43,7 +43,7 @@
 
   <br/>
 
-  <img src="landing/assets/images/invoiso_banner.webp" alt="Invoiso — Free Offline Invoice &amp; Billing Software for Windows and Linux" width="100%" />
+  <img src="landing/assets/images/invoiso_banner.webp" alt="Invoiso — Free Offline Invoice &amp; Billing Software for Windows, Linux and macOS" width="100%" />
 </div>
 
 ---
@@ -55,46 +55,56 @@ Special thanks to [sparsh1220](https://github.com/sparsh1220) for thoroughly tes
 
 ### Invoicing
 - **100% Offline** — All data stored locally in SQLite. No internet required, ever.
-- **PDF Invoice Generation** — One-click professional PDFs in Classic, Modern, or Minimal templates.
-- **Invoice & Quotation** — Create both invoice and quotation documents with colour-coded status tracking.
-- **Invoice Cloning** — Duplicate any invoice or quotation in one click.
+- **Invoices, Quotations & Drafts** — Create invoices and quotations, save drafts, convert a quotation to an invoice, clone, decline or cancel/void.
+- **PDF Invoice Generation** — Built-in Classic, Modern, Minimal, Compact, Executive and Grid Classic templates; A4/A5/A6, landscape, text size, page margins and letterhead space.
+- **Template Marketplace** — Optional extra invoice templates from the in-app Marketplace; the app itself stays free.
+- **Thermal Receipts** — Print receipts to thermal printers (PDF and ESC/POS).
+- **Discounts & Charges** — Per-line (% or fixed) and invoice-level discounts, extra charges, round off.
+- **Invoice Photos & Private Notes** — Attach photos (optionally printed on the PDF) and keep notes that never print.
+- **Credit & Debit Notes** — Product returns as credit notes, with optional debit notes.
 - **Bulk Actions** — Multi-select invoices to bulk export CSV, generate PDFs, or move to trash.
 - **Soft Delete / Trash** — Deleted invoices go to a recoverable Trash view.
-- **CSV Export** — Export invoice data to CSV for spreadsheets or accounting software.
 
 ### Payment Tracking
-- **Payment Recording** — Record multiple partial or full payments against any invoice.
+- **Payment Recording** — Record partial or full payments (Cash, UPI, Card and more), including while creating an invoice.
 - **Payment Status** — Automatic Unpaid / Partial / Paid tracking with colour-coded chips.
+- **Bulk Settlement** — Settle several invoices of one customer in one payment.
+- **Write Off** — Write off unrecoverable balances as bad debt.
 - **Payment Receipts** — Download a professional PDF receipt for every payment.
-- **Outstanding Balance** — Running balance calculated and shown across all views.
 - **PDF Payment Summary** — Invoice PDFs show Amount Paid, Amount Due, and a PAID IN FULL stamp.
 
 ### Finance & Compliance
-- **Multi-Currency** — INR, USD, EUR, GBP, JPY, AED, SGD, AUD, CAD — stored per invoice.
-- **GST Ready** — GSTIN fields, HSN codes, per-item or global tax rates for Indian businesses.
-- **UPI Payment QR** — Embed a scannable UPI QR code in every PDF (GPay, PhonePe, Paytm).
+- **Multi-Currency** — Over 150 currencies, stored per invoice, with amounts in words.
+- **GST Ready** — GSTIN, HSN/SAC, CGST/SGST/IGST, Place of Supply, reverse charge, decimal tax rates and GST on charges.
+- **GSTR-1 & GSTR-3B** — GSTR-1 export in the GST Offline Tool Excel layout and a GSTR-3B summary.
+- **International Tax** — Show your own tax ID label and number on PDFs.
+- **Payment QR** — Embed a UPI QR code or your own uploaded payment QR images in PDFs.
+
+### Purchases & Inventory
+- **Suppliers & Purchase Bills** — Record purchase bills and supplier payments; stock and purchase prices update automatically.
+- **Product & Inventory Management** — SKU, units, low-stock limits, stock checks on save.
 
 ### Reports
-- **Reports Dashboard** — Dedicated reports section with sidebar navigation for instant tab switching.
-- **Revenue by Period** — Total revenue, collected payments, and outstanding balances by date range, month, quarter, or year.
-- **Top Customers & Products** — Ranked by revenue and invoice count; exportable as CSV.
-- **Tax Summary** — Aggregated tax collected per rate across a selected period.
-- **Payment Collection** — Paid vs. outstanding invoices over time with average payment delay metrics.
-- **Invoice Status Report** — Full invoice list with paid, unpaid, and overdue status; filter chips included.
+- **Reports Dashboard** — Revenue, Collections, Receivables, Written Off, Tax, Purchases and Payables.
+- **Top Customers & Products** — Ranked by revenue and invoice count.
+- **Invoice Status Report** — Paid, unpaid, and overdue invoices with filter chips.
+- **Customer & Supplier Statements** — Customer statements (with PDF) and supplier statements.
 - **CSV Export** — One-click CSV export on every report tab.
 
 ### Data Management
-- **Customer Management** — Full CRUD with search, sort, and pagination.
-- **Product & Inventory Management** — Full CRUD with search, sort, and pagination.
-- **Backup & Restore** — One-click database backup to any location on your machine.
+- **Multiple Companies** — Separate company files with a quick company switcher.
+- **Customer Management** — Ship To address, date of birth/age/gender and custom fields.
+- **CSV Import / Export** — Products, customers and suppliers, with preview and sample files.
+- **Backup & Restore** — One-click per-company backup to any location on your machine.
 
 ### Security & Access Control
 - **Multi-User Login** — Username and password authentication with session timeout.
-- **Role-Based Access** — Admin and standard user roles with separate permissions.
+- **Role-Based Access** — Admin and standard user roles; purchase prices, stock edits and reports can be limited to admins.
 - **Admin-Only Actions** — Company settings, PDF settings, backup/restore, and all deletes restricted to admins.
-- **Forced Password Change** — New users must change their password on first login.
+- **Password Reset** — Forced password change on first login and self-service forgot-password reset.
 
 ### General
+- **Languages** — English, Hindi, Spanish, French, Chinese, Nepali and Tibetan.
 - **No Registration** — No account, no email, no cloud sync required.
 - **Free Forever** — MIT licensed, open source.
 
@@ -132,13 +142,13 @@ Special thanks to [sparsh1220](https://github.com/sparsh1220) for thoroughly tes
 
 ## ⬇️ Download
 
-**Latest version: v3.4.2**
+**Latest version:** see [GitHub Releases](https://github.com/Anooppandikashala/invoiso/releases/latest)
 
 | Platform | Format | Link |
 |----------|--------|------|
-| **Windows** | `.exe` Installer | [Download v3.4.2](https://invoiso.co.in/download.html) |
-| **Linux** | `.AppImage` (portable) | [Download v3.4.2](https://invoiso.co.in/download.html) |
-| **Linux** | `.deb` Package | [Download v3.4.2](https://invoiso.co.in/download.html) |
+| **Windows** | `.exe` Installer | [Download](https://invoiso.co.in/download.html) |
+| **Linux** | `.AppImage` (portable) | [Download](https://invoiso.co.in/download.html) |
+| **Linux** | `.deb` Package | [Download](https://invoiso.co.in/download.html) |
 | **macOS** | `.dmg` Installer | [GitHub Releases](https://github.com/Anooppandikashala/invoiso/releases/latest) |
 
 ### Linux Quick Install
@@ -165,7 +175,7 @@ The quick-install script downloads the latest release from GitHub. DEB installs 
 
 ### Prerequisites
 
-- [Flutter SDK](https://flutter.dev/docs/get-started/install) `>=3.3.3 <4.0.0`
+- [Flutter SDK](https://flutter.dev/docs/get-started/install) 3.x (Dart SDK `>=3.3.3 <4.0.0`)
 - Linux: `clang`, `cmake`, `ninja-build`, `libgtk-3-dev`
 - Windows: Visual Studio 2022 with "Desktop development with C++" workload
 - macOS: Xcode 14+, CocoaPods
@@ -222,15 +232,17 @@ Output locations:
 ```
 lib/
 ├── main.dart                        # App entry point and window setup
-├── common.dart                      # Shared enums, extensions, data classes
-├── constants.dart                   # UI constants, spacing, font sizes
-├── invoiso_colors.dart              # App colour palette
 ├── backup/                          # Backup and restore logic
+├── common/                          # Shared enums, constants, colours, currencies, GST utils
 ├── database/                        # SQLite init, migrations, CRUD services
+├── domain/                          # Invoice/bill totals, statements, ageing
+├── l10n/                            # Localisation strings
 ├── models/                          # Invoice, payment, customer, product, user models
 ├── providers/                       # Riverpod state providers
+├── repositories/                    # Data access layer
 ├── screens/                         # Login, dashboard, invoice, settings, admin screens
 ├── services/                        # PDF, receipt, export, update services
+├── theme/                           # App theme
 ├── utils/                           # Logging, formatting, passwords, sessions, errors
 └── widgets/                         # Shared dialogs, buttons, update UI
 ```
@@ -253,8 +265,8 @@ For bug reports and feature requests, please use [GitHub Issues](https://github.
 
 ## 📄 License
 
-Invoiso is released under the [MIT License](LICENSE).
-Copyright © 2025 [Anoop Pandikashala](https://github.com/Anooppandikashala)
+Invoiso is released under the [MIT License](LICENSE).<br>
+Copyright © 2025–present [Anoop Pandikashala](https://github.com/Anooppandikashala)
 
 ---
 
