@@ -10,6 +10,7 @@ import 'package:invoiso/models/custom_field_def.dart';
 import 'package:invoiso/widgets/custom_field_defs_editor.dart';
 import 'package:invoiso/l10n/app_localizations.dart';
 import 'package:invoiso/providers/repositories.dart';
+import 'package:invoiso/providers/delivery_notes_settings_provider.dart';
 import 'package:invoiso/providers/returns_settings_provider.dart';
 import 'package:invoiso/common/constants.dart';
 import 'package:invoiso/utils/formatters.dart';
@@ -37,6 +38,8 @@ class _InvoiceSettingsScreenV2State
   final TextEditingController creditNotePrefixController =
       TextEditingController();
   final TextEditingController debitNotePrefixController =
+      TextEditingController();
+  final TextEditingController deliveryNotePrefixController =
       TextEditingController();
   final TextEditingController quotationPrefixController =
       TextEditingController();
@@ -181,6 +184,8 @@ class _InvoiceSettingsScreenV2State
         await settingsRepo.getSetting(SettingKey.creditNotePrefix);
     final debitNotePrefix =
         await settingsRepo.getSetting(SettingKey.debitNotePrefix);
+    final deliveryNotePrefix =
+        await settingsRepo.getSetting(SettingKey.deliveryNotePrefix);
     final quotationPrefix =
         await settingsRepo.getSetting(SettingKey.quotationPrefix);
     final receiptPrefix =
@@ -246,6 +251,10 @@ class _InvoiceSettingsScreenV2State
           (debitNotePrefix == null || debitNotePrefix.isEmpty)
               ? 'DN-'
               : debitNotePrefix;
+      deliveryNotePrefixController.text =
+          (deliveryNotePrefix == null || deliveryNotePrefix.isEmpty)
+              ? 'DC-'
+              : deliveryNotePrefix;
       quotationPrefixController.text = quotationPrefix ?? '';
       receiptPrefixController.text = receiptPrefix ?? '';
       _showTaxColumn = (results[43] as String?) != 'false';
@@ -347,6 +356,11 @@ class _InvoiceSettingsScreenV2State
             debitNotePrefixController.text.trim().isEmpty
                 ? 'DN-'
                 : debitNotePrefixController.text.trim()),
+        settingsRepo.setSetting(
+            SettingKey.deliveryNotePrefix,
+            deliveryNotePrefixController.text.trim().isEmpty
+                ? 'DC-'
+                : deliveryNotePrefixController.text.trim()),
       ]);
       // Screens read the cached Number format; PDFs reload it themselves.
       AmountFormat.style = _amountSeparator;
@@ -774,6 +788,17 @@ class _InvoiceSettingsScreenV2State
                 .copyWith(errorText: _gstPrefixWarning(debitNotePrefixController.text)),
           ),
         ],
+        // Delivery Notes on/off lives in Settings → Accessibility too.
+        if (ref.watch(deliveryNotesEnabledProvider))
+          TextField(
+            controller: deliveryNotePrefixController,
+            maxLength: 25,
+            onChanged: (_) => setState(() {}),
+            decoration: _fieldDecorationV2(context,
+                label: l10n.deliveryNotePrefixLabel,
+                prefixIcon: const Icon(Icons.confirmation_number_outlined))
+                .copyWith(errorText: _gstPrefixWarning(deliveryNotePrefixController.text)),
+          ),
         _buildCurrencyField(),
         DropdownButtonFormField<DateFormatOption>(
           isExpanded: true,

@@ -1850,5 +1850,8 @@
   "userMgmtRecoveryCodeButton": "Código de recuperación",
   "userMgmtNewRecoveryCodeTitle": "¿Crear un código de recuperación nuevo?",
   "userMgmtNewRecoveryCodeBody": "Ya tienes un código de recuperación. Uno nuevo anula el anterior.",
-  "userMgmtNewRecoveryCodeConfirm": "Crear código nuevo"
+  "userMgmtNewRecoveryCodeConfirm": "Crear código nuevo",
+  "deliveryNotesSettingTitle": "Notas de entrega / Albaranes",
+  "deliveryNotesSettingSubtitle": "Añade un menú de Notas de entrega para registrar mercancías enviadas a clientes, desde una factura o antes de facturar, y convertirlas en facturas.",
+  "deliveryNotePrefixLabel": "Prefijo de nota de entrega"
 }

@@ -6374,6 +6374,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get debitNotePrefixLabel => 'Debit note prefix';
 
   @override
+  String get deliveryNotesSettingTitle => 'Notas de entrega / Albaranes';
+
+  @override
+  String get deliveryNotesSettingSubtitle =>
+      'Añade un menú de Notas de entrega para registrar mercancías enviadas a clientes, desde una factura o antes de facturar, y convertirlas en facturas.';
+
+  @override
+  String get deliveryNotePrefixLabel => 'Prefijo de nota de entrega';
+
+  @override
   String get quotationPrefixLabel => 'Quotation prefix';
 
   @override

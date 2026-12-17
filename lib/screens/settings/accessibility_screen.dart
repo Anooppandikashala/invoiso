@@ -7,6 +7,7 @@ import 'package:invoiso/common/constants.dart';
 import 'package:invoiso/l10n/app_localizations.dart';
 import 'package:invoiso/providers/attachments_settings_provider.dart';
 import 'package:invoiso/providers/cash_exchange_settings_provider.dart';
+import 'package:invoiso/providers/delivery_notes_settings_provider.dart';
 import 'package:invoiso/providers/purchase_bills_settings_provider.dart';
 import 'package:invoiso/providers/repositories.dart';
 import 'package:invoiso/providers/returns_settings_provider.dart';
@@ -39,6 +40,14 @@ class _AccessibilityScreenState extends ConsumerState<AccessibilityScreen> {
         .read(settingsRepositoryProvider)
         .setSetting(SettingKey.returnsEnabled, value.toString());
     ref.read(returnsEnabledProvider.notifier).state = value;
+  }
+
+  // Same pattern: the dashboard shows/hides the Delivery Notes tab live.
+  Future<void> _setDeliveryNotesEnabled(bool value) async {
+    await ref
+        .read(settingsRepositoryProvider)
+        .setSetting(SettingKey.deliveryNotesEnabled, value.toString());
+    ref.read(deliveryNotesEnabledProvider.notifier).state = value;
   }
 
   Future<void> _loadReportsAdminOnly() async {
@@ -267,6 +276,31 @@ class _AccessibilityScreenState extends ConsumerState<AccessibilityScreen> {
                                 .onSurfaceVariant)),
                     value: ref.watch(returnsEnabledProvider),
                     onChanged: _setReturnsEnabled,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Card(
+                  elevation: 0,
+                  color: Theme.of(context).colorScheme.surfaceContainer,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppBorderRadius.medium),
+                    side: BorderSide(
+                        color: Theme.of(context).colorScheme.outlineVariant),
+                  ),
+                  child: SwitchListTile(
+                    contentPadding:
+                        const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                    secondary: const Icon(Icons.local_shipping_outlined),
+                    title: Text(l10n.deliveryNotesSettingTitle,
+                        style: const TextStyle(fontWeight: FontWeight.w600)),
+                    subtitle: Text(l10n.deliveryNotesSettingSubtitle,
+                        style: TextStyle(
+                            fontSize: AppFontSize.xsmall,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurfaceVariant)),
+                    value: ref.watch(deliveryNotesEnabledProvider),
+                    onChanged: _setDeliveryNotesEnabled,
                   ),
                 ),
                 const SizedBox(height: 12),

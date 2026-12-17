@@ -1850,5 +1850,8 @@
   "userMgmtRecoveryCodeButton": "रिकवरी कोड",
   "userMgmtNewRecoveryCodeTitle": "नया रिकवरी कोड बनाएँ?",
   "userMgmtNewRecoveryCodeBody": "आपके पास पहले से रिकवरी कोड है। नया कोड बनाने पर पुराना कोड काम नहीं करेगा।",
-  "userMgmtNewRecoveryCodeConfirm": "नया कोड बनाएँ"
+  "userMgmtNewRecoveryCodeConfirm": "नया कोड बनाएँ",
+  "deliveryNotesSettingTitle": "डिलीवरी नोट / चालान",
+  "deliveryNotesSettingSubtitle": "ग्राहकों को भेजे गए माल को दर्ज करने के लिए डिलीवरी नोट मेनू जोड़ता है, इनवॉइस से या बिलिंग से पहले, और उन्हें इनवॉइस में बदलता है।",
+  "deliveryNotePrefixLabel": "डिलीवरी नोट उपसर्ग"
 }

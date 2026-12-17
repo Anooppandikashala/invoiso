@@ -19,6 +19,7 @@ import 'package:invoiso/providers/attachments_settings_provider.dart';
 import 'package:invoiso/providers/cash_exchange_settings_provider.dart';
 import 'package:invoiso/providers/purchase_bills_settings_provider.dart';
 import 'package:invoiso/providers/repositories.dart';
+import 'package:invoiso/providers/delivery_notes_settings_provider.dart';
 import 'package:invoiso/providers/returns_settings_provider.dart';
 import 'package:invoiso/services/update_service.dart';
 import 'package:invoiso/widgets/update_dialog.dart';
@@ -130,6 +131,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     });
     _loadServicesEnabled();
     _loadReturnsEnabled();
+    _loadDeliveryNotesEnabled();
     _loadAttachmentsEnabled();
     _loadReportsAdminOnly();
     _loadPurchaseBillsAdminOnly();
@@ -232,6 +234,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         .getSetting(SettingKey.returnsEnabled);
     if (!mounted) return;
     ref.read(returnsEnabledProvider.notifier).state = v == 'true';
+  }
+
+  // Delivery Notes nav item; the toggle lives in Settings → Accessibility.
+  Future<void> _loadDeliveryNotesEnabled() async {
+    final v = await ref
+        .read(settingsRepositoryProvider)
+        .getSetting(SettingKey.deliveryNotesEnabled);
+    if (!mounted) return;
+    ref.read(deliveryNotesEnabledProvider.notifier).state = v == 'true';
   }
 
   Future<void> _loadReportsAdminOnly() async {
@@ -559,6 +570,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     if (_selectedIndex == 8 && index != 8) {
       await _loadServicesEnabled();
       await _loadReturnsEnabled();
+      await _loadDeliveryNotesEnabled();
       await _loadAttachmentsEnabled();
       await _loadReportsAdminOnly();
       await _loadPurchaseBillsAdminOnly();

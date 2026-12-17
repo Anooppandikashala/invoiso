@@ -1850,5 +1850,8 @@
   "userMgmtRecoveryCodeButton": "रिकभरी कोड",
   "userMgmtNewRecoveryCodeTitle": "नयाँ रिकभरी कोड बनाउने?",
   "userMgmtNewRecoveryCodeBody": "तपाईंसँग पहिल्यै रिकभरी कोड छ। नयाँ बनाएपछि पुरानो कोड चल्दैन।",
-  "userMgmtNewRecoveryCodeConfirm": "नयाँ कोड बनाउनुहोस्"
+  "userMgmtNewRecoveryCodeConfirm": "नयाँ कोड बनाउनुहोस्",
+  "deliveryNotesSettingTitle": "डेलिभरी नोट / चलान",
+  "deliveryNotesSettingSubtitle": "ग्राहकलाई पठाइएका सामान बीजकबाट वा बिल गर्नुअघि दर्ता गर्न डेलिभरी नोट मेनु थप्छ, र तिनलाई बीजकमा बदल्छ।",
+  "deliveryNotePrefixLabel": "डेलिभरी नोट उपसर्ग"
 }

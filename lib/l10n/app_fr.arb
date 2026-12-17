@@ -1850,5 +1850,8 @@
   "userMgmtRecoveryCodeButton": "Code de récupération",
   "userMgmtNewRecoveryCodeTitle": "Créer un nouveau code de récupération ?",
   "userMgmtNewRecoveryCodeBody": "Vous avez déjà un code de récupération. Un nouveau code désactive l'ancien.",
-  "userMgmtNewRecoveryCodeConfirm": "Créer un nouveau code"
+  "userMgmtNewRecoveryCodeConfirm": "Créer un nouveau code",
+  "deliveryNotesSettingTitle": "Bons de livraison",
+  "deliveryNotesSettingSubtitle": "Ajoute un menu Bons de livraison pour enregistrer les marchandises envoyées aux clients, depuis une facture ou avant facturation, et les convertir en factures.",
+  "deliveryNotePrefixLabel": "Préfixe des bons de livraison"
 }

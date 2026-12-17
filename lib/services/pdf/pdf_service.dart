@@ -165,6 +165,7 @@ class PDFService {
       BackendServices.settings.getSetting(SettingKey.showTaxIdInPdf), // 73
       BackendServices.settings.getSetting(SettingKey.showHsnColumn), // 74
       BackendServices.settings.getSetting(SettingKey.columnLabels), // 75
+      BackendServices.settings.getSetting(SettingKey.deliveryNotePrefix), // 76
     ]);
     // Installed .invoiso template, decoded in memory only; replaces a custom layout.
     final pack = await loadActiveTemplatePack(results[70] as String?);
@@ -198,6 +199,7 @@ class PDFService {
       invoicePrefix: rawPrefix.isNotEmpty ? '$rawPrefix-' : '',
       creditNotePrefix: dashed((results[61] as String?) ?? 'CN'),
       debitNotePrefix: dashed((results[62] as String?) ?? 'DN'),
+      deliveryNotePrefix: dashed((results[76] as String?) ?? 'DC'),
       quotationPrefix: optionalDashed(results[63] as String?),
       receiptPrefix: optionalDashed(results[64] as String?),
       showGst: results[3] as bool,

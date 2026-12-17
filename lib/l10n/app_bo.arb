@@ -1778,5 +1778,8 @@
   "userMgmtRecoveryCodeButton": "སླར་གསོའི་ཨང་རྟགས།",
   "userMgmtNewRecoveryCodeTitle": "སླར་གསོའི་ཨང་རྟགས་གསར་པ་བཟོ་འམ།",
   "userMgmtNewRecoveryCodeBody": "ཁྱེད་ལ་སླར་གསོའི་ཨང་རྟགས་ཡོད་ཟིན། གསར་པ་བཟོས་ན་རྙིང་པ་ནུས་མེད་དུ་འགྱུར།",
-  "userMgmtNewRecoveryCodeConfirm": "ཨང་རྟགས་གསར་པ་བཟོ།"
+  "userMgmtNewRecoveryCodeConfirm": "ཨང་རྟགས་གསར་པ་བཟོ།",
+  "deliveryNotesSettingTitle": "སྐྱེལ་འདྲེན་ཡིག་ཆ།",
+  "deliveryNotesSettingSubtitle": "ཚོང་ཉོ་མཁན་ལ་བསྐུར་བའི་ཅ་ལག་ཐོ་འགོད་བྱེད་པར་སྐྱེལ་འདྲེན་ཡིག་ཆའི་ཐོ་གཞུང་སྣོན། ཁྲལ་ཤོག་ལ་བསྒྱུར་ཆོག",
+  "deliveryNotePrefixLabel": "སྐྱེལ་འདྲེན་ཡིག་ཆའི་སྔོན་སྦྱོར།"
 }

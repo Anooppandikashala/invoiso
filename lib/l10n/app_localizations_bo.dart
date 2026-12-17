@@ -6264,6 +6264,16 @@ class AppLocalizationsBo extends AppLocalizations {
   String get debitNotePrefixLabel => 'Debit note prefix';
 
   @override
+  String get deliveryNotesSettingTitle => 'སྐྱེལ་འདྲེན་ཡིག་ཆ།';
+
+  @override
+  String get deliveryNotesSettingSubtitle =>
+      'ཚོང་ཉོ་མཁན་ལ་བསྐུར་བའི་ཅ་ལག་ཐོ་འགོད་བྱེད་པར་སྐྱེལ་འདྲེན་ཡིག་ཆའི་ཐོ་གཞུང་སྣོན། ཁྲལ་ཤོག་ལ་བསྒྱུར་ཆོག';
+
+  @override
+  String get deliveryNotePrefixLabel => 'སྐྱེལ་འདྲེན་ཡིག་ཆའི་སྔོན་སྦྱོར།';
+
+  @override
   String get quotationPrefixLabel => 'Quotation prefix';
 
   @override

@@ -6038,6 +6038,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get debitNotePrefixLabel => 'Debit note prefix';
 
   @override
+  String get deliveryNotesSettingTitle => '送货单';
+
+  @override
+  String get deliveryNotesSettingSubtitle =>
+      '添加送货单菜单，用于记录发给客户的货物（可从发票创建或在开票前创建），并可转换为发票。';
+
+  @override
+  String get deliveryNotePrefixLabel => '送货单前缀';
+
+  @override
   String get quotationPrefixLabel => 'Quotation prefix';
 
   @override

@@ -88,8 +88,10 @@ enum SettingKey {
   customFieldsEnabled, // whether the user-defined Custom Fields feature is on (default false)
   customFieldDefs, // JSON list of CustomFieldDef objects
   returnsEnabled, // whether the Credit / Debit Notes (returns) feature is on (default false)
+  deliveryNotesEnabled, // whether the Delivery Notes (challans) feature is on (default false)
   creditNotePrefix, // number prefix for credit notes (default 'CN-')
   debitNotePrefix, // number prefix for debit notes (default 'DN-')
+  deliveryNotePrefix, // number prefix for delivery notes / challans (default 'DC-')
   quotationPrefix, // number prefix for quotations; empty/null = use invoicePrefix
   receiptPrefix, // number prefix for receipts; empty/null = use invoicePrefix
   faqCache, // cached JSON string of the last successfully fetched faq.json, used offline/on fetch failure
@@ -317,10 +319,14 @@ extension SettingKeyExtension on SettingKey {
         return 'custom_field_defs';
       case SettingKey.returnsEnabled:
         return 'returns_enabled';
+      case SettingKey.deliveryNotesEnabled:
+        return 'delivery_notes_enabled';
       case SettingKey.creditNotePrefix:
         return 'credit_note_prefix';
       case SettingKey.debitNotePrefix:
         return 'debit_note_prefix';
+      case SettingKey.deliveryNotePrefix:
+        return 'delivery_note_prefix';
       case SettingKey.quotationPrefix:
         return 'quotation_prefix';
       case SettingKey.receiptPrefix:

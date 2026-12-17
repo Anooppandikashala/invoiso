@@ -36,6 +36,7 @@ class PdfGenerationSettings {
   final String invoicePrefix;
   final String creditNotePrefix;
   final String debitNotePrefix;
+  final String deliveryNotePrefix;
   final String? quotationPrefix; // null = use invoicePrefix
   final String? receiptPrefix; // null = use invoicePrefix
   final bool showGst;
@@ -137,6 +138,7 @@ class PdfGenerationSettings {
     required this.invoicePrefix,
     this.creditNotePrefix = 'CN-',
     this.debitNotePrefix = 'DN-',
+    this.deliveryNotePrefix = 'DC-',
     this.quotationPrefix,
     this.receiptPrefix,
     required this.showGst,
@@ -221,6 +223,8 @@ class PdfGenerationSettings {
         return creditNotePrefix;
       case 'Debit Note':
         return debitNotePrefix;
+      case 'Delivery Note':
+        return deliveryNotePrefix;
       case 'Quotation':
         return quotationPrefix ?? invoicePrefix;
       case 'Receipt':

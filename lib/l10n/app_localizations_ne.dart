@@ -6311,6 +6311,16 @@ class AppLocalizationsNe extends AppLocalizations {
   String get debitNotePrefixLabel => 'Debit note prefix';
 
   @override
+  String get deliveryNotesSettingTitle => 'डेलिभरी नोट / चलान';
+
+  @override
+  String get deliveryNotesSettingSubtitle =>
+      'ग्राहकलाई पठाइएका सामान बीजकबाट वा बिल गर्नुअघि दर्ता गर्न डेलिभरी नोट मेनु थप्छ, र तिनलाई बीजकमा बदल्छ।';
+
+  @override
+  String get deliveryNotePrefixLabel => 'डेलिभरी नोट उपसर्ग';
+
+  @override
   String get quotationPrefixLabel => 'Quotation prefix';
 
   @override

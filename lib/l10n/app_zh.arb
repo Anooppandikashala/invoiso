@@ -1850,5 +1850,8 @@
   "userMgmtRecoveryCodeButton": "恢复码",
   "userMgmtNewRecoveryCodeTitle": "创建新的恢复码？",
   "userMgmtNewRecoveryCodeBody": "您已有恢复码。创建新码后，旧码将失效。",
-  "userMgmtNewRecoveryCodeConfirm": "创建新代码"
+  "userMgmtNewRecoveryCodeConfirm": "创建新代码",
+  "deliveryNotesSettingTitle": "送货单",
+  "deliveryNotesSettingSubtitle": "添加送货单菜单，用于记录发给客户的货物（可从发票创建或在开票前创建），并可转换为发票。",
+  "deliveryNotePrefixLabel": "送货单前缀"
 }

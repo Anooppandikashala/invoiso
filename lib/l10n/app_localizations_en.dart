@@ -6259,6 +6259,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debitNotePrefixLabel => 'Debit note prefix';
 
   @override
+  String get deliveryNotesSettingTitle => 'Delivery Notes / Challans';
+
+  @override
+  String get deliveryNotesSettingSubtitle =>
+      'Adds a Delivery Notes menu to record goods sent to customers, from an invoice or before billing, and convert them to invoices.';
+
+  @override
+  String get deliveryNotePrefixLabel => 'Delivery note prefix';
+
+  @override
   String get quotationPrefixLabel => 'Quotation prefix';
 
   @override

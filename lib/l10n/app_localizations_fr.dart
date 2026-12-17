@@ -6390,6 +6390,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get debitNotePrefixLabel => 'Debit note prefix';
 
   @override
+  String get deliveryNotesSettingTitle => 'Bons de livraison';
+
+  @override
+  String get deliveryNotesSettingSubtitle =>
+      'Ajoute un menu Bons de livraison pour enregistrer les marchandises envoyées aux clients, depuis une facture ou avant facturation, et les convertir en factures.';
+
+  @override
+  String get deliveryNotePrefixLabel => 'Préfixe des bons de livraison';
+
+  @override
   String get quotationPrefixLabel => 'Quotation prefix';
 
   @override

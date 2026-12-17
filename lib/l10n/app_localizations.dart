@@ -10652,6 +10652,24 @@ abstract class AppLocalizations {
   /// **'Debit note prefix'**
   String get debitNotePrefixLabel;
 
+  /// No description provided for @deliveryNotesSettingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery Notes / Challans'**
+  String get deliveryNotesSettingTitle;
+
+  /// No description provided for @deliveryNotesSettingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds a Delivery Notes menu to record goods sent to customers, from an invoice or before billing, and convert them to invoices.'**
+  String get deliveryNotesSettingSubtitle;
+
+  /// No description provided for @deliveryNotePrefixLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery note prefix'**
+  String get deliveryNotePrefixLabel;
+
   /// No description provided for @quotationPrefixLabel.
   ///
   /// In en, this message translates to:
