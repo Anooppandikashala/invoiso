@@ -50,6 +50,10 @@ abstract class InvoiceRepository {
   Future<void> setInvoiceStatus(String id, String status);
   /// Voids invoice [id], returning its stock. One-way — no undo.
   Future<void> declineInvoice(String id, {bool restock = true});
+  /// Delivery note Open → Delivered. No stock change.
+  Future<void> markDeliveryNoteDelivered(String id);
+  /// Delivery note Open / Delivered → Cancelled. One-way, no stock change.
+  Future<void> cancelDeliveryNote(String id);
   Future<void> permanentDeleteInvoice(String id);
   Future<List<Invoice>> getDeletedInvoices();
   Future<void> deleteInvoice(String id);

@@ -136,7 +136,12 @@ class InvoiceService {
     // once a quotation is converted to a real Invoice (a fresh insertInvoice
     // call with type == 'Invoice' at conversion time). Drafts aren't a
     // committed sale yet either — stock moves when the draft is finalized.
-    if (invoice.type == 'Quotation' || invoice.isDraft) return;
+    // Delivery notes never move stock: from an invoice it's already out, and
+    // a standalone one deducts when converted to an invoice.
+    if (invoice.type == 'Quotation' || invoice.type == 'Delivery Note' ||
+        invoice.isDraft) {
+      return;
+    }
     for (var item in invoice.items) {
       final product = await ProductService.getProductById(item.product.id);
       if (product != null && !product.unlimitedStock) {
@@ -156,7 +161,9 @@ class InvoiceService {
             columns: ['id'],
             where: "id = ? AND ((type IN ('Credit Note', 'Debit Note') "
                 'AND is_draft = 0) '
-                "OR (type IN ('Invoice', 'Receipt') AND status = 'declined'))",
+                "OR (type IN ('Invoice', 'Receipt') AND status = 'declined') "
+                // Delivered / cancelled / invoiced delivery notes are final.
+                "OR (type = 'Delivery Note' AND is_draft = 0 AND status IS NOT NULL))",
             whereArgs: [invoice.id]))
         .isNotEmpty;
     if (locked) {
@@ -308,7 +315,8 @@ class InvoiceService {
 
     // Quotations never touched stock on creation, so editing one doesn't
     // touch it either — only a real Invoice's edit restores/re-deducts.
-    if (invoice.type == 'Quotation') return;
+    // Same for delivery notes.
+    if (invoice.type == 'Quotation' || invoice.type == 'Delivery Note') return;
 
     // Restore stock for old items (outside transaction) — only if it was
     // actually deducted, i.e. the saved row wasn't a draft.
@@ -960,9 +968,11 @@ class InvoiceService {
         'invoices',
         {'deleted_at': DateTime.now().toIso8601String()},
         where: "id = ? AND (type != 'Credit Note' OR is_draft = 1) "
+            // Delivered / invoiced delivery notes stay; cancel them first.
+            "AND NOT (type = 'Delivery Note' AND COALESCE(status, '') IN ('delivered', 'converted')) "
             'AND NOT EXISTS (SELECT 1 FROM invoices cn '
             'WHERE cn.original_invoice_id = invoices.id '
-            "AND cn.type IN ('Credit Note', 'Debit Note') AND cn.deleted_at IS NULL)",
+            "AND $_activeNoteSql AND cn.deleted_at IS NULL)",
         whereArgs: [id],
       );
       await _unlinkSourceQuotation(txn, id);
@@ -980,7 +990,7 @@ class InvoiceService {
         'invoices',
         {'deleted_at': null},
         where: "id = ? AND (type != 'Credit Note' OR is_draft = 1) "
-            "AND NOT (type IN ('Credit Note', 'Debit Note') AND original_invoice_id IN "
+            "AND NOT (type IN ('Credit Note', 'Debit Note', 'Delivery Note') AND original_invoice_id IN "
             "(SELECT id FROM invoices WHERE deleted_at IS NOT NULL "
             "OR status = 'declined'))",
         whereArgs: [id],
@@ -997,17 +1007,44 @@ class InvoiceService {
     });
   }
 
-  /// Sends the quotation that was converted into invoice [invoiceId] back to
-  /// 'accepted' and clears its link, so it can be converted again. No-op when
-  /// no quotation currently points at [invoiceId].
+  /// Sends the quotation (or delivery note) that was converted into invoice
+  /// [invoiceId] back to 'accepted' ('delivered' for a delivery note) and
+  /// clears its link, so it can be converted again. No-op when no document
+  /// currently points at [invoiceId].
   static Future<void> _unlinkSourceQuotation(
       Transaction txn, String invoiceId) async {
-    await txn.update(
-      'invoices',
-      {'status': 'accepted', 'converted_to_invoice_id': null},
-      where: 'converted_to_invoice_id = ?',
-      whereArgs: [invoiceId],
+    await txn.rawUpdate(
+      "UPDATE invoices SET status = CASE WHEN type = 'Delivery Note' "
+      "THEN 'delivered' ELSE 'accepted' END, converted_to_invoice_id = NULL "
+      'WHERE converted_to_invoice_id = ?',
+      [invoiceId],
     );
+  }
+
+  /// Credit / debit notes, and delivery notes not cancelled, that keep their
+  /// source invoice (alias `cn`) from being voided or deleted.
+  static const _activeNoteSql = "(cn.type IN ('Credit Note', 'Debit Note') "
+      "OR (cn.type = 'Delivery Note' AND (cn.status IS NULL OR cn.status != 'declined')))";
+
+  // ─────────────────────────────────────────────
+  // Delivery note lifecycle (DeliveryNotePlan.md §4). Neither touches stock.
+  /// Open → Delivered. No-op for drafts or any other status.
+  static Future<void> markDeliveryNoteDelivered(String id) async {
+    final db = await dbHelper.database;
+    await db.update('invoices', {'status': 'delivered'},
+        where: "id = ? AND type = 'Delivery Note' AND is_draft = 0 "
+            'AND status IS NULL',
+        whereArgs: [id]);
+  }
+
+  /// Open / Delivered → Cancelled ('declined'). One-way; no-op for drafts
+  /// and invoiced notes.
+  static Future<void> cancelDeliveryNote(String id) async {
+    final db = await dbHelper.database;
+    await db.update('invoices', {'status': 'declined'},
+        where: "id = ? AND type = 'Delivery Note' AND is_draft = 0 "
+            "AND (status IS NULL OR status = 'delivered')",
+        whereArgs: [id]);
   }
 
   // ─────────────────────────────────────────────
@@ -1045,7 +1082,7 @@ class InvoiceService {
             // restocked, and a debit note would stay owed on a void sale.
             'AND NOT EXISTS (SELECT 1 FROM invoices cn '
             "WHERE cn.original_invoice_id = invoices.id "
-            "AND cn.type IN ('Credit Note', 'Debit Note') AND cn.deleted_at IS NULL)",
+            "AND $_activeNoteSql AND cn.deleted_at IS NULL)",
         whereArgs: [id],
       );
       if (changed == 0) return;
@@ -1070,13 +1107,13 @@ class InvoiceService {
   static Future<void> permanentDeleteInvoice(String id) async {
     final db = await dbHelper.database;
     final hasNotes = (await db.rawQuery(
-      "SELECT 1 FROM invoices WHERE original_invoice_id = ? "
-      "AND type IN ('Credit Note', 'Debit Note') AND deleted_at IS NULL LIMIT 1",
+      "SELECT 1 FROM invoices cn WHERE cn.original_invoice_id = ? "
+      "AND $_activeNoteSql AND cn.deleted_at IS NULL LIMIT 1",
       [id],
     ))
         .isNotEmpty;
     if (hasNotes) {
-      throw StateError('Invoice $id has credit / debit notes: remove them first');
+      throw StateError('Invoice $id has credit / debit / delivery notes: remove them first');
     }
     await db.transaction((txn) async {
       await _unlinkSourceQuotation(txn, id);

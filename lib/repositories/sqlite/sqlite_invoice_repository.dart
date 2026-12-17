@@ -95,6 +95,12 @@ class SqliteInvoiceRepository implements InvoiceRepository {
   Future<void> declineInvoice(String id, {bool restock = true}) =>
       InvoiceService.declineInvoice(id, restock: restock);
   @override
+  Future<void> markDeliveryNoteDelivered(String id) =>
+      InvoiceService.markDeliveryNoteDelivered(id);
+  @override
+  Future<void> cancelDeliveryNote(String id) =>
+      InvoiceService.cancelDeliveryNote(id);
+  @override
   Future<void> permanentDeleteInvoice(String id) => InvoiceService.permanentDeleteInvoice(id);
   @override
   Future<List<Invoice>> getDeletedInvoices() => InvoiceService.getDeletedInvoices();
