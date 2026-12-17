@@ -1,9 +1,32 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:invoiso/common/common.dart';
 import 'package:invoiso/models/company_info.dart';
 import 'package:invoiso/models/customer_field_settings.dart';
+
+/// Item-table headers the user can rename (Settings → Column Labels). Qty has
+/// its own setting (SettingKey.quantityLabel); CGST/SGST/IGST stay fixed.
+const kColumnLabelKeys = ['slNo', 'item', 'hsn', 'price', 'tax', 'discount', 'total'];
+const kColumnLabelMaxLength = 20;
+
+/// SettingKey.columnLabels JSON → non-empty labels by key; bad data = none.
+Map<String, String> parseColumnLabels(String? raw) {
+  if (raw == null || raw.trim().isEmpty) return const {};
+  try {
+    final decoded = jsonDecode(raw);
+    if (decoded is! Map) return const {};
+    return {
+      for (final e in decoded.entries)
+        if (e.value is String && (e.value as String).trim().isNotEmpty)
+          e.key.toString(): (e.value as String).trim(),
+    };
+  } catch (_) {
+    return const {};
+  }
+}
 
 /// All per-session settings needed to render a PDF.
 /// Fetch once via [PDFService.fetchPdfSettings], reuse for every invoice in a batch.
@@ -66,6 +89,9 @@ class PdfGenerationSettings {
   final pw.ThemeData pdfTheme;
   /// [pdfTheme] with a monospace text font, for layouts with `"font": "mono"`.
   final pw.ThemeData? pdfMonoTheme;
+
+  /// Custom item-table headers by [kColumnLabelKeys] key; missing = default.
+  final Map<String, String> columnLabels;
   final PageSize pageSize;
   final String thermalItemLayout;
   final String thermalCompanyNameSize;
@@ -184,6 +210,7 @@ class PdfGenerationSettings {
     this.blockLayout,
     this.overlayText,
     this.pdfMonoTheme,
+    this.columnLabels = const {},
   });
 
   /// Number prefix for a document [type]; quotation/receipt fall back to the

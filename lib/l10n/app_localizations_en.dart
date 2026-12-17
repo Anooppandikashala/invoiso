@@ -3789,13 +3789,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invoiceSettingsQuantityColumnLabel => 'Quantity Column Label';
 
   @override
-  String get invoiceSettingsQuantityColumnHint => 'e.g. Words, Hours, Units';
-
-  @override
-  String get invoiceSettingsQuantityColumnHelper =>
-      'Leave blank to use default \"Qty\"';
-
-  @override
   String get invoiceSettingsAdditionalInfoLabel => 'Additional Information';
 
   @override
@@ -7327,4 +7320,58 @@ class AppLocalizationsEn extends AppLocalizations {
   String licencesTrialOfflineReminder(String names) {
     return 'Your trial of $names needs an internet connection. Connect this computer to keep using it.';
   }
+
+  @override
+  String get settingsNavColumnLabelsLabel => 'Column Labels';
+
+  @override
+  String get columnLabelsScreenTitle => 'Customize Column Labels';
+
+  @override
+  String get columnLabelsIntro =>
+      'Rename the item table column headings on invoices, quotations, receipts and credit/debit notes. Leave a field blank to keep the default.';
+
+  @override
+  String get columnLabelsWarning =>
+      'Keep names short (max 20 characters). Long names may not fit the column and can break the invoice layout, especially on A5, A6 and thermal receipts.';
+
+  @override
+  String get columnLabelsScopeNote =>
+      'Applies to all templates, including Marketplace templates, and to thermal receipts. A template keeps its own heading for any field left blank.';
+
+  @override
+  String get columnLabelsQtyNote =>
+      'The quantity label is saved with each new invoice. The other labels apply to every PDF, including existing invoices.';
+
+  @override
+  String get columnLabelsSavedMessage => 'Column labels saved.';
+
+  @override
+  String get columnLabelsSuggestionsTooltip => 'Suggestions';
+
+  @override
+  String columnLabelsDefaultHint(String name) {
+    return 'Default: $name';
+  }
+
+  @override
+  String get columnLabelsSlNoLabel => 'Serial number column';
+
+  @override
+  String get columnLabelsItemLabel => 'Item column';
+
+  @override
+  String get columnLabelsHsnLabel => 'HSN/SAC column';
+
+  @override
+  String get columnLabelsPriceLabel => 'Price column';
+
+  @override
+  String get columnLabelsTaxLabel => 'Tax column';
+
+  @override
+  String get columnLabelsDiscountLabel => 'Discount column';
+
+  @override
+  String get columnLabelsTotalLabel => 'Total column';
 }

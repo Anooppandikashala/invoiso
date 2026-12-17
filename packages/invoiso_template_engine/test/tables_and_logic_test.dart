@@ -426,4 +426,42 @@ void main() {
     final wide = await _render([table('16%')], data);
     expect(wide.raw, contains('[(83011090)]TJ'));
   });
+
+  test('item tables: user column labels by id, GST → Tax name when GST off, caps stay caps', () async {
+    Map<String, dynamic> table({String source = 'items', bool caps = false}) => {
+          'type': 'table',
+          'source': source,
+          'headerGroups': [{'label': 'GST', 'columns': ['gst']}],
+          'columns': [
+            {'id': 'sl', 'label': '#', 'value': '{{row.slNo}}'},
+            {'id': 'item', 'label': caps ? 'ITEM' : 'Item', 'value': '{{row.name}}'},
+            {'id': 'qty', 'label': caps ? 'QTY' : 'Qty', 'value': '{{row.qty}}'},
+            {'id': 'rate', 'label': caps ? 'RATE' : 'Rate', 'value': '1'},
+            {'id': 'gst', 'label': caps ? 'GST' : 'GST Rate', 'value': '9%'},
+            {'id': 'amt', 'label': caps ? 'AMOUNT' : 'Amount', 'value': '{{row.amount|number}}'},
+          ],
+        };
+    Map<String, dynamic> data({bool gst = true, Map<String, String> labels = const {}}) =>
+        {..._data(), 'settings': {'showGst': gst}, 'labels': labels};
+
+    // No labels, GST on: the layout's own headings.
+    expect((await _render([table()], data())).text, contains('# Item Qty Rate GST GST Rate Amount 1 Bolt'));
+    // Set labels replace by column id; GST headings stay while GST is on.
+    final named = await _render([table()],
+        data(labels: {'slNo': 'No', 'item': 'Service', 'qty': 'Hours', 'price': 'Price', 'total': 'Total'}));
+    expect(named.text, contains('No Service Hours Price GST GST Rate Total 1 Bolt'));
+    // GST off: "GST" → the Tax name, else "Tax" (CGST etc. untouched by the word match).
+    expect((await _render([table()], data(gst: false, labels: {'tax': 'Sales'}))).text,
+        contains('# Item Qty Rate Sales Sales Rate Amount'));
+    expect((await _render([table()], data(gst: false))).text, contains('Tax Tax Rate'));
+    // All-caps layout keeps capitals for user labels too.
+    expect((await _render([table(caps: true)], data(gst: false, labels: {'price': 'Price'}))).text,
+        contains('# ITEM QTY PRICE TAX TAX AMOUNT'));
+    // Only item tables (items / goods / services) are renamed.
+    // Goods / services tables: other labels apply, the item heading stays the layout's.
+    expect((await _render([table(source: 'goods')], data(labels: {'item': 'Service', 'price': 'Price'}))).text,
+        contains('# Item Qty Price'));
+    expect((await _render([table(source: 'charges')], data(labels: {'price': 'Price'}))).text,
+        contains('# Item Qty Rate GST GST Rate Amount'));
+  });
 }

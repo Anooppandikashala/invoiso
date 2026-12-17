@@ -47,6 +47,7 @@ pw.MultiPage buildCompactTemplate(
   bool showTotalQuantity = false,
   PdfPageFormat pageFormat = PdfPageFormat.a6,
   Map<String, bool> metadataColumns = const {},
+  Map<String, String> columnLabels = const {},
   double fontSizeScale = 1.0,
   bool attachmentsAsList = false,
   // Per-section scales; each replaces fontSizeScale for its section.
@@ -411,6 +412,7 @@ pw.MultiPage buildCompactTemplate(
         watermarkBytes: fullPageWatermark ? null : watermarkBytes,
         watermarkOpacity: watermarkOpacity,
         metadataColumns: metadataColumns,
+        columnLabels: columnLabels,
         metadataDatePattern: datePattern,
       ),
 

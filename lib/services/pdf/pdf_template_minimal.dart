@@ -46,6 +46,7 @@ pw.MultiPage buildMinimalTemplate(
   double previousBalanceDue = 0.0,
   PdfPageFormat pageFormat = PdfPageFormat.a4,
   Map<String, bool> metadataColumns = const {},
+  Map<String, String> columnLabels = const {},
   double fontSizeScale = 1.0,
   bool attachmentsAsList = false,
   // Per-section scales; each replaces fontSizeScale for its section.
@@ -391,6 +392,7 @@ pw.MultiPage buildMinimalTemplate(
           showCgstSgst: showCgstSgst, showIgst: showIgst,
           showTaxColumn: showTaxColumn,
           metadataColumns: metadataColumns,
+          columnLabels: columnLabels,
           metadataDatePattern: datePattern),
 
       pw.SizedBox(height: 5),

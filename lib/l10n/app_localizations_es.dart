@@ -3856,14 +3856,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Etiqueta de la columna Cantidad';
 
   @override
-  String get invoiceSettingsQuantityColumnHint =>
-      'ej. Palabras, Horas, Unidades';
-
-  @override
-  String get invoiceSettingsQuantityColumnHelper =>
-      'Dejar en blanco para usar \"Cant.\" por defecto';
-
-  @override
   String get invoiceSettingsAdditionalInfoLabel => 'Información adicional';
 
   @override
@@ -7452,4 +7444,58 @@ class AppLocalizationsEs extends AppLocalizations {
   String licencesTrialOfflineReminder(String names) {
     return 'Su prueba de $names necesita conexión a internet. Conecte este equipo para seguir usándola.';
   }
+
+  @override
+  String get settingsNavColumnLabelsLabel => 'Nombres de columnas';
+
+  @override
+  String get columnLabelsScreenTitle => 'Personalizar nombres de columnas';
+
+  @override
+  String get columnLabelsIntro =>
+      'Cambia los encabezados de las columnas de la tabla de artículos en facturas, presupuestos, recibos y notas de crédito/débito. Deja un campo vacío para usar el nombre predeterminado.';
+
+  @override
+  String get columnLabelsWarning =>
+      'Usa nombres cortos (máx. 20 caracteres). Los nombres largos pueden no caber en la columna y romper el diseño de la factura, sobre todo en A5, A6 y recibos térmicos.';
+
+  @override
+  String get columnLabelsScopeNote =>
+      'Se aplica a todas las plantillas, incluidas las del Marketplace, y a los recibos térmicos. Cada plantilla mantiene su propio encabezado en los campos vacíos.';
+
+  @override
+  String get columnLabelsQtyNote =>
+      'El nombre de la cantidad se guarda con cada factura nueva. Los demás nombres se aplican a todos los PDF, incluidas las facturas existentes.';
+
+  @override
+  String get columnLabelsSavedMessage => 'Nombres de columnas guardados.';
+
+  @override
+  String get columnLabelsSuggestionsTooltip => 'Sugerencias';
+
+  @override
+  String columnLabelsDefaultHint(String name) {
+    return 'Predeterminado: $name';
+  }
+
+  @override
+  String get columnLabelsSlNoLabel => 'Columna de número de serie';
+
+  @override
+  String get columnLabelsItemLabel => 'Columna de artículo';
+
+  @override
+  String get columnLabelsHsnLabel => 'Columna HSN/SAC';
+
+  @override
+  String get columnLabelsPriceLabel => 'Columna de precio';
+
+  @override
+  String get columnLabelsTaxLabel => 'Columna de impuesto';
+
+  @override
+  String get columnLabelsDiscountLabel => 'Columna de descuento';
+
+  @override
+  String get columnLabelsTotalLabel => 'Columna de total';
 }

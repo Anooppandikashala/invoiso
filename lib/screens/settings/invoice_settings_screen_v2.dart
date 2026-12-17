@@ -32,7 +32,6 @@ class _InvoiceSettingsScreenV2State
   final TextEditingController additionalInfoController =
       TextEditingController();
   final TextEditingController thankYouController = TextEditingController();
-  final TextEditingController quantityLabelController = TextEditingController();
   final TextEditingController defaultTaxRateController =
       TextEditingController();
   final TextEditingController creditNotePrefixController =
@@ -129,7 +128,7 @@ class _InvoiceSettingsScreenV2State
       settingsRepo.getDateFormat(),
       settingsRepo.getShowGstFields(),
       settingsRepo.getFractionalQuantity(),
-      settingsRepo.getQuantityLabel(),
+      Future.value(null), // 8: unused — quantity label moved to Column Labels
       settingsRepo.getLogoSize(),
       settingsRepo.getShowQuantity(),
       settingsRepo.getShowDiscount(),
@@ -196,7 +195,6 @@ class _InvoiceSettingsScreenV2State
       _selectedDateFormat = results[5] as DateFormatOption;
       _showGstFields = results[6] as bool;
       _fractionalQuantity = results[7] as bool;
-      quantityLabelController.text = results[8] as String;
       _selectedLogoSize = results[9] as String;
       _showQuantity = results[10] as bool;
       _showDiscount = results[11] as bool;
@@ -292,8 +290,6 @@ class _InvoiceSettingsScreenV2State
             SettingKey.showGstFields, _showGstFields.toString()),
         settingsRepo.setSetting(
             SettingKey.fractionalQuantity, _fractionalQuantity.toString()),
-        settingsRepo.setSetting(
-            SettingKey.quantityLabel, quantityLabelController.text.trim()),
         settingsRepo.setSetting(SettingKey.defaultTaxRate,
             AppFormatters.formatTaxRate(taxRateVal.clamp(0, 100))),
         settingsRepo.setShowQuantity(_showQuantity),
@@ -836,15 +832,6 @@ class _InvoiceSettingsScreenV2State
           icon: Icons.access_time,
           value: _showTimeInPdf,
           onChanged: (val) => setState(() => _showTimeInPdf = val),
-        ),
-        TextField(
-          controller: quantityLabelController,
-          maxLength: 30,
-          decoration: _fieldDecorationV2(context,
-              label: l10n.invoiceSettingsQuantityColumnLabel,
-              hint: l10n.invoiceSettingsQuantityColumnHint,
-              helperText: l10n.invoiceSettingsQuantityColumnHelper,
-              prefixIcon: const Icon(Icons.tag)),
         ),
       ],
       [

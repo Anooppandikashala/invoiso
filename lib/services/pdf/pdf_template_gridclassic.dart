@@ -61,6 +61,7 @@ pw.MultiPage buildGridClassicTemplate(
   PdfPageFormat pageFormat = PdfPageFormat.a4,
   bool landscape = false,
   Map<String, bool> metadataColumns = const {},
+  Map<String, String> columnLabels = const {},
   double fontSizeScale = 1.0,
   bool attachmentsAsList = false,
   // Per-section scales; each replaces fontSizeScale for its section.
@@ -771,6 +772,7 @@ pw.MultiPage buildGridClassicTemplate(
         showTaxColumn: showTaxColumn,
         isLandscape: landscape,
         metadataColumns: metadataColumns,
+        columnLabels: columnLabels,
         metadataDatePattern: datePattern,
       ),
       // ── Notes, totals, signature, footer (inset again) ──

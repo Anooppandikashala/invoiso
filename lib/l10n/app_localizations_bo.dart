@@ -3788,13 +3788,6 @@ class AppLocalizationsBo extends AppLocalizations {
   String get invoiceSettingsQuantityColumnLabel => 'གྲངས་ཀ་སྟེང་མིང་།';
 
   @override
-  String get invoiceSettingsQuantityColumnHint => 'དཔེར་ན Words, Hours, Units';
-
-  @override
-  String get invoiceSettingsQuantityColumnHelper =>
-      'སྔར་སྒྲིག \"Qty\" བེད་སྤྱོད་ལ་སྟོང་པར་བཞག';
-
-  @override
   String get invoiceSettingsAdditionalInfoLabel => 'ཆ་འཕྲིན་གཞན།';
 
   @override
@@ -7335,4 +7328,58 @@ class AppLocalizationsBo extends AppLocalizations {
   String licencesTrialOfflineReminder(String names) {
     return '$names ཡི་ཚོད་ལྟར་དྲ་བ་དགོས། མུ་མཐུད་དུ་བེད་སྤྱོད་བྱེད་པར་གློག་ཀླད་འདི་དྲ་བར་མཐུད་རོགས།';
   }
+
+  @override
+  String get settingsNavColumnLabelsLabel => 'ཀ་ཐིག་གི་མིང་།';
+
+  @override
+  String get columnLabelsScreenTitle => 'ཀ་ཐིག་གི་མིང་རང་སྒྲིག';
+
+  @override
+  String get columnLabelsIntro =>
+      'ཐོ་ཁྲ་དང་། གོང་ཚད་ཐོ། འཛིན་ཤོག ཁེ་ཕན/བུ་ལོན་ཐོ་ཡིག་ནང་གི་རྒྱུ་ཆའི་རེའུ་མིག་གི་ཀ་ཐིག་ཁ་བྱང་བསྒྱུར། སྔར་སྒྲིག་མིང་ཉར་བར་སྟོང་པར་བཞག';
+
+  @override
+  String get columnLabelsWarning =>
+      'མིང་ཐུང་ངུ་བཞག (ཡི་གེ་ ༢༠ ལས་མི་མང་།)། མིང་རིང་པོ་ཀ་ཐིག་ནང་མི་ཤོང་བར་ཐོ་ཁྲའི་བཀོད་པ་འཐོར་སྲིད། ལྷག་པར་ A5 དང་ A6 དྲོད་ཤུགས་འཛིན་ཤོག་ཐོག';
+
+  @override
+  String get columnLabelsScopeNote =>
+      'དཔེ་གཞི་ཡོངས་ (ཚོང་ར་དཔེ་གཞི་ཚུད་) དང་དྲོད་ཤུགས་འཛིན་ཤོག་ལ་འཇུག སྟོང་པར་བཞག་པའི་ས་ཁོངས་ལ་དཔེ་གཞིས་རང་གི་ཁ་བྱང་ཉར།';
+
+  @override
+  String get columnLabelsQtyNote =>
+      'གྲངས་འབོར་གྱི་མིང་ཐོ་ཁྲ་གསར་པ་རེ་རེར་ཉར། མིང་གཞན་དག་ PDF ཡོངས་ལ་འཇུག ཐོ་ཁྲ་རྙིང་པ་ཡང་ཚུད།';
+
+  @override
+  String get columnLabelsSavedMessage => 'ཀ་ཐིག་གི་མིང་ཉར་ཟིན།';
+
+  @override
+  String get columnLabelsSuggestionsTooltip => 'གྲོས་འགོ';
+
+  @override
+  String columnLabelsDefaultHint(String name) {
+    return 'སྔར་སྒྲིག: $name';
+  }
+
+  @override
+  String get columnLabelsSlNoLabel => 'ཨང་རིམ་ཀ་ཐིག';
+
+  @override
+  String get columnLabelsItemLabel => 'རྒྱུ་ཆའི་ཀ་ཐིག';
+
+  @override
+  String get columnLabelsHsnLabel => 'HSN/SAC ཀ་ཐིག';
+
+  @override
+  String get columnLabelsPriceLabel => 'གོང་ཚད་ཀ་ཐིག';
+
+  @override
+  String get columnLabelsTaxLabel => 'ཁྲལ་ཀ་ཐིག';
+
+  @override
+  String get columnLabelsDiscountLabel => 'གོང་ཆག་ཀ་ཐིག';
+
+  @override
+  String get columnLabelsTotalLabel => 'བསྡོམས་ཀ་ཐིག';
 }

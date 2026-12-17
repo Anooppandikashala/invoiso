@@ -1,3 +1,5 @@
+import 'dart:math' show max;
+
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:invoiso/services/backend_services.dart';
 import 'package:flutter/material.dart';
@@ -132,6 +134,9 @@ class ThermalPrinterService {
     final qtyLabel = invoice.quantityLabel?.isNotEmpty == true
         ? invoice.quantityLabel!
         : 'Qty';
+    final labels = settings.columnLabels;
+    final priceHeader = labels['price'] ?? 'Rate';
+    final totalHeader = labels['total'] ?? 'Total';
     List<int> bytes = [];
 
     // ESC/POS only has fixed glyph sizes, so map the company-name size
@@ -304,8 +309,18 @@ class ThermalPrinterService {
     // narrow column would silently drop leading digits (1,250.00 → ,250.00).
     int widest(List<String> l, int min) =>
         l.fold(min, (m, s) => s.length > m ? s.length : m);
-    final rateW = widest(rates, 6), totalW = widest(totals, 7);
-    const gstW = 4;
+    // Header labels too: padLeft would cut a long label from the left.
+    final rateW = widest(rates, max(6, priceHeader.length)),
+        totalW = widest(totals, max(7, totalHeader.length));
+    // GST keeps its statutory heading; otherwise the custom Tax label.
+    final taxRateHeader =
+        settings.showGst ? 'GST%' : (labels['tax'] ?? 'Tax%');
+    // Widen to the longest rate too (8.25% would print as .25%).
+    final taxRates = [
+      for (final i in invoice.items)
+        '${AppFormatters.formatTaxRate(i.product.tax_rate)}%'
+    ];
+    final gstW = widest(taxRates, max(4, taxRateHeader.length));
     // One space between each printed column (name, rate, total always print).
     final gaps = 2 +
         (settings.showSlNo ? 1 : 0) +
@@ -333,11 +348,13 @@ class ThermalPrinterService {
 
     if (useTable) {
       line(
-          singleLineRow('Sl', 'Description', qtyLabel, 'Rate',
-              showItemTax ? 'GST%' : null, 'Total'),
+          singleLineRow(labels['slNo'] ?? 'Sl', labels['item'] ?? 'Description',
+              qtyLabel, priceHeader, showItemTax ? taxRateHeader : null, totalHeader),
           bold: true);
     } else {
-      twoCol(settings.showSlNo ? '# Item' : 'Item', 'Total', bold: true);
+      final itemLabel = labels['item'] ?? 'Item';
+      twoCol(settings.showSlNo ? '${labels['slNo'] ?? '#'} $itemLabel' : itemLabel,
+          totalHeader, bold: true);
     }
     hr();
     var totalQuantity = 0.0;
@@ -357,27 +374,27 @@ class ThermalPrinterService {
 
       if (useTable) {
         line(singleLineRow('${i + 1}', item.product.name, qty, rate,
-            showItemTax ? '${AppFormatters.formatTaxRate(item.product.tax_rate)}%' : null, total));
+            showItemTax ? taxRates[i] : null, total));
       } else {
         line(settings.showSlNo
             ? '${i + 1} ${item.product.name}'
             : item.product.name, bold: true);
         final detailParts = [
           if (settings.showQuantity) '$qtyLabel:$qty',
-          'Rate:$rate',
+          '$priceHeader:$rate',
         ];
         if (showItemTax) detailParts.add('${AppFormatters.formatTaxRate(item.product.tax_rate)}%');
         detailParts.add(total);
         line('  ${detailParts.join('  ')}');
       }
       if (settings.showHsnColumn && item.product.hsncode.trim().isNotEmpty) {
-        line('  ${isIndiaCountry(company?.country) ? 'HSN' : 'HS Code'}: ${item.product.hsncode}');
+        line('  ${labels['hsn'] ?? (isIndiaCountry(company?.country) ? 'HSN' : 'HS Code')}: ${item.product.hsncode}');
       }
       if (settings.showDescription && item.printedDescription.isNotEmpty) {
         line('  ${item.printedDescription}');
       }
       if (settings.showDiscount && item.totalDiscount > 0) {
-        line('  Disc: -${AmountFormat.money(item.totalDiscount)}'
+        line('  ${labels['discount'] ?? 'Disc'}: -${AmountFormat.money(item.totalDiscount)}'
             '${item.discountIsPercent ? ' (${item.discount == item.discount.roundToDouble() ? item.discount.toInt() : item.discount}%)' : ''}');
       }
     }

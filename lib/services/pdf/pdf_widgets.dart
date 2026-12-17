@@ -848,6 +848,7 @@ pw.Widget buildInvoiceTable(Invoice invoice,
     bool showTaxColumn = true,
     bool isLandscape = false,
     Map<String, bool> metadataColumns = const {},
+    Map<String, String> columnLabels = const {},
     String metadataDatePattern = 'dd/MM/yyyy'}) {
   // Optional product-metadata snapshot columns — any A4 template. Order is
   // fixed; only the keys the user enabled are kept.
@@ -866,7 +867,7 @@ pw.Widget buildInvoiceTable(Invoice invoice,
   final watermarkImage =
       watermarkBytes != null ? pw.MemoryImage(watermarkBytes) : null;
   final watermarkCursor = _WatermarkCursor();
-  final String priceHeader = showQuantity ? 'Price' : 'Rate';
+  final String priceHeader = columnLabels['price'] ?? (showQuantity ? 'Price' : 'Rate');
   // gridClassic centers its Sl No/Qty/Price/Tax columns and right-aligns
   // Discount/Total; every other template keeps the default left alignment
   // unchanged.
@@ -992,14 +993,14 @@ pw.Widget buildInvoiceTable(Invoice invoice,
     decoration: (template == InvoiceTemplate.gridClassic) ? null : pw.BoxDecoration(color: headerColor),
     children: [
       if (showSlNo)
-        buildTableCell('Sl No',
+        buildTableCell(columnLabels['slNo'] ?? 'Sl No',
             isHeader: true,
             textColor: textColor,
             fontSize: headerFontSize,
             cellPaddingH: cellPaddingH,
             cellPaddingV: cellPaddingV,
             textAlign: centerOnGridClassic),
-      buildTableCell('Item Name',
+      buildTableCell(columnLabels['item'] ?? 'Item Name',
           isHeader: true,
           textColor: textColor,
           fontSize: headerFontSize,
@@ -1061,7 +1062,7 @@ pw.Widget buildInvoiceTable(Invoice invoice,
             cellPaddingV: cellPaddingV,
             textAlign: centerOnGridClassic)
       else if (taxColumnOn)
-        buildTableCell('Tax',
+        buildTableCell(columnLabels['tax'] ?? 'Tax',
             isHeader: true,
             textColor: textColor,
             fontSize: headerFontSize,
@@ -1069,14 +1070,14 @@ pw.Widget buildInvoiceTable(Invoice invoice,
             cellPaddingV: cellPaddingV,
             textAlign: centerOnGridClassic),
       if (showDiscount)
-        buildTableCell(shortDiscountHeader ? 'Disc.' : 'Discount',
+        buildTableCell(columnLabels['discount'] ?? (shortDiscountHeader ? 'Disc.' : 'Discount'),
             isHeader: true,
             textColor: textColor,
             fontSize: headerFontSize,
             cellPaddingH: cellPaddingH,
             cellPaddingV: cellPaddingV,
             textAlign: rightOnGridClassic),
-      buildTableCell('Total',
+      buildTableCell(columnLabels['total'] ?? 'Total',
           isHeader: true,
           textColor: textColor,
           fontSize: headerFontSize,

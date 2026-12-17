@@ -3821,13 +3821,6 @@ class AppLocalizationsNe extends AppLocalizations {
   String get invoiceSettingsQuantityColumnLabel => 'परिमाण स्तम्भ लेबल';
 
   @override
-  String get invoiceSettingsQuantityColumnHint => 'जस्तै Words, Hours, Units';
-
-  @override
-  String get invoiceSettingsQuantityColumnHelper =>
-      'पूर्वनिर्धारित \"Qty\" प्रयोग गर्न खाली छोड्नुहोस्';
-
-  @override
   String get invoiceSettingsAdditionalInfoLabel => 'थप जानकारी';
 
   @override
@@ -7381,4 +7374,58 @@ class AppLocalizationsNe extends AppLocalizations {
   String licencesTrialOfflineReminder(String names) {
     return '$names को परीक्षणलाई इन्टरनेट चाहिन्छ। प्रयोग गरिरहन यो कम्प्युटरलाई इन्टरनेटमा जोड्नुहोस्।';
   }
+
+  @override
+  String get settingsNavColumnLabelsLabel => 'स्तम्भ नामहरू';
+
+  @override
+  String get columnLabelsScreenTitle => 'स्तम्भ नामहरू परिवर्तन गर्नुहोस्';
+
+  @override
+  String get columnLabelsIntro =>
+      'इनभ्वाइस, कोटेसन, रसिद र क्रेडिट/डेबिट नोटको सामान तालिकाका स्तम्भ शीर्षकहरू परिवर्तन गर्नुहोस्। पूर्वनिर्धारित नाम राख्न फिल्ड खाली छोड्नुहोस्।';
+
+  @override
+  String get columnLabelsWarning =>
+      'नामहरू छोटो राख्नुहोस् (बढीमा २० अक्षर)। लामो नाम स्तम्भमा नअटन सक्छ र इनभ्वाइसको लेआउट बिगार्न सक्छ, विशेष गरी A5, A6 र थर्मल रसिदमा।';
+
+  @override
+  String get columnLabelsScopeNote =>
+      'सबै टेम्प्लेट (मार्केटप्लेस टेम्प्लेटसहित) र थर्मल रसिदमा लागू हुन्छ। खाली छोडिएको फिल्डका लागि टेम्प्लेटले आफ्नै शीर्षक राख्छ।';
+
+  @override
+  String get columnLabelsQtyNote =>
+      'परिमाणको नाम हरेक नयाँ इनभ्वाइससँग सेभ हुन्छ। अरू नामहरू पुराना इनभ्वाइससहित हरेक PDF मा लागू हुन्छन्।';
+
+  @override
+  String get columnLabelsSavedMessage => 'स्तम्भ नामहरू सेभ भए।';
+
+  @override
+  String get columnLabelsSuggestionsTooltip => 'सुझावहरू';
+
+  @override
+  String columnLabelsDefaultHint(String name) {
+    return 'पूर्वनिर्धारित: $name';
+  }
+
+  @override
+  String get columnLabelsSlNoLabel => 'क्रम संख्या स्तम्भ';
+
+  @override
+  String get columnLabelsItemLabel => 'सामान स्तम्भ';
+
+  @override
+  String get columnLabelsHsnLabel => 'HSN/SAC स्तम्भ';
+
+  @override
+  String get columnLabelsPriceLabel => 'मूल्य स्तम्भ';
+
+  @override
+  String get columnLabelsTaxLabel => 'कर स्तम्भ';
+
+  @override
+  String get columnLabelsDiscountLabel => 'छुट स्तम्भ';
+
+  @override
+  String get columnLabelsTotalLabel => 'जम्मा स्तम्भ';
 }

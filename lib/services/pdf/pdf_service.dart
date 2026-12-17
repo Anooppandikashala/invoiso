@@ -164,6 +164,7 @@ class PDFService {
       BackendServices.settings.getSetting(SettingKey.pdfLetterheadTopMm), // 72
       BackendServices.settings.getSetting(SettingKey.showTaxIdInPdf), // 73
       BackendServices.settings.getSetting(SettingKey.showHsnColumn), // 74
+      BackendServices.settings.getSetting(SettingKey.columnLabels), // 75
     ]);
     // Installed .invoiso template, decoded in memory only; replaces a custom layout.
     final pack = await loadActiveTemplatePack(results[70] as String?);
@@ -271,6 +272,7 @@ class PDFService {
       overlayText: pack?.overlayText,
       repeatTableHeader: results[69] == 'true',
       pageMargins: PdfPageMargins.fromSettings(results[71] as String?, results[72] as String?),
+      columnLabels: parseColumnLabels(results[75] as String?),
     );
   }
 
@@ -433,7 +435,8 @@ class PDFService {
     // HSN/SAC column (HS Code outside India): own setting, and only when a line has a code.
     final showHsnColumn = s.showHsnColumn &&
         invoice.items.any((i) => i.product.hsncode.trim().isNotEmpty);
-    final hsnLabel = isIndiaCountry(s.company?.country) ? 'HSN/SAC' : 'HS Code';
+    final hsnLabel = s.columnLabels['hsn'] ??
+        (isIndiaCountry(s.company?.country) ? 'HSN/SAC' : 'HS Code');
 
     switch (s.template) {
       case InvoiceTemplate.classic:
@@ -480,6 +483,7 @@ class PDFService {
           previousBalanceDue: effectivePreviousBalance,
           pageFormat: s.pageFormat,
           metadataColumns: s.metadataColumns,
+          columnLabels: s.columnLabels,
           fontSizeScale: s.fontSizeScale,
           attachmentsAsList: s.attachmentsAsList,
           companyNameScale: s.companyNameScale,
@@ -550,6 +554,7 @@ class PDFService {
           previousBalanceDue: effectivePreviousBalance,
           pageFormat: s.pageFormat,
           metadataColumns: s.metadataColumns,
+          columnLabels: s.columnLabels,
           fontSizeScale: s.fontSizeScale,
           attachmentsAsList: s.attachmentsAsList,
           companyNameScale: s.companyNameScale,
@@ -620,6 +625,7 @@ class PDFService {
           previousBalanceDue: effectivePreviousBalance,
           pageFormat: s.pageFormat,
           metadataColumns: s.metadataColumns,
+          columnLabels: s.columnLabels,
           fontSizeScale: s.fontSizeScale,
           attachmentsAsList: s.attachmentsAsList,
           companyNameScale: s.companyNameScale,
@@ -690,6 +696,7 @@ class PDFService {
           previousBalanceDue: effectivePreviousBalance,
           pageFormat: s.pageFormat,
           metadataColumns: s.metadataColumns,
+          columnLabels: s.columnLabels,
           fontSizeScale: s.fontSizeScale,
           attachmentsAsList: s.attachmentsAsList,
           companyNameScale: s.companyNameScale,
@@ -759,6 +766,7 @@ class PDFService {
           showTotalQuantity: s.showTotalQuantity,
           pageFormat: s.pageFormat,
           metadataColumns: s.metadataColumns,
+          columnLabels: s.columnLabels,
           fontSizeScale: s.fontSizeScale,
           attachmentsAsList: s.attachmentsAsList,
           companyNameScale: s.companyNameScale,
@@ -798,7 +806,9 @@ class PDFService {
           showGst: s.showGst,
           showTaxId: s.showTaxId,
           showHsn: s.showHsnColumn,
-          hsnLabel: isIndiaCountry(s.company?.country) ? 'HSN' : 'HS Code',
+          hsnLabel: s.columnLabels['hsn'] ??
+              (isIndiaCountry(s.company?.country) ? 'HSN' : 'HS Code'),
+          columnLabels: s.columnLabels,
           showQuantity: s.showQuantity,
           showDiscount: s.showDiscount,
           showAliasName: s.showAliasName,
@@ -875,6 +885,7 @@ class PDFService {
           pageFormat: s.pageFormat,
           landscape: s.landscape,
           metadataColumns: s.metadataColumns,
+          columnLabels: s.columnLabels,
           fontSizeScale: s.fontSizeScale,
           attachmentsAsList: s.attachmentsAsList,
           companyNameScale: s.companyNameScale,

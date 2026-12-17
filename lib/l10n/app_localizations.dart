@@ -6348,18 +6348,6 @@ abstract class AppLocalizations {
   /// **'Quantity Column Label'**
   String get invoiceSettingsQuantityColumnLabel;
 
-  /// No description provided for @invoiceSettingsQuantityColumnHint.
-  ///
-  /// In en, this message translates to:
-  /// **'e.g. Words, Hours, Units'**
-  String get invoiceSettingsQuantityColumnHint;
-
-  /// No description provided for @invoiceSettingsQuantityColumnHelper.
-  ///
-  /// In en, this message translates to:
-  /// **'Leave blank to use default \"Qty\"'**
-  String get invoiceSettingsQuantityColumnHelper;
-
   /// No description provided for @invoiceSettingsAdditionalInfoLabel.
   ///
   /// In en, this message translates to:
@@ -12475,6 +12463,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your trial of {names} needs an internet connection. Connect this computer to keep using it.'**
   String licencesTrialOfflineReminder(String names);
+
+  /// No description provided for @settingsNavColumnLabelsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Column Labels'**
+  String get settingsNavColumnLabelsLabel;
+
+  /// No description provided for @columnLabelsScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Customize Column Labels'**
+  String get columnLabelsScreenTitle;
+
+  /// No description provided for @columnLabelsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename the item table column headings on invoices, quotations, receipts and credit/debit notes. Leave a field blank to keep the default.'**
+  String get columnLabelsIntro;
+
+  /// No description provided for @columnLabelsWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep names short (max 20 characters). Long names may not fit the column and can break the invoice layout, especially on A5, A6 and thermal receipts.'**
+  String get columnLabelsWarning;
+
+  /// No description provided for @columnLabelsScopeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Applies to all templates, including Marketplace templates, and to thermal receipts. A template keeps its own heading for any field left blank.'**
+  String get columnLabelsScopeNote;
+
+  /// No description provided for @columnLabelsQtyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The quantity label is saved with each new invoice. The other labels apply to every PDF, including existing invoices.'**
+  String get columnLabelsQtyNote;
+
+  /// No description provided for @columnLabelsSavedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Column labels saved.'**
+  String get columnLabelsSavedMessage;
+
+  /// No description provided for @columnLabelsSuggestionsTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestions'**
+  String get columnLabelsSuggestionsTooltip;
+
+  /// No description provided for @columnLabelsDefaultHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Default: {name}'**
+  String columnLabelsDefaultHint(String name);
+
+  /// No description provided for @columnLabelsSlNoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Serial number column'**
+  String get columnLabelsSlNoLabel;
+
+  /// No description provided for @columnLabelsItemLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Item column'**
+  String get columnLabelsItemLabel;
+
+  /// No description provided for @columnLabelsHsnLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'HSN/SAC column'**
+  String get columnLabelsHsnLabel;
+
+  /// No description provided for @columnLabelsPriceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Price column'**
+  String get columnLabelsPriceLabel;
+
+  /// No description provided for @columnLabelsTaxLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax column'**
+  String get columnLabelsTaxLabel;
+
+  /// No description provided for @columnLabelsDiscountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount column'**
+  String get columnLabelsDiscountLabel;
+
+  /// No description provided for @columnLabelsTotalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total column'**
+  String get columnLabelsTotalLabel;
 }
 
 class _AppLocalizationsDelegate

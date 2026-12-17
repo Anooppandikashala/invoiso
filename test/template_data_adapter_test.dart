@@ -31,6 +31,7 @@ PdfGenerationSettings _settings({
   String signaturePosition = 'left',
   Map<String, bool> metadataColumns = const {},
   CustomerFieldSettings customerFields = const CustomerFieldSettings(),
+  Map<String, String> columnLabels = const {},
 }) =>
     PdfGenerationSettings(
       company: company ?? PdfPreviewSample.fallbackCompany(),
@@ -66,6 +67,7 @@ PdfGenerationSettings _settings({
       showRoundOff: showRoundOff,
       metadataColumns: metadataColumns,
       customerFields: customerFields,
+      columnLabels: columnLabels,
     );
 
 Invoice _invoice({bool interState = false}) {
@@ -444,5 +446,14 @@ void main() {
     expect(_data(inv)['settings']['signaturePosition'], 'left');
     expect(_data(inv, settings: _settings(signaturePosition: 'right'))
         ['settings']['signaturePosition'], 'right');
+  });
+
+  test('labels: Column Labels settings + the invoice quantity label', () {
+    final inv = _invoice();
+    expect(_data(inv)['labels'], isEmpty);
+    inv.quantityLabel = ' Hours ';
+    expect(
+        _data(inv, settings: _settings(columnLabels: {'price': 'Price', 'tax': 'Sales Tax'}))['labels'],
+        {'price': 'Price', 'tax': 'Sales Tax', 'qty': 'Hours'});
   });
 }
