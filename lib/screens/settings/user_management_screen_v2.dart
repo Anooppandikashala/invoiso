@@ -4,6 +4,9 @@ import 'package:invoiso/providers/repositories.dart';
 import 'package:invoiso/common/constants.dart';
 import 'package:invoiso/l10n/app_localizations.dart';
 import 'package:invoiso/models/user.dart';
+import 'package:invoiso/providers/app_config_provider.dart';
+import 'package:invoiso/screens/auth/recovery_code_screen.dart';
+import 'package:invoiso/services/auth/password_recovery.dart';
 import 'package:invoiso/utils/password_utils.dart';
 
 class UserManagementScreenV2 extends ConsumerStatefulWidget {
@@ -391,7 +394,8 @@ class _UserManagementScreenV2State extends ConsumerState<UserManagementScreenV2>
                   onPressed: () async {
                     if (formKey.currentState!.validate()) {
                       final user = _users.firstWhere((u) => u.id == userId);
-                      if (user.password == PasswordUtils.hash(oldPasswordController.text)) {
+                      if (PasswordUtils.verify(
+                          oldPasswordController.text, user.password, user.salt)) {
                         await ref.read(authRepositoryProvider).updatePassword(
                             userId, newPasswordController.text);
                         if (!context.mounted) return;
@@ -906,6 +910,33 @@ class _UserManagementScreenV2State extends ConsumerState<UserManagementScreenV2>
     );
   }
 
+  // Admin's own recovery code (PasswordRecoveryPlan.md Part 2): a new one
+  // replaces the old, so confirm when one exists.
+  Future<void> _newRecoveryCode() async {
+    final codes = RecoveryCodes(ref.read(settingsRepositoryProvider));
+    if (await codes.hasCode(widget.currentUser.id)) {
+      if (!mounted) return;
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(AppLocalizations.of(context)!.userMgmtNewRecoveryCodeTitle),
+          content: Text(AppLocalizations.of(context)!.userMgmtNewRecoveryCodeBody),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(AppLocalizations.of(context)!.actionCancel)),
+            FilledButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(AppLocalizations.of(context)!.userMgmtNewRecoveryCodeConfirm)),
+          ],
+        ),
+      );
+      if (ok != true) return;
+    }
+    if (!mounted) return;
+    await showRecoveryCode(context, widget.currentUser);
+  }
+
   Widget _headerBarV2() {
     final l10n = AppLocalizations.of(context)!;
     return Row(
@@ -947,6 +978,19 @@ class _UserManagementScreenV2State extends ConsumerState<UserManagementScreenV2>
                     : const Icon(Icons.refresh),
                 tooltip: l10n.actionRefresh,
               ),
+              if (widget.currentUser.isAdmin() &&
+                  !ref.watch(appEditionConfigProvider).isCloud)
+                OutlinedButton.icon(
+                  onPressed: _newRecoveryCode,
+                  icon: const Icon(Icons.key_outlined, size: 18),
+                  label: Text(l10n.userMgmtRecoveryCodeButton),
+                  style: OutlinedButton.styleFrom(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AppBorderRadius.xsmall)),
+                  ),
+                ),
               if (widget.currentUser.isAdmin())
                 FilledButton.icon(
                   onPressed: _openAddPanelV2,

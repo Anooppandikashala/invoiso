@@ -7515,4 +7515,279 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get columnLabelsTotalLabel => 'Colonne total';
+
+  @override
+  String get authInstallationIdCopied =>
+      'ID d\'installation copié dans le presse-papiers.';
+
+  @override
+  String get authCopyInstallationIdTooltip => 'Copier l\'ID d\'installation';
+
+  @override
+  String get authShareInstallationId =>
+      'Partagez l\'ID d\'installation ci-dessous avec le support pour obtenir un code de réponse.';
+
+  @override
+  String get authInvalidOrExpiredCode => 'Code invalide ou expiré.';
+
+  @override
+  String authTooManyTries(String time) {
+    return 'Trop d\'essais incorrects. Réessayez dans $time.';
+  }
+
+  @override
+  String get authBackToLogin => 'Retour à la connexion';
+
+  @override
+  String get authLoading => 'Chargement...';
+
+  @override
+  String get authResponseCodeLabel => 'Code de réponse';
+
+  @override
+  String get authRecoveryCodeLabel => 'Code de récupération';
+
+  @override
+  String get authUsernameLabel => 'Nom d\'utilisateur';
+
+  @override
+  String get authNewPasswordMinLabel =>
+      'Nouveau mot de passe (8 caractères min.)';
+
+  @override
+  String get authConfirmNewPasswordLabel => 'Confirmer le nouveau mot de passe';
+
+  @override
+  String get authPasswordTooShort =>
+      'Le nouveau mot de passe doit comporter au moins 8 caractères.';
+
+  @override
+  String get authPasswordSameAsUsername =>
+      'Le mot de passe ne peut pas être identique à votre nom d\'utilisateur.';
+
+  @override
+  String get authPasswordsDoNotMatch =>
+      'Les mots de passe ne correspondent pas.';
+
+  @override
+  String authCompanyLine(String name) {
+    return 'Entreprise : $name';
+  }
+
+  @override
+  String get loginForgotUsername => 'Nom d\'utilisateur oublié ?';
+
+  @override
+  String get loginForgotPassword => 'Mot de passe oublié ?';
+
+  @override
+  String get loginCantSignIn => 'Impossible de vous connecter ?';
+
+  @override
+  String get loginFindMyUsername => 'Retrouver mon nom d\'utilisateur';
+
+  @override
+  String get loginResetMyPassword => 'Réinitialiser mon mot de passe';
+
+  @override
+  String get forgotUsernameTitle => 'Retrouver votre nom d\'utilisateur';
+
+  @override
+  String get forgotUsernameIntro =>
+      'Saisissez une information que vous avez renseignée vous-même : l\'e-mail ou le téléphone de l\'entreprise (Infos entreprise), ou votre mot de passe.';
+
+  @override
+  String get forgotUsernameEmailTab => 'E-mail';
+
+  @override
+  String get forgotUsernamePhoneTab => 'Téléphone';
+
+  @override
+  String get forgotUsernamePasswordTab => 'Mot de passe';
+
+  @override
+  String get forgotUsernameEmailLabel => 'E-mail de l\'entreprise';
+
+  @override
+  String get forgotUsernamePhoneLabel => 'Téléphone de l\'entreprise';
+
+  @override
+  String get forgotUsernamePasswordLabel => 'Votre mot de passe';
+
+  @override
+  String get forgotUsernameFillField => 'Veuillez remplir le champ.';
+
+  @override
+  String get forgotUsernameNoMatch =>
+      'Aucune correspondance pour cette entreprise. Vérifiez l\'entreprise choisie sur l\'écran de connexion.';
+
+  @override
+  String get forgotUsernameFoundOne => 'Votre nom d\'utilisateur est :';
+
+  @override
+  String get forgotUsernameFoundMany => 'Noms d\'utilisateur trouvés :';
+
+  @override
+  String get forgotUsernameUseThis => 'Utiliser ce nom';
+
+  @override
+  String get forgotUsernameFindButton => 'Rechercher';
+
+  @override
+  String get forgotUsernameAskSupportLink =>
+      'Vous ne vous souvenez de rien de tout cela ? Demandez un code au support';
+
+  @override
+  String get forgotUsernameUseOtherLink =>
+      'Utiliser l\'e-mail, le téléphone ou le mot de passe';
+
+  @override
+  String get forgotPasswordTitle => 'Réinitialiser le mot de passe';
+
+  @override
+  String get forgotPasswordRecoveryTab => 'Code de récupération';
+
+  @override
+  String get forgotPasswordSupportTab => 'Contacter le support';
+
+  @override
+  String get forgotPasswordRecoveryIntro =>
+      'Saisissez votre nom d\'utilisateur et le code de récupération enregistré. Pas de code ? Choisissez « Contacter le support ».';
+
+  @override
+  String get forgotPasswordEnterUsernameAndResponse =>
+      'Saisissez le nom d\'utilisateur et le code de réponse.';
+
+  @override
+  String get forgotPasswordEnterUsernameAndRecovery =>
+      'Saisissez le nom d\'utilisateur et le code de récupération.';
+
+  @override
+  String get forgotPasswordStillLoading =>
+      'Veuillez patienter, chargement des informations d\'installation.';
+
+  @override
+  String get forgotPasswordWrongRecovery =>
+      'Nom d\'utilisateur ou code de récupération incorrect.';
+
+  @override
+  String get forgotPasswordVerified =>
+      'Vérification réussie. Saisissez votre nouveau mot de passe.';
+
+  @override
+  String forgotPasswordResettingFor(String name) {
+    return 'Réinitialisation d\'un accès pour : $name';
+  }
+
+  @override
+  String get forgotPasswordVerify => 'Vérifier';
+
+  @override
+  String get forgotPasswordSetNew => 'Définir le nouveau mot de passe';
+
+  @override
+  String get forgotPasswordResetDone =>
+      'Mot de passe réinitialisé. Veuillez vous connecter.';
+
+  @override
+  String get forgotPasswordResetFailed =>
+      'Échec de la réinitialisation. Veuillez réessayer.';
+
+  @override
+  String get recoveryCodePromptTitle => 'Créez votre code de récupération';
+
+  @override
+  String get recoveryCodePromptBody =>
+      'Si vous oubliez votre mot de passe, un code de récupération vous permet de le réinitialiser vous-même, sans contacter le support. Cela prend une minute.';
+
+  @override
+  String get recoveryCodeLater => 'Plus tard';
+
+  @override
+  String get recoveryCodeCreateNow => 'Créer maintenant';
+
+  @override
+  String get recoveryCodeTitle => 'Votre code de récupération';
+
+  @override
+  String recoveryCodeIntro(String username) {
+    return 'Si vous oubliez le mot de passe de « $username », utilisez ce code dans Mot de passe oublié pour en définir un nouveau. Il n\'est affiché qu\'une seule fois : enregistrez-le maintenant.';
+  }
+
+  @override
+  String get recoveryCodeCopy => 'Copier le code';
+
+  @override
+  String get recoveryCodeCopied =>
+      'Code de récupération copié dans le presse-papiers.';
+
+  @override
+  String get recoveryCodeSaveTxt => 'Enregistrer en .txt';
+
+  @override
+  String get recoveryCodeSaveDialogTitle =>
+      'Enregistrer le code de récupération';
+
+  @override
+  String get recoveryCodeSaved => 'Enregistré.';
+
+  @override
+  String recoveryCodeSaveFailed(String error) {
+    return 'Impossible d\'enregistrer le fichier : $error';
+  }
+
+  @override
+  String recoveryCodePrintFailed(String error) {
+    return 'Impossible d\'imprimer : $error';
+  }
+
+  @override
+  String get recoveryCodeWarning =>
+      'Gardez-le secret : toute personne ayant ce code peut réinitialiser ce mot de passe. Créer un nouveau code désactive celui-ci.';
+
+  @override
+  String get recoveryCodeSavedCheckbox => 'J\'ai enregistré ce code';
+
+  @override
+  String get recoveryCodeContinue => 'Continuer';
+
+  @override
+  String get recoveryCodeFileTitle => 'Code de récupération Invoiso';
+
+  @override
+  String recoveryCodeFileUsername(String name) {
+    return 'Nom d\'utilisateur : $name';
+  }
+
+  @override
+  String recoveryCodeFileCode(String code) {
+    return 'Code : $code';
+  }
+
+  @override
+  String recoveryCodeFileCreated(String date) {
+    return 'Créé le : $date';
+  }
+
+  @override
+  String get recoveryCodeFileHowTo =>
+      'Mot de passe oublié ? Sur l\'écran de connexion, appuyez sur « Mot de passe oublié ? » et utilisez ce code.';
+
+  @override
+  String get recoveryCodeFilePrivate =>
+      'Gardez-le secret : toute personne ayant ce code peut réinitialiser ce mot de passe.';
+
+  @override
+  String get userMgmtRecoveryCodeButton => 'Code de récupération';
+
+  @override
+  String get userMgmtNewRecoveryCodeTitle =>
+      'Créer un nouveau code de récupération ?';
+
+  @override
+  String get userMgmtNewRecoveryCodeBody =>
+      'Vous avez déjà un code de récupération. Un nouveau code désactive l\'ancien.';
+
+  @override
+  String get userMgmtNewRecoveryCodeConfirm => 'Créer un nouveau code';
 }

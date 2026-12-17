@@ -7382,4 +7382,274 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String get columnLabelsTotalLabel => 'བསྡོམས་ཀ་ཐིག';
+
+  @override
+  String get authInstallationIdCopied =>
+      'སྒྲིག་འཇུག་ ID སྦྱར་སྡེར་དུ་འདྲ་བཤུས་བྱས་ཟིན།';
+
+  @override
+  String get authCopyInstallationIdTooltip => 'སྒྲིག་འཇུག་ ID འདྲ་བཤུས།';
+
+  @override
+  String get authShareInstallationId =>
+      'ལན་གྱི་ཨང་རྟགས་ཐོབ་ཆེད་འོག་གི་སྒྲིག་འཇུག་ ID རོགས་རམ་ཚོགས་པར་སྐུར།';
+
+  @override
+  String get authInvalidOrExpiredCode => 'ཨང་རྟགས་ནོར་འདུག་གམ་དུས་ཚོད་འདས་ཟིན།';
+
+  @override
+  String authTooManyTries(String time) {
+    return 'ནོར་འཁྲུལ་ཚོད་ལྟ་མང་དྲགས་འདུག $time རྗེས་སུ་ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།';
+  }
+
+  @override
+  String get authBackToLogin => 'ནང་འཛུལ་ལ་ཕྱིར་ལོག';
+
+  @override
+  String get authLoading => 'ནང་འཇུག་བྱེད་བཞིན་པ།...';
+
+  @override
+  String get authResponseCodeLabel => 'ལན་གྱི་ཨང་རྟགས།';
+
+  @override
+  String get authRecoveryCodeLabel => 'སླར་གསོའི་ཨང་རྟགས།';
+
+  @override
+  String get authUsernameLabel => 'བེད་སྤྱོད་པའི་མིང་།';
+
+  @override
+  String get authNewPasswordMinLabel => 'གསང་ཚིག་གསར་པ། (ཉུང་མཐར་ཡིག་འབྲུ་ 8)';
+
+  @override
+  String get authConfirmNewPasswordLabel => 'གསང་ཚིག་གསར་པ་གཏན་འཁེལ།';
+
+  @override
+  String get authPasswordTooShort => 'གསང་ཚིག་གསར་པར་ཉུང་མཐར་ཡིག་འབྲུ་ 8 དགོས།';
+
+  @override
+  String get authPasswordSameAsUsername =>
+      'གསང་ཚིག་དེ་བེད་སྤྱོད་པའི་མིང་དང་གཅིག་མཚུངས་ཡིན་མི་ཆོག';
+
+  @override
+  String get authPasswordsDoNotMatch => 'གསང་ཚིག་མཐུན་མི་འདུག';
+
+  @override
+  String authCompanyLine(String name) {
+    return 'ཚོང་ལས། $name';
+  }
+
+  @override
+  String get loginForgotUsername => 'བེད་སྤྱོད་པའི་མིང་བརྗེད་སོང་ངམ།';
+
+  @override
+  String get loginForgotPassword => 'གསང་ཚིག་བརྗེད་སོང་ངམ།';
+
+  @override
+  String get loginCantSignIn => 'ནང་འཛུལ་བྱེད་མ་ཐུབ་བམ།';
+
+  @override
+  String get loginFindMyUsername => 'ངའི་བེད་སྤྱོད་པའི་མིང་འཚོལ།';
+
+  @override
+  String get loginResetMyPassword => 'ངའི་གསང་ཚིག་བསྐྱར་སྒྲིག';
+
+  @override
+  String get forgotUsernameTitle => 'ཁྱེད་ཀྱི་བེད་སྤྱོད་པའི་མིང་འཚོལ།';
+
+  @override
+  String get forgotUsernameIntro =>
+      'ཁྱེད་རང་གིས་བཀང་བའི་ཆ་འཕྲིན་གཅིག་འབྲི་རོགས། ཚོང་ལས་ཆ་འཕྲིན་ནང་གི་ཚོང་ལས་གློག་འཕྲིན་ནམ་ཁ་པར། ཡང་ན་ཁྱེད་ཀྱི་གསང་ཚིག';
+
+  @override
+  String get forgotUsernameEmailTab => 'གློག་འཕྲིན།';
+
+  @override
+  String get forgotUsernamePhoneTab => 'ཁ་པར།';
+
+  @override
+  String get forgotUsernamePasswordTab => 'གསང་ཚིག';
+
+  @override
+  String get forgotUsernameEmailLabel => 'ཚོང་ལས་ཀྱི་གློག་འཕྲིན།';
+
+  @override
+  String get forgotUsernamePhoneLabel => 'ཚོང་ལས་ཀྱི་ཁ་པར།';
+
+  @override
+  String get forgotUsernamePasswordLabel => 'ཁྱེད་ཀྱི་གསང་ཚིག';
+
+  @override
+  String get forgotUsernameFillField => 'ས་སྟོང་འདི་ཁ་སྐོང་རོགས།';
+
+  @override
+  String get forgotUsernameNoMatch =>
+      'ཚོང་ལས་འདིའི་ནང་མཐུན་པ་མ་རྙེད། ནང་འཛུལ་ངོས་སུ་འདེམས་པའི་ཚོང་ལས་ལ་ཞིབ་བཤེར་གནང་།';
+
+  @override
+  String get forgotUsernameFoundOne => 'ཁྱེད་ཀྱི་བེད་སྤྱོད་པའི་མིང་ནི།';
+
+  @override
+  String get forgotUsernameFoundMany => 'རྙེད་པའི་བེད་སྤྱོད་པའི་མིང་།';
+
+  @override
+  String get forgotUsernameUseThis => 'བེད་སྤྱོད་པའི་མིང་འདི་བེད་སྤྱོད།';
+
+  @override
+  String get forgotUsernameFindButton => 'བེད་སྤྱོད་པའི་མིང་འཚོལ།';
+
+  @override
+  String get forgotUsernameAskSupportLink =>
+      'འདི་དག་གང་ཡང་དྲན་གྱི་མི་འདུག་གམ། རོགས་རམ་ཚོགས་པ་ནས་ཨང་རྟགས་ལེན།';
+
+  @override
+  String get forgotUsernameUseOtherLink =>
+      'གློག་འཕྲིན་དང་ཁ་པར། ཡང་ན་གསང་ཚིག་བེད་སྤྱོད།';
+
+  @override
+  String get forgotPasswordTitle => 'གསང་ཚིག་བསྐྱར་སྒྲིག';
+
+  @override
+  String get forgotPasswordRecoveryTab => 'སླར་གསོའི་ཨང་རྟགས།';
+
+  @override
+  String get forgotPasswordSupportTab => 'རོགས་རམ་ཞུ།';
+
+  @override
+  String get forgotPasswordRecoveryIntro =>
+      'ཁྱེད་ཀྱི་བེད་སྤྱོད་པའི་མིང་དང་ཉར་བའི་སླར་གསོའི་ཨང་རྟགས་འབྲི། ཨང་རྟགས་མེད་ན། \"རོགས་རམ་ཞུ།\" འདེམས།';
+
+  @override
+  String get forgotPasswordEnterUsernameAndResponse =>
+      'བེད་སྤྱོད་པའི་མིང་དང་ལན་གྱི་ཨང་རྟགས་འབྲི་རོགས།';
+
+  @override
+  String get forgotPasswordEnterUsernameAndRecovery =>
+      'བེད་སྤྱོད་པའི་མིང་དང་སླར་གསོའི་ཨང་རྟགས་འབྲི་རོགས།';
+
+  @override
+  String get forgotPasswordStillLoading =>
+      'སྒུག་རོགས། སྒྲིག་འཇུག་ཆ་འཕྲིན་ནང་འཇུག་བྱེད་བཞིན་ཡོད།';
+
+  @override
+  String get forgotPasswordWrongRecovery =>
+      'བེད་སྤྱོད་པའི་མིང་ངམ་སླར་གསོའི་ཨང་རྟགས་ནོར་འདུག';
+
+  @override
+  String get forgotPasswordVerified =>
+      'ར་སྤྲོད་ལེགས་གྲུབ། གསང་ཚིག་གསར་པ་འབྲི་རོགས།';
+
+  @override
+  String forgotPasswordResettingFor(String name) {
+    return 'འདིའི་ནང་འཛུལ་བསྐྱར་སྒྲིག་བྱེད་བཞིན། $name';
+  }
+
+  @override
+  String get forgotPasswordVerify => 'ར་སྤྲོད།';
+
+  @override
+  String get forgotPasswordSetNew => 'གསང་ཚིག་གསར་པ་སྒྲིག';
+
+  @override
+  String get forgotPasswordResetDone =>
+      'གསང་ཚིག་བསྐྱར་སྒྲིག་ལེགས་གྲུབ། ནང་འཛུལ་གནང་རོགས།';
+
+  @override
+  String get forgotPasswordResetFailed =>
+      'གསང་ཚིག་བསྐྱར་སྒྲིག་མ་ཐུབ། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།';
+
+  @override
+  String get recoveryCodePromptTitle => 'ཁྱེད་ཀྱི་སླར་གསོའི་ཨང་རྟགས་བཟོ།';
+
+  @override
+  String get recoveryCodePromptBody =>
+      'གལ་ཏེ་གསང་ཚིག་བརྗེད་ན། སླར་གསོའི་ཨང་རྟགས་ཀྱིས་རོགས་རམ་ཚོགས་པར་འབྲེལ་བ་མི་དགོས་པར་རང་ཉིད་ཀྱིས་བསྐྱར་སྒྲིག་བྱེད་ཐུབ། སྐར་མ་གཅིག་ཙམ་ལས་མི་དགོས།';
+
+  @override
+  String get recoveryCodeLater => 'རྗེས་སུ།';
+
+  @override
+  String get recoveryCodeCreateNow => 'ད་ལྟ་བཟོ།';
+
+  @override
+  String get recoveryCodeTitle => 'ཁྱེད་ཀྱི་སླར་གསོའི་ཨང་རྟགས།';
+
+  @override
+  String recoveryCodeIntro(String username) {
+    return 'གལ་ཏེ་\"$username\"ཡི་གསང་ཚིག་བརྗེད་ན། \"གསང་ཚིག་བརྗེད་སོང་ངམ།\" ནང་ཨང་རྟགས་འདི་བེད་སྤྱད་དེ་གསང་ཚིག་གསར་པ་སྒྲིག ཨང་རྟགས་འདི་ཐེངས་གཅིག་ཁོ་ན་མངོན། ད་ལྟ་ཉར་རོགས།';
+  }
+
+  @override
+  String get recoveryCodeCopy => 'ཨང་རྟགས་འདྲ་བཤུས།';
+
+  @override
+  String get recoveryCodeCopied =>
+      'སླར་གསོའི་ཨང་རྟགས་སྦྱར་སྡེར་དུ་འདྲ་བཤུས་བྱས་ཟིན།';
+
+  @override
+  String get recoveryCodeSaveTxt => '.txt ལ་ཉར།';
+
+  @override
+  String get recoveryCodeSaveDialogTitle => 'སླར་གསོའི་ཨང་རྟགས་ཉར།';
+
+  @override
+  String get recoveryCodeSaved => 'ཉར་ཟིན།';
+
+  @override
+  String recoveryCodeSaveFailed(String error) {
+    return 'ཡིག་ཆ་ཉར་མ་ཐུབ། $error';
+  }
+
+  @override
+  String recoveryCodePrintFailed(String error) {
+    return 'པར་སྐྲུན་མ་ཐུབ། $error';
+  }
+
+  @override
+  String get recoveryCodeWarning =>
+      'གསང་བར་ཉར་རོགས། ཨང་རྟགས་འདི་ཡོད་མཁན་སུས་ཀྱང་གསང་ཚིག་འདི་བསྐྱར་སྒྲིག་བྱེད་ཐུབ། ཨང་རྟགས་གསར་པ་བཟོས་ན་འདི་ནུས་མེད་དུ་འགྱུར།';
+
+  @override
+  String get recoveryCodeSavedCheckbox => 'ངས་ཨང་རྟགས་འདི་ཉར་ཟིན།';
+
+  @override
+  String get recoveryCodeContinue => 'མུ་མཐུད།';
+
+  @override
+  String get recoveryCodeFileTitle => 'Invoiso སླར་གསོའི་ཨང་རྟགས།';
+
+  @override
+  String recoveryCodeFileUsername(String name) {
+    return 'བེད་སྤྱོད་པའི་མིང་། $name';
+  }
+
+  @override
+  String recoveryCodeFileCode(String code) {
+    return 'ཨང་རྟགས། $code';
+  }
+
+  @override
+  String recoveryCodeFileCreated(String date) {
+    return 'བཟོས་པའི་ཚེས། $date';
+  }
+
+  @override
+  String get recoveryCodeFileHowTo =>
+      'གསང་ཚིག་བརྗེད་སོང་ངམ། ནང་འཛུལ་ངོས་སུ་\"གསང་ཚིག་བརྗེད་སོང་ངམ།\" ལ་མནན་ནས་ཨང་རྟགས་འདི་བེད་སྤྱོད།';
+
+  @override
+  String get recoveryCodeFilePrivate =>
+      'གསང་བར་ཉར་རོགས། ཨང་རྟགས་འདི་ཡོད་མཁན་སུས་ཀྱང་གསང་ཚིག་འདི་བསྐྱར་སྒྲིག་བྱེད་ཐུབ།';
+
+  @override
+  String get userMgmtRecoveryCodeButton => 'སླར་གསོའི་ཨང་རྟགས།';
+
+  @override
+  String get userMgmtNewRecoveryCodeTitle => 'སླར་གསོའི་ཨང་རྟགས་གསར་པ་བཟོ་འམ།';
+
+  @override
+  String get userMgmtNewRecoveryCodeBody =>
+      'ཁྱེད་ལ་སླར་གསོའི་ཨང་རྟགས་ཡོད་ཟིན། གསར་པ་བཟོས་ན་རྙིང་པ་ནུས་མེད་དུ་འགྱུར།';
+
+  @override
+  String get userMgmtNewRecoveryCodeConfirm => 'ཨང་རྟགས་གསར་པ་བཟོ།';
 }

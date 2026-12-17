@@ -7428,4 +7428,272 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get columnLabelsTotalLabel => 'जम्मा स्तम्भ';
+
+  @override
+  String get authInstallationIdCopied => 'इन्स्टलेसन ID क्लिपबोर्डमा कपी भयो।';
+
+  @override
+  String get authCopyInstallationIdTooltip => 'इन्स्टलेसन ID कपी गर्नुहोस्';
+
+  @override
+  String get authShareInstallationId =>
+      'रेस्पोन्स कोड पाउन तलको इन्स्टलेसन ID सपोर्टलाई पठाउनुहोस्।';
+
+  @override
+  String get authInvalidOrExpiredCode => 'कोड गलत छ वा म्याद सकियो।';
+
+  @override
+  String authTooManyTries(String time) {
+    return 'धेरै पटक गलत प्रयास भयो। $time पछि फेरि प्रयास गर्नुहोस्।';
+  }
+
+  @override
+  String get authBackToLogin => 'लगइनमा फर्कनुहोस्';
+
+  @override
+  String get authLoading => 'लोड हुँदैछ...';
+
+  @override
+  String get authResponseCodeLabel => 'रेस्पोन्स कोड';
+
+  @override
+  String get authRecoveryCodeLabel => 'रिकभरी कोड';
+
+  @override
+  String get authUsernameLabel => 'प्रयोगकर्ता नाम';
+
+  @override
+  String get authNewPasswordMinLabel => 'नयाँ पासवर्ड (कम्तीमा ८ अक्षर)';
+
+  @override
+  String get authConfirmNewPasswordLabel => 'नयाँ पासवर्ड पुष्टि गर्नुहोस्';
+
+  @override
+  String get authPasswordTooShort => 'नयाँ पासवर्ड कम्तीमा ८ अक्षरको हुनुपर्छ।';
+
+  @override
+  String get authPasswordSameAsUsername =>
+      'पासवर्ड तपाईंको प्रयोगकर्ता नामजस्तै हुन सक्दैन।';
+
+  @override
+  String get authPasswordsDoNotMatch => 'पासवर्ड मिलेनन्।';
+
+  @override
+  String authCompanyLine(String name) {
+    return 'कम्पनी: $name';
+  }
+
+  @override
+  String get loginForgotUsername => 'प्रयोगकर्ता नाम बिर्सनुभयो?';
+
+  @override
+  String get loginForgotPassword => 'पासवर्ड बिर्सनुभयो?';
+
+  @override
+  String get loginCantSignIn => 'लगइन हुन सकेन?';
+
+  @override
+  String get loginFindMyUsername => 'मेरो प्रयोगकर्ता नाम खोज्नुहोस्';
+
+  @override
+  String get loginResetMyPassword => 'मेरो पासवर्ड रिसेट गर्नुहोस्';
+
+  @override
+  String get forgotUsernameTitle => 'आफ्नो प्रयोगकर्ता नाम खोज्नुहोस्';
+
+  @override
+  String get forgotUsernameIntro =>
+      'आफैंले भरेको कुनै एक कुरा लेख्नुहोस्: कम्पनी जानकारीमा रहेको कम्पनीको इमेल वा फोन, वा तपाईंको पासवर्ड।';
+
+  @override
+  String get forgotUsernameEmailTab => 'इमेल';
+
+  @override
+  String get forgotUsernamePhoneTab => 'फोन';
+
+  @override
+  String get forgotUsernamePasswordTab => 'पासवर्ड';
+
+  @override
+  String get forgotUsernameEmailLabel => 'कम्पनीको इमेल';
+
+  @override
+  String get forgotUsernamePhoneLabel => 'कम्पनीको फोन';
+
+  @override
+  String get forgotUsernamePasswordLabel => 'तपाईंको पासवर्ड';
+
+  @override
+  String get forgotUsernameFillField => 'कृपया फिल्ड भर्नुहोस्।';
+
+  @override
+  String get forgotUsernameNoMatch =>
+      'यो कम्पनीका लागि मेल खाएन। लगइन स्क्रिनमा छानिएको कम्पनी जाँच गर्नुहोस्।';
+
+  @override
+  String get forgotUsernameFoundOne => 'तपाईंको प्रयोगकर्ता नाम:';
+
+  @override
+  String get forgotUsernameFoundMany => 'भेटिएका प्रयोगकर्ता नामहरू:';
+
+  @override
+  String get forgotUsernameUseThis => 'यो प्रयोगकर्ता नाम प्रयोग गर्नुहोस्';
+
+  @override
+  String get forgotUsernameFindButton => 'प्रयोगकर्ता नाम खोज्नुहोस्';
+
+  @override
+  String get forgotUsernameAskSupportLink =>
+      'यीमध्ये केही पनि याद छैन? सपोर्टबाट कोड लिनुहोस्';
+
+  @override
+  String get forgotUsernameUseOtherLink =>
+      'इमेल, फोन वा पासवर्ड प्रयोग गर्नुहोस्';
+
+  @override
+  String get forgotPasswordTitle => 'पासवर्ड रिसेट गर्नुहोस्';
+
+  @override
+  String get forgotPasswordRecoveryTab => 'रिकभरी कोड';
+
+  @override
+  String get forgotPasswordSupportTab => 'सपोर्टलाई सोध्नुहोस्';
+
+  @override
+  String get forgotPasswordRecoveryIntro =>
+      'आफ्नो प्रयोगकर्ता नाम र सुरक्षित गरेको रिकभरी कोड लेख्नुहोस्। कोड छैन? \"सपोर्टलाई सोध्नुहोस्\" छान्नुहोस्।';
+
+  @override
+  String get forgotPasswordEnterUsernameAndResponse =>
+      'कृपया प्रयोगकर्ता नाम र रेस्पोन्स कोड लेख्नुहोस्।';
+
+  @override
+  String get forgotPasswordEnterUsernameAndRecovery =>
+      'कृपया प्रयोगकर्ता नाम र रिकभरी कोड लेख्नुहोस्।';
+
+  @override
+  String get forgotPasswordStillLoading =>
+      'कृपया पर्खनुहोस्, इन्स्टलेसन जानकारी लोड हुँदैछ।';
+
+  @override
+  String get forgotPasswordWrongRecovery =>
+      'प्रयोगकर्ता नाम वा रिकभरी कोड गलत छ।';
+
+  @override
+  String get forgotPasswordVerified =>
+      'प्रमाणीकरण सफल भयो। नयाँ पासवर्ड लेख्नुहोस्।';
+
+  @override
+  String forgotPasswordResettingFor(String name) {
+    return 'यसको लगइन रिसेट हुँदैछ: $name';
+  }
+
+  @override
+  String get forgotPasswordVerify => 'प्रमाणित गर्नुहोस्';
+
+  @override
+  String get forgotPasswordSetNew => 'नयाँ पासवर्ड सेट गर्नुहोस्';
+
+  @override
+  String get forgotPasswordResetDone =>
+      'पासवर्ड रिसेट भयो। कृपया लगइन गर्नुहोस्।';
+
+  @override
+  String get forgotPasswordResetFailed =>
+      'पासवर्ड रिसेट हुन सकेन। फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get recoveryCodePromptTitle => 'आफ्नो रिकभरी कोड बनाउनुहोस्';
+
+  @override
+  String get recoveryCodePromptBody =>
+      'कहिल्यै पासवर्ड बिर्सनुभयो भने, रिकभरी कोडले सपोर्टलाई सम्पर्क नगरी आफैं रिसेट गर्न दिन्छ। यसमा एक मिनेट मात्र लाग्छ।';
+
+  @override
+  String get recoveryCodeLater => 'पछि';
+
+  @override
+  String get recoveryCodeCreateNow => 'अहिले बनाउनुहोस्';
+
+  @override
+  String get recoveryCodeTitle => 'तपाईंको रिकभरी कोड';
+
+  @override
+  String recoveryCodeIntro(String username) {
+    return 'यदि \"$username\" को पासवर्ड बिर्सनुभयो भने, \"पासवर्ड बिर्सनुभयो?\" मा यो कोड प्रयोग गरी नयाँ पासवर्ड बनाउनुहोस्। यो एक पटक मात्र देखिन्छ — अहिले नै सुरक्षित गर्नुहोस्।';
+  }
+
+  @override
+  String get recoveryCodeCopy => 'कोड कपी गर्नुहोस्';
+
+  @override
+  String get recoveryCodeCopied => 'रिकभरी कोड क्लिपबोर्डमा कपी भयो।';
+
+  @override
+  String get recoveryCodeSaveTxt => '.txt मा सुरक्षित गर्नुहोस्';
+
+  @override
+  String get recoveryCodeSaveDialogTitle => 'रिकभरी कोड सुरक्षित गर्नुहोस्';
+
+  @override
+  String get recoveryCodeSaved => 'सुरक्षित भयो।';
+
+  @override
+  String recoveryCodeSaveFailed(String error) {
+    return 'फाइल सुरक्षित गर्न सकिएन: $error';
+  }
+
+  @override
+  String recoveryCodePrintFailed(String error) {
+    return 'प्रिन्ट गर्न सकिएन: $error';
+  }
+
+  @override
+  String get recoveryCodeWarning =>
+      'यसलाई गोप्य राख्नुहोस्: यो कोड भएको जो कोहीले यो पासवर्ड रिसेट गर्न सक्छ। नयाँ कोड बनाएपछि यो कोड चल्दैन।';
+
+  @override
+  String get recoveryCodeSavedCheckbox => 'मैले यो कोड सुरक्षित गरेँ';
+
+  @override
+  String get recoveryCodeContinue => 'जारी राख्नुहोस्';
+
+  @override
+  String get recoveryCodeFileTitle => 'Invoiso रिकभरी कोड';
+
+  @override
+  String recoveryCodeFileUsername(String name) {
+    return 'प्रयोगकर्ता नाम: $name';
+  }
+
+  @override
+  String recoveryCodeFileCode(String code) {
+    return 'कोड: $code';
+  }
+
+  @override
+  String recoveryCodeFileCreated(String date) {
+    return 'बनाइएको: $date';
+  }
+
+  @override
+  String get recoveryCodeFileHowTo =>
+      'पासवर्ड बिर्सनुभयो? लगइन स्क्रिनमा \"पासवर्ड बिर्सनुभयो?\" थिच्नुहोस् र यो कोड प्रयोग गर्नुहोस्।';
+
+  @override
+  String get recoveryCodeFilePrivate =>
+      'यसलाई गोप्य राख्नुहोस्: यो कोड भएको जो कोहीले यो पासवर्ड रिसेट गर्न सक्छ।';
+
+  @override
+  String get userMgmtRecoveryCodeButton => 'रिकभरी कोड';
+
+  @override
+  String get userMgmtNewRecoveryCodeTitle => 'नयाँ रिकभरी कोड बनाउने?';
+
+  @override
+  String get userMgmtNewRecoveryCodeBody =>
+      'तपाईंसँग पहिल्यै रिकभरी कोड छ। नयाँ बनाएपछि पुरानो कोड चल्दैन।';
+
+  @override
+  String get userMgmtNewRecoveryCodeConfirm => 'नयाँ कोड बनाउनुहोस्';
 }

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:invoiso/common/constants.dart';
 import 'package:invoiso/providers/repositories.dart';
 import 'package:invoiso/models/user.dart';
+import 'package:invoiso/screens/auth/recovery_code_screen.dart';
 import 'package:invoiso/utils/password_utils.dart';
 import 'package:invoiso/utils/post_auth_navigation.dart';
 
@@ -104,6 +105,11 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
         ),
       );
 
+      // First-login admin: show the recovery code before going in (PasswordRecoveryPlan.md).
+      if (widget.forced && widget.user.isAdmin()) {
+        await showRecoveryCode(context, updatedUser ?? widget.user);
+        if (!mounted) return;
+      }
       await navigateAfterAuth(context, ref, updatedUser ?? widget.user);
     } catch (e) {
       if (!mounted) return;

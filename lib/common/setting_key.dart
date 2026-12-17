@@ -132,6 +132,7 @@ enum SettingKey {
   showTaxIdInPdf, // 'true'/'false' = print the company tax ID (GSTIN / VAT No) on PDFs and receipts; unset = follows showGstFields
   showHsnColumn, // 'true'/'false' = HSN/SAC (HS Code outside India) column on PDFs; unset = follows showGstFields
   columnLabels, // JSON map of custom item-table header labels (keys in kColumnLabelKeys); missing key = default header
+  recoveryCodes, // JSON map userId → {hash, salt, createdAt} of the admin recovery code (PasswordRecoveryPlan.md)
 }
 
 extension SettingKeyExtension on SettingKey {
@@ -403,6 +404,8 @@ extension SettingKeyExtension on SettingKey {
         return 'show_hsn_column';
       case SettingKey.columnLabels:
         return 'column_labels';
+      case SettingKey.recoveryCodes:
+        return 'recovery_codes';
 
     }
   }

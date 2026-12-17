@@ -17,6 +17,8 @@ import 'package:invoiso/providers/purchase_bills_settings_provider.dart';
 import 'package:invoiso/providers/repositories.dart';
 import 'package:invoiso/providers/theme_provider.dart';
 import 'package:invoiso/screens/auth/forgot_password_screen.dart';
+import 'package:invoiso/screens/auth/forgot_username_screen.dart';
+import 'package:invoiso/screens/auth/recovery_code_screen.dart';
 import 'package:invoiso/screens/auth/change_password_screen.dart';
 import 'package:invoiso/screens/help/help_search_screen.dart';
 import 'package:invoiso/screens/settings/company_management_screen.dart';
@@ -41,6 +43,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _usernameController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _isLoading = false;
+  // Wrong logins this session; from 3 on, a "Forgot username / password?" hint shows.
+  int _failedLogins = 0;
   bool _obscurePassword = true;
   bool _showDefaultCredsHint = false;
   List<CompanyProfile> _companies = [];
@@ -160,6 +164,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     setState(() => _showDefaultCredsHint = true);
   }
 
+  Future<void> _openForgotUsername() async {
+    final username = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(builder: (context) => const ForgotUsernameScreen()),
+    );
+    if (username == null || !mounted) return;
+    _usernameController.text = username;
+    _passwordController.clear();
+    setState(() => _showDefaultCredsHint = false);
+  }
+
+  void _openForgotPassword() => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => const ForgotPasswordScreen()),
+      );
+
   @override
   void dispose() {
     HardwareKeyboard.instance.removeHandler(_onKey);
@@ -205,6 +225,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if(user == null)
     {
       if (!mounted) return;
+      setState(() => _failedLogins++);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Invalid credentials')),
       );
@@ -234,6 +255,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       );
     }
     else{
+      if (!mounted) return;
+      await maybeOfferRecoveryCode(context, ref, user);
       if (!mounted) return;
       await navigateAfterAuth(context, ref, user);
     }
@@ -687,17 +710,45 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             ),
                           ),
                           if (!cfg.isCloud)
-                            TextButton(
-                              onPressed: () => Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (context) =>
-                                        const ForgotPasswordScreen()),
-                              ),
-                              child: const Text('Forgot password?'),
+                            Wrap(
+                              children: [
+                                TextButton(
+                                  onPressed: _openForgotUsername,
+                                  child: Text(AppLocalizations.of(context)!.loginForgotUsername),
+                                ),
+                                TextButton(
+                                  onPressed: _openForgotPassword,
+                                  child: Text(AppLocalizations.of(context)!.loginForgotPassword),
+                                ),
+                              ],
                             ),
                         ],
                       ),
+                      if (!cfg.isCloud && _failedLogins >= 3)
+                        Container(
+                          margin: const EdgeInsets.only(top: 8),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: Colors.orange.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Wrap(
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Text(AppLocalizations.of(context)!.loginCantSignIn,
+                                  style: TextStyle(fontSize: 13, color: muted)),
+                              TextButton(
+                                onPressed: _openForgotUsername,
+                                child: Text(AppLocalizations.of(context)!.loginFindMyUsername),
+                              ),
+                              TextButton(
+                                onPressed: _openForgotPassword,
+                                child: Text(AppLocalizations.of(context)!.loginResetMyPassword),
+                              ),
+                            ],
+                          ),
+                        ),
                       const SizedBox(height: 20),
                       SizedBox(
                         height: 50,

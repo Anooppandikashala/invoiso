@@ -12559,6 +12559,468 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Total column'**
   String get columnLabelsTotalLabel;
+
+  /// No description provided for @authInstallationIdCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Installation ID copied to clipboard.'**
+  String get authInstallationIdCopied;
+
+  /// No description provided for @authCopyInstallationIdTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Installation ID'**
+  String get authCopyInstallationIdTooltip;
+
+  /// No description provided for @authShareInstallationId.
+  ///
+  /// In en, this message translates to:
+  /// **'Share the Installation ID below with support to get a response code.'**
+  String get authShareInstallationId;
+
+  /// No description provided for @authInvalidOrExpiredCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid or expired code.'**
+  String get authInvalidOrExpiredCode;
+
+  /// No description provided for @authTooManyTries.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many wrong tries. Try again in {time}.'**
+  String authTooManyTries(String time);
+
+  /// No description provided for @authBackToLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Login'**
+  String get authBackToLogin;
+
+  /// No description provided for @authLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading...'**
+  String get authLoading;
+
+  /// No description provided for @authResponseCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Response Code'**
+  String get authResponseCodeLabel;
+
+  /// No description provided for @authRecoveryCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery Code'**
+  String get authRecoveryCodeLabel;
+
+  /// No description provided for @authUsernameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get authUsernameLabel;
+
+  /// No description provided for @authNewPasswordMinLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'New Password (min 8 characters)'**
+  String get authNewPasswordMinLabel;
+
+  /// No description provided for @authConfirmNewPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm New Password'**
+  String get authConfirmNewPasswordLabel;
+
+  /// No description provided for @authPasswordTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'New password must be at least 8 characters.'**
+  String get authPasswordTooShort;
+
+  /// No description provided for @authPasswordSameAsUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'Password cannot be the same as your username.'**
+  String get authPasswordSameAsUsername;
+
+  /// No description provided for @authPasswordsDoNotMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match.'**
+  String get authPasswordsDoNotMatch;
+
+  /// No description provided for @authCompanyLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Company: {name}'**
+  String authCompanyLine(String name);
+
+  /// No description provided for @loginForgotUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot username?'**
+  String get loginForgotUsername;
+
+  /// No description provided for @loginForgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get loginForgotPassword;
+
+  /// No description provided for @loginCantSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t sign in?'**
+  String get loginCantSignIn;
+
+  /// No description provided for @loginFindMyUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'Find my username'**
+  String get loginFindMyUsername;
+
+  /// No description provided for @loginResetMyPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset my password'**
+  String get loginResetMyPassword;
+
+  /// No description provided for @forgotUsernameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find Your Username'**
+  String get forgotUsernameTitle;
+
+  /// No description provided for @forgotUsernameIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter one thing you filled in yourself: the company email or phone from Company Info, or your password.'**
+  String get forgotUsernameIntro;
+
+  /// No description provided for @forgotUsernameEmailTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get forgotUsernameEmailTab;
+
+  /// No description provided for @forgotUsernamePhoneTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get forgotUsernamePhoneTab;
+
+  /// No description provided for @forgotUsernamePasswordTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get forgotUsernamePasswordTab;
+
+  /// No description provided for @forgotUsernameEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Company email'**
+  String get forgotUsernameEmailLabel;
+
+  /// No description provided for @forgotUsernamePhoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Company phone'**
+  String get forgotUsernamePhoneLabel;
+
+  /// No description provided for @forgotUsernamePasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password'**
+  String get forgotUsernamePasswordLabel;
+
+  /// No description provided for @forgotUsernameFillField.
+  ///
+  /// In en, this message translates to:
+  /// **'Please fill in the field.'**
+  String get forgotUsernameFillField;
+
+  /// No description provided for @forgotUsernameNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No match for this company. Check the company selected on the login screen.'**
+  String get forgotUsernameNoMatch;
+
+  /// No description provided for @forgotUsernameFoundOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Your username is:'**
+  String get forgotUsernameFoundOne;
+
+  /// No description provided for @forgotUsernameFoundMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Usernames found:'**
+  String get forgotUsernameFoundMany;
+
+  /// No description provided for @forgotUsernameUseThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this username'**
+  String get forgotUsernameUseThis;
+
+  /// No description provided for @forgotUsernameFindButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Find Username'**
+  String get forgotUsernameFindButton;
+
+  /// No description provided for @forgotUsernameAskSupportLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t remember any of these? Get a code from support'**
+  String get forgotUsernameAskSupportLink;
+
+  /// No description provided for @forgotUsernameUseOtherLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Use email, phone or password instead'**
+  String get forgotUsernameUseOtherLink;
+
+  /// No description provided for @forgotPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Password'**
+  String get forgotPasswordTitle;
+
+  /// No description provided for @forgotPasswordRecoveryTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery code'**
+  String get forgotPasswordRecoveryTab;
+
+  /// No description provided for @forgotPasswordSupportTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask support'**
+  String get forgotPasswordSupportTab;
+
+  /// No description provided for @forgotPasswordRecoveryIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your username and the recovery code you saved. No code? Choose \"Ask support\".'**
+  String get forgotPasswordRecoveryIntro;
+
+  /// No description provided for @forgotPasswordEnterUsernameAndResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter username and response code.'**
+  String get forgotPasswordEnterUsernameAndResponse;
+
+  /// No description provided for @forgotPasswordEnterUsernameAndRecovery.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter username and recovery code.'**
+  String get forgotPasswordEnterUsernameAndRecovery;
+
+  /// No description provided for @forgotPasswordStillLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait, still loading installation info.'**
+  String get forgotPasswordStillLoading;
+
+  /// No description provided for @forgotPasswordWrongRecovery.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong username or recovery code.'**
+  String get forgotPasswordWrongRecovery;
+
+  /// No description provided for @forgotPasswordVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Successfully verified. Enter your new password.'**
+  String get forgotPasswordVerified;
+
+  /// No description provided for @forgotPasswordResettingFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Resetting a login for: {name}'**
+  String forgotPasswordResettingFor(String name);
+
+  /// No description provided for @forgotPasswordVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify'**
+  String get forgotPasswordVerify;
+
+  /// No description provided for @forgotPasswordSetNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Set New Password'**
+  String get forgotPasswordSetNew;
+
+  /// No description provided for @forgotPasswordResetDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Password reset successfully. Please log in.'**
+  String get forgotPasswordResetDone;
+
+  /// No description provided for @forgotPasswordResetFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to reset password. Please try again.'**
+  String get forgotPasswordResetFailed;
+
+  /// No description provided for @recoveryCodePromptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your recovery code'**
+  String get recoveryCodePromptTitle;
+
+  /// No description provided for @recoveryCodePromptBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If you ever forget your password, a recovery code lets you reset it yourself, without contacting support. It takes a minute.'**
+  String get recoveryCodePromptBody;
+
+  /// No description provided for @recoveryCodeLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get recoveryCodeLater;
+
+  /// No description provided for @recoveryCodeCreateNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Create now'**
+  String get recoveryCodeCreateNow;
+
+  /// No description provided for @recoveryCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Recovery Code'**
+  String get recoveryCodeTitle;
+
+  /// No description provided for @recoveryCodeIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'If you forget the password for \"{username}\", use this code on Forgot password to set a new one. It is shown only once — save it now.'**
+  String recoveryCodeIntro(String username);
+
+  /// No description provided for @recoveryCodeCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy code'**
+  String get recoveryCodeCopy;
+
+  /// No description provided for @recoveryCodeCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery code copied to clipboard.'**
+  String get recoveryCodeCopied;
+
+  /// No description provided for @recoveryCodeSaveTxt.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as .txt'**
+  String get recoveryCodeSaveTxt;
+
+  /// No description provided for @recoveryCodeSaveDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save recovery code'**
+  String get recoveryCodeSaveDialogTitle;
+
+  /// No description provided for @recoveryCodeSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved.'**
+  String get recoveryCodeSaved;
+
+  /// No description provided for @recoveryCodeSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the file: {error}'**
+  String recoveryCodeSaveFailed(String error);
+
+  /// No description provided for @recoveryCodePrintFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not print: {error}'**
+  String recoveryCodePrintFailed(String error);
+
+  /// No description provided for @recoveryCodeWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it private: anyone with this code can reset this password. Making a new code stops this one working.'**
+  String get recoveryCodeWarning;
+
+  /// No description provided for @recoveryCodeSavedCheckbox.
+  ///
+  /// In en, this message translates to:
+  /// **'I have saved this code'**
+  String get recoveryCodeSavedCheckbox;
+
+  /// No description provided for @recoveryCodeContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get recoveryCodeContinue;
+
+  /// No description provided for @recoveryCodeFileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoiso recovery code'**
+  String get recoveryCodeFileTitle;
+
+  /// No description provided for @recoveryCodeFileUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'Username: {name}'**
+  String recoveryCodeFileUsername(String name);
+
+  /// No description provided for @recoveryCodeFileCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Code: {code}'**
+  String recoveryCodeFileCode(String code);
+
+  /// No description provided for @recoveryCodeFileCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Created: {date}'**
+  String recoveryCodeFileCreated(String date);
+
+  /// No description provided for @recoveryCodeFileHowTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot your password? On the login screen tap \"Forgot password?\" and use this code.'**
+  String get recoveryCodeFileHowTo;
+
+  /// No description provided for @recoveryCodeFilePrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it private: anyone with this code can reset this password.'**
+  String get recoveryCodeFilePrivate;
+
+  /// No description provided for @userMgmtRecoveryCodeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery code'**
+  String get userMgmtRecoveryCodeButton;
+
+  /// No description provided for @userMgmtNewRecoveryCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a new recovery code?'**
+  String get userMgmtNewRecoveryCodeTitle;
+
+  /// No description provided for @userMgmtNewRecoveryCodeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have a recovery code. A new one stops the old code working.'**
+  String get userMgmtNewRecoveryCodeBody;
+
+  /// No description provided for @userMgmtNewRecoveryCodeConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Make new code'**
+  String get userMgmtNewRecoveryCodeConfirm;
 }
 
 class _AppLocalizationsDelegate

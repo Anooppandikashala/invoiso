@@ -1,5 +1,5 @@
 {
-  "version": 19,
+  "version": 20,
   "updated_at": "2026-12-17",
   "screens": [
     { "key": "companies", "label": "Companies" },
@@ -39,6 +39,7 @@
     { "id": "set_nav_team", "screen": "team", "section": "Navigation", "question": "Where do I manage my team?", "keywords": ["team", "cloud edition"], "description": "Open **Team management** — only available on the Cloud edition, for inviting and managing teammates." },
     { "id": "set_nav_backup", "screen": "backup", "section": "Navigation", "question": "Where is the backup option?", "keywords": ["backup"], "description": "Open the **Backup** screen to create, restore, or manage your data backups." },
     { "id": "set_nav_users", "screen": "users", "section": "Navigation", "question": "Where do I manage users?", "keywords": ["users", "user management"], "description": "Open **User Management**, where admins can add users and manage roles." },
+    { "id": "set_users_recovery_code", "screen": "users", "section": "Users", "question": "How do I make a new recovery code?", "keywords": ["recovery code", "new recovery code", "lost recovery code", "forgot password code"], "description": "Admins: click **Recovery code** at the top of **User Management**. A new code is shown once — **Copy**, **Save as .txt** or **Print** it. The old code stops working. Use it on the login screen under **Forgot password? → Recovery code**." },
     { "id": "set_nav_pdf", "screen": "pdf_settings", "section": "Navigation", "question": "Where are PDF settings?", "keywords": ["pdf settings", "template settings"], "description": "Open **PDF Settings** to choose your invoice template, page size, and theme color." },
     { "id": "set_nav_invoice", "screen": "invoice_settings", "section": "Navigation", "question": "Where are invoice settings?", "keywords": ["invoice settings"], "description": "Open **Invoice Settings** to control invoice numbering, tax rules, branding, and which columns print." },
     { "id": "set_nav_column_labels", "screen": "column_labels", "section": "Navigation", "question": "Where do I rename invoice column headings?", "keywords": ["column labels", "column names", "table headings"], "description": "Opens **Column Labels** settings (below Invoice Settings), where you give your own names to the item table columns on PDFs and thermal receipts." },
