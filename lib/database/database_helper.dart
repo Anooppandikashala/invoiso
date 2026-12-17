@@ -11,6 +11,9 @@ const _tag = 'DatabaseHelper';
 
 /// Placeholder `company_info.name` seeded by `_createDB`.
 const seedCompanyName = 'Your Company Name';
+// Seed Company Info placeholders — Forgot username never accepts them as proof.
+const seedCompanyEmail = 'info@yourcompany.com';
+const seedCompanyPhone = '9876543210';
 
 class DatabaseHelper {
   static final DatabaseHelper _instance = DatabaseHelper._internal();
@@ -433,8 +436,8 @@ class DatabaseHelper {
     await db.insert('company_info', {
       'name': seedCompanyName,
       'address': '123 Street \nCity, State 12345',
-      'phone': '9876543210',
-      'email': 'info@yourcompany.com',
+      'phone': seedCompanyPhone,
+      'email': seedCompanyEmail,
       'website': 'www.yourcompany.com',
       'gstin': ''
     });

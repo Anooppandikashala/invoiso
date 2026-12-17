@@ -1,6 +1,6 @@
 {
-  "version": 19,
-  "updated_at": "2026-12-07",
+  "version": 20,
+  "updated_at": "2026-12-17",
   "categories": [
     { "id": "general", "label": "General" },
     { "id": "data-privacy", "label": "Data & Privacy" },
@@ -181,8 +181,22 @@
       "id": "faq_forgot_password",
       "category": "technical",
       "question": "What do I do if I forgot my password?",
-      "answer": "Use the built-in self-service reset — no reinstalling and no losing your invoices, customers, or data. Click \"Forgot password?\" on the login screen, then copy the **Installation ID** shown there and send it to support. Support will send back a **one-time response code**; enter that code in the app and set a new password, and you're back in.",
-      "keywords": ["forgot password", "reset password", "login failed", "installation id", "one time code", "locked out", "admin admin"]
+      "answer": "Use the built-in reset — no reinstalling and no losing your invoices, customers, or data. Click \"Forgot password?\" on the login screen, then:\n\n- **Recovery code** (admins): enter your username and the recovery code you saved, then set a new password. A new recovery code is shown straight away — save it, the old one is used up.\n- **Ask support**: copy the **Installation ID** shown there and send it to support. Support sends back a **one-time response code**; enter it and set a new password.\n\nStaff users: ask your admin to set a new password in **Settings → Users**.",
+      "keywords": ["forgot password", "reset password", "login failed", "installation id", "one time code", "locked out", "admin admin", "recovery code"]
+    },
+    {
+      "id": "faq_forgot_username",
+      "category": "technical",
+      "question": "I forgot my username. How do I find it?",
+      "answer": "Click **\"Forgot username?\"** on the login screen (check the company selected there first), then prove one thing you filled in yourself:\n\n- the **company email** or **company phone** from Company Info — shows the admin username(s);\n- or **your password** — shows the username it belongs to.\n\nThe sample email and phone a new company starts with don't count. Remember none of them? Tap **\"Get a code from support\"**, send the **Installation ID** to support and enter the response code they send back. Tap **Use this username** to fill it in on the login screen.\n\nAfter 5 wrong tries you wait 1 minute, then 2 minutes, then 30 minutes.",
+      "keywords": ["forgot username", "lost username", "find username", "which username", "login name", "user name"]
+    },
+    {
+      "id": "faq_recovery_code",
+      "category": "technical",
+      "question": "What is a recovery code and how do I get one?",
+      "answer": "A recovery code lets an **admin** reset a forgotten password themselves, with no need to contact support. It looks like `K7QM-2XRP-9WDT-HF4C`.\n\n- You get one after your first password change, or when the app offers it after login (**Later** asks again in 7 days).\n- Make a new one any time in **Settings → Users → Recovery code** — the old code then stops working.\n- It is shown **only once**: **Copy**, **Save as .txt** or **Print** it, and keep it somewhere safe away from the computer. Anyone with the code can reset that password.\n\nOnly a scrambled (hashed) copy is stored, inside your data, so backups carry it. Staff users don't get one — an admin resets their password.",
+      "keywords": ["recovery code", "backup code", "reset code", "lost password", "save code", "print code"]
     },
     {
       "id": "faq_source",

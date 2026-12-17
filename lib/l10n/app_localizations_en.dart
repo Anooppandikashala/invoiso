@@ -7374,4 +7374,272 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get columnLabelsTotalLabel => 'Total column';
+
+  @override
+  String get authInstallationIdCopied => 'Installation ID copied to clipboard.';
+
+  @override
+  String get authCopyInstallationIdTooltip => 'Copy Installation ID';
+
+  @override
+  String get authShareInstallationId =>
+      'Share the Installation ID below with support to get a response code.';
+
+  @override
+  String get authInvalidOrExpiredCode => 'Invalid or expired code.';
+
+  @override
+  String authTooManyTries(String time) {
+    return 'Too many wrong tries. Try again in $time.';
+  }
+
+  @override
+  String get authBackToLogin => 'Back to Login';
+
+  @override
+  String get authLoading => 'Loading...';
+
+  @override
+  String get authResponseCodeLabel => 'Response Code';
+
+  @override
+  String get authRecoveryCodeLabel => 'Recovery Code';
+
+  @override
+  String get authUsernameLabel => 'Username';
+
+  @override
+  String get authNewPasswordMinLabel => 'New Password (min 8 characters)';
+
+  @override
+  String get authConfirmNewPasswordLabel => 'Confirm New Password';
+
+  @override
+  String get authPasswordTooShort =>
+      'New password must be at least 8 characters.';
+
+  @override
+  String get authPasswordSameAsUsername =>
+      'Password cannot be the same as your username.';
+
+  @override
+  String get authPasswordsDoNotMatch => 'Passwords do not match.';
+
+  @override
+  String authCompanyLine(String name) {
+    return 'Company: $name';
+  }
+
+  @override
+  String get loginForgotUsername => 'Forgot username?';
+
+  @override
+  String get loginForgotPassword => 'Forgot password?';
+
+  @override
+  String get loginCantSignIn => 'Can\'t sign in?';
+
+  @override
+  String get loginFindMyUsername => 'Find my username';
+
+  @override
+  String get loginResetMyPassword => 'Reset my password';
+
+  @override
+  String get forgotUsernameTitle => 'Find Your Username';
+
+  @override
+  String get forgotUsernameIntro =>
+      'Enter one thing you filled in yourself: the company email or phone from Company Info, or your password.';
+
+  @override
+  String get forgotUsernameEmailTab => 'Email';
+
+  @override
+  String get forgotUsernamePhoneTab => 'Phone';
+
+  @override
+  String get forgotUsernamePasswordTab => 'Password';
+
+  @override
+  String get forgotUsernameEmailLabel => 'Company email';
+
+  @override
+  String get forgotUsernamePhoneLabel => 'Company phone';
+
+  @override
+  String get forgotUsernamePasswordLabel => 'Your password';
+
+  @override
+  String get forgotUsernameFillField => 'Please fill in the field.';
+
+  @override
+  String get forgotUsernameNoMatch =>
+      'No match for this company. Check the company selected on the login screen.';
+
+  @override
+  String get forgotUsernameFoundOne => 'Your username is:';
+
+  @override
+  String get forgotUsernameFoundMany => 'Usernames found:';
+
+  @override
+  String get forgotUsernameUseThis => 'Use this username';
+
+  @override
+  String get forgotUsernameFindButton => 'Find Username';
+
+  @override
+  String get forgotUsernameAskSupportLink =>
+      'Don\'t remember any of these? Get a code from support';
+
+  @override
+  String get forgotUsernameUseOtherLink =>
+      'Use email, phone or password instead';
+
+  @override
+  String get forgotPasswordTitle => 'Reset Password';
+
+  @override
+  String get forgotPasswordRecoveryTab => 'Recovery code';
+
+  @override
+  String get forgotPasswordSupportTab => 'Ask support';
+
+  @override
+  String get forgotPasswordRecoveryIntro =>
+      'Enter your username and the recovery code you saved. No code? Choose \"Ask support\".';
+
+  @override
+  String get forgotPasswordEnterUsernameAndResponse =>
+      'Please enter username and response code.';
+
+  @override
+  String get forgotPasswordEnterUsernameAndRecovery =>
+      'Please enter username and recovery code.';
+
+  @override
+  String get forgotPasswordStillLoading =>
+      'Please wait, still loading installation info.';
+
+  @override
+  String get forgotPasswordWrongRecovery => 'Wrong username or recovery code.';
+
+  @override
+  String get forgotPasswordVerified =>
+      'Successfully verified. Enter your new password.';
+
+  @override
+  String forgotPasswordResettingFor(String name) {
+    return 'Resetting a login for: $name';
+  }
+
+  @override
+  String get forgotPasswordVerify => 'Verify';
+
+  @override
+  String get forgotPasswordSetNew => 'Set New Password';
+
+  @override
+  String get forgotPasswordResetDone =>
+      'Password reset successfully. Please log in.';
+
+  @override
+  String get forgotPasswordResetFailed =>
+      'Failed to reset password. Please try again.';
+
+  @override
+  String get recoveryCodePromptTitle => 'Create your recovery code';
+
+  @override
+  String get recoveryCodePromptBody =>
+      'If you ever forget your password, a recovery code lets you reset it yourself, without contacting support. It takes a minute.';
+
+  @override
+  String get recoveryCodeLater => 'Later';
+
+  @override
+  String get recoveryCodeCreateNow => 'Create now';
+
+  @override
+  String get recoveryCodeTitle => 'Your Recovery Code';
+
+  @override
+  String recoveryCodeIntro(String username) {
+    return 'If you forget the password for \"$username\", use this code on Forgot password to set a new one. It is shown only once — save it now.';
+  }
+
+  @override
+  String get recoveryCodeCopy => 'Copy code';
+
+  @override
+  String get recoveryCodeCopied => 'Recovery code copied to clipboard.';
+
+  @override
+  String get recoveryCodeSaveTxt => 'Save as .txt';
+
+  @override
+  String get recoveryCodeSaveDialogTitle => 'Save recovery code';
+
+  @override
+  String get recoveryCodeSaved => 'Saved.';
+
+  @override
+  String recoveryCodeSaveFailed(String error) {
+    return 'Could not save the file: $error';
+  }
+
+  @override
+  String recoveryCodePrintFailed(String error) {
+    return 'Could not print: $error';
+  }
+
+  @override
+  String get recoveryCodeWarning =>
+      'Keep it private: anyone with this code can reset this password. Making a new code stops this one working.';
+
+  @override
+  String get recoveryCodeSavedCheckbox => 'I have saved this code';
+
+  @override
+  String get recoveryCodeContinue => 'Continue';
+
+  @override
+  String get recoveryCodeFileTitle => 'Invoiso recovery code';
+
+  @override
+  String recoveryCodeFileUsername(String name) {
+    return 'Username: $name';
+  }
+
+  @override
+  String recoveryCodeFileCode(String code) {
+    return 'Code: $code';
+  }
+
+  @override
+  String recoveryCodeFileCreated(String date) {
+    return 'Created: $date';
+  }
+
+  @override
+  String get recoveryCodeFileHowTo =>
+      'Forgot your password? On the login screen tap \"Forgot password?\" and use this code.';
+
+  @override
+  String get recoveryCodeFilePrivate =>
+      'Keep it private: anyone with this code can reset this password.';
+
+  @override
+  String get userMgmtRecoveryCodeButton => 'Recovery code';
+
+  @override
+  String get userMgmtNewRecoveryCodeTitle => 'Make a new recovery code?';
+
+  @override
+  String get userMgmtNewRecoveryCodeBody =>
+      'You already have a recovery code. A new one stops the old code working.';
+
+  @override
+  String get userMgmtNewRecoveryCodeConfirm => 'Make new code';
 }

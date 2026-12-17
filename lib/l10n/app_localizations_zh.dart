@@ -7111,4 +7111,253 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get columnLabelsTotalLabel => '合计列';
+
+  @override
+  String get authInstallationIdCopied => '安装 ID 已复制到剪贴板。';
+
+  @override
+  String get authCopyInstallationIdTooltip => '复制安装 ID';
+
+  @override
+  String get authShareInstallationId => '请将下方的安装 ID 发给客服，以获取响应码。';
+
+  @override
+  String get authInvalidOrExpiredCode => '代码无效或已过期。';
+
+  @override
+  String authTooManyTries(String time) {
+    return '错误次数过多，请在 $time 后重试。';
+  }
+
+  @override
+  String get authBackToLogin => '返回登录';
+
+  @override
+  String get authLoading => '加载中...';
+
+  @override
+  String get authResponseCodeLabel => '响应码';
+
+  @override
+  String get authRecoveryCodeLabel => '恢复码';
+
+  @override
+  String get authUsernameLabel => '用户名';
+
+  @override
+  String get authNewPasswordMinLabel => '新密码（至少 8 个字符）';
+
+  @override
+  String get authConfirmNewPasswordLabel => '确认新密码';
+
+  @override
+  String get authPasswordTooShort => '新密码至少需要 8 个字符。';
+
+  @override
+  String get authPasswordSameAsUsername => '密码不能与用户名相同。';
+
+  @override
+  String get authPasswordsDoNotMatch => '两次输入的密码不一致。';
+
+  @override
+  String authCompanyLine(String name) {
+    return '公司：$name';
+  }
+
+  @override
+  String get loginForgotUsername => '忘记用户名？';
+
+  @override
+  String get loginForgotPassword => '忘记密码？';
+
+  @override
+  String get loginCantSignIn => '无法登录？';
+
+  @override
+  String get loginFindMyUsername => '找回用户名';
+
+  @override
+  String get loginResetMyPassword => '重置密码';
+
+  @override
+  String get forgotUsernameTitle => '找回用户名';
+
+  @override
+  String get forgotUsernameIntro => '请输入一项您自己填写过的信息：公司信息中的公司邮箱或电话，或您的密码。';
+
+  @override
+  String get forgotUsernameEmailTab => '邮箱';
+
+  @override
+  String get forgotUsernamePhoneTab => '电话';
+
+  @override
+  String get forgotUsernamePasswordTab => '密码';
+
+  @override
+  String get forgotUsernameEmailLabel => '公司邮箱';
+
+  @override
+  String get forgotUsernamePhoneLabel => '公司电话';
+
+  @override
+  String get forgotUsernamePasswordLabel => '您的密码';
+
+  @override
+  String get forgotUsernameFillField => '请填写此项。';
+
+  @override
+  String get forgotUsernameNoMatch => '此公司下未找到匹配项。请检查登录界面所选的公司。';
+
+  @override
+  String get forgotUsernameFoundOne => '您的用户名是：';
+
+  @override
+  String get forgotUsernameFoundMany => '找到的用户名：';
+
+  @override
+  String get forgotUsernameUseThis => '使用此用户名';
+
+  @override
+  String get forgotUsernameFindButton => '查找用户名';
+
+  @override
+  String get forgotUsernameAskSupportLink => '以上都不记得？向客服获取代码';
+
+  @override
+  String get forgotUsernameUseOtherLink => '改用邮箱、电话或密码';
+
+  @override
+  String get forgotPasswordTitle => '重置密码';
+
+  @override
+  String get forgotPasswordRecoveryTab => '恢复码';
+
+  @override
+  String get forgotPasswordSupportTab => '联系客服';
+
+  @override
+  String get forgotPasswordRecoveryIntro => '请输入用户名和您保存的恢复码。没有恢复码？请选择“联系客服”。';
+
+  @override
+  String get forgotPasswordEnterUsernameAndResponse => '请输入用户名和响应码。';
+
+  @override
+  String get forgotPasswordEnterUsernameAndRecovery => '请输入用户名和恢复码。';
+
+  @override
+  String get forgotPasswordStillLoading => '请稍候，正在加载安装信息。';
+
+  @override
+  String get forgotPasswordWrongRecovery => '用户名或恢复码错误。';
+
+  @override
+  String get forgotPasswordVerified => '验证成功。请输入新密码。';
+
+  @override
+  String forgotPasswordResettingFor(String name) {
+    return '正在重置以下公司的登录：$name';
+  }
+
+  @override
+  String get forgotPasswordVerify => '验证';
+
+  @override
+  String get forgotPasswordSetNew => '设置新密码';
+
+  @override
+  String get forgotPasswordResetDone => '密码已重置，请登录。';
+
+  @override
+  String get forgotPasswordResetFailed => '重置密码失败，请重试。';
+
+  @override
+  String get recoveryCodePromptTitle => '创建恢复码';
+
+  @override
+  String get recoveryCodePromptBody => '如果您忘记了密码，可以用恢复码自行重置，无需联系客服。只需一分钟。';
+
+  @override
+  String get recoveryCodeLater => '稍后';
+
+  @override
+  String get recoveryCodeCreateNow => '立即创建';
+
+  @override
+  String get recoveryCodeTitle => '您的恢复码';
+
+  @override
+  String recoveryCodeIntro(String username) {
+    return '如果您忘记了“$username”的密码，可在“忘记密码？”中使用此代码设置新密码。此代码只显示一次，请立即保存。';
+  }
+
+  @override
+  String get recoveryCodeCopy => '复制代码';
+
+  @override
+  String get recoveryCodeCopied => '恢复码已复制到剪贴板。';
+
+  @override
+  String get recoveryCodeSaveTxt => '另存为 .txt';
+
+  @override
+  String get recoveryCodeSaveDialogTitle => '保存恢复码';
+
+  @override
+  String get recoveryCodeSaved => '已保存。';
+
+  @override
+  String recoveryCodeSaveFailed(String error) {
+    return '无法保存文件：$error';
+  }
+
+  @override
+  String recoveryCodePrintFailed(String error) {
+    return '无法打印：$error';
+  }
+
+  @override
+  String get recoveryCodeWarning => '请妥善保管：任何拥有此代码的人都能重置该密码。创建新代码后，此代码将失效。';
+
+  @override
+  String get recoveryCodeSavedCheckbox => '我已保存此代码';
+
+  @override
+  String get recoveryCodeContinue => '继续';
+
+  @override
+  String get recoveryCodeFileTitle => 'Invoiso 恢复码';
+
+  @override
+  String recoveryCodeFileUsername(String name) {
+    return '用户名：$name';
+  }
+
+  @override
+  String recoveryCodeFileCode(String code) {
+    return '代码：$code';
+  }
+
+  @override
+  String recoveryCodeFileCreated(String date) {
+    return '创建日期：$date';
+  }
+
+  @override
+  String get recoveryCodeFileHowTo => '忘记密码？在登录界面点击“忘记密码？”并使用此代码。';
+
+  @override
+  String get recoveryCodeFilePrivate => '请妥善保管：任何拥有此代码的人都能重置该密码。';
+
+  @override
+  String get userMgmtRecoveryCodeButton => '恢复码';
+
+  @override
+  String get userMgmtNewRecoveryCodeTitle => '创建新的恢复码？';
+
+  @override
+  String get userMgmtNewRecoveryCodeBody => '您已有恢复码。创建新码后，旧码将失效。';
+
+  @override
+  String get userMgmtNewRecoveryCodeConfirm => '创建新代码';
 }

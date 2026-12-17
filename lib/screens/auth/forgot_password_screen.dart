@@ -1,8 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:invoiso/common/constants.dart';
+import 'package:invoiso/l10n/app_localizations.dart';
 import 'package:invoiso/providers/repositories.dart';
+import 'package:invoiso/screens/auth/recovery_code_screen.dart';
+import 'package:invoiso/services/auth/password_recovery.dart';
 import 'package:invoiso/services/backend_services.dart';
 import 'package:invoiso/utils/reset_code_verifier.dart';
 
@@ -28,13 +33,42 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   bool _isSubmitting = false;
   bool _obscurePassword = true;
   String? _errorMessage;
+  // PasswordRecoveryPlan.md Part 2: admin's own recovery code (default) or the
+  // support response code for the Installation ID.
+  bool _useRecoveryCode = true;
+  bool _verifiedByRecoveryCode = false;
+  RecoveryLockout? _lockout;
+  Duration? _lockedFor;
+  Timer? _lockTimer;
 
   @override
   void initState() {
     super.initState();
     _loadInstallationId();
     _loadCompanyName();
+    _loadLockout();
   }
+
+  // Same wrong-try waits (D6) and counter as Forgot username, per company.
+  Future<void> _loadLockout() async {
+    final companyId = await BackendServices.companyRegistry.getActiveCompanyId();
+    if (!mounted) return;
+    _lockout = RecoveryLockout(companyId ?? '');
+    await _refreshLock();
+  }
+
+  Future<void> _refreshLock() async {
+    final left = await _lockout?.remaining();
+    if (!mounted) return;
+    setState(() => _lockedFor = left);
+    _lockTimer?.cancel();
+    if (left != null) {
+      _lockTimer = Timer(const Duration(seconds: 1), _refreshLock);
+    }
+  }
+
+  String _formatWait(Duration d) =>
+      '${d.inMinutes}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
 
   Future<void> _loadInstallationId() async {
     final id = await BackendServices.installation.getOrCreateInstallationId();
@@ -54,6 +88,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
 
   @override
   void dispose() {
+    _lockTimer?.cancel();
     _usernameController.dispose();
     _responseCodeController.dispose();
     _newPasswordController.dispose();
@@ -66,7 +101,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     await Clipboard.setData(ClipboardData(text: _installationId!));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Installation ID copied to clipboard.')),
+      SnackBar(content: Text(AppLocalizations.of(context)!.authInstallationIdCopied)),
     );
   }
 
@@ -77,11 +112,11 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     setState(() => _errorMessage = null);
 
     if (username.isEmpty || responseCode.isEmpty) {
-      setState(() => _errorMessage = 'Please enter username and response code.');
+      setState(() => _errorMessage = AppLocalizations.of(context)!.forgotPasswordEnterUsernameAndResponse);
       return;
     }
     if (_installationId == null) {
-      setState(() => _errorMessage = 'Please wait, still loading installation info.');
+      setState(() => _errorMessage = AppLocalizations.of(context)!.forgotPasswordStillLoading);
       return;
     }
 
@@ -97,7 +132,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     setState(() => _isVerifying = false);
 
     if (user == null || !valid) {
-      setState(() => _errorMessage = 'Invalid or expired code.');
+      setState(() => _errorMessage = AppLocalizations.of(context)!.authInvalidOrExpiredCode);
       return;
     }
 
@@ -111,6 +146,57 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     });
   }
 
+  Future<void> _verifyRecoveryCode() async {
+    final lockout = _lockout;
+    if (lockout == null || _lockedFor != null) return;
+    final username = _usernameController.text.trim();
+    final code = _responseCodeController.text.trim();
+
+    setState(() => _errorMessage = null);
+
+    if (username.isEmpty || code.isEmpty) {
+      setState(() => _errorMessage = AppLocalizations.of(context)!.forgotPasswordEnterUsernameAndRecovery);
+      return;
+    }
+
+    setState(() => _isVerifying = true);
+
+    final user = await ref.read(authRepositoryProvider).getUserByUsername(username);
+    final valid = user != null &&
+        user.isAdmin() &&
+        await RecoveryCodes(ref.read(settingsRepositoryProvider)).verify(user.id, code);
+    if (valid) {
+      await lockout.reset();
+    } else {
+      await lockout.recordFailure();
+    }
+
+    if (!mounted) return;
+    setState(() => _isVerifying = false);
+
+    if (!valid) {
+      setState(() => _errorMessage = AppLocalizations.of(context)!.forgotPasswordWrongRecovery);
+      await _refreshLock();
+      return;
+    }
+
+    setState(() => _codeJustVerified = true);
+    await Future.delayed(const Duration(milliseconds: 500));
+    if (!mounted) return;
+
+    setState(() {
+      _verifiedUserId = user.id;
+      _verifiedUsername = user.username;
+      _verifiedByRecoveryCode = true;
+    });
+  }
+
+  void _setUseRecoveryCode(bool value) => setState(() {
+        _useRecoveryCode = value;
+        _responseCodeController.clear();
+        _errorMessage = null;
+      });
+
   Future<void> _submitNewPassword() async {
     final newPassword = _newPasswordController.text;
     final confirmPassword = _confirmPasswordController.text;
@@ -118,15 +204,15 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     setState(() => _errorMessage = null);
 
     if (newPassword.length < 8) {
-      setState(() => _errorMessage = 'New password must be at least 8 characters.');
+      setState(() => _errorMessage = AppLocalizations.of(context)!.authPasswordTooShort);
       return;
     }
     if (newPassword.toLowerCase() == _verifiedUsername?.toLowerCase()) {
-      setState(() => _errorMessage = 'Password cannot be the same as your username.');
+      setState(() => _errorMessage = AppLocalizations.of(context)!.authPasswordSameAsUsername);
       return;
     }
     if (newPassword != confirmPassword) {
-      setState(() => _errorMessage = 'Passwords do not match.');
+      setState(() => _errorMessage = AppLocalizations.of(context)!.authPasswordsDoNotMatch);
       return;
     }
 
@@ -136,10 +222,17 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       await ref.read(authRepositoryProvider).updatePassword(_verifiedUserId!, newPassword);
       await ref.read(authRepositoryProvider).markPasswordChanged(_verifiedUserId!);
 
+      // The recovery code is used up: show the user a new one (Part 2).
+      if (_verifiedByRecoveryCode) {
+        final user = await ref.read(authRepositoryProvider).getUserById(_verifiedUserId!);
+        if (!mounted) return;
+        if (user != null) await showRecoveryCode(context, user);
+      }
+
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Password reset successfully. Please log in.'),
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.forgotPasswordResetDone),
           backgroundColor: Colors.green,
         ),
       );
@@ -148,7 +241,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       if (!mounted) return;
       setState(() {
         _isSubmitting = false;
-        _errorMessage = 'Failed to reset password. Please try again.';
+        _errorMessage = AppLocalizations.of(context)!.forgotPasswordResetFailed;
       });
     }
   }
@@ -162,6 +255,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     final isPhone = screenWidth < 600;
     final cardWidth = isPhone ? screenWidth - 48 : 460.0;
     final cardPadding = isPhone ? 20.0 : 32.0;
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: Theme.of(context).brightness == Brightness.dark
           ? null
@@ -188,19 +282,44 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                       size: 32,
                     ),
                     const SizedBox(width: 12),
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Reset Password',
-                        style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                        l10n.forgotPasswordTitle,
+                        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                       ),
                     ),
                   ],
                 ),
 
                 if (_verifiedUserId == null) ...[
-                  const Text(
-                    'Share the Installation ID below with support to get a response code.',
-                    style: TextStyle(fontSize: 13),
+                  AppSpacing.hMedium,
+                  SegmentedButton<bool>(
+                    segments: [
+                      ButtonSegment(
+                          value: true,
+                          icon: const Icon(Icons.key_outlined),
+                          label: Text(l10n.forgotPasswordRecoveryTab)),
+                      ButtonSegment(
+                          value: false,
+                          icon: const Icon(Icons.support_agent),
+                          label: Text(l10n.forgotPasswordSupportTab)),
+                    ],
+                    selected: {_useRecoveryCode},
+                    onSelectionChanged: _codeJustVerified
+                        ? null
+                        : (v) => _setUseRecoveryCode(v.first),
+                  ),
+                  AppSpacing.hMedium,
+
+                  if (_useRecoveryCode)
+                    Text(
+                      l10n.forgotPasswordRecoveryIntro,
+                      style: const TextStyle(fontSize: 13),
+                    )
+                  else ...[
+                  Text(
+                    l10n.authShareInstallationId,
+                    style: const TextStyle(fontSize: 13),
                   ),
 
                   AppSpacing.hMedium,
@@ -215,29 +334,31 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                       children: [
                         Expanded(
                           child: Text(
-                            _installationId ?? 'Loading...',
-                            style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
+                            _installationId ?? l10n.authLoading,
+                            style: const TextStyle(
+                                fontFamily: 'monospace', fontSize: 17, fontWeight: FontWeight.w600),
                           ),
                         ),
                         IconButton(
                           icon: const Icon(Icons.copy, size: 18),
-                          tooltip: 'Copy Installation ID',
+                          tooltip: l10n.authCopyInstallationIdTooltip,
                           onPressed: _installationId == null ? null : _copyInstallationId,
                         ),
                       ],
                     ),
                   ),
+                  ],
 
                   AppSpacing.hXlarge,
 
                   if (_codeJustVerified)
                     _buildSuccessBox(
-                      'Successfully verified. Enter your new password.',
+                      l10n.forgotPasswordVerified,
                     )
                   else ...[
                     if (_companyName != null && _companyName!.isNotEmpty) ...[
                       Text(
-                        'Resetting a login for: $_companyName',
+                        l10n.forgotPasswordResettingFor(_companyName!),
                         style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
@@ -247,22 +368,28 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                     ],
                     TextField(
                       controller: _usernameController,
-                      decoration: const InputDecoration(
-                        labelText: 'Username',
-                        prefixIcon: Icon(Icons.person),
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: l10n.authUsernameLabel,
+                        prefixIcon: const Icon(Icons.person),
+                        border: const OutlineInputBorder(),
                       ),
                     ),
                     AppSpacing.hMedium,
                     TextField(
                       controller: _responseCodeController,
-                      decoration: const InputDecoration(
-                        labelText: 'Response Code',
-                        prefixIcon: Icon(Icons.vpn_key_outlined),
-                        border: OutlineInputBorder(),
+                      onSubmitted: (_) => _useRecoveryCode ? _verifyRecoveryCode() : _verifyCode(),
+                      decoration: InputDecoration(
+                        labelText: _useRecoveryCode ? l10n.authRecoveryCodeLabel : l10n.authResponseCodeLabel,
+                        hintText: _useRecoveryCode ? 'XXXX-XXXX-XXXX-XXXX' : null,
+                        prefixIcon: const Icon(Icons.vpn_key_outlined),
+                        border: const OutlineInputBorder(),
                       ),
                     ),
-                    if (_errorMessage != null) ...[
+                    if (_useRecoveryCode && _lockedFor != null) ...[
+                      AppSpacing.hMedium,
+                      _buildErrorBox(
+                          l10n.authTooManyTries(_formatWait(_lockedFor!))),
+                    ] else if (_errorMessage != null) ...[
                       AppSpacing.hMedium,
                       _buildErrorBox(_errorMessage!),
                     ],
@@ -270,7 +397,10 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(
-                        onPressed: _isVerifying ? null : _verifyCode,
+                        onPressed: _isVerifying ||
+                                (_useRecoveryCode && (_lockedFor != null || _lockout == null))
+                            ? null
+                            : (_useRecoveryCode ? _verifyRecoveryCode : _verifyCode),
                         style: ElevatedButton.styleFrom(
                           minimumSize: const Size(double.infinity, 50),
                           backgroundColor: Theme.of(context).primaryColor,
@@ -285,20 +415,20 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                                   strokeWidth: 2,
                                 ),
                               )
-                            : const Text('Verify'),
+                            : Text(l10n.forgotPasswordVerify),
                       ),
                     ),
                   ],
                 ] else ...[
                   _buildSuccessBox(
-                    'Successfully verified. Enter your new password.',
+                    l10n.forgotPasswordVerified,
                   ),
                   AppSpacing.hMedium,
                   TextField(
                     controller: _newPasswordController,
                     obscureText: _obscurePassword,
                     decoration: InputDecoration(
-                      labelText: 'New Password (min 8 characters)',
+                      labelText: l10n.authNewPasswordMinLabel,
                       prefixIcon: const Icon(Icons.lock),
                       border: const OutlineInputBorder(),
                       suffixIcon: IconButton(
@@ -314,10 +444,10 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                   TextField(
                     controller: _confirmPasswordController,
                     obscureText: _obscurePassword,
-                    decoration: const InputDecoration(
-                      labelText: 'Confirm New Password',
-                      prefixIcon: Icon(Icons.lock),
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: l10n.authConfirmNewPasswordLabel,
+                      prefixIcon: const Icon(Icons.lock),
+                      border: const OutlineInputBorder(),
                     ),
                   ),
                   if (_errorMessage != null) ...[
@@ -343,7 +473,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                                 strokeWidth: 2,
                               ),
                             )
-                          : const Text('Set New Password'),
+                          : Text(l10n.forgotPasswordSetNew),
                     ),
                   ),
                 ],
@@ -353,7 +483,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                   alignment: Alignment.centerRight,
                   child: TextButton(
                     onPressed: () => Navigator.pop(context),
-                    child: const Text('Back to Login'),
+                    child: Text(l10n.authBackToLogin),
                   ),
                 ),
               ],
