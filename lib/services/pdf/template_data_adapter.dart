@@ -382,6 +382,13 @@ Map<String, dynamic> buildTemplateData(
           {'key': k, 'label': pdfMetaHeaderText(k), 'width': pdfMetaColFlex(k)},
       ],
     },
+    // Settings → Column Labels (set ones only); the engine renames item-table
+    // headings by column id. Qty = the invoice's own label, like the built-ins.
+    'labels': {
+      ...s.columnLabels,
+      if (invoice.quantityLabel?.trim().isNotEmpty == true)
+        'qty': invoice.quantityLabel!.trim(),
+    },
   };
   // Items split into services and everything else (separate Items /
   // Services tables), each numbered from 1.

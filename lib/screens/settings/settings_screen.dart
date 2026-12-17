@@ -13,6 +13,7 @@ import 'package:invoiso/screens/settings/invoice_settings_screen_v2.dart';
 import 'package:invoiso/screens/settings/pdf_settings_screen_v2.dart';
 import 'package:invoiso/screens/settings/product_columns_settings_screen.dart';
 import 'package:invoiso/screens/settings/customer_details_settings_screen.dart';
+import 'package:invoiso/screens/settings/column_labels_settings_screen.dart';
 import 'package:invoiso/screens/settings/app_info_screen.dart';
 import 'package:invoiso/screens/settings/licences_screen.dart';
 import 'package:invoiso/screens/settings/company_info_screen.dart';
@@ -54,6 +55,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   static const _idCompanies = 10;
   static const _idCustomerDetails = 11;
   static const _idLicences = 12;
+  static const _idColumnLabels = 13;
 
   int _selectedIndex = 0;
   int? _highlightCustomIndex;
@@ -104,6 +106,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       if (!cfg.isCloud) _idUsers,
       _idPdf,
       _idInvoice,
+      _idColumnLabels,
       _idProductColumns,
       _idCustomerDetails,
       _idCustomize,
@@ -248,6 +251,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         return const ProductColumnsSettingsScreen();
       case _idCustomerDetails:
         return const CustomerDetailsSettingsScreen();
+      case _idColumnLabels:
+        return const ColumnLabelsSettingsScreen();
       case _idAccessibility:
         return const AccessibilityScreen();
       case _idCompanies:
@@ -328,6 +333,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       NavigationRailDestination(
                         icon: const Icon(Icons.file_present),
                         label: Text(l10n.invoiceSettingsAppBarTitle),
+                      ),
+                      NavigationRailDestination(
+                        icon: const Icon(Icons.title),
+                        label: Text(l10n.settingsNavColumnLabelsLabel),
                       ),
                       NavigationRailDestination(
                         icon: const Icon(Icons.view_column_outlined),

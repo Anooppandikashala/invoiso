@@ -55,6 +55,7 @@ pw.Page buildThermalTemplate(
   bool showCustomerEmail = true,
   bool showPan = true,
   bool showFssai = true,
+  Map<String, String> columnLabels = const {},
 }) {
   const double bodyFs = 6;
   const double smallFs = 5.5;
@@ -195,7 +196,7 @@ pw.Page buildThermalTemplate(
                       pw.SizedBox(width: 4),
                     ],
                     pw.Expanded(
-                      child: pw.Text('Rate:$rate',
+                      child: pw.Text('${columnLabels['price'] ?? 'Rate'}:$rate',
                           style: const pw.TextStyle(fontSize: smallFs)),
                     ),
                     if (showItemTax) ...[
@@ -225,7 +226,7 @@ pw.Page buildThermalTemplate(
                 pw.Padding(
                   padding: pw.EdgeInsets.only(left: detailIndent),
                   child: pw.Text(
-                    'Disc: -${AmountFormat.money(item.totalDiscount)}'
+                    '${columnLabels['discount'] ?? 'Disc'}: -${AmountFormat.money(item.totalDiscount)}'
                     '${item.discountIsPercent ? ' (${item.discount == item.discount.roundToDouble() ? item.discount.toInt() : item.discount}%)' : ''}',
                     style: const pw.TextStyle(
                         fontSize: smallFs, color: PdfColors.orange800),
@@ -295,7 +296,7 @@ pw.Page buildThermalTemplate(
                 pw.Padding(
                   padding: pw.EdgeInsets.only(left: tableIndent),
                   child: pw.Text(
-                    'Discount: -${AmountFormat.money(item.totalDiscount)}'
+                    '${columnLabels['discount'] ?? 'Discount'}: -${AmountFormat.money(item.totalDiscount)}'
                     '${item.discountIsPercent ? ' (${item.discount == item.discount.roundToDouble() ? item.discount.toInt() : item.discount}%)' : ''}',
                     style: const pw.TextStyle(
                         fontSize: smallFs, color: PdfColors.orange800),
@@ -442,14 +443,14 @@ pw.Page buildThermalTemplate(
             if (showSlNo)
             pw.SizedBox(
                 width: 12,
-                child: pw.Text('#',
+                child: pw.Text(columnLabels['slNo'] ?? '#',
                     style: pw.TextStyle(
                         fontSize: smallFs, fontWeight: pw.FontWeight.bold))),
             pw.Expanded(
-                child: pw.Text('Item',
+                child: pw.Text(columnLabels['item'] ?? 'Item',
                     style: pw.TextStyle(
                         fontSize: smallFs, fontWeight: pw.FontWeight.bold))),
-            pw.Text('Total',
+            pw.Text(columnLabels['total'] ?? 'Total',
                 style: pw.TextStyle(
                     fontSize: smallFs, fontWeight: pw.FontWeight.bold)),
           ],
@@ -460,11 +461,11 @@ pw.Page buildThermalTemplate(
             if (showSlNo)
             pw.SizedBox(
                 width: 14,
-                child: pw.Text('Sl',
+                child: pw.Text(columnLabels['slNo'] ?? 'Sl',
                     style: pw.TextStyle(
                         fontSize: smallFs, fontWeight: pw.FontWeight.bold))),
             pw.Expanded(
-                child: pw.Text('Description',
+                child: pw.Text(columnLabels['item'] ?? 'Description',
                     style: pw.TextStyle(
                         fontSize: smallFs, fontWeight: pw.FontWeight.bold))),
             if (showQuantity)
@@ -476,18 +477,19 @@ pw.Page buildThermalTemplate(
                         fontSize: smallFs, fontWeight: pw.FontWeight.bold))),
             pw.SizedBox(
                 width: 30,
-                child: pw.Text('Rate',
+                child: pw.Text(columnLabels['price'] ?? 'Rate',
                     style: pw.TextStyle(
                         fontSize: smallFs, fontWeight: pw.FontWeight.bold))),
             if (showItemTax)
               pw.SizedBox(
                   width: 18,
-                  child: pw.Text('GST%',
+                  // GST keeps its statutory heading; otherwise the custom Tax label.
+                  child: pw.Text(showGst ? 'GST%' : (columnLabels['tax'] ?? 'Tax%'),
                       style: pw.TextStyle(
                           fontSize: smallFs, fontWeight: pw.FontWeight.bold))),
             pw.SizedBox(
                 width: totalColumnWidth,
-                child: pw.Text('Total',
+                child: pw.Text(columnLabels['total'] ?? 'Total',
                     textAlign: pw.TextAlign.right,
                     style: pw.TextStyle(
                         fontSize: smallFs, fontWeight: pw.FontWeight.bold))),

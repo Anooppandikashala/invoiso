@@ -131,6 +131,7 @@ enum SettingKey {
   activeTemplatePack, // templateId of the installed .invoiso template this company prints with (empty = none); never its layout
   showTaxIdInPdf, // 'true'/'false' = print the company tax ID (GSTIN / VAT No) on PDFs and receipts; unset = follows showGstFields
   showHsnColumn, // 'true'/'false' = HSN/SAC (HS Code outside India) column on PDFs; unset = follows showGstFields
+  columnLabels, // JSON map of custom item-table header labels (keys in kColumnLabelKeys); missing key = default header
 }
 
 extension SettingKeyExtension on SettingKey {
@@ -400,6 +401,8 @@ extension SettingKeyExtension on SettingKey {
         return 'show_tax_id_in_pdf';
       case SettingKey.showHsnColumn:
         return 'show_hsn_column';
+      case SettingKey.columnLabels:
+        return 'column_labels';
 
     }
   }

@@ -3805,13 +3805,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get invoiceSettingsQuantityColumnLabel => 'मात्रा कॉलम लेबल';
 
   @override
-  String get invoiceSettingsQuantityColumnHint => 'जैसे Words, Hours, Units';
-
-  @override
-  String get invoiceSettingsQuantityColumnHelper =>
-      'डिफ़ॉल्ट \"Qty\" उपयोग करने के लिए खाली छोड़ें';
-
-  @override
   String get invoiceSettingsAdditionalInfoLabel => 'अतिरिक्त जानकारी';
 
   @override
@@ -7349,4 +7342,58 @@ class AppLocalizationsHi extends AppLocalizations {
   String licencesTrialOfflineReminder(String names) {
     return '$names के ट्रायल के लिए इंटरनेट चाहिए। इसे उपयोग करते रहने के लिए इस कंप्यूटर को इंटरनेट से जोड़ें।';
   }
+
+  @override
+  String get settingsNavColumnLabelsLabel => 'कॉलम नाम';
+
+  @override
+  String get columnLabelsScreenTitle => 'कॉलम नाम बदलें';
+
+  @override
+  String get columnLabelsIntro =>
+      'इनवॉइस, कोटेशन, रसीद और क्रेडिट/डेबिट नोट की आइटम तालिका के कॉलम शीर्षक बदलें। डिफ़ॉल्ट नाम रखने के लिए फ़ील्ड खाली छोड़ें।';
+
+  @override
+  String get columnLabelsWarning =>
+      'नाम छोटे रखें (अधिकतम 20 अक्षर)। लंबे नाम कॉलम में नहीं आ सकते और इनवॉइस लेआउट बिगाड़ सकते हैं, खासकर A5, A6 और थर्मल रसीद पर।';
+
+  @override
+  String get columnLabelsScopeNote =>
+      'सभी टेम्पलेट (मार्केटप्लेस टेम्पलेट सहित) और थर्मल रसीद पर लागू होता है। खाली छोड़े गए फ़ील्ड के लिए टेम्पलेट अपना शीर्षक रखता है।';
+
+  @override
+  String get columnLabelsQtyNote =>
+      'मात्रा का नाम हर नए इनवॉइस के साथ सेव होता है। बाकी नाम हर PDF पर लागू होते हैं, पुराने इनवॉइस पर भी।';
+
+  @override
+  String get columnLabelsSavedMessage => 'कॉलम नाम सेव हो गए।';
+
+  @override
+  String get columnLabelsSuggestionsTooltip => 'सुझाव';
+
+  @override
+  String columnLabelsDefaultHint(String name) {
+    return 'डिफ़ॉल्ट: $name';
+  }
+
+  @override
+  String get columnLabelsSlNoLabel => 'क्रम संख्या कॉलम';
+
+  @override
+  String get columnLabelsItemLabel => 'आइटम कॉलम';
+
+  @override
+  String get columnLabelsHsnLabel => 'HSN/SAC कॉलम';
+
+  @override
+  String get columnLabelsPriceLabel => 'मूल्य कॉलम';
+
+  @override
+  String get columnLabelsTaxLabel => 'टैक्स कॉलम';
+
+  @override
+  String get columnLabelsDiscountLabel => 'छूट कॉलम';
+
+  @override
+  String get columnLabelsTotalLabel => 'कुल कॉलम';
 }

@@ -9,6 +9,13 @@ extension _BlocksV2 on _BlockLayoutRenderer {
     'grid',
   };
 
+  /// Item-table column id → data `labels` key (headings the user renamed).
+  static const columnLabelKeys = {
+    'sl': 'slno', 'item': 'item', 'desc': 'item', 'hsn': 'hsn', 'qty': 'qty',
+    'rate': 'price', 'disc': 'discount', 'tax': 'tax', 'tx': 'tax',
+    'amt': 'total', 'tot': 'total',
+  };
+
   pw.Widget? buildV2(String type, Map<String, dynamic> block) {
     switch (type) {
       case 'box':
@@ -450,6 +457,39 @@ extension _BlocksV2 on _BlockLayoutRenderer {
     String columnId(int i) =>
         (columns[i]['id'] ?? columns[i]['key'] ?? '$i').toString();
 
+    // Item tables: the user's renamed headings (data `labels`, by column id;
+    // unset = the layout's own label), and "GST" → their Tax name (else
+    // "Tax") when GST is off. A table whose headings are all capitals keeps
+    // them in capitals.
+    final itemTable = const {'items', 'goods', 'services'}.contains(sourcePath);
+    String userLabel(String key) =>
+        (_rawLookup('labels.$key') ?? '').toString().trim();
+    final gstOff = _rawLookup('settings.showgst') == false;
+    // Caps test on the layout's own literal text only: {{…}} values and
+    // `each` (metadata) columns may be mixed case. Only inserted text is cased.
+    final capsHeadings = itemTable &&
+        (block['columns'] is List ? block['columns'] as List : const []).every((raw) {
+          final c = _BlockLayoutRenderer._asMap(raw);
+          if (c['each'] != null) return true;
+          final l = (c['label'] ?? '').toString().replaceAll(RegExp(r'\{\{[^}]*\}\}'), '');
+          return l == l.toUpperCase();
+        });
+    String cased(String text) => capsHeadings ? text.toUpperCase() : text;
+    String heading(String label, String? id) {
+      if (!itemTable) return label;
+      final key = columnLabelKeys[id];
+      // Separate Items / Services tables keep their own item heading.
+      final custom = key == null || (key == 'item' && sourcePath != 'items')
+          ? ''
+          : userLabel(key);
+      var text = custom.isNotEmpty ? cased(custom) : label;
+      if (gstOff) {
+        final tax = userLabel('tax');
+        text = text.replaceAll(RegExp(r'\bGST\b'), cased(tax.isNotEmpty ? tax : 'Tax'));
+      }
+      return text;
+    }
+
     pw.Widget cellText(String text, Map<String, dynamic> style, dynamic align,
         {required String role, bool bold = false, bool italic = false, PdfColor? color}) {
       return pw.Text(
@@ -536,7 +576,9 @@ extension _BlocksV2 on _BlockLayoutRenderer {
         for (final column in columns)
           pw.Padding(
             padding: padding,
-            child: headerText(_resolve((column['label'] ?? '').toString()), column['align']),
+            child: headerText(
+                heading(_resolve((column['label'] ?? '').toString()), column['id']?.toString()),
+                column['align']),
           ),
     ];
     if (header != null) {
@@ -696,7 +738,7 @@ extension _BlocksV2 on _BlockLayoutRenderer {
         final ids = [for (final id in (g['columns'] is List ? g['columns'] as List : const [])) id.toString()];
         final cols = [for (var i = 0; i < columns.length; i++) if (ids.contains(columnId(i))) i];
         if (cols.isEmpty || cols.last - cols.first != cols.length - 1 || cols.any(groupOf.containsKey)) continue;
-        final group = (label: _resolve((g['label'] ?? '').toString()), cols: cols);
+        final group = (label: heading(_resolve((g['label'] ?? '').toString()), null), cols: cols);
         for (final i in cols) {
           groupOf[i] = group;
         }

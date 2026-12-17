@@ -624,6 +624,7 @@ class _PdfSettingsScreenV2State extends ConsumerState<PdfSettingsScreenV2> {
         landscape: isLandscape,
         watermarkFullPage: base.watermarkFullPage,
         metadataColumns: base.metadataColumns,
+        columnLabels: base.columnLabels,
         fontSizeScale: fontSizeScale,
         pageMargins: _previewedPdfMargins,
         companyNameScale: pdfSectionScale(

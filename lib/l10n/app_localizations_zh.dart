@@ -3650,12 +3650,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get invoiceSettingsQuantityColumnLabel => '数量列标签';
 
   @override
-  String get invoiceSettingsQuantityColumnHint => '例如 Words、Hours、Units';
-
-  @override
-  String get invoiceSettingsQuantityColumnHelper => '留空以使用默认值 \"Qty\"';
-
-  @override
   String get invoiceSettingsAdditionalInfoLabel => '附加信息';
 
   @override
@@ -7066,4 +7060,55 @@ class AppLocalizationsZh extends AppLocalizations {
   String licencesTrialOfflineReminder(String names) {
     return '$names 的试用需要联网。请连接此电脑以继续使用。';
   }
+
+  @override
+  String get settingsNavColumnLabelsLabel => '列名称';
+
+  @override
+  String get columnLabelsScreenTitle => '自定义列名称';
+
+  @override
+  String get columnLabelsIntro => '重命名发票、报价单、收据和贷项/借项通知单中商品表格的列标题。留空则使用默认名称。';
+
+  @override
+  String get columnLabelsWarning =>
+      '请使用简短的名称（最多 20 个字符）。过长的名称可能放不进列中，并破坏发票版面，尤其是 A5、A6 和热敏小票。';
+
+  @override
+  String get columnLabelsScopeNote => '适用于所有模板（包括市场模板）和热敏小票。留空的项目，模板保留其自己的标题。';
+
+  @override
+  String get columnLabelsQtyNote => '数量名称会随每张新发票保存。其他名称适用于所有 PDF，包括已有发票。';
+
+  @override
+  String get columnLabelsSavedMessage => '列名称已保存。';
+
+  @override
+  String get columnLabelsSuggestionsTooltip => '建议';
+
+  @override
+  String columnLabelsDefaultHint(String name) {
+    return '默认：$name';
+  }
+
+  @override
+  String get columnLabelsSlNoLabel => '序号列';
+
+  @override
+  String get columnLabelsItemLabel => '商品列';
+
+  @override
+  String get columnLabelsHsnLabel => 'HSN/SAC 列';
+
+  @override
+  String get columnLabelsPriceLabel => '价格列';
+
+  @override
+  String get columnLabelsTaxLabel => '税额列';
+
+  @override
+  String get columnLabelsDiscountLabel => '折扣列';
+
+  @override
+  String get columnLabelsTotalLabel => '合计列';
 }
