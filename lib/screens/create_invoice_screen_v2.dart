@@ -206,6 +206,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
 
   String invoiceType = 'Invoice';
   String? invoiceTitle;
+  String? _defaultQuotationTitle;
 
   // Standalone Credit / Debit Note fields (only used when _isReturnDoc).
   // Invoice the note is linked to — set from the Invoices row action (locked)
@@ -728,6 +729,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
         settingsRepo.getSetting(SettingKey.chargesIncludeTax), // 26
         ref.read(companyInfoRepositoryProvider).getCompanyInfo().then(
             (c) => GstUtils.stateCodeFromGstin(c?.gstin)), // 27
+        settingsRepo.getDefaultQuotationTitle(), // 28
       ]);
 
       final c = results[0] as List<Customer>;
@@ -782,6 +784,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
           PaymentQrEntry.listFromJson(results[25] as String?);
       final chargesIncludeTax = (results[26] as String?) == 'true';
       final companyStateCode = results[27] as String?;
+      final defaultQuotationTitle = results[28] as String?;
 
       // Determine which UPI to pre-select.
       String? existingUpiId;
@@ -876,8 +879,13 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
         // For new invoices, use the global setting. Edit/clone already set _quantityLabel in initState.
         if (!isEditing && widget.cloneFrom == null) {
           _quantityLabel = quantityLabelSetting;
-          invoiceTitle = invoiceType == 'Invoice' ? defaultInvoiceTitle : null;
+          invoiceTitle = invoiceType == 'Invoice'
+              ? defaultInvoiceTitle
+              : invoiceType == 'Quotation'
+                  ? defaultQuotationTitle
+                  : null;
         }
+        _defaultQuotationTitle = defaultQuotationTitle;
         _datePattern = dateFormatOpt.key;
         _showTimeInPdf = showTimeInPdf;
         _pdfTimeFormat = pdfTimeFormat;
@@ -1583,7 +1591,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
             : null,
         taxRate: _taxMode == TaxMode.global ? taxRate : 0.0,
         type: invoiceType,
-        invoiceTitle: invoiceType == 'Invoice'
+        invoiceTitle: invoiceType == 'Invoice' || invoiceType == 'Quotation'
             ? invoiceTitle
             : invoiceType == 'Credit Note' &&
                     invoiceItems.any((i) => i.restocked && _canRestock(i))
@@ -1927,7 +1935,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
             : null,
         taxRate: _taxMode == TaxMode.global ? taxRate : 0.0,
         type: invoiceType,
-        invoiceTitle: invoiceType == 'Invoice'
+        invoiceTitle: invoiceType == 'Invoice' || invoiceType == 'Quotation'
             ? invoiceTitle
             : invoiceType == 'Credit Note' &&
                     invoiceItems.any((i) => i.restocked && _canRestock(i))
@@ -2905,8 +2913,13 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
   Future<void> resetInvoiceType(String invoiceType_) async {
     if(!mounted) return;
     setState(() {
+      final wasInvoice = invoiceType == 'Invoice';
       invoiceType = invoiceType_;
-      if (invoiceType_ != 'Invoice') invoiceTitle = null;
+      if (invoiceType_ == 'Quotation') {
+        invoiceTitle = _defaultQuotationTitle;
+      } else if (invoiceType_ != 'Invoice' || !wasInvoice) {
+        invoiceTitle = null;
+      }
     });
     if (!isEditing) {
       final invNumber =
@@ -4339,7 +4352,9 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
             : null,
         taxRate: _taxMode == TaxMode.global ? taxRate : 0.0,
         type: invoiceType,
-        invoiceTitle: invoiceType == 'Invoice' ? invoiceTitle : null,
+        invoiceTitle: invoiceType == 'Invoice' || invoiceType == 'Quotation'
+            ? invoiceTitle
+            : null,
         currencyCode: _currencyCode,
         currencySymbol: _currencySymbol,
         taxMode: _taxMode,
@@ -6169,6 +6184,23 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                       value: 'Debit Note', child: Text(AppLocalizations.of(context)!.gstTitleDebitNoteLabel)),
                 DropdownMenuItem(
                     value: 'Revised Invoice', child: Text(AppLocalizations.of(context)!.gstTitleRevisedInvoiceLabel)),
+              ],
+              onChanged: (value) => setState(() => invoiceTitle = value),
+            ),
+          ],
+          if (invoiceType == 'Quotation') ...[
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String?>(
+              isExpanded: true,
+              value: invoiceTitle,
+              decoration: _flatFieldDecorationV2(
+                  AppLocalizations.of(context)!.createInvoiceQuotationTitleLabel),
+              items: [
+                DropdownMenuItem(value: null, child: Text(AppLocalizations.of(context)!.labelQuotation)),
+                DropdownMenuItem(
+                    value: 'Estimate', child: Text(AppLocalizations.of(context)!.quotationTitleEstimateLabel)),
+                DropdownMenuItem(
+                    value: 'Proforma Invoice', child: Text(AppLocalizations.of(context)!.quotationTitleProformaLabel)),
               ],
               onChanged: (value) => setState(() => invoiceTitle = value),
             ),

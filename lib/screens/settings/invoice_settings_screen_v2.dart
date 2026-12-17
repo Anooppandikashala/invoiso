@@ -81,6 +81,7 @@ class _InvoiceSettingsScreenV2State
   double _watermarkOpacity = 0.12;
   bool _watermarkFullPage = false;
   String? _defaultInvoiceTitle;
+  String? _defaultQuotationTitle;
   bool _allowDuplicateInvoiceItems = false;
   bool _invoiceLeadingZeros = true;
 
@@ -166,6 +167,7 @@ class _InvoiceSettingsScreenV2State
       settingsRepo.getSetting(SettingKey.showTaxColumn),
       settingsRepo.getAmountSeparator(), // 44
       settingsRepo.getSetting(SettingKey.showHsnColumn), // 45
+      settingsRepo.getDefaultQuotationTitle(), // 46
     ]);
 
     if (!mounted) return;
@@ -211,6 +213,7 @@ class _InvoiceSettingsScreenV2State
       _watermarkBase64 = results[22] as String?;
       _watermarkOpacity = results[23] as double;
       _defaultInvoiceTitle = results[24] as String?;
+      _defaultQuotationTitle = results[46] as String?;
       _allowDuplicateInvoiceItems = results[25] as bool;
       _showCgstSgst = (results[26] as String?) == 'true';
       _defaultTaxMode = (results[27] as String?) ?? 'global';
@@ -437,6 +440,11 @@ class _InvoiceSettingsScreenV2State
   Future<void> _setDefaultInvoiceTitle(String? title) async {
     await ref.read(settingsRepositoryProvider).setDefaultInvoiceTitle(title);
     setState(() => _defaultInvoiceTitle = title);
+  }
+
+  Future<void> _setDefaultQuotationTitle(String? title) async {
+    await ref.read(settingsRepositoryProvider).setDefaultQuotationTitle(title);
+    setState(() => _defaultQuotationTitle = title);
   }
 
   @override
@@ -1037,6 +1045,39 @@ class _InvoiceSettingsScreenV2State
                       child: Text(l10n.gstTitleRevisedInvoiceLabel)),
                 ],
                 onChanged: _setDefaultInvoiceTitle,
+              ),
+              const SizedBox(height: 16),
+              Text(l10n.invoiceSettingsDefaultQuotationTitleLabel,
+                  style: const TextStyle(
+                      fontSize: 14, fontWeight: FontWeight.w500)),
+              const SizedBox(height: 4),
+              Text(
+                l10n.invoiceSettingsQuotationTitleHelper,
+                style: TextStyle(
+                    fontSize: 12,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant),
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String?>(
+                isExpanded: true,
+                value: _defaultQuotationTitle,
+                decoration: InputDecoration(
+                  border: OutlineInputBorder(
+                      borderRadius:
+                          BorderRadius.circular(AppBorderRadius.xsmall)),
+                  filled: true,
+                  fillColor: Theme.of(context).colorScheme.surface,
+                ),
+                items: [
+                  DropdownMenuItem(value: null, child: Text(l10n.labelQuotation)),
+                  DropdownMenuItem(
+                      value: 'Estimate',
+                      child: Text(l10n.quotationTitleEstimateLabel)),
+                  DropdownMenuItem(
+                      value: 'Proforma Invoice',
+                      child: Text(l10n.quotationTitleProformaLabel)),
+                ],
+                onChanged: _setDefaultQuotationTitle,
               ),
             ],
           ),

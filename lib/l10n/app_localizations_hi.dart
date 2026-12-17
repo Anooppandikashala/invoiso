@@ -3874,6 +3874,22 @@ class AppLocalizationsHi extends AppLocalizations {
   String get invoiceSettingsGstTitleHelperGeneric => 'नए इनवॉइस पर पूर्व-चयनित';
 
   @override
+  String get quotationTitleEstimateLabel => 'अनुमान';
+
+  @override
+  String get quotationTitleProformaLabel => 'प्रोफॉर्मा इनवॉइस';
+
+  @override
+  String get createInvoiceQuotationTitleLabel => 'दस्तावेज़ शीर्षक';
+
+  @override
+  String get invoiceSettingsDefaultQuotationTitleLabel =>
+      'डिफ़ॉल्ट कोटेशन शीर्षक';
+
+  @override
+  String get invoiceSettingsQuotationTitleHelper => 'नए कोटेशन पर पूर्व-चयनित';
+
+  @override
   String get invoiceSettingsShowRoundOffLabel => 'राउंड ऑफ दिखाएं';
 
   @override

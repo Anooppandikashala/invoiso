@@ -6468,6 +6468,36 @@ abstract class AppLocalizations {
   /// **'Preselected on new invoices'**
   String get invoiceSettingsGstTitleHelperGeneric;
 
+  /// No description provided for @quotationTitleEstimateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate'**
+  String get quotationTitleEstimateLabel;
+
+  /// No description provided for @quotationTitleProformaLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Proforma Invoice'**
+  String get quotationTitleProformaLabel;
+
+  /// No description provided for @createInvoiceQuotationTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Document title'**
+  String get createInvoiceQuotationTitleLabel;
+
+  /// No description provided for @invoiceSettingsDefaultQuotationTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Default Quotation Title'**
+  String get invoiceSettingsDefaultQuotationTitleLabel;
+
+  /// No description provided for @invoiceSettingsQuotationTitleHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Preselected on new quotations'**
+  String get invoiceSettingsQuotationTitleHelper;
+
   /// No description provided for @invoiceSettingsShowRoundOffLabel.
   ///
   /// In en, this message translates to:

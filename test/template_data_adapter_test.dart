@@ -399,6 +399,20 @@ void main() {
     }
   });
 
+  test('quotation title drives its number label; invoice title does not', () {
+    final s = PdfPreviewSample.createSampleInvoice();
+    Invoice doc(String type, String? title) => Invoice(
+        id: 't', invoiceNumber: '7', customer: s.customer, items: s.items,
+        date: DateTime(2026, 11, 21), type: type, invoiceTitle: title);
+    final quote = _data(doc('Quotation', 'Proforma Invoice'))['invoice'];
+    expect(quote['title'], 'Proforma Invoice');
+    expect(quote['numberLabel'], 'Proforma Invoice No.');
+    expect((quote['keyFields'] as List).first['label'], 'Proforma Invoice No.');
+    expect((quote['headerFields'] as List).first['label'], 'Proforma Invoice No.');
+    final inv = _data(doc('Invoice', 'Tax Invoice'))['invoice'];
+    expect(inv['numberLabel'], 'Invoice No.');
+  });
+
   test('customer additional fields as label/value cells, per PDF switches', () {
     final base = _invoice();
     final inv = Invoice(

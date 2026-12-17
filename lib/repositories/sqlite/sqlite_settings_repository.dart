@@ -197,6 +197,12 @@ class SqliteSettingsRepository implements SettingsRepository {
 
   @override
   Future<String?> getDefaultInvoiceTitle() => SettingsService.getDefaultInvoiceTitle();
+
+  @override
+  Future<void> setDefaultQuotationTitle(String? title) => SettingsService.setDefaultQuotationTitle(title);
+
+  @override
+  Future<String?> getDefaultQuotationTitle() => SettingsService.getDefaultQuotationTitle();
   @override
   Future<String> getSignaturePosition() => SettingsService.getSignaturePosition();
   @override

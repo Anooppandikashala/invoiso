@@ -3891,6 +3891,23 @@ class AppLocalizationsNe extends AppLocalizations {
       'नयाँ बीजकहरूमा पूर्वचयनित';
 
   @override
+  String get quotationTitleEstimateLabel => 'अनुमान';
+
+  @override
+  String get quotationTitleProformaLabel => 'प्रोफर्मा बीजक';
+
+  @override
+  String get createInvoiceQuotationTitleLabel => 'कागजात शीर्षक';
+
+  @override
+  String get invoiceSettingsDefaultQuotationTitleLabel =>
+      'पूर्वनिर्धारित कोटेसन शीर्षक';
+
+  @override
+  String get invoiceSettingsQuotationTitleHelper =>
+      'नयाँ कोटेसनहरूमा पूर्वचयनित';
+
+  @override
   String get invoiceSettingsShowRoundOffLabel => 'राउन्ड अफ देखाउनुहोस्';
 
   @override

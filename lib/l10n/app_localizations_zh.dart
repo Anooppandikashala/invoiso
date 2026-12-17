@@ -3714,6 +3714,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get invoiceSettingsGstTitleHelperGeneric => '在新发票上预选';
 
   @override
+  String get quotationTitleEstimateLabel => '估价单';
+
+  @override
+  String get quotationTitleProformaLabel => '形式发票';
+
+  @override
+  String get createInvoiceQuotationTitleLabel => '单据标题';
+
+  @override
+  String get invoiceSettingsDefaultQuotationTitleLabel => '默认报价单标题';
+
+  @override
+  String get invoiceSettingsQuotationTitleHelper => '在新报价单上预选';
+
+  @override
   String get invoiceSettingsShowRoundOffLabel => '显示取整';
 
   @override

@@ -3858,6 +3858,23 @@ class AppLocalizationsBo extends AppLocalizations {
       'ཁྲལ་ཤོག་གསར་པར་སྔོན་འདེམས།';
 
   @override
+  String get quotationTitleEstimateLabel => 'ཚོད་དཔག';
+
+  @override
+  String get quotationTitleProformaLabel => 'སྔོན་འགྲོའི་ཁྲལ་ཤོག';
+
+  @override
+  String get createInvoiceQuotationTitleLabel => 'ཡིག་ཆའི་མགོ་མིང་།';
+
+  @override
+  String get invoiceSettingsDefaultQuotationTitleLabel =>
+      'སྔོན་སྒྲིག་རིན་གྲངས་མགོ་མིང་།';
+
+  @override
+  String get invoiceSettingsQuotationTitleHelper =>
+      'རིན་གྲངས་གསར་པར་སྔོན་འདེམས།';
+
+  @override
   String get invoiceSettingsShowRoundOffLabel => 'ཟླུམ་བསྒྱུར་སྟོན་པ།';
 
   @override

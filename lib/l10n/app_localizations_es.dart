@@ -3927,6 +3927,23 @@ class AppLocalizationsEs extends AppLocalizations {
       'Preseleccionado en las nuevas facturas';
 
   @override
+  String get quotationTitleEstimateLabel => 'Estimación';
+
+  @override
+  String get quotationTitleProformaLabel => 'Factura proforma';
+
+  @override
+  String get createInvoiceQuotationTitleLabel => 'Título del documento';
+
+  @override
+  String get invoiceSettingsDefaultQuotationTitleLabel =>
+      'Título predeterminado del presupuesto';
+
+  @override
+  String get invoiceSettingsQuotationTitleHelper =>
+      'Preseleccionado en los nuevos presupuestos';
+
+  @override
   String get invoiceSettingsShowRoundOffLabel => 'Mostrar redondeo';
 
   @override

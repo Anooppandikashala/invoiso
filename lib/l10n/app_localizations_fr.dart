@@ -3940,6 +3940,23 @@ class AppLocalizationsFr extends AppLocalizations {
       'Présélectionné sur les nouvelles factures';
 
   @override
+  String get quotationTitleEstimateLabel => 'Estimation';
+
+  @override
+  String get quotationTitleProformaLabel => 'Facture pro forma';
+
+  @override
+  String get createInvoiceQuotationTitleLabel => 'Titre du document';
+
+  @override
+  String get invoiceSettingsDefaultQuotationTitleLabel =>
+      'Titre de devis par défaut';
+
+  @override
+  String get invoiceSettingsQuotationTitleHelper =>
+      'Présélectionné sur les nouveaux devis';
+
+  @override
   String get invoiceSettingsShowRoundOffLabel => 'Afficher l\'arrondi';
 
   @override

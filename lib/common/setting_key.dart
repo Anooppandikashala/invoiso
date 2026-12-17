@@ -50,6 +50,7 @@ enum SettingKey {
   watermarkOpacity, // watermark opacity 0.0-1.0 as string; default '0.12'
   watermarkFullPage, // 'true' to render watermark across the whole page instead of only behind the items table (default false)
   defaultInvoiceTitle, // GST document title preselected on new invoices: 'Tax Invoice' | 'Bill of Supply' | etc; null/empty = plain 'Invoice'
+  defaultQuotationTitle, // document title preselected on new quotations: 'Estimate' | 'Proforma Invoice'; null/empty = plain 'Quotation'
   allowDuplicateInvoiceItems, // whether the same product can be added twice to one invoice (default false)
   showCgstSgst, // whether to split tax into CGST/SGST (India, 50/50)
   defaultTaxMode, // 'global' | 'perItem' — default tax mode for new invoices
@@ -240,6 +241,8 @@ extension SettingKeyExtension on SettingKey {
         return 'watermark_full_page';
       case SettingKey.defaultInvoiceTitle:
         return 'default_invoice_title';
+      case SettingKey.defaultQuotationTitle:
+        return 'default_quotation_title';
       case SettingKey.allowDuplicateInvoiceItems:
         return 'allow_duplicate_invoice_items';
       case SettingKey.showCgstSgst:
