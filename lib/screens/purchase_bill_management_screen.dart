@@ -2178,7 +2178,17 @@ class _PurchaseBillFormScreenState extends ConsumerState<_PurchaseBillFormScreen
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: _buildFormAppBar(context),
-      body: LayoutBuilder(
+      body: Column(
+        children: [
+          Expanded(child: _buildFormBody()),
+          _buildSaveBar(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFormBody() {
+    return LayoutBuilder(
         builder: (context, constraints) {
           final isWide = constraints.maxWidth >= 900;
           if (!isWide) {
@@ -2205,6 +2215,57 @@ class _PurchaseBillFormScreenState extends ConsumerState<_PurchaseBillFormScreen
             ),
           );
         },
+    );
+  }
+
+  // Save Draft + Save at the bottom right, styled like CreateInvoiceScreenV2's
+  // `_actionButtonsV2` so both create screens work the same way.
+  Widget _buildSaveBar() {
+    final l10n = AppLocalizations.of(context)!;
+    final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppBorderRadius.xsmall));
+    const labelStyle = TextStyle(fontSize: 14, fontWeight: FontWeight.bold);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant)),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          // One-way: a final bill can't go back to draft.
+          if (!_isEditing || widget.billToEdit!.isDraft) ...[
+            Flexible(
+              child: OutlinedButton.icon(
+                onPressed: _isSaving ? null : () => _save(asDraft: true),
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+                  shape: shape,
+                ),
+                icon: const Icon(Icons.drafts_outlined),
+                label: Text(l10n.purchaseBillMgmtSaveDraftButton,
+                    overflow: TextOverflow.ellipsis, maxLines: 1, style: labelStyle),
+              ),
+            ),
+            const SizedBox(width: 12),
+          ],
+          Flexible(
+            child: ElevatedButton.icon(
+              onPressed: _isSaving ? null : () => _save(asDraft: false),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Theme.of(context).primaryColor,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
+                shape: shape,
+              ),
+              icon: _isSaving
+                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                  : const Icon(Icons.save_outlined),
+              label: Text(_isSaving ? l10n.createInvoiceSavingEllipsisLabel : l10n.purchaseBillMgmtSavePurchaseBillButton,
+                  overflow: TextOverflow.ellipsis, maxLines: 1, style: labelStyle),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -2241,40 +2302,6 @@ class _PurchaseBillFormScreenState extends ConsumerState<_PurchaseBillFormScreen
           ),
         ],
       ),
-      actions: [
-        // One-way: a final bill can't go back to draft.
-        if (!_isEditing || widget.billToEdit!.isDraft) ...[
-          OutlinedButton.icon(
-            onPressed: _isSaving ? null : () => _save(asDraft: true),
-            icon: const Icon(Icons.save_outlined, size: 16),
-            label: Text(l10n.purchaseBillMgmtSaveDraftButton),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: Colors.white,
-              side: const BorderSide(color: Colors.white54),
-            ),
-          ),
-          const SizedBox(width: 8),
-        ],
-        Container(
-          margin: const EdgeInsets.only(right: 16),
-          decoration: BoxDecoration(
-            color: Theme.of(context).primaryColor,
-            borderRadius: BorderRadius.circular(AppBorderRadius.xsmall),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextButton.icon(
-                onPressed: _isSaving ? null : () => _save(asDraft: false),
-                icon: _isSaving
-                    ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    : const Icon(Icons.save, size: 16, color: Colors.white),
-                label: Text(_isSaving ? l10n.createInvoiceSavingEllipsisLabel : l10n.purchaseBillMgmtSavePurchaseBillButton, style: const TextStyle(color: Colors.white)),
-              ),
-            ],
-          ),
-        ),
-      ],
     );
   }
 
