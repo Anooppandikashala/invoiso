@@ -432,6 +432,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get deliveryNoteAgainstInvoiceLabel => 'Sur facture n°';
 
   @override
+  String get deliveryNoteTitleChallanLabel => 'Bon de livraison (challan)';
+
+  @override
+  String get createInvoiceDeliveryNoteTitleLabel => 'Titre du bon de livraison';
+
+  @override
+  String get invoiceSettingsDefaultDeliveryNoteTitleLabel =>
+      'Titre par défaut du bon de livraison';
+
+  @override
   String get navDeliveryNotes => 'Bons de livraison';
 
   @override

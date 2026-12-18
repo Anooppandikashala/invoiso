@@ -876,6 +876,24 @@ abstract class AppLocalizations {
   /// **'Against invoice #'**
   String get deliveryNoteAgainstInvoiceLabel;
 
+  /// No description provided for @deliveryNoteTitleChallanLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery Challan'**
+  String get deliveryNoteTitleChallanLabel;
+
+  /// No description provided for @createInvoiceDeliveryNoteTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery note title'**
+  String get createInvoiceDeliveryNoteTitleLabel;
+
+  /// No description provided for @invoiceSettingsDefaultDeliveryNoteTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Default delivery note title'**
+  String get invoiceSettingsDefaultDeliveryNoteTitleLabel;
+
   /// No description provided for @navDeliveryNotes.
   ///
   /// In en, this message translates to:

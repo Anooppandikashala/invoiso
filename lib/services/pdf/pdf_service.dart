@@ -334,6 +334,12 @@ class PDFService {
       }
       effectiveUpiId = null;
     }
+    // Delivery notes take no payment: no UPI / QR / bank details.
+    final takesPayment = invoice.type != 'Delivery Note';
+    if (!takesPayment) {
+      effectiveUpiId = null;
+      qrImageBytes = null;
+    }
     final showUpiQr = s.showQrStr == 'true' &&
         invoice.status != 'declined' &&
         ((effectiveUpiId != null && effectiveUpiId.isNotEmpty) ||
@@ -341,7 +347,7 @@ class PDFService {
         invoice.balanceDue > 0;
 
     BankAccount? effectiveBank;
-    if (s.showBankDetails) {
+    if (s.showBankDetails && takesPayment) {
       final savedId = invoice.bankAccountId;
       if (savedId != null && savedId.isNotEmpty) {
         effectiveBank =

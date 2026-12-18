@@ -428,6 +428,16 @@ class AppLocalizationsNe extends AppLocalizations {
   String get deliveryNoteAgainstInvoiceLabel => 'इनभ्वाइस # विरुद्ध';
 
   @override
+  String get deliveryNoteTitleChallanLabel => 'डेलिभरी चलान';
+
+  @override
+  String get createInvoiceDeliveryNoteTitleLabel => 'डेलिभरी नोटको शीर्षक';
+
+  @override
+  String get invoiceSettingsDefaultDeliveryNoteTitleLabel =>
+      'डेलिभरी नोटको पूर्वनिर्धारित शीर्षक';
+
+  @override
   String get navDeliveryNotes => 'डेलिभरी चलान';
 
   @override

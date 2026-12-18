@@ -210,6 +210,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
   String invoiceType = 'Invoice';
   String? invoiceTitle;
   String? _defaultQuotationTitle;
+  String? _defaultDeliveryNoteTitle;
 
   // Standalone Credit / Debit Note fields (only used when _isReturnDoc).
   // Invoice the note is linked to — set from the Invoices row action (locked)
@@ -750,6 +751,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
         ref.read(companyInfoRepositoryProvider).getCompanyInfo().then(
             (c) => GstUtils.stateCodeFromGstin(c?.gstin)), // 27
         settingsRepo.getDefaultQuotationTitle(), // 28
+        settingsRepo.getSetting(SettingKey.defaultDeliveryNoteTitle), // 29
       ]);
 
       final c = results[0] as List<Customer>;
@@ -805,6 +807,10 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
       final chargesIncludeTax = (results[26] as String?) == 'true';
       final companyStateCode = results[27] as String?;
       final defaultQuotationTitle = results[28] as String?;
+      final deliveryNoteTitleSetting = results[29] as String?;
+      final defaultDeliveryNoteTitle = (deliveryNoteTitleSetting?.isEmpty ?? true)
+          ? null
+          : deliveryNoteTitleSetting;
 
       // Determine which UPI to pre-select.
       String? existingUpiId;
@@ -903,9 +909,20 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
               ? defaultInvoiceTitle
               : invoiceType == 'Quotation'
                   ? defaultQuotationTitle
-                  : null;
+                  : _isDeliveryNote
+                      ? defaultDeliveryNoteTitle
+                      : null;
+        }
+        // A delivery note made from an invoice row takes the default too
+        // (a duplicated note keeps its own title).
+        if (!isEditing &&
+            _isDeliveryNote &&
+            widget.cloneFrom != null &&
+            widget.cloneFrom!.type != 'Delivery Note') {
+          invoiceTitle = defaultDeliveryNoteTitle;
         }
         _defaultQuotationTitle = defaultQuotationTitle;
+        _defaultDeliveryNoteTitle = defaultDeliveryNoteTitle;
         _datePattern = dateFormatOpt.key;
         _showTimeInPdf = showTimeInPdf;
         _pdfTimeFormat = pdfTimeFormat;
@@ -1611,7 +1628,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
             : null,
         taxRate: _taxMode == TaxMode.global ? taxRate : 0.0,
         type: invoiceType,
-        invoiceTitle: invoiceType == 'Invoice' || invoiceType == 'Quotation'
+        invoiceTitle: invoiceType == 'Invoice' || invoiceType == 'Quotation' || _isDeliveryNote
             ? invoiceTitle
             : invoiceType == 'Credit Note' &&
                     invoiceItems.any((i) => i.restocked && _canRestock(i))
@@ -1956,7 +1973,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
             : null,
         taxRate: _taxMode == TaxMode.global ? taxRate : 0.0,
         type: invoiceType,
-        invoiceTitle: invoiceType == 'Invoice' || invoiceType == 'Quotation'
+        invoiceTitle: invoiceType == 'Invoice' || invoiceType == 'Quotation' || _isDeliveryNote
             ? invoiceTitle
             : invoiceType == 'Credit Note' &&
                     invoiceItems.any((i) => i.restocked && _canRestock(i))
@@ -2939,6 +2956,8 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
       invoiceType = invoiceType_;
       if (invoiceType_ == 'Quotation') {
         invoiceTitle = _defaultQuotationTitle;
+      } else if (invoiceType_ == 'Delivery Note') {
+        invoiceTitle = _defaultDeliveryNoteTitle;
       } else if (invoiceType_ != 'Invoice' || !wasInvoice) {
         invoiceTitle = null;
       }
@@ -4374,7 +4393,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
             : null,
         taxRate: _taxMode == TaxMode.global ? taxRate : 0.0,
         type: invoiceType,
-        invoiceTitle: invoiceType == 'Invoice' || invoiceType == 'Quotation'
+        invoiceTitle: invoiceType == 'Invoice' || invoiceType == 'Quotation' || _isDeliveryNote
             ? invoiceTitle
             : null,
         currencyCode: _currencyCode,
@@ -6252,6 +6271,21 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                     value: 'Estimate', child: Text(AppLocalizations.of(context)!.quotationTitleEstimateLabel)),
                 DropdownMenuItem(
                     value: 'Proforma Invoice', child: Text(AppLocalizations.of(context)!.quotationTitleProformaLabel)),
+              ],
+              onChanged: (value) => setState(() => invoiceTitle = value),
+            ),
+          ],
+          if (_isDeliveryNote) ...[
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String?>(
+              isExpanded: true,
+              value: invoiceTitle,
+              decoration: _flatFieldDecorationV2(
+                  AppLocalizations.of(context)!.createInvoiceDeliveryNoteTitleLabel),
+              items: [
+                DropdownMenuItem(value: null, child: Text(AppLocalizations.of(context)!.labelDeliveryNote)),
+                DropdownMenuItem(
+                    value: 'Delivery Challan', child: Text(AppLocalizations.of(context)!.deliveryNoteTitleChallanLabel)),
               ],
               onChanged: (value) => setState(() => invoiceTitle = value),
             ),

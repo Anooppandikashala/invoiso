@@ -85,6 +85,7 @@ class _InvoiceSettingsScreenV2State
   bool _watermarkFullPage = false;
   String? _defaultInvoiceTitle;
   String? _defaultQuotationTitle;
+  String? _defaultDeliveryNoteTitle;
   bool _allowDuplicateInvoiceItems = false;
   bool _invoiceLeadingZeros = true;
 
@@ -186,6 +187,8 @@ class _InvoiceSettingsScreenV2State
         await settingsRepo.getSetting(SettingKey.debitNotePrefix);
     final deliveryNotePrefix =
         await settingsRepo.getSetting(SettingKey.deliveryNotePrefix);
+    final deliveryNoteTitle =
+        await settingsRepo.getSetting(SettingKey.defaultDeliveryNoteTitle);
     final quotationPrefix =
         await settingsRepo.getSetting(SettingKey.quotationPrefix);
     final receiptPrefix =
@@ -219,6 +222,8 @@ class _InvoiceSettingsScreenV2State
       _watermarkOpacity = results[23] as double;
       _defaultInvoiceTitle = results[24] as String?;
       _defaultQuotationTitle = results[46] as String?;
+      _defaultDeliveryNoteTitle =
+          (deliveryNoteTitle?.isEmpty ?? true) ? null : deliveryNoteTitle;
       _allowDuplicateInvoiceItems = results[25] as bool;
       _showCgstSgst = (results[26] as String?) == 'true';
       _defaultTaxMode = (results[27] as String?) ?? 'global';
@@ -454,6 +459,13 @@ class _InvoiceSettingsScreenV2State
   Future<void> _setDefaultInvoiceTitle(String? title) async {
     await ref.read(settingsRepositoryProvider).setDefaultInvoiceTitle(title);
     setState(() => _defaultInvoiceTitle = title);
+  }
+
+  Future<void> _setDefaultDeliveryNoteTitle(String? title) async {
+    await ref
+        .read(settingsRepositoryProvider)
+        .setSetting(SettingKey.defaultDeliveryNoteTitle, title ?? '');
+    setState(() => _defaultDeliveryNoteTitle = title);
   }
 
   Future<void> _setDefaultQuotationTitle(String? title) async {
@@ -1104,6 +1116,33 @@ class _InvoiceSettingsScreenV2State
                 ],
                 onChanged: _setDefaultQuotationTitle,
               ),
+              // Optional feature (Settings → Accessibility).
+              if (ref.watch(deliveryNotesEnabledProvider)) ...[
+                const SizedBox(height: 16),
+                Text(l10n.invoiceSettingsDefaultDeliveryNoteTitleLabel,
+                    style: const TextStyle(
+                        fontSize: 14, fontWeight: FontWeight.w500)),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String?>(
+                  isExpanded: true,
+                  value: _defaultDeliveryNoteTitle,
+                  decoration: InputDecoration(
+                    border: OutlineInputBorder(
+                        borderRadius:
+                            BorderRadius.circular(AppBorderRadius.xsmall)),
+                    filled: true,
+                    fillColor: Theme.of(context).colorScheme.surface,
+                  ),
+                  items: [
+                    DropdownMenuItem(
+                        value: null, child: Text(l10n.labelDeliveryNote)),
+                    DropdownMenuItem(
+                        value: 'Delivery Challan',
+                        child: Text(l10n.deliveryNoteTitleChallanLabel)),
+                  ],
+                  onChanged: _setDefaultDeliveryNoteTitle,
+                ),
+              ],
             ],
           ),
         ),

@@ -414,6 +414,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deliveryNoteAgainstInvoiceLabel => '关联发票号';
 
   @override
+  String get deliveryNoteTitleChallanLabel => '送货单（发货单）';
+
+  @override
+  String get createInvoiceDeliveryNoteTitleLabel => '送货单标题';
+
+  @override
+  String get invoiceSettingsDefaultDeliveryNoteTitleLabel => '默认送货单标题';
+
+  @override
   String get navDeliveryNotes => '送货单';
 
   @override

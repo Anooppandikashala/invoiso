@@ -89,6 +89,7 @@ enum SettingKey {
   customFieldDefs, // JSON list of CustomFieldDef objects
   returnsEnabled, // whether the Credit / Debit Notes (returns) feature is on (default false)
   deliveryNotesEnabled, // whether the Delivery Notes (challans) feature is on (default false)
+  defaultDeliveryNoteTitle, // title preselected on new delivery notes: 'Delivery Challan'; null/empty = plain 'Delivery Note'
   creditNotePrefix, // number prefix for credit notes (default 'CN-')
   debitNotePrefix, // number prefix for debit notes (default 'DN-')
   deliveryNotePrefix, // number prefix for delivery notes / challans (default 'DC-')
@@ -321,6 +322,8 @@ extension SettingKeyExtension on SettingKey {
         return 'returns_enabled';
       case SettingKey.deliveryNotesEnabled:
         return 'delivery_notes_enabled';
+      case SettingKey.defaultDeliveryNoteTitle:
+        return 'default_delivery_note_title';
       case SettingKey.creditNotePrefix:
         return 'credit_note_prefix';
       case SettingKey.debitNotePrefix:

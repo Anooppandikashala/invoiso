@@ -429,6 +429,33 @@ void main() {
     });
   }
 
+  // Delivery note (DeliveryNotePlan.md Phase 7): same templates, with
+  // title, but no UPI / QR / bank box even with those settings on. Rendered
+  // to output/delivery_note/ (pdftotext-check: no bank or UPI text).
+  for (final template in InvoiceTemplate.values) {
+    final pageSize =
+        template == InvoiceTemplate.thermal ? PageSize.thermal80 : PageSize.a4;
+    test('${template.name} renders a delivery note without payment details',
+        () async {
+      final settings = _settings(
+        template: template,
+        pageSize: pageSize,
+        pdfTheme: await TestPdfFontService.loadTheme(),
+        logoBytes: await File('assets/images/demo_logo.png').readAsBytes(),
+        watermarkBytes: await File('assets/images/watermark.png').readAsBytes(),
+        signatureBytes: await File('assets/images/sig.jpeg').readAsBytes(),
+      );
+      final invoice = _sampleInvoice()
+        ..type = 'Delivery Note'
+        ..invoiceTitle = 'Delivery Challan'
+        ..payments = [];
+      final pdf = PDFService.generateInvoicePDFWithSettings(invoice, settings);
+      final out = File('output/delivery_note/${template.name}.pdf');
+      await out.parent.create(recursive: true);
+      await out.writeAsBytes(await pdf.save());
+    });
+  }
+
   // Number format setting: lakh-grouped large amounts must fit the narrow
   // layouts (Grid A6, Thermal 58mm) as well as A4. Rendered for a visual
   // check in output/amount_separator/.

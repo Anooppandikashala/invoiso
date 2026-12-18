@@ -14,6 +14,7 @@ import 'package:invoiso/database/customer_service.dart';
 import 'package:invoiso/database/database_helper.dart';
 import 'package:invoiso/database/invoice_service.dart';
 import 'package:invoiso/database/product_service.dart';
+import 'package:invoiso/database/settings_service.dart';
 import 'package:invoiso/l10n/app_localizations.dart';
 import 'package:invoiso/models/additional_cost.dart';
 import 'package:invoiso/models/customer.dart';
@@ -139,6 +140,8 @@ void main() {
         invoiceDiscountType: InvoiceDiscountType.amount,
         invoiceDiscountValue: 40,
       ));
+      await SettingsService.setSetting(
+          SettingKey.defaultDeliveryNoteTitle, 'Delivery Challan');
       return InvoiceService.getInvoiceById('1');
     }))!;
     expect(await tester.runAsync(stock), 6);
@@ -165,6 +168,7 @@ void main() {
       expect(dn.dueDate, isNull);
       expect(dn.upiId, isNull);
       expect(dn.status, isNull); // Open
+      expect(dn.invoiceTitle, 'Delivery Challan'); // default title setting
       expect(await stock(), 6);
     });
   });

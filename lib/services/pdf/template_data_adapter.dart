@@ -82,7 +82,8 @@ Map<String, dynamic> buildTemplateData(
   final pos = invoice.placeOfSupply ?? '';
   final taxColumnOn = s.showTaxColumn && invoice.taxMode != TaxMode.none;
   // A quotation titled "Proforma Invoice" / "Estimate" labels its number so.
-  final numberLabel = invoice.type == 'Quotation' &&
+  final numberLabel =
+      (invoice.type == 'Quotation' || invoice.type == 'Delivery Note') &&
           (invoice.invoiceTitle?.isNotEmpty ?? false)
       ? '${invoice.invoiceTitle} No.'
       : '${invoice.type} No.';

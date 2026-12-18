@@ -425,6 +425,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deliveryNoteAgainstInvoiceLabel => 'Against invoice #';
 
   @override
+  String get deliveryNoteTitleChallanLabel => 'Delivery Challan';
+
+  @override
+  String get createInvoiceDeliveryNoteTitleLabel => 'Delivery note title';
+
+  @override
+  String get invoiceSettingsDefaultDeliveryNoteTitleLabel =>
+      'Default delivery note title';
+
+  @override
   String get navDeliveryNotes => 'Delivery Notes';
 
   @override

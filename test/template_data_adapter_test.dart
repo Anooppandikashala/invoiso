@@ -411,6 +411,11 @@ void main() {
     expect((quote['headerFields'] as List).first['label'], 'Proforma Invoice No.');
     final inv = _data(doc('Invoice', 'Tax Invoice'))['invoice'];
     expect(inv['numberLabel'], 'Invoice No.');
+    final dc = _data(doc('Delivery Note', 'Delivery Challan'))['invoice'];
+    expect(dc['title'], 'Delivery Challan');
+    expect(dc['numberLabel'], 'Delivery Challan No.');
+    expect(_data(doc('Delivery Note', null))['invoice']['numberLabel'],
+        'Delivery Note No.');
   });
 
   test('customer additional fields as label/value cells, per PDF switches', () {
