@@ -442,6 +442,17 @@ class AppLocalizationsFr extends AppLocalizations {
       'Titre par défaut du bon de livraison';
 
   @override
+  String get invoiceSettingsDeliveryNoteLayoutLabel =>
+      'Mise en page du bon de livraison';
+
+  @override
+  String get deliveryNoteLayoutSameAsInvoice => 'Comme la facture (avec prix)';
+
+  @override
+  String get deliveryNoteLayoutSimpleChallan =>
+      'Bon de livraison simple (sans prix)';
+
+  @override
   String get navDeliveryNotes => 'Bons de livraison';
 
   @override

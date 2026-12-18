@@ -85,7 +85,7 @@ pw.Widget buildFullPageWatermark(Uint8List bytes, double opacity) {
 }
 
 /// Diagonal stamp drawn over every page of a declined (voided) invoice.
-pw.Widget buildDeclinedStamp() {
+pw.Widget buildDeclinedStamp({String text = 'DECLINED'}) {
   return pw.FullPage(
     ignoreMargins: true,
     child: pw.Center(
@@ -93,7 +93,7 @@ pw.Widget buildDeclinedStamp() {
         angle: 0.6,
         child: pw.Opacity(
           opacity: 0.25,
-          child: pw.Text('DECLINED',
+          child: pw.Text(text,
               style: pw.TextStyle(
                   fontSize: 72,
                   fontWeight: pw.FontWeight.bold,
@@ -1442,7 +1442,10 @@ pw.Widget buildAdditionalNotes(Invoice invoice,
 /// link, reason, and (credit notes) how the value was settled. Empty for a
 /// plain invoice / quotation / receipt.
 List<String> returnInfoLines(Invoice invoice) {
-  if (invoice.type != 'Credit Note' && invoice.type != 'Debit Note') {
+  // Delivery notes: only the "Against Invoice" line (no reason / refunds).
+  if (invoice.type != 'Credit Note' &&
+      invoice.type != 'Debit Note' &&
+      invoice.type != 'Delivery Note') {
     return const [];
   }
   final lines = <String>[];

@@ -435,6 +435,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Default delivery note title';
 
   @override
+  String get invoiceSettingsDeliveryNoteLayoutLabel => 'Delivery note layout';
+
+  @override
+  String get deliveryNoteLayoutSameAsInvoice => 'Same as invoice (with prices)';
+
+  @override
+  String get deliveryNoteLayoutSimpleChallan => 'Simple challan (no prices)';
+
+  @override
   String get navDeliveryNotes => 'Delivery Notes';
 
   @override

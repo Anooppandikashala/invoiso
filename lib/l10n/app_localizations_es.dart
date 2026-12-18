@@ -442,6 +442,17 @@ class AppLocalizationsEs extends AppLocalizations {
       'Título predeterminado de la nota de entrega';
 
   @override
+  String get invoiceSettingsDeliveryNoteLayoutLabel =>
+      'Diseño de la nota de entrega';
+
+  @override
+  String get deliveryNoteLayoutSameAsInvoice =>
+      'Igual que la factura (con precios)';
+
+  @override
+  String get deliveryNoteLayoutSimpleChallan => 'Albarán simple (sin precios)';
+
+  @override
   String get navDeliveryNotes => 'Notas de entrega';
 
   @override

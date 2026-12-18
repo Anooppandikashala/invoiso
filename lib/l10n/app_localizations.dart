@@ -894,6 +894,24 @@ abstract class AppLocalizations {
   /// **'Default delivery note title'**
   String get invoiceSettingsDefaultDeliveryNoteTitleLabel;
 
+  /// No description provided for @invoiceSettingsDeliveryNoteLayoutLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery note layout'**
+  String get invoiceSettingsDeliveryNoteLayoutLabel;
+
+  /// No description provided for @deliveryNoteLayoutSameAsInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as invoice (with prices)'**
+  String get deliveryNoteLayoutSameAsInvoice;
+
+  /// No description provided for @deliveryNoteLayoutSimpleChallan.
+  ///
+  /// In en, this message translates to:
+  /// **'Simple challan (no prices)'**
+  String get deliveryNoteLayoutSimpleChallan;
+
   /// No description provided for @navDeliveryNotes.
   ///
   /// In en, this message translates to:

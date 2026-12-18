@@ -139,6 +139,7 @@ PdfGenerationSettings _settings({
   bool showRoundOff = false,
   Map<String, dynamic>? blockLayout,
   pw.ThemeData? pdfMonoTheme,
+  bool deliveryNoteSimpleChallan = false,
 }) {
   return PdfGenerationSettings(
     company: company ?? _company,
@@ -191,6 +192,7 @@ PdfGenerationSettings _settings({
     tableItemsScale: sectionScale ?? fontSizeScale,
     totalsScale: sectionScale ?? fontSizeScale,
     attachmentsAsList: attachmentsAsList,
+    deliveryNoteSimpleChallan: deliveryNoteSimpleChallan,
     paymentQrFromImage: paymentQrEntries != null,
     paymentQrEntries: paymentQrEntries ?? const [],
     customerFields: customerFields,
@@ -448,6 +450,7 @@ void main() {
       final invoice = _sampleInvoice()
         ..type = 'Delivery Note'
         ..invoiceTitle = 'Delivery Challan'
+        ..originalInvoiceNumber = 'INV-0042'
         ..payments = [];
       final pdf = PDFService.generateInvoicePDFWithSettings(invoice, settings);
       final out = File('output/delivery_note/${template.name}.pdf');
@@ -455,6 +458,62 @@ void main() {
       await out.writeAsBytes(await pdf.save());
     });
   }
+
+  // Simple challan layout (Phase 7b): no prices on any paper; thermal keeps
+  // its own template with prices hidden. Rendered to
+  // output/delivery_note_simple/ (pdftotext-check: no amounts).
+  for (final (template, pageSize) in [
+    (InvoiceTemplate.classic, PageSize.a4),
+    (InvoiceTemplate.modern, PageSize.a5),
+    (InvoiceTemplate.compact, PageSize.a6),
+    (InvoiceTemplate.thermal, PageSize.thermal80),
+    (InvoiceTemplate.thermal, PageSize.thermal58),
+  ]) {
+    test('${pageSize.name} renders the simple delivery challan', () async {
+      final settings = _settings(
+        template: template,
+        pageSize: pageSize,
+        pdfTheme: await TestPdfFontService.loadTheme(),
+        logoBytes: await File('assets/images/demo_logo.png').readAsBytes(),
+        watermarkBytes: await File('assets/images/watermark.png').readAsBytes(),
+        signatureBytes: await File('assets/images/sig.jpeg').readAsBytes(),
+        deliveryNoteSimpleChallan: true,
+      );
+      final invoice = _sampleInvoice()
+        ..type = 'Delivery Note'
+        ..invoiceTitle = 'Delivery Challan'
+        ..originalInvoiceNumber = '00000042'
+        ..originalInvoiceDate = DateTime(2026, 7, 17)
+        ..payments = [];
+      final pdf = PDFService.generateInvoicePDFWithSettings(invoice, settings);
+      final out = File('output/delivery_note_simple/${pageSize.name}.pdf');
+      await out.parent.create(recursive: true);
+      await out.writeAsBytes(await pdf.save());
+    });
+  }
+  test('simple delivery challan, worst case (ship-to, units, custom fields)',
+      () async {
+    final settings = _settings(
+      template: InvoiceTemplate.classic,
+      pageSize: PageSize.a4,
+      pdfTheme: await TestPdfFontService.loadTheme(),
+      logoBytes: await File('assets/images/demo_logo.png').readAsBytes(),
+      watermarkBytes: await File('assets/images/watermark.png').readAsBytes(),
+      signatureBytes: await File('assets/images/sig.jpeg').readAsBytes(),
+      customerFields: _worstCustomerFields,
+      deliveryNoteSimpleChallan: true,
+    );
+    final invoice = _worstCaseInvoice()
+      ..type = 'Delivery Note'
+      ..invoiceTitle = 'Delivery Challan'
+      ..originalInvoiceNumber = '00000042'
+      ..originalInvoiceDate = DateTime(2026, 7, 17)
+      ..payments = [];
+    final pdf = PDFService.generateInvoicePDFWithSettings(invoice, settings);
+    final out = File('output/delivery_note_simple/worst_a4.pdf');
+    await out.parent.create(recursive: true);
+    await out.writeAsBytes(await pdf.save());
+  });
 
   // Number format setting: lakh-grouped large amounts must fit the narrow
   // layouts (Grid A6, Thermal 58mm) as well as A4. Rendered for a visual

@@ -111,6 +111,9 @@ class PdfGenerationSettings {
   final CustomerFieldSettings customerFields;
   // Attachments page(s): one photo per row with its caption, else a grid.
   final bool attachmentsAsList;
+  // Delivery notes print the simple challan (no prices) instead of the
+  // invoice template (DeliveryNotePlan.md Phase 7b).
+  final bool deliveryNoteSimpleChallan;
 
   /// Items-table header on every page of a long table (custom templates).
   final bool repeatTableHeader;
@@ -199,6 +202,7 @@ class PdfGenerationSettings {
     this.metadataColumns = const {},
     this.customerFields = const CustomerFieldSettings(),
     this.attachmentsAsList = false,
+    this.deliveryNoteSimpleChallan = false,
     this.repeatTableHeader = false,
     this.paymentQrFromImage = false,
     this.paymentQrEntries = const [],

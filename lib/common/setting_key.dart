@@ -90,6 +90,7 @@ enum SettingKey {
   returnsEnabled, // whether the Credit / Debit Notes (returns) feature is on (default false)
   deliveryNotesEnabled, // whether the Delivery Notes (challans) feature is on (default false)
   defaultDeliveryNoteTitle, // title preselected on new delivery notes: 'Delivery Challan'; null/empty = plain 'Delivery Note'
+  deliveryNoteLayout, // delivery note PDF: 'challan' = simple challan without prices; null/empty = same template as invoices
   creditNotePrefix, // number prefix for credit notes (default 'CN-')
   debitNotePrefix, // number prefix for debit notes (default 'DN-')
   deliveryNotePrefix, // number prefix for delivery notes / challans (default 'DC-')
@@ -324,6 +325,8 @@ extension SettingKeyExtension on SettingKey {
         return 'delivery_notes_enabled';
       case SettingKey.defaultDeliveryNoteTitle:
         return 'default_delivery_note_title';
+      case SettingKey.deliveryNoteLayout:
+        return 'delivery_note_layout';
       case SettingKey.creditNotePrefix:
         return 'credit_note_prefix';
       case SettingKey.debitNotePrefix:

@@ -423,6 +423,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get invoiceSettingsDefaultDeliveryNoteTitleLabel => '默认送货单标题';
 
   @override
+  String get invoiceSettingsDeliveryNoteLayoutLabel => '送货单版式';
+
+  @override
+  String get deliveryNoteLayoutSameAsInvoice => '与发票相同（含价格）';
+
+  @override
+  String get deliveryNoteLayoutSimpleChallan => '简易送货单（无价格）';
+
+  @override
   String get navDeliveryNotes => '送货单';
 
   @override

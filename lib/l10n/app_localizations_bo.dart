@@ -439,6 +439,18 @@ class AppLocalizationsBo extends AppLocalizations {
       'སྐྱེལ་འདྲེན་ཡིག་ཆའི་སྔོན་སྒྲིག་ཁ་བྱང་།';
 
   @override
+  String get invoiceSettingsDeliveryNoteLayoutLabel =>
+      'སྐྱེལ་འདྲེན་ཡིག་ཆའི་བཀོད་པ།';
+
+  @override
+  String get deliveryNoteLayoutSameAsInvoice =>
+      'ཐོ་ཁྲ་དང་འདྲ་བ། (རིན་གོང་བཅས།)';
+
+  @override
+  String get deliveryNoteLayoutSimpleChallan =>
+      'སྐྱེལ་འདྲེན་ཆ་ལན་སྟབས་བདེ། (རིན་གོང་མེད།)';
+
+  @override
   String get navDeliveryNotes => 'སྐྱེལ་འདྲེན་ཡིག་ཆ།';
 
   @override
