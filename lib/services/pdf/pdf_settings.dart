@@ -116,6 +116,9 @@ class PdfGenerationSettings {
   // when [deliveryNoteHidePrices] (thermal hides prices only then).
   final bool deliveryNoteSimpleChallan;
   final bool deliveryNoteHidePrices;
+  // "This is a computer-generated <title>." at the end of every document
+  // (ComputerGeneratedNotePlan.md); setting unset = on.
+  final bool showComputerGeneratedNote;
 
   /// Items-table header on every page of a long table (custom templates).
   final bool repeatTableHeader;
@@ -206,6 +209,7 @@ class PdfGenerationSettings {
     this.attachmentsAsList = false,
     this.deliveryNoteSimpleChallan = false,
     this.deliveryNoteHidePrices = false,
+    this.showComputerGeneratedNote = true,
     this.repeatTableHeader = false,
     this.paymentQrFromImage = false,
     this.paymentQrEntries = const [],

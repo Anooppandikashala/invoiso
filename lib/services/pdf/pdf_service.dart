@@ -168,6 +168,7 @@ class PDFService {
       BackendServices.settings.getSetting(SettingKey.columnLabels), // 75
       BackendServices.settings.getSetting(SettingKey.deliveryNotePrefix), // 76
       BackendServices.settings.getSetting(SettingKey.deliveryNoteLayout), // 77
+      BackendServices.settings.getSetting(SettingKey.showComputerGeneratedNote), // 78
     ]);
     // Installed .invoiso template, decoded in memory only; replaces a custom layout.
     final pack = await loadActiveTemplatePack(results[70] as String?);
@@ -272,6 +273,7 @@ class PDFService {
       deliveryNoteSimpleChallan:
           results[77] == 'challan' || results[77] == 'challan_no_prices',
       deliveryNoteHidePrices: results[77] == 'challan_no_prices',
+      showComputerGeneratedNote: results[78] != 'false',
       paymentQrFromImage: results[66] == 'image',
       paymentQrEntries: PaymentQrEntry.listFromJson(results[67] as String?),
       blockLayout: blockLayout,
@@ -339,6 +341,8 @@ class PDFService {
       }
       effectiveUpiId = null;
     }
+    final cgNote =
+        s.showComputerGeneratedNote ? computerGeneratedNoteText(invoice) : '';
     // Delivery notes take no payment: no UPI / QR / bank details.
     final takesPayment = invoice.type != 'Delivery Note';
     if (!takesPayment) {
@@ -395,6 +399,7 @@ class PDFService {
         signatureBytes: s.signatureBytes,
         signatureSizePx: s.signatureSizePx,
         showFooterBranding: s.showFooterBranding,
+        computerGeneratedNote: cgNote,
         themeColor: s.themeColor,
         pageFormat: s.pageFormat,
         columnLabels: s.columnLabels,
@@ -547,6 +552,7 @@ class PDFService {
           logoBytes: s.logoBytes,
           thankYouNote: s.thankYouNote,
           showFooterBranding: s.showFooterBranding,
+          computerGeneratedNote: cgNote,
           themeColor: s.themeColor,
           signatureBytes: s.signatureBytes,
           signaturePosition: s.signaturePosition,
@@ -618,6 +624,7 @@ class PDFService {
           logoBytes: s.logoBytes,
           thankYouNote: s.thankYouNote,
           showFooterBranding: s.showFooterBranding,
+          computerGeneratedNote: cgNote,
           themeColor: s.themeColor,
           signatureBytes: s.signatureBytes,
           signaturePosition: s.signaturePosition,
@@ -689,6 +696,7 @@ class PDFService {
           logoBytes: s.logoBytes,
           thankYouNote: s.thankYouNote,
           showFooterBranding: s.showFooterBranding,
+          computerGeneratedNote: cgNote,
           themeColor: s.themeColor,
           signatureBytes: s.signatureBytes,
           signaturePosition: s.signaturePosition,
@@ -760,6 +768,7 @@ class PDFService {
           logoBytes: s.logoBytes,
           thankYouNote: s.thankYouNote,
           showFooterBranding: s.showFooterBranding,
+          computerGeneratedNote: cgNote,
           themeColor: s.themeColor,
           signatureBytes: s.signatureBytes,
           signaturePosition: s.signaturePosition,
@@ -829,6 +838,7 @@ class PDFService {
           logoBytes: s.logoBytes,
           thankYouNote: s.thankYouNote,
           showFooterBranding: s.showFooterBranding,
+          computerGeneratedNote: cgNote,
           themeColor: s.themeColor,
           signatureBytes: s.signatureBytes,
           signaturePosition: s.signaturePosition,
@@ -887,6 +897,7 @@ class PDFService {
           datePattern: s.datePattern,
           thankYouNote: s.thankYouNote,
           showFooterBranding: s.showFooterBranding,
+          computerGeneratedNote: cgNote,
           themeColor: s.themeColor,
           previousBalanceDue: effectivePreviousBalance,
           pageFormat: s.pageFormat,
@@ -950,6 +961,7 @@ class PDFService {
           logoSizePx: s.logoSizePx,
           thankYouNote: s.thankYouNote,
           showFooterBranding: s.showFooterBranding,
+          computerGeneratedNote: cgNote,
           themeColor: s.themeColor,
           signatureBytes: s.signatureBytes,
           signaturePosition: s.signaturePosition,

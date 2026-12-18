@@ -381,6 +381,13 @@ Map<String, dynamic> buildTemplateData(
       // Delivery notes take no payment: no bank box heading either.
       'showBankDetails': s.showBankDetails && invoice.type != 'Delivery Note',
       'showUpiQr': showUpiQr,
+      // "This is a computer-generated <title>." ('' when the setting is off).
+      // hasComputerGeneratedNoteSetting is always true: layouts that print
+      // their own fixed line use it to tell this app from older ones.
+      'computerGeneratedNote': s.showComputerGeneratedNote
+          ? computerGeneratedNoteText(invoice)
+          : '',
+      'hasComputerGeneratedNoteSetting': true,
       'thankYouNote': s.thankYouNote,
       'logoPosition': s.logoPosition.name, // 'left' | 'right'
       'signaturePosition': s.signaturePosition, // 'left' | 'right'

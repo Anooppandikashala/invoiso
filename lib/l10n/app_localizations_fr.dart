@@ -4047,6 +4047,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get invoiceSettingsShowRoundOffLabel => 'Afficher l\'arrondi';
 
   @override
+  String get invoiceSettingsComputerGeneratedNoteLabel =>
+      'Ligne « généré par ordinateur »';
+
+  @override
+  String get invoiceSettingsComputerGeneratedNoteSubtitle =>
+      'Imprime « This is a computer-generated invoice. » (avec le titre du document) à la fin de chaque PDF et reçu, dans tous les modèles.';
+
+  @override
   String get invoiceSettingsShowRoundOffSubtitle =>
       'Afficher une ligne d\'arrondi + le montant net (arrondi au plus proche) et le montant en lettres sur les PDF de facture.';
 

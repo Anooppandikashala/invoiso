@@ -968,6 +968,8 @@
   "invoiceSettingsAllowFractionalQtyLabel": "भिन्नात्मक मात्रा की अनुमति दें",
   "invoiceSettingsAppliesNewInvoicesOnly": "केवल नए इनवॉइस पर लागू होता है",
   "invoiceSettingsTaxModeLabel": "डिफ़ॉल्ट टैक्स दर मोड",
+  "invoiceSettingsComputerGeneratedNoteLabel": "कंप्यूटर-जनित पंक्ति",
+  "invoiceSettingsComputerGeneratedNoteSubtitle": "हर PDF और रसीद के अंत में \"This is a computer-generated invoice.\" (दस्तावेज़ के शीर्षक के साथ) छापें, सभी टेम्पलेट में।",
   "invoiceSettingsShowRoundOffSubtitle": "इनवॉइस PDF पर राउंड ऑफ पंक्ति + नेट राशि (निकटतम तक) और शब्दों में राशि दिखाएं।",
   "invoiceSettingsHideInvoiceNumberSubtitle": "नया इनवॉइस बनाते समय डिफ़ॉल्ट रूप से \"PDF में इनवॉइस नंबर छिपाएं\" सक्षम करें।",
   "invoiceSettingsShowDiscountSubtitle": "आइटम-स्तरीय छूट का उपयोग न करने वाले ग्राहकों के लिए छूट कॉलम छिपाएं",

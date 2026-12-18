@@ -13,6 +13,7 @@ import 'package:invoiso/models/product.dart';
 import 'package:invoiso/services/gst/gstr1_builder.dart';
 import 'package:invoiso/services/pdf/pdf_preview_sample.dart';
 import 'package:invoiso/services/pdf/pdf_settings.dart';
+import 'package:invoiso/services/pdf/pdf_widgets.dart';
 import 'package:invoiso/services/pdf/template_data_adapter.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -32,6 +33,7 @@ PdfGenerationSettings _settings({
   Map<String, bool> metadataColumns = const {},
   CustomerFieldSettings customerFields = const CustomerFieldSettings(),
   Map<String, String> columnLabels = const {},
+  bool showComputerGeneratedNote = true,
 }) =>
     PdfGenerationSettings(
       company: company ?? PdfPreviewSample.fallbackCompany(),
@@ -68,6 +70,7 @@ PdfGenerationSettings _settings({
       metadataColumns: metadataColumns,
       customerFields: customerFields,
       columnLabels: columnLabels,
+      showComputerGeneratedNote: showComputerGeneratedNote,
     );
 
 Invoice _invoice({bool interState = false}) {
@@ -419,6 +422,28 @@ void main() {
     // No payment on a delivery note: marketplace bank headings stay hidden.
     expect(_data(doc('Delivery Note', null))['settings']['showBankDetails'], false);
     expect(_data(doc('Invoice', null))['settings']['showBankDetails'], true);
+  });
+
+  test('computer-generated line: document title, setting on/off', () {
+    final s = PdfPreviewSample.createSampleInvoice();
+    Invoice doc(String type, String? title) => Invoice(
+        id: 't', invoiceNumber: '7', customer: s.customer, items: s.items,
+        date: DateTime(2026, 11, 21), type: type, invoiceTitle: title);
+    expect(computerGeneratedNoteText(doc('Invoice', 'Tax Invoice')),
+        'This is a computer-generated tax invoice.');
+    expect(computerGeneratedNoteText(doc('Invoice', 'GST Invoice')),
+        'This is a computer-generated GST invoice.');
+    expect(computerGeneratedNoteText(doc('Delivery Note', null)),
+        'This is a computer-generated delivery note.');
+    final on = _data(doc('Quotation', 'Proforma Invoice'))['settings'];
+    expect(on['computerGeneratedNote'],
+        'This is a computer-generated proforma invoice.');
+    expect(on['hasComputerGeneratedNoteSetting'], true);
+    final off = _data(doc('Invoice', null),
+        settings: _settings(showComputerGeneratedNote: false))['settings'];
+    expect(off['computerGeneratedNote'], '');
+    // Always set: layouts tell this app (toggle) from older ones (fixed line).
+    expect(off['hasComputerGeneratedNoteSetting'], true);
   });
 
   test('customer additional fields as label/value cells, per PDF switches', () {

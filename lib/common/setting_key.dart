@@ -91,6 +91,7 @@ enum SettingKey {
   deliveryNotesEnabled, // whether the Delivery Notes (challans) feature is on (default false)
   defaultDeliveryNoteTitle, // title preselected on new delivery notes: 'Delivery Challan'; null/empty = plain 'Delivery Note'
   deliveryNoteLayout, // delivery note PDF: 'challan' = simple challan with values (GST Rule 55), 'challan_no_prices' = without prices; null/empty = same template as invoices
+  showComputerGeneratedNote, // 'false' hides the "This is a computer-generated <title>." line on PDFs; unset = shown
   creditNotePrefix, // number prefix for credit notes (default 'CN-')
   debitNotePrefix, // number prefix for debit notes (default 'DN-')
   deliveryNotePrefix, // number prefix for delivery notes / challans (default 'DC-')
@@ -327,6 +328,8 @@ extension SettingKeyExtension on SettingKey {
         return 'default_delivery_note_title';
       case SettingKey.deliveryNoteLayout:
         return 'delivery_note_layout';
+      case SettingKey.showComputerGeneratedNote:
+        return 'show_computer_generated_note';
       case SettingKey.creditNotePrefix:
         return 'credit_note_prefix';
       case SettingKey.debitNotePrefix:

@@ -968,6 +968,8 @@
   "invoiceSettingsAllowFractionalQtyLabel": "允许小数数量",
   "invoiceSettingsAppliesNewInvoicesOnly": "仅适用于新发票",
   "invoiceSettingsTaxModeLabel": "默认税率模式",
+  "invoiceSettingsComputerGeneratedNoteLabel": "“电脑生成”声明",
+  "invoiceSettingsComputerGeneratedNoteSubtitle": "在每份 PDF 和收据末尾打印 “This is a computer-generated invoice.”（使用单据标题），适用于所有模板。",
   "invoiceSettingsShowRoundOffSubtitle": "在发票 PDF 上显示取整行 + 净额（就近取整）及大写金额。",
   "invoiceSettingsHideInvoiceNumberSubtitle": "创建新发票时默认启用「在 PDF 中隐藏发票编号」。",
   "invoiceSettingsShowDiscountSubtitle": "为不使用逐项折扣的客户隐藏折扣列",

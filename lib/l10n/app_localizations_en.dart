@@ -3961,6 +3961,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invoiceSettingsShowRoundOffLabel => 'Show Round Off';
 
   @override
+  String get invoiceSettingsComputerGeneratedNoteLabel =>
+      'Computer-generated line';
+
+  @override
+  String get invoiceSettingsComputerGeneratedNoteSubtitle =>
+      'Print \"This is a computer-generated invoice.\" (with the document\'s title) at the end of every PDF and receipt, in all templates.';
+
+  @override
   String get invoiceSettingsShowRoundOffSubtitle =>
       'Show a Round Off row + Net Amount (rounded to nearest) and amount in words on invoice PDFs.';
 

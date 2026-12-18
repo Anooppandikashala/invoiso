@@ -3814,6 +3814,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get invoiceSettingsShowRoundOffLabel => '显示取整';
 
   @override
+  String get invoiceSettingsComputerGeneratedNoteLabel => '“电脑生成”声明';
+
+  @override
+  String get invoiceSettingsComputerGeneratedNoteSubtitle =>
+      '在每份 PDF 和收据末尾打印 “This is a computer-generated invoice.”（使用单据标题），适用于所有模板。';
+
+  @override
   String get invoiceSettingsShowRoundOffSubtitle =>
       '在发票 PDF 上显示取整行 + 净额（就近取整）及大写金额。';
 

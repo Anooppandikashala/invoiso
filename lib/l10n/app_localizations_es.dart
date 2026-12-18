@@ -4036,6 +4036,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get invoiceSettingsShowRoundOffLabel => 'Mostrar redondeo';
 
   @override
+  String get invoiceSettingsComputerGeneratedNoteLabel =>
+      'Línea «generado por computadora»';
+
+  @override
+  String get invoiceSettingsComputerGeneratedNoteSubtitle =>
+      'Imprime «This is a computer-generated invoice.» (con el título del documento) al final de cada PDF y recibo, en todas las plantillas.';
+
+  @override
   String get invoiceSettingsShowRoundOffSubtitle =>
       'Mostrar una fila de redondeo + el importe neto (redondeado al más cercano) y el importe en palabras en los PDF de factura.';
 

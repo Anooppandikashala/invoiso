@@ -968,6 +968,8 @@
   "invoiceSettingsAllowFractionalQtyLabel": "दशमलव परिमाण अनुमति दिनुहोस्",
   "invoiceSettingsAppliesNewInvoicesOnly": "नयाँ बीजकहरूमा मात्र लागू हुन्छ",
   "invoiceSettingsTaxModeLabel": "पूर्वनिर्धारित कर दर मोड",
+  "invoiceSettingsComputerGeneratedNoteLabel": "कम्प्युटर-उत्पन्न पङ्क्ति",
+  "invoiceSettingsComputerGeneratedNoteSubtitle": "प्रत्येक PDF र रसिदको अन्त्यमा \"This is a computer-generated invoice.\" (कागजातको शीर्षकसहित) छाप्नुहोस्, सबै टेम्प्लेटमा।",
   "invoiceSettingsShowRoundOffSubtitle": "बीजक PDF मा राउन्ड अफ पङ्क्ति + नेट रकम (नजिकको मानमा) र शब्दमा रकम देखाउनुहोस्।",
   "invoiceSettingsHideInvoiceNumberSubtitle": "नयाँ बीजक सिर्जना गर्दा पूर्वनिर्धारित रूपमा \"PDF मा बीजक नम्बर लुकाउनुहोस्\" सक्षम गर्नुहोस्।",
   "invoiceSettingsShowDiscountSubtitle": "वस्तु-स्तरको छुट प्रयोग नगर्ने ग्राहकहरूका लागि छुट स्तम्भ लुकाउनुहोस्",

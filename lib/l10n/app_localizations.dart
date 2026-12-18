@@ -6648,6 +6648,18 @@ abstract class AppLocalizations {
   /// **'Show Round Off'**
   String get invoiceSettingsShowRoundOffLabel;
 
+  /// No description provided for @invoiceSettingsComputerGeneratedNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Computer-generated line'**
+  String get invoiceSettingsComputerGeneratedNoteLabel;
+
+  /// No description provided for @invoiceSettingsComputerGeneratedNoteSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Print \"This is a computer-generated invoice.\" (with the document\'s title) at the end of every PDF and receipt, in all templates.'**
+  String get invoiceSettingsComputerGeneratedNoteSubtitle;
+
   /// No description provided for @invoiceSettingsShowRoundOffSubtitle.
   ///
   /// In en, this message translates to:

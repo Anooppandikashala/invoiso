@@ -3977,6 +3977,14 @@ class AppLocalizationsHi extends AppLocalizations {
   String get invoiceSettingsShowRoundOffLabel => 'राउंड ऑफ दिखाएं';
 
   @override
+  String get invoiceSettingsComputerGeneratedNoteLabel =>
+      'कंप्यूटर-जनित पंक्ति';
+
+  @override
+  String get invoiceSettingsComputerGeneratedNoteSubtitle =>
+      'हर PDF और रसीद के अंत में \"This is a computer-generated invoice.\" (दस्तावेज़ के शीर्षक के साथ) छापें, सभी टेम्पलेट में।';
+
+  @override
   String get invoiceSettingsShowRoundOffSubtitle =>
       'इनवॉइस PDF पर राउंड ऑफ पंक्ति + नेट राशि (निकटतम तक) और शब्दों में राशि दिखाएं।';
 

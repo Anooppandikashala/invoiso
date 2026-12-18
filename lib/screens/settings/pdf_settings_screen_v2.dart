@@ -584,6 +584,7 @@ class _PdfSettingsScreenV2State extends ConsumerState<PdfSettingsScreenV2> {
         thankYouNote: base.thankYouNote,
         datePattern: base.datePattern,
         showFooterBranding: base.showFooterBranding,
+        showComputerGeneratedNote: base.showComputerGeneratedNote,
         themeColor: _previewedThemeColorHex != null
             ? PdfColor.fromHex(_previewedThemeColorHex!)
             : null,

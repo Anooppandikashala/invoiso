@@ -3967,6 +3967,14 @@ class AppLocalizationsBo extends AppLocalizations {
   String get invoiceSettingsShowRoundOffLabel => 'ཟླུམ་བསྒྱུར་སྟོན་པ།';
 
   @override
+  String get invoiceSettingsComputerGeneratedNoteLabel =>
+      'གློག་ཀླད་ཀྱིས་བཟོས་པའི་ཡི་གེ་ཕྲེང་།';
+
+  @override
+  String get invoiceSettingsComputerGeneratedNoteSubtitle =>
+      'PDF དང་འཛིན་ཤོག་རེ་རེའི་མཇུག་ཏུ་ \"This is a computer-generated invoice.\" (ཡིག་ཆའི་ཁ་བྱང་དང་བཅས་) པར་འདེབས་བྱེད། མ་དཔེ་ཚང་མར།';
+
+  @override
   String get invoiceSettingsShowRoundOffSubtitle =>
       'ཁྲལ་ཤོག PDF ནང་ཟླུམ་བསྒྱུར་ཐིག་དང་དངུལ་གྲངས་ཡོངས་སུ (ཉེ་འདབས་སུ) དང་ཡི་གེར་བཀོད་པའི་དངུལ་གྲངས་སྟོན་རོགས།';
 

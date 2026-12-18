@@ -2301,6 +2301,8 @@
   "invoiceSettingsDefaultQuotationTitleLabel": "Default Quotation Title",
   "invoiceSettingsQuotationTitleHelper": "Preselected on new quotations",
   "invoiceSettingsShowRoundOffLabel": "Show Round Off",
+  "invoiceSettingsComputerGeneratedNoteLabel": "Computer-generated line",
+  "invoiceSettingsComputerGeneratedNoteSubtitle": "Print \"This is a computer-generated invoice.\" (with the document's title) at the end of every PDF and receipt, in all templates.",
   "invoiceSettingsShowRoundOffSubtitle": "Show a Round Off row + Net Amount (rounded to nearest) and amount in words on invoice PDFs.",
   "invoiceSettingsShowAliasNameLabel": "Show Alias Name in PDF",
   "invoiceSettingsShowAliasNameSubtitle": "Print a product's local-language alias (if set) instead of its actual name on PDFs",

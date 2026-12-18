@@ -87,6 +87,7 @@ class _InvoiceSettingsScreenV2State
   String? _defaultQuotationTitle;
   String? _defaultDeliveryNoteTitle;
   String _deliveryNoteLayout = '';
+  bool _showComputerGeneratedNote = true;
   bool _allowDuplicateInvoiceItems = false;
   bool _invoiceLeadingZeros = true;
 
@@ -192,6 +193,8 @@ class _InvoiceSettingsScreenV2State
         await settingsRepo.getSetting(SettingKey.defaultDeliveryNoteTitle);
     final deliveryNoteLayout =
         await settingsRepo.getSetting(SettingKey.deliveryNoteLayout);
+    final computerGeneratedNote =
+        await settingsRepo.getSetting(SettingKey.showComputerGeneratedNote);
     final quotationPrefix =
         await settingsRepo.getSetting(SettingKey.quotationPrefix);
     final receiptPrefix =
@@ -228,6 +231,7 @@ class _InvoiceSettingsScreenV2State
       _defaultDeliveryNoteTitle =
           (deliveryNoteTitle?.isEmpty ?? true) ? null : deliveryNoteTitle;
       _deliveryNoteLayout = deliveryNoteLayout ?? '';
+      _showComputerGeneratedNote = computerGeneratedNote != 'false';
       _allowDuplicateInvoiceItems = results[25] as bool;
       _showCgstSgst = (results[26] as String?) == 'true';
       _defaultTaxMode = (results[27] as String?) ?? 'global';
@@ -304,6 +308,8 @@ class _InvoiceSettingsScreenV2State
             SettingKey.additionalInfo, additionalInfoController.text),
         settingsRepo.setSetting(
             SettingKey.thankYouNote, thankYouController.text),
+        settingsRepo.setSetting(SettingKey.showComputerGeneratedNote,
+            _showComputerGeneratedNote.toString()),
         settingsRepo.setCurrency(_selectedCurrencyCode),
         settingsRepo.setDateFormat(_selectedDateFormat),
         settingsRepo.setAmountSeparator(_amountSeparator),
@@ -1529,6 +1535,13 @@ class _InvoiceSettingsScreenV2State
               ],
             ],
           ),
+        ),
+        _toggleCardV2(
+          title: l10n.invoiceSettingsComputerGeneratedNoteLabel,
+          subtitle: l10n.invoiceSettingsComputerGeneratedNoteSubtitle,
+          icon: Icons.computer_outlined,
+          value: _showComputerGeneratedNote,
+          onChanged: (val) => setState(() => _showComputerGeneratedNote = val),
         ),
       ],
     );

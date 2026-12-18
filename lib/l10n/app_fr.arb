@@ -968,6 +968,8 @@
   "invoiceSettingsAllowFractionalQtyLabel": "Autoriser les quantités décimales",
   "invoiceSettingsAppliesNewInvoicesOnly": "S'applique uniquement aux nouvelles factures",
   "invoiceSettingsTaxModeLabel": "Mode de taux de taxe par défaut",
+  "invoiceSettingsComputerGeneratedNoteLabel": "Ligne « généré par ordinateur »",
+  "invoiceSettingsComputerGeneratedNoteSubtitle": "Imprime « This is a computer-generated invoice. » (avec le titre du document) à la fin de chaque PDF et reçu, dans tous les modèles.",
   "invoiceSettingsShowRoundOffSubtitle": "Afficher une ligne d'arrondi + le montant net (arrondi au plus proche) et le montant en lettres sur les PDF de facture.",
   "invoiceSettingsHideInvoiceNumberSubtitle": "Activer \"Masquer le numéro de facture dans le PDF\" par défaut lors de la création de nouvelles factures.",
   "invoiceSettingsShowDiscountSubtitle": "Masquer la colonne remise pour les clients qui n'utilisent pas de remises par article",

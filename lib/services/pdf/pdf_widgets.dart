@@ -1438,6 +1438,28 @@ pw.Widget buildAdditionalNotes(Invoice invoice,
   );
 }
 
+/// "This is a computer-generated tax invoice." — the document's printed title
+/// (ComputerGeneratedNotePlan.md); all-caps words such as GST keep their case.
+String computerGeneratedNoteText(Invoice invoice) {
+  final custom = invoice.invoiceTitle?.trim() ?? '';
+  final title = custom.isNotEmpty ? custom : invoice.type;
+  final words = title.split(' ').map(
+      (w) => w.length > 1 && w == w.toUpperCase() ? w : w.toLowerCase());
+  return 'This is a computer-generated ${words.join(' ')}.';
+}
+
+/// Page footer: the "computer generated" line on the left of [pageText], on
+/// every page. Same height as [pageText] alone while the note fits on one
+/// line (very long titles on A6 wrap to two), so page breaks don't move.
+pw.Widget withComputerGeneratedNote(String note, pw.Text pageText) =>
+    note.isEmpty
+        ? pageText
+        : pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.end, children: [
+            pw.Expanded(child: pw.Text(note, style: pageText.text.style)),
+            pw.SizedBox(width: 8),
+            pageText,
+          ]);
+
 /// Reference lines printed on a Credit / Debit Note PDF — original invoice
 /// link, reason, and (credit notes) how the value was settled. Empty for a
 /// plain invoice / quotation / receipt.
