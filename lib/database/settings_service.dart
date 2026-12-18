@@ -536,6 +536,15 @@ class SettingsService {
     return (val == null || val.isEmpty) ? null : val;
   }
 
+  static Future<void> setDefaultQuotationTitle(String? title) async {
+    await setSetting(SettingKey.defaultQuotationTitle, title ?? '');
+  }
+
+  static Future<String?> getDefaultQuotationTitle() async {
+    final val = await getSetting(SettingKey.defaultQuotationTitle);
+    return (val == null || val.isEmpty) ? null : val;
+  }
+
   static Future<String> getSignaturePosition() async {
     return await getSetting(SettingKey.signaturePosition) ?? 'left';
   }

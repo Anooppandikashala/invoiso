@@ -81,6 +81,12 @@ Map<String, dynamic> buildTemplateData(
   final shipTo = showShipTo(customer, s.customerFields);
   final pos = invoice.placeOfSupply ?? '';
   final taxColumnOn = s.showTaxColumn && invoice.taxMode != TaxMode.none;
+  // A quotation titled "Proforma Invoice" / "Estimate" labels its number so.
+  final numberLabel =
+      (invoice.type == 'Quotation' || invoice.type == 'Delivery Note') &&
+          (invoice.invoiceTitle?.isNotEmpty ?? false)
+      ? '${invoice.invoiceTitle} No.'
+      : '${invoice.type} No.';
   final metaKeys = pdfMetadataColumnKeys
       .where((k) => s.metadataColumns[k] == true)
       .toList();
@@ -139,7 +145,7 @@ Map<String, dynamic> buildTemplateData(
           : invoice.type,
       'type': invoice.type,
       // "Invoice No." / "Quotation No." / "Credit Note No." / "Receipt No." …
-      'numberLabel': '${invoice.type} No.',
+      'numberLabel': numberLabel,
       'status': invoice.status ?? '',
       'notes': invoice.notes ?? '',
       // Last money payment — a write-off isn't a payment method.
@@ -164,7 +170,7 @@ Map<String, dynamic> buildTemplateData(
       // Number, date (+ time per setting) and due date only.
       'keyFields': [
         {
-          'label': '${invoice.type} No.',
+          'label': numberLabel,
           'value': invoice.pdfNumberText(s.prefixFor(invoice.type),
                   showLeadingZeros: s.showLeadingZeros) ??
               '-',
@@ -185,7 +191,7 @@ Map<String, dynamic> buildTemplateData(
       // per setting), due date, then the filled custom fields.
       'headerFields': [
         {
-          'label': '${invoice.type} No.',
+          'label': numberLabel,
           'value': invoice.pdfNumberText(s.prefixFor(invoice.type),
                   showLeadingZeros: s.showLeadingZeros) ??
               '-',
@@ -372,8 +378,16 @@ Map<String, dynamic> buildTemplateData(
       'showRoundOff': s.showRoundOff,
       'showDescription': s.showDescription,
       'descriptionNewLine': s.descriptionNewLine,
-      'showBankDetails': s.showBankDetails,
+      // Delivery notes take no payment: no bank box heading either.
+      'showBankDetails': s.showBankDetails && invoice.type != 'Delivery Note',
       'showUpiQr': showUpiQr,
+      // "This is a computer-generated <title>." ('' when the setting is off).
+      // hasComputerGeneratedNoteSetting is always true: layouts that print
+      // their own fixed line use it to tell this app from older ones.
+      'computerGeneratedNote': s.showComputerGeneratedNote
+          ? computerGeneratedNoteText(invoice)
+          : '',
+      'hasComputerGeneratedNoteSetting': true,
       'thankYouNote': s.thankYouNote,
       'logoPosition': s.logoPosition.name, // 'left' | 'right'
       'signaturePosition': s.signaturePosition, // 'left' | 'right'

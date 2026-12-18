@@ -419,6 +419,87 @@ class AppLocalizationsEn extends AppLocalizations {
   String get labelReceipt => 'Receipt';
 
   @override
+  String get labelDeliveryNote => 'Delivery Note';
+
+  @override
+  String get deliveryNoteAgainstInvoiceLabel => 'Against invoice #';
+
+  @override
+  String get deliveryNoteTitleChallanLabel => 'Delivery Challan';
+
+  @override
+  String get createInvoiceDeliveryNoteTitleLabel => 'Delivery note title';
+
+  @override
+  String get invoiceSettingsDefaultDeliveryNoteTitleLabel =>
+      'Default delivery note title';
+
+  @override
+  String get invoiceSettingsDeliveryNoteLayoutLabel => 'Delivery note layout';
+
+  @override
+  String get deliveryNoteLayoutSameAsInvoice => 'Same as invoice (with prices)';
+
+  @override
+  String get deliveryNoteLayoutSimpleChallan =>
+      'Simple challan (with values, GST)';
+
+  @override
+  String get deliveryNoteLayoutChallanNoPrices => 'Simple challan (no prices)';
+
+  @override
+  String get navDeliveryNotes => 'Delivery Notes';
+
+  @override
+  String get deliveryNoteStatusOpen => 'Open';
+
+  @override
+  String get deliveryNoteStatusDelivered => 'Delivered';
+
+  @override
+  String get deliveryNoteStatusCancelled => 'Cancelled';
+
+  @override
+  String get deliveryNoteStatusInvoiced => 'Invoiced';
+
+  @override
+  String get deliveryNoteMarkDeliveredAction => 'Mark as Delivered';
+
+  @override
+  String get deliveryNoteCancelAction => 'Cancel Delivery Note';
+
+  @override
+  String get deliveryNoteHideCancelledLabel => 'Hide cancelled delivery notes';
+
+  @override
+  String deliveryNoteCancelConfirmBody(String number) {
+    return 'Cancel delivery note #$number? This can\'t be undone. Stock doesn\'t change.';
+  }
+
+  @override
+  String deliveryNoteRestoreBlocked(String number) {
+    return 'Delivery note #$number stays in trash: its invoice is cancelled or in trash, or already has another active delivery note.';
+  }
+
+  @override
+  String get deliveryNoteCreateAction => 'Create Delivery Note';
+
+  @override
+  String deliveryNoteBadge(String number) {
+    return 'DC #$number';
+  }
+
+  @override
+  String deliveryNoteBlocksInvoiceMessage(String invoice, String note) {
+    return 'Invoice #$invoice has delivery note #$note. Cancel the delivery note first.';
+  }
+
+  @override
+  String deliveryNoteAlreadyExists(String invoice, String note) {
+    return 'Invoice #$invoice already has delivery note #$note.';
+  }
+
+  @override
   String dashboardWelcomeBackMessage(String username) {
     return 'Welcome back, $username';
   }
@@ -3499,6 +3580,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invoiceSettingsSectionTax => 'Tax & GST';
 
   @override
+  String get invoiceSettingsSectionTitlesLayouts => 'Titles & Layouts';
+
+  @override
   String get invoiceSettingsSectionItems => 'Invoice Items';
 
   @override
@@ -3857,7 +3941,32 @@ class AppLocalizationsEn extends AppLocalizations {
       'Preselected on new invoices';
 
   @override
+  String get quotationTitleEstimateLabel => 'Estimate';
+
+  @override
+  String get quotationTitleProformaLabel => 'Proforma Invoice';
+
+  @override
+  String get createInvoiceQuotationTitleLabel => 'Document title';
+
+  @override
+  String get invoiceSettingsDefaultQuotationTitleLabel =>
+      'Default Quotation Title';
+
+  @override
+  String get invoiceSettingsQuotationTitleHelper =>
+      'Preselected on new quotations';
+
+  @override
   String get invoiceSettingsShowRoundOffLabel => 'Show Round Off';
+
+  @override
+  String get invoiceSettingsComputerGeneratedNoteLabel =>
+      'Computer-generated line';
+
+  @override
+  String get invoiceSettingsComputerGeneratedNoteSubtitle =>
+      'Print \"This is a computer-generated invoice.\" (with the document\'s title) at the end of every PDF and receipt, in all templates.';
 
   @override
   String get invoiceSettingsShowRoundOffSubtitle =>
@@ -6242,6 +6351,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debitNotePrefixLabel => 'Debit note prefix';
 
   @override
+  String get deliveryNotesSettingTitle => 'Delivery Notes / Challans';
+
+  @override
+  String get deliveryNotesSettingSubtitle =>
+      'Adds a Delivery Notes menu to record goods sent to customers, from an invoice or before billing, and convert them to invoices.';
+
+  @override
+  String get deliveryNotePrefixLabel => 'Delivery note prefix';
+
+  @override
   String get quotationPrefixLabel => 'Quotation prefix';
 
   @override
@@ -7642,4 +7761,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get userMgmtNewRecoveryCodeConfirm => 'Make new code';
+
+  @override
+  String invoiceMgmtRestoreSourceCancelledDeliveryNote(String number) {
+    return 'Delivery note #$number was cancelled after this invoice went to trash. The invoice will be restored, but the delivery note stays cancelled and won\'t be linked to it.';
+  }
+
+  @override
+  String invoiceMgmtRestoreSourceDeclinedQuotation(String number) {
+    return 'Quotation #$number was declined after this invoice went to trash. The invoice will be restored, but the quotation stays declined and won\'t be linked to it.';
+  }
 }

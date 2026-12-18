@@ -419,6 +419,87 @@ class AppLocalizationsHi extends AppLocalizations {
   String get labelReceipt => 'रसीद';
 
   @override
+  String get labelDeliveryNote => 'डिलीवरी चालान';
+
+  @override
+  String get deliveryNoteAgainstInvoiceLabel => 'इनवॉइस # के विरुद्ध';
+
+  @override
+  String get deliveryNoteTitleChallanLabel => 'डिलीवरी चालान';
+
+  @override
+  String get createInvoiceDeliveryNoteTitleLabel => 'डिलीवरी नोट का शीर्षक';
+
+  @override
+  String get invoiceSettingsDefaultDeliveryNoteTitleLabel =>
+      'डिलीवरी नोट का डिफ़ॉल्ट शीर्षक';
+
+  @override
+  String get invoiceSettingsDeliveryNoteLayoutLabel => 'डिलीवरी नोट लेआउट';
+
+  @override
+  String get deliveryNoteLayoutSameAsInvoice => 'इनवॉइस जैसा (कीमतों के साथ)';
+
+  @override
+  String get deliveryNoteLayoutSimpleChallan => 'सरल चालान (मूल्य सहित, GST)';
+
+  @override
+  String get deliveryNoteLayoutChallanNoPrices => 'सरल चालान (बिना कीमत)';
+
+  @override
+  String get navDeliveryNotes => 'डिलीवरी चालान';
+
+  @override
+  String get deliveryNoteStatusOpen => 'खुला';
+
+  @override
+  String get deliveryNoteStatusDelivered => 'डिलीवर हुआ';
+
+  @override
+  String get deliveryNoteStatusCancelled => 'रद्द';
+
+  @override
+  String get deliveryNoteStatusInvoiced => 'इनवॉइस बना';
+
+  @override
+  String get deliveryNoteMarkDeliveredAction =>
+      'डिलीवर के रूप में चिह्नित करें';
+
+  @override
+  String get deliveryNoteCancelAction => 'डिलीवरी चालान रद्द करें';
+
+  @override
+  String get deliveryNoteHideCancelledLabel => 'रद्द डिलीवरी चालान छिपाएँ';
+
+  @override
+  String deliveryNoteCancelConfirmBody(String number) {
+    return 'डिलीवरी चालान #$number रद्द करें? इसे वापस नहीं किया जा सकता। स्टॉक नहीं बदलेगा।';
+  }
+
+  @override
+  String deliveryNoteRestoreBlocked(String number) {
+    return 'डिलीवरी चालान #$number ट्रैश में ही रहेगा: इसका इनवॉइस रद्द है या ट्रैश में है, या उस पर पहले से दूसरा सक्रिय डिलीवरी चालान है।';
+  }
+
+  @override
+  String get deliveryNoteCreateAction => 'डिलीवरी चालान बनाएँ';
+
+  @override
+  String deliveryNoteBadge(String number) {
+    return 'DC #$number';
+  }
+
+  @override
+  String deliveryNoteBlocksInvoiceMessage(String invoice, String note) {
+    return 'इनवॉइस #$invoice पर डिलीवरी चालान #$note है। पहले डिलीवरी चालान रद्द करें।';
+  }
+
+  @override
+  String deliveryNoteAlreadyExists(String invoice, String note) {
+    return 'इनवॉइस #$invoice पर पहले से डिलीवरी चालान #$note है।';
+  }
+
+  @override
   String dashboardWelcomeBackMessage(String username) {
     return 'वापसी पर स्वागत है, $username';
   }
@@ -3515,6 +3596,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get invoiceSettingsSectionTax => 'टैक्स और GST';
 
   @override
+  String get invoiceSettingsSectionTitlesLayouts => 'शीर्षक और लेआउट';
+
+  @override
   String get invoiceSettingsSectionItems => 'इनवॉइस आइटम';
 
   @override
@@ -3874,7 +3958,31 @@ class AppLocalizationsHi extends AppLocalizations {
   String get invoiceSettingsGstTitleHelperGeneric => 'नए इनवॉइस पर पूर्व-चयनित';
 
   @override
+  String get quotationTitleEstimateLabel => 'अनुमान';
+
+  @override
+  String get quotationTitleProformaLabel => 'प्रोफॉर्मा इनवॉइस';
+
+  @override
+  String get createInvoiceQuotationTitleLabel => 'दस्तावेज़ शीर्षक';
+
+  @override
+  String get invoiceSettingsDefaultQuotationTitleLabel =>
+      'डिफ़ॉल्ट कोटेशन शीर्षक';
+
+  @override
+  String get invoiceSettingsQuotationTitleHelper => 'नए कोटेशन पर पूर्व-चयनित';
+
+  @override
   String get invoiceSettingsShowRoundOffLabel => 'राउंड ऑफ दिखाएं';
+
+  @override
+  String get invoiceSettingsComputerGeneratedNoteLabel =>
+      'कंप्यूटर-जनित पंक्ति';
+
+  @override
+  String get invoiceSettingsComputerGeneratedNoteSubtitle =>
+      'हर PDF और रसीद के अंत में \"This is a computer-generated invoice.\" (दस्तावेज़ के शीर्षक के साथ) छापें, सभी टेम्पलेट में।';
 
   @override
   String get invoiceSettingsShowRoundOffSubtitle =>
@@ -6264,6 +6372,16 @@ class AppLocalizationsHi extends AppLocalizations {
   String get debitNotePrefixLabel => 'Debit note prefix';
 
   @override
+  String get deliveryNotesSettingTitle => 'डिलीवरी नोट / चालान';
+
+  @override
+  String get deliveryNotesSettingSubtitle =>
+      'ग्राहकों को भेजे गए माल को दर्ज करने के लिए डिलीवरी नोट मेनू जोड़ता है, इनवॉइस से या बिलिंग से पहले, और उन्हें इनवॉइस में बदलता है।';
+
+  @override
+  String get deliveryNotePrefixLabel => 'डिलीवरी नोट उपसर्ग';
+
+  @override
   String get quotationPrefixLabel => 'Quotation prefix';
 
   @override
@@ -7665,4 +7783,14 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get userMgmtNewRecoveryCodeConfirm => 'नया कोड बनाएँ';
+
+  @override
+  String invoiceMgmtRestoreSourceCancelledDeliveryNote(String number) {
+    return 'इस इनवॉइस को ट्रैश में डालने के बाद डिलीवरी चालान #$number रद्द किया गया। इनवॉइस वापस आ जाएगा, पर डिलीवरी चालान रद्द ही रहेगा और उससे जुड़ा नहीं रहेगा।';
+  }
+
+  @override
+  String invoiceMgmtRestoreSourceDeclinedQuotation(String number) {
+    return 'इस इनवॉइस को ट्रैश में डालने के बाद कोटेशन #$number अस्वीकार किया गया। इनवॉइस वापस आ जाएगा, पर कोटेशन अस्वीकृत ही रहेगा और उससे जुड़ा नहीं रहेगा।';
+  }
 }

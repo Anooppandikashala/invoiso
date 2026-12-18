@@ -91,6 +91,8 @@ abstract class SettingsRepository {
   Future<bool> getWatermarkFullPage();
   Future<void> setDefaultInvoiceTitle(String? title);
   Future<String?> getDefaultInvoiceTitle();
+  Future<void> setDefaultQuotationTitle(String? title);
+  Future<String?> getDefaultQuotationTitle();
   Future<String> getSignaturePosition();
   Future<String> getDefaultTaxMode();
   Future<String> getSignatureSize();

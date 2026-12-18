@@ -185,6 +185,70 @@
   "labelInvoice": "Invoice",
   "labelQuotation": "Quotation",
   "labelReceipt": "Receipt",
+  "labelDeliveryNote": "Delivery Note",
+  "deliveryNoteAgainstInvoiceLabel": "Against invoice #",
+  "deliveryNoteTitleChallanLabel": "Delivery Challan",
+  "createInvoiceDeliveryNoteTitleLabel": "Delivery note title",
+  "invoiceSettingsDefaultDeliveryNoteTitleLabel": "Default delivery note title",
+  "invoiceSettingsDeliveryNoteLayoutLabel": "Delivery note layout",
+  "deliveryNoteLayoutSameAsInvoice": "Same as invoice (with prices)",
+  "deliveryNoteLayoutSimpleChallan": "Simple challan (with values, GST)",
+  "deliveryNoteLayoutChallanNoPrices": "Simple challan (no prices)",
+  "navDeliveryNotes": "Delivery Notes",
+  "deliveryNoteStatusOpen": "Open",
+  "deliveryNoteStatusDelivered": "Delivered",
+  "deliveryNoteStatusCancelled": "Cancelled",
+  "deliveryNoteStatusInvoiced": "Invoiced",
+  "deliveryNoteMarkDeliveredAction": "Mark as Delivered",
+  "deliveryNoteCancelAction": "Cancel Delivery Note",
+  "deliveryNoteHideCancelledLabel": "Hide cancelled delivery notes",
+  "deliveryNoteCancelConfirmBody": "Cancel delivery note #{number}? This can't be undone. Stock doesn't change.",
+  "@deliveryNoteCancelConfirmBody": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "deliveryNoteRestoreBlocked": "Delivery note #{number} stays in trash: its invoice is cancelled or in trash, or already has another active delivery note.",
+  "@deliveryNoteRestoreBlocked": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "deliveryNoteCreateAction": "Create Delivery Note",
+  "deliveryNoteBadge": "DC #{number}",
+  "@deliveryNoteBadge": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "deliveryNoteBlocksInvoiceMessage": "Invoice #{invoice} has delivery note #{note}. Cancel the delivery note first.",
+  "@deliveryNoteBlocksInvoiceMessage": {
+    "placeholders": {
+      "invoice": {
+        "type": "String"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "deliveryNoteAlreadyExists": "Invoice #{invoice} already has delivery note #{note}.",
+  "@deliveryNoteAlreadyExists": {
+    "placeholders": {
+      "invoice": {
+        "type": "String"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  },
   "dashboardWelcomeBackMessage": "Welcome back, {username}",
   "@dashboardWelcomeBackMessage": {
     "placeholders": {
@@ -2118,6 +2182,7 @@
   "invoiceSettingsSectionGeneral": "General",
   "invoiceSettingsSectionBranding": "Branding",
   "invoiceSettingsSectionTax": "Tax & GST",
+  "invoiceSettingsSectionTitlesLayouts": "Titles & Layouts",
   "invoiceSettingsSectionItems": "Invoice Items",
   "invoiceSettingsSectionSuppliers": "Suppliers",
   "settingsEnablePurchaseBillsSuppliersLabel": "Enable Purchase Bills & Suppliers",
@@ -2230,7 +2295,14 @@
   "invoiceSettingsDefaultTaxTitleLabel": "Default TAX Invoice Title",
   "invoiceSettingsGstTitleHelperGst": "Preselected on new invoices — e.g. \"Bill of Supply\" for GST Composition Scheme dealers",
   "invoiceSettingsGstTitleHelperGeneric": "Preselected on new invoices",
+  "quotationTitleEstimateLabel": "Estimate",
+  "quotationTitleProformaLabel": "Proforma Invoice",
+  "createInvoiceQuotationTitleLabel": "Document title",
+  "invoiceSettingsDefaultQuotationTitleLabel": "Default Quotation Title",
+  "invoiceSettingsQuotationTitleHelper": "Preselected on new quotations",
   "invoiceSettingsShowRoundOffLabel": "Show Round Off",
+  "invoiceSettingsComputerGeneratedNoteLabel": "Computer-generated line",
+  "invoiceSettingsComputerGeneratedNoteSubtitle": "Print \"This is a computer-generated invoice.\" (with the document's title) at the end of every PDF and receipt, in all templates.",
   "invoiceSettingsShowRoundOffSubtitle": "Show a Round Off row + Net Amount (rounded to nearest) and amount in words on invoice PDFs.",
   "invoiceSettingsShowAliasNameLabel": "Show Alias Name in PDF",
   "invoiceSettingsShowAliasNameSubtitle": "Print a product's local-language alias (if set) instead of its actual name on PDFs",
@@ -3559,6 +3631,9 @@
   "returnsSettingSubtitle": "Adds Credit Notes and Debit Notes screens, debit notes, standalone notes and number prefixes. Returns are always available from the invoice menu.",
   "creditNotePrefixLabel": "Credit note prefix",
   "debitNotePrefixLabel": "Debit note prefix",
+  "deliveryNotesSettingTitle": "Delivery Notes / Challans",
+  "deliveryNotesSettingSubtitle": "Adds a Delivery Notes menu to record goods sent to customers, from an invoice or before billing, and convert them to invoices.",
+  "deliveryNotePrefixLabel": "Delivery note prefix",
   "quotationPrefixLabel": "Quotation prefix",
   "receiptPrefixLabel": "Receipt prefix",
   "prefixSameAsInvoiceHelper": "Leave empty to use the invoice prefix",
@@ -4061,5 +4136,21 @@
   "userMgmtRecoveryCodeButton": "Recovery code",
   "userMgmtNewRecoveryCodeTitle": "Make a new recovery code?",
   "userMgmtNewRecoveryCodeBody": "You already have a recovery code. A new one stops the old code working.",
-  "userMgmtNewRecoveryCodeConfirm": "Make new code"
+  "userMgmtNewRecoveryCodeConfirm": "Make new code",
+  "invoiceMgmtRestoreSourceCancelledDeliveryNote": "Delivery note #{number} was cancelled after this invoice went to trash. The invoice will be restored, but the delivery note stays cancelled and won't be linked to it.",
+  "@invoiceMgmtRestoreSourceCancelledDeliveryNote": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "invoiceMgmtRestoreSourceDeclinedQuotation": "Quotation #{number} was declined after this invoice went to trash. The invoice will be restored, but the quotation stays declined and won't be linked to it.",
+  "@invoiceMgmtRestoreSourceDeclinedQuotation": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  }
 }

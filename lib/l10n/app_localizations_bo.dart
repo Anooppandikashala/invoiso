@@ -422,6 +422,92 @@ class AppLocalizationsBo extends AppLocalizations {
   String get labelReceipt => 'ལག་ཁྱེར།';
 
   @override
+  String get labelDeliveryNote => 'སྐྱེལ་འདྲེན་ཡིག་ཆ།';
+
+  @override
+  String get deliveryNoteAgainstInvoiceLabel => 'ཐོ་ཁྲ་ # ལ་བརྟེན།';
+
+  @override
+  String get deliveryNoteTitleChallanLabel => 'སྐྱེལ་འདྲེན་ཆ་ལན།';
+
+  @override
+  String get createInvoiceDeliveryNoteTitleLabel =>
+      'སྐྱེལ་འདྲེན་ཡིག་ཆའི་ཁ་བྱང་།';
+
+  @override
+  String get invoiceSettingsDefaultDeliveryNoteTitleLabel =>
+      'སྐྱེལ་འདྲེན་ཡིག་ཆའི་སྔོན་སྒྲིག་ཁ་བྱང་།';
+
+  @override
+  String get invoiceSettingsDeliveryNoteLayoutLabel =>
+      'སྐྱེལ་འདྲེན་ཡིག་ཆའི་བཀོད་པ།';
+
+  @override
+  String get deliveryNoteLayoutSameAsInvoice =>
+      'ཐོ་ཁྲ་དང་འདྲ་བ། (རིན་གོང་བཅས།)';
+
+  @override
+  String get deliveryNoteLayoutSimpleChallan =>
+      'སྐྱེལ་འདྲེན་ཆ་ལན་སྟབས་བདེ། (རིན་ཐང་བཅས། GST)';
+
+  @override
+  String get deliveryNoteLayoutChallanNoPrices =>
+      'སྐྱེལ་འདྲེན་ཆ་ལན་སྟབས་བདེ། (རིན་གོང་མེད།)';
+
+  @override
+  String get navDeliveryNotes => 'སྐྱེལ་འདྲེན་ཡིག་ཆ།';
+
+  @override
+  String get deliveryNoteStatusOpen => 'ཁ་ཕྱེ་ཡོད།';
+
+  @override
+  String get deliveryNoteStatusDelivered => 'སྐྱེལ་ཟིན།';
+
+  @override
+  String get deliveryNoteStatusCancelled => 'མེད་པར་བཟོས།';
+
+  @override
+  String get deliveryNoteStatusInvoiced => 'ཐོ་ཁྲ་བཟོས་ཟིན།';
+
+  @override
+  String get deliveryNoteMarkDeliveredAction => 'སྐྱེལ་ཟིན་པར་རྟགས་རྒྱག';
+
+  @override
+  String get deliveryNoteCancelAction => 'སྐྱེལ་འདྲེན་ཡིག་ཆ་མེད་པར་བཟོ།';
+
+  @override
+  String get deliveryNoteHideCancelledLabel =>
+      'མེད་པར་བཟོས་པའི་སྐྱེལ་འདྲེན་ཡིག་ཆ་སྦས།';
+
+  @override
+  String deliveryNoteCancelConfirmBody(String number) {
+    return 'སྐྱེལ་འདྲེན་ཡིག་ཆ་ #$number མེད་པར་བཟོ་འམ། ཕྱིར་ལྡོག་བྱེད་མི་ཐུབ། ཉོ་ཚོང་གསོག་ཉར་མི་འགྱུར།';
+  }
+
+  @override
+  String deliveryNoteRestoreBlocked(String number) {
+    return 'སྐྱེལ་འདྲེན་ཡིག་ཆ་ #$number སྙིགས་སྣོད་དུ་གནས་ངེས། དེའི་ཐོ་ཁྲ་མེད་པར་བཟོས་ཡོད་པའམ་སྙིགས་སྣོད་དུ་ཡོད། ཡང་ན་སྐྱེལ་འདྲེན་ཡིག་ཆ་གཞན་ཞིག་ཡོད།';
+  }
+
+  @override
+  String get deliveryNoteCreateAction => 'སྐྱེལ་འདྲེན་ཡིག་ཆ་བཟོ།';
+
+  @override
+  String deliveryNoteBadge(String number) {
+    return 'DC #$number';
+  }
+
+  @override
+  String deliveryNoteBlocksInvoiceMessage(String invoice, String note) {
+    return 'ཐོ་ཁྲ་ #$invoice ལ་སྐྱེལ་འདྲེན་ཡིག་ཆ་ #$note ཡོད། སྔོན་ལ་སྐྱེལ་འདྲེན་ཡིག་ཆ་མེད་པར་བཟོས།';
+  }
+
+  @override
+  String deliveryNoteAlreadyExists(String invoice, String note) {
+    return 'ཐོ་ཁྲ་ #$invoice ལ་སྐྱེལ་འདྲེན་ཡིག་ཆ་ #$note ཡོད་ཟིན།';
+  }
+
+  @override
   String dashboardWelcomeBackMessage(String username) {
     return 'ཡང་བསུ་བ, $username';
   }
@@ -3498,6 +3584,9 @@ class AppLocalizationsBo extends AppLocalizations {
   String get invoiceSettingsSectionTax => 'ཁྲལ་དང་ GST';
 
   @override
+  String get invoiceSettingsSectionTitlesLayouts => 'ཁ་བྱང་དང་བཀོད་པ།';
+
+  @override
   String get invoiceSettingsSectionItems => 'ཁྲལ་ཤོག་རས་ཆས།';
 
   @override
@@ -3858,7 +3947,32 @@ class AppLocalizationsBo extends AppLocalizations {
       'ཁྲལ་ཤོག་གསར་པར་སྔོན་འདེམས།';
 
   @override
+  String get quotationTitleEstimateLabel => 'ཚོད་དཔག';
+
+  @override
+  String get quotationTitleProformaLabel => 'སྔོན་འགྲོའི་ཁྲལ་ཤོག';
+
+  @override
+  String get createInvoiceQuotationTitleLabel => 'ཡིག་ཆའི་མགོ་མིང་།';
+
+  @override
+  String get invoiceSettingsDefaultQuotationTitleLabel =>
+      'སྔོན་སྒྲིག་རིན་གྲངས་མགོ་མིང་།';
+
+  @override
+  String get invoiceSettingsQuotationTitleHelper =>
+      'རིན་གྲངས་གསར་པར་སྔོན་འདེམས།';
+
+  @override
   String get invoiceSettingsShowRoundOffLabel => 'ཟླུམ་བསྒྱུར་སྟོན་པ།';
+
+  @override
+  String get invoiceSettingsComputerGeneratedNoteLabel =>
+      'གློག་ཀླད་ཀྱིས་བཟོས་པའི་ཡི་གེ་ཕྲེང་།';
+
+  @override
+  String get invoiceSettingsComputerGeneratedNoteSubtitle =>
+      'PDF དང་འཛིན་ཤོག་རེ་རེའི་མཇུག་ཏུ་ \"This is a computer-generated invoice.\" (ཡིག་ཆའི་ཁ་བྱང་དང་བཅས་) པར་འདེབས་བྱེད། མ་དཔེ་ཚང་མར།';
 
   @override
   String get invoiceSettingsShowRoundOffSubtitle =>
@@ -6247,6 +6361,16 @@ class AppLocalizationsBo extends AppLocalizations {
   String get debitNotePrefixLabel => 'Debit note prefix';
 
   @override
+  String get deliveryNotesSettingTitle => 'སྐྱེལ་འདྲེན་ཡིག་ཆ།';
+
+  @override
+  String get deliveryNotesSettingSubtitle =>
+      'ཚོང་ཉོ་མཁན་ལ་བསྐུར་བའི་ཅ་ལག་ཐོ་འགོད་བྱེད་པར་སྐྱེལ་འདྲེན་ཡིག་ཆའི་ཐོ་གཞུང་སྣོན། ཁྲལ་ཤོག་ལ་བསྒྱུར་ཆོག';
+
+  @override
+  String get deliveryNotePrefixLabel => 'སྐྱེལ་འདྲེན་ཡིག་ཆའི་སྔོན་སྦྱོར།';
+
+  @override
   String get quotationPrefixLabel => 'Quotation prefix';
 
   @override
@@ -7652,4 +7776,14 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String get userMgmtNewRecoveryCodeConfirm => 'ཨང་རྟགས་གསར་པ་བཟོ།';
+
+  @override
+  String invoiceMgmtRestoreSourceCancelledDeliveryNote(String number) {
+    return 'ཐོ་ཁྲ་འདི་སྙིགས་སྣོད་དུ་བཅུག་རྗེས་སྐྱེལ་འདྲེན་ཡིག་ཆ་ #$number མེད་པར་བཟོས་ཟིན། ཐོ་ཁྲ་སླར་གསོ་བྱེད་ངེས། འོན་ཀྱང་སྐྱེལ་འདྲེན་ཡིག་ཆ་མེད་པར་བཟོས་པ་ལྟར་གནས་ཤིང་འདི་དང་འབྲེལ་མི་སྲིད།';
+  }
+
+  @override
+  String invoiceMgmtRestoreSourceDeclinedQuotation(String number) {
+    return 'ཐོ་ཁྲ་འདི་སྙིགས་སྣོད་དུ་བཅུག་རྗེས་རིན་གོང་ཚད་འཇོག་ #$number ངོས་ལེན་མ་བྱས། ཐོ་ཁྲ་སླར་གསོ་བྱེད་ངེས། འོན་ཀྱང་རིན་གོང་ཚད་འཇོག་ངོས་ལེན་མ་བྱས་པ་ལྟར་གནས་ཤིང་འདི་དང་འབྲེལ་མི་སྲིད།';
+  }
 }

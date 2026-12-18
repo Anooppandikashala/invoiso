@@ -1,6 +1,6 @@
 {
-  "version": 20,
-  "updated_at": "2026-12-17",
+  "version": 21,
+  "updated_at": "2026-12-18",
   "categories": [
     { "id": "general", "label": "General" },
     { "id": "data-privacy", "label": "Data & Privacy" },
@@ -470,6 +470,34 @@
       "question": "How do I move a template licence to another computer?",
       "answer": "A licence works on **one computer** at a time.\n\n1. On the old computer: **Settings → Licences → Deactivate**.\n2. On the new computer: **Enter licence key** with the same key and email.\n\nIf the old computer is lost, deactivate it from your **Account** page on the Invoiso Templates website. Restoring a backup on a new computer brings the template file, but the licence must be activated again.",
       "keywords": ["move licence", "new computer", "deactivate", "transfer licence", "active elsewhere"]
+    },
+    {
+      "id": "faq_delivery_notes",
+      "category": "features",
+      "question": "How do I make a delivery note (delivery challan)?",
+      "answer": "Turn on **Settings → Accessibility → Delivery Notes / Challans**. A **Delivery Notes** menu appears.\n\n- **For a billed sale:** on the invoice row choose **Create Delivery Note**. The customer and lines are copied (you can change quantities for a part dispatch) and the note shows **Against Invoice #…**.\n- **Before billing:** create a note from the Delivery Notes screen, then **Convert to Invoice** when you bill.\n\nUse **Mark as Delivered** once the goods arrive, or **Cancel Delivery Note** (final). Delivery notes never change stock and are not counted in reports, the dashboard or GSTR-1.",
+      "keywords": ["delivery note", "delivery challan", "challan", "dispatch", "goods sent", "DC"]
+    },
+    {
+      "id": "faq_delivery_challan_gst",
+      "category": "india",
+      "question": "Does the delivery challan show the values GST asks for?",
+      "answer": "Yes. In **Invoice Settings → Titles & Layouts → Delivery note layout** pick:\n\n- **Simple challan (with values, GST)** — HSN, quantity, rate, taxable value, tax and total, as GST Rule 55 asks for a challan, plus a receiver's signature box.\n- **Simple challan (no prices)** — quantities only, for a packing slip.\n- **Same as invoice** — your normal invoice template, without bank or UPI payment details.\n\nThe title can be **Delivery Note** or **Delivery Challan** (default in the same panel, or per note).",
+      "keywords": ["rule 55", "delivery challan gst", "challan values", "taxable value", "without price", "packing slip"]
+    },
+    {
+      "id": "faq_quotation_title",
+      "category": "features",
+      "question": "Can a quotation print as Proforma Invoice or Estimate?",
+      "answer": "Yes. Choose **Quotation**, **Estimate** or **Proforma Invoice** in the title dropdown when you create the quotation. Set the default for new quotations in **Invoice Settings → Titles & Layouts**.",
+      "keywords": ["proforma", "proforma invoice", "estimate", "quotation title"]
+    },
+    {
+      "id": "faq_computer_generated",
+      "category": "features",
+      "question": "How do I remove \"This is a computer-generated invoice\" from my PDF?",
+      "answer": "Turn off **Invoice Settings → Branding → Computer-generated line**. It's on by default and prints the line in the page footer of every PDF (with the document's title, such as \"…tax invoice\" or \"…delivery challan\") and at the end of thermal receipts.\n\nStore templates that print the line in their own design follow the same switch after you update them from your account page.",
+      "keywords": ["computer generated", "computer-generated", "system generated", "footer line", "signature not required"]
     }
   ]
 }

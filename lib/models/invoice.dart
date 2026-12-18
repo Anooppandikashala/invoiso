@@ -105,6 +105,7 @@ class Invoice {
   });
 
   bool get isConverted => status == 'converted';
+  bool get isDelivered => status == 'delivered';
 
   /// Short number label for thermal receipts, by document type.
   String get thermalNumberLabel {
@@ -117,6 +118,8 @@ class Invoice {
         return 'CN No';
       case 'Debit Note':
         return 'DN No';
+      case 'Delivery Note':
+        return 'DC No';
       default:
         return 'Inv No';
     }

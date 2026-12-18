@@ -864,6 +864,144 @@ abstract class AppLocalizations {
   /// **'Receipt'**
   String get labelReceipt;
 
+  /// No description provided for @labelDeliveryNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery Note'**
+  String get labelDeliveryNote;
+
+  /// No description provided for @deliveryNoteAgainstInvoiceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Against invoice #'**
+  String get deliveryNoteAgainstInvoiceLabel;
+
+  /// No description provided for @deliveryNoteTitleChallanLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery Challan'**
+  String get deliveryNoteTitleChallanLabel;
+
+  /// No description provided for @createInvoiceDeliveryNoteTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery note title'**
+  String get createInvoiceDeliveryNoteTitleLabel;
+
+  /// No description provided for @invoiceSettingsDefaultDeliveryNoteTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Default delivery note title'**
+  String get invoiceSettingsDefaultDeliveryNoteTitleLabel;
+
+  /// No description provided for @invoiceSettingsDeliveryNoteLayoutLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery note layout'**
+  String get invoiceSettingsDeliveryNoteLayoutLabel;
+
+  /// No description provided for @deliveryNoteLayoutSameAsInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as invoice (with prices)'**
+  String get deliveryNoteLayoutSameAsInvoice;
+
+  /// No description provided for @deliveryNoteLayoutSimpleChallan.
+  ///
+  /// In en, this message translates to:
+  /// **'Simple challan (with values, GST)'**
+  String get deliveryNoteLayoutSimpleChallan;
+
+  /// No description provided for @deliveryNoteLayoutChallanNoPrices.
+  ///
+  /// In en, this message translates to:
+  /// **'Simple challan (no prices)'**
+  String get deliveryNoteLayoutChallanNoPrices;
+
+  /// No description provided for @navDeliveryNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery Notes'**
+  String get navDeliveryNotes;
+
+  /// No description provided for @deliveryNoteStatusOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get deliveryNoteStatusOpen;
+
+  /// No description provided for @deliveryNoteStatusDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get deliveryNoteStatusDelivered;
+
+  /// No description provided for @deliveryNoteStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get deliveryNoteStatusCancelled;
+
+  /// No description provided for @deliveryNoteStatusInvoiced.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoiced'**
+  String get deliveryNoteStatusInvoiced;
+
+  /// No description provided for @deliveryNoteMarkDeliveredAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as Delivered'**
+  String get deliveryNoteMarkDeliveredAction;
+
+  /// No description provided for @deliveryNoteCancelAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel Delivery Note'**
+  String get deliveryNoteCancelAction;
+
+  /// No description provided for @deliveryNoteHideCancelledLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide cancelled delivery notes'**
+  String get deliveryNoteHideCancelledLabel;
+
+  /// No description provided for @deliveryNoteCancelConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel delivery note #{number}? This can\'t be undone. Stock doesn\'t change.'**
+  String deliveryNoteCancelConfirmBody(String number);
+
+  /// No description provided for @deliveryNoteRestoreBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery note #{number} stays in trash: its invoice is cancelled or in trash, or already has another active delivery note.'**
+  String deliveryNoteRestoreBlocked(String number);
+
+  /// No description provided for @deliveryNoteCreateAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Delivery Note'**
+  String get deliveryNoteCreateAction;
+
+  /// No description provided for @deliveryNoteBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'DC #{number}'**
+  String deliveryNoteBadge(String number);
+
+  /// No description provided for @deliveryNoteBlocksInvoiceMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice #{invoice} has delivery note #{note}. Cancel the delivery note first.'**
+  String deliveryNoteBlocksInvoiceMessage(String invoice, String note);
+
+  /// No description provided for @deliveryNoteAlreadyExists.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice #{invoice} already has delivery note #{note}.'**
+  String deliveryNoteAlreadyExists(String invoice, String note);
+
   /// No description provided for @dashboardWelcomeBackMessage.
   ///
   /// In en, this message translates to:
@@ -5838,6 +5976,12 @@ abstract class AppLocalizations {
   /// **'Tax & GST'**
   String get invoiceSettingsSectionTax;
 
+  /// No description provided for @invoiceSettingsSectionTitlesLayouts.
+  ///
+  /// In en, this message translates to:
+  /// **'Titles & Layouts'**
+  String get invoiceSettingsSectionTitlesLayouts;
+
   /// No description provided for @invoiceSettingsSectionItems.
   ///
   /// In en, this message translates to:
@@ -6468,11 +6612,53 @@ abstract class AppLocalizations {
   /// **'Preselected on new invoices'**
   String get invoiceSettingsGstTitleHelperGeneric;
 
+  /// No description provided for @quotationTitleEstimateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate'**
+  String get quotationTitleEstimateLabel;
+
+  /// No description provided for @quotationTitleProformaLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Proforma Invoice'**
+  String get quotationTitleProformaLabel;
+
+  /// No description provided for @createInvoiceQuotationTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Document title'**
+  String get createInvoiceQuotationTitleLabel;
+
+  /// No description provided for @invoiceSettingsDefaultQuotationTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Default Quotation Title'**
+  String get invoiceSettingsDefaultQuotationTitleLabel;
+
+  /// No description provided for @invoiceSettingsQuotationTitleHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Preselected on new quotations'**
+  String get invoiceSettingsQuotationTitleHelper;
+
   /// No description provided for @invoiceSettingsShowRoundOffLabel.
   ///
   /// In en, this message translates to:
   /// **'Show Round Off'**
   String get invoiceSettingsShowRoundOffLabel;
+
+  /// No description provided for @invoiceSettingsComputerGeneratedNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Computer-generated line'**
+  String get invoiceSettingsComputerGeneratedNoteLabel;
+
+  /// No description provided for @invoiceSettingsComputerGeneratedNoteSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Print \"This is a computer-generated invoice.\" (with the document\'s title) at the end of every PDF and receipt, in all templates.'**
+  String get invoiceSettingsComputerGeneratedNoteSubtitle;
 
   /// No description provided for @invoiceSettingsShowRoundOffSubtitle.
   ///
@@ -10622,6 +10808,24 @@ abstract class AppLocalizations {
   /// **'Debit note prefix'**
   String get debitNotePrefixLabel;
 
+  /// No description provided for @deliveryNotesSettingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery Notes / Challans'**
+  String get deliveryNotesSettingTitle;
+
+  /// No description provided for @deliveryNotesSettingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds a Delivery Notes menu to record goods sent to customers, from an invoice or before billing, and convert them to invoices.'**
+  String get deliveryNotesSettingSubtitle;
+
+  /// No description provided for @deliveryNotePrefixLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery note prefix'**
+  String get deliveryNotePrefixLabel;
+
   /// No description provided for @quotationPrefixLabel.
   ///
   /// In en, this message translates to:
@@ -13021,6 +13225,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Make new code'**
   String get userMgmtNewRecoveryCodeConfirm;
+
+  /// No description provided for @invoiceMgmtRestoreSourceCancelledDeliveryNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery note #{number} was cancelled after this invoice went to trash. The invoice will be restored, but the delivery note stays cancelled and won\'t be linked to it.'**
+  String invoiceMgmtRestoreSourceCancelledDeliveryNote(String number);
+
+  /// No description provided for @invoiceMgmtRestoreSourceDeclinedQuotation.
+  ///
+  /// In en, this message translates to:
+  /// **'Quotation #{number} was declined after this invoice went to trash. The invoice will be restored, but the quotation stays declined and won\'t be linked to it.'**
+  String invoiceMgmtRestoreSourceDeclinedQuotation(String number);
 }
 
 class _AppLocalizationsDelegate

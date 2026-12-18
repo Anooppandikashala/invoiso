@@ -564,6 +564,7 @@ class _PdfSettingsScreenV2State extends ConsumerState<PdfSettingsScreenV2> {
         invoicePrefix: base.invoicePrefix,
         creditNotePrefix: base.creditNotePrefix,
         debitNotePrefix: base.debitNotePrefix,
+        deliveryNotePrefix: base.deliveryNotePrefix,
         quotationPrefix: base.quotationPrefix,
         receiptPrefix: base.receiptPrefix,
         showGst: base.showGst,
@@ -583,6 +584,7 @@ class _PdfSettingsScreenV2State extends ConsumerState<PdfSettingsScreenV2> {
         thankYouNote: base.thankYouNote,
         datePattern: base.datePattern,
         showFooterBranding: base.showFooterBranding,
+        showComputerGeneratedNote: base.showComputerGeneratedNote,
         themeColor: _previewedThemeColorHex != null
             ? PdfColor.fromHex(_previewedThemeColorHex!)
             : null,

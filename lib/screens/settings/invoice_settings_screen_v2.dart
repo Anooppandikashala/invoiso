@@ -10,6 +10,7 @@ import 'package:invoiso/models/custom_field_def.dart';
 import 'package:invoiso/widgets/custom_field_defs_editor.dart';
 import 'package:invoiso/l10n/app_localizations.dart';
 import 'package:invoiso/providers/repositories.dart';
+import 'package:invoiso/providers/delivery_notes_settings_provider.dart';
 import 'package:invoiso/providers/returns_settings_provider.dart';
 import 'package:invoiso/common/constants.dart';
 import 'package:invoiso/utils/formatters.dart';
@@ -37,6 +38,8 @@ class _InvoiceSettingsScreenV2State
   final TextEditingController creditNotePrefixController =
       TextEditingController();
   final TextEditingController debitNotePrefixController =
+      TextEditingController();
+  final TextEditingController deliveryNotePrefixController =
       TextEditingController();
   final TextEditingController quotationPrefixController =
       TextEditingController();
@@ -81,6 +84,10 @@ class _InvoiceSettingsScreenV2State
   double _watermarkOpacity = 0.12;
   bool _watermarkFullPage = false;
   String? _defaultInvoiceTitle;
+  String? _defaultQuotationTitle;
+  String? _defaultDeliveryNoteTitle;
+  String _deliveryNoteLayout = '';
+  bool _showComputerGeneratedNote = true;
   bool _allowDuplicateInvoiceItems = false;
   bool _invoiceLeadingZeros = true;
 
@@ -166,6 +173,7 @@ class _InvoiceSettingsScreenV2State
       settingsRepo.getSetting(SettingKey.showTaxColumn),
       settingsRepo.getAmountSeparator(), // 44
       settingsRepo.getSetting(SettingKey.showHsnColumn), // 45
+      settingsRepo.getDefaultQuotationTitle(), // 46
     ]);
 
     if (!mounted) return;
@@ -179,6 +187,14 @@ class _InvoiceSettingsScreenV2State
         await settingsRepo.getSetting(SettingKey.creditNotePrefix);
     final debitNotePrefix =
         await settingsRepo.getSetting(SettingKey.debitNotePrefix);
+    final deliveryNotePrefix =
+        await settingsRepo.getSetting(SettingKey.deliveryNotePrefix);
+    final deliveryNoteTitle =
+        await settingsRepo.getSetting(SettingKey.defaultDeliveryNoteTitle);
+    final deliveryNoteLayout =
+        await settingsRepo.getSetting(SettingKey.deliveryNoteLayout);
+    final computerGeneratedNote =
+        await settingsRepo.getSetting(SettingKey.showComputerGeneratedNote);
     final quotationPrefix =
         await settingsRepo.getSetting(SettingKey.quotationPrefix);
     final receiptPrefix =
@@ -211,6 +227,11 @@ class _InvoiceSettingsScreenV2State
       _watermarkBase64 = results[22] as String?;
       _watermarkOpacity = results[23] as double;
       _defaultInvoiceTitle = results[24] as String?;
+      _defaultQuotationTitle = results[46] as String?;
+      _defaultDeliveryNoteTitle =
+          (deliveryNoteTitle?.isEmpty ?? true) ? null : deliveryNoteTitle;
+      _deliveryNoteLayout = deliveryNoteLayout ?? '';
+      _showComputerGeneratedNote = computerGeneratedNote != 'false';
       _allowDuplicateInvoiceItems = results[25] as bool;
       _showCgstSgst = (results[26] as String?) == 'true';
       _defaultTaxMode = (results[27] as String?) ?? 'global';
@@ -243,6 +264,10 @@ class _InvoiceSettingsScreenV2State
           (debitNotePrefix == null || debitNotePrefix.isEmpty)
               ? 'DN-'
               : debitNotePrefix;
+      deliveryNotePrefixController.text =
+          (deliveryNotePrefix == null || deliveryNotePrefix.isEmpty)
+              ? 'DC-'
+              : deliveryNotePrefix;
       quotationPrefixController.text = quotationPrefix ?? '';
       receiptPrefixController.text = receiptPrefix ?? '';
       _showTaxColumn = (results[43] as String?) != 'false';
@@ -283,6 +308,8 @@ class _InvoiceSettingsScreenV2State
             SettingKey.additionalInfo, additionalInfoController.text),
         settingsRepo.setSetting(
             SettingKey.thankYouNote, thankYouController.text),
+        settingsRepo.setSetting(SettingKey.showComputerGeneratedNote,
+            _showComputerGeneratedNote.toString()),
         settingsRepo.setCurrency(_selectedCurrencyCode),
         settingsRepo.setDateFormat(_selectedDateFormat),
         settingsRepo.setAmountSeparator(_amountSeparator),
@@ -344,6 +371,11 @@ class _InvoiceSettingsScreenV2State
             debitNotePrefixController.text.trim().isEmpty
                 ? 'DN-'
                 : debitNotePrefixController.text.trim()),
+        settingsRepo.setSetting(
+            SettingKey.deliveryNotePrefix,
+            deliveryNotePrefixController.text.trim().isEmpty
+                ? 'DC-'
+                : deliveryNotePrefixController.text.trim()),
       ]);
       // Screens read the cached Number format; PDFs reload it themselves.
       AmountFormat.style = _amountSeparator;
@@ -439,6 +471,25 @@ class _InvoiceSettingsScreenV2State
     setState(() => _defaultInvoiceTitle = title);
   }
 
+  Future<void> _setDefaultDeliveryNoteTitle(String? title) async {
+    await ref
+        .read(settingsRepositoryProvider)
+        .setSetting(SettingKey.defaultDeliveryNoteTitle, title ?? '');
+    setState(() => _defaultDeliveryNoteTitle = title);
+  }
+
+  Future<void> _setDeliveryNoteLayout(String layout) async {
+    await ref
+        .read(settingsRepositoryProvider)
+        .setSetting(SettingKey.deliveryNoteLayout, layout);
+    setState(() => _deliveryNoteLayout = layout);
+  }
+
+  Future<void> _setDefaultQuotationTitle(String? title) async {
+    await ref.read(settingsRepositoryProvider).setDefaultQuotationTitle(title);
+    setState(() => _defaultQuotationTitle = title);
+  }
+
   @override
   Widget build(BuildContext context) => _buildV2(context);
 
@@ -468,6 +519,7 @@ class _InvoiceSettingsScreenV2State
     Icons.settings_outlined,
     Icons.image_outlined,
     Icons.percent_rounded,
+    Icons.article_outlined,
     Icons.view_list_rounded,
     Icons.person_outline,
     Icons.table_chart_outlined,
@@ -480,9 +532,10 @@ class _InvoiceSettingsScreenV2State
       0 => l10n.invoiceSettingsSectionGeneral,
       1 => l10n.invoiceSettingsSectionBranding,
       2 => l10n.invoiceSettingsSectionTax,
-      3 => l10n.invoiceSettingsSectionItems,
-      4 => l10n.invoiceSettingsSectionCustomer,
-      5 => l10n.invoiceSettingsSectionColumns,
+      3 => l10n.invoiceSettingsSectionTitlesLayouts,
+      4 => l10n.invoiceSettingsSectionItems,
+      5 => l10n.invoiceSettingsSectionCustomer,
+      6 => l10n.invoiceSettingsSectionColumns,
       _ => 'Custom Fields',
     };
   }
@@ -766,6 +819,17 @@ class _InvoiceSettingsScreenV2State
                 .copyWith(errorText: _gstPrefixWarning(debitNotePrefixController.text)),
           ),
         ],
+        // Delivery Notes on/off lives in Settings → Accessibility too.
+        if (ref.watch(deliveryNotesEnabledProvider))
+          TextField(
+            controller: deliveryNotePrefixController,
+            maxLength: 25,
+            onChanged: (_) => setState(() {}),
+            decoration: _fieldDecorationV2(context,
+                label: l10n.deliveryNotePrefixLabel,
+                prefixIcon: const Icon(Icons.confirmation_number_outlined))
+                .copyWith(errorText: _gstPrefixWarning(deliveryNotePrefixController.text)),
+          ),
         _buildCurrencyField(),
         DropdownButtonFormField<DateFormatOption>(
           isExpanded: true,
@@ -884,6 +948,173 @@ class _InvoiceSettingsScreenV2State
     );
   }
 
+  // Default document titles and the delivery note PDF layout.
+  Widget _sectionTitlesLayoutsV2() {
+    final l10n = AppLocalizations.of(context)!;
+    return _fieldWrapV2(
+      const [],
+      [
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(AppBorderRadius.xsmall),
+            border:
+                Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                  _showGstFields
+                      ? l10n.invoiceSettingsDefaultGstTitleLabel
+                      : l10n.invoiceSettingsDefaultTaxTitleLabel,
+                  style: const TextStyle(
+                      fontSize: 14, fontWeight: FontWeight.w500)),
+              const SizedBox(height: 4),
+              Text(
+                _showGstFields
+                    ? l10n.invoiceSettingsGstTitleHelperGst
+                    : l10n.invoiceSettingsGstTitleHelperGeneric,
+                style: TextStyle(
+                    fontSize: 12,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant),
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String?>(
+                isExpanded: true,
+                value: _defaultInvoiceTitle,
+                decoration: InputDecoration(
+                  border: OutlineInputBorder(
+                      borderRadius:
+                          BorderRadius.circular(AppBorderRadius.xsmall)),
+                  filled: true,
+                  fillColor: Theme.of(context).colorScheme.surface,
+                ),
+                items: [
+                  DropdownMenuItem(value: null, child: Text(l10n.labelInvoice)),
+                  DropdownMenuItem(
+                      value: 'Tax Invoice',
+                      child: Text(l10n.gstTitleTaxInvoiceLabel)),
+                  DropdownMenuItem(
+                      value: 'Bill of Supply',
+                      child: Text(l10n.gstTitleBillOfSupplyLabel)),
+                  DropdownMenuItem(
+                      value: 'Invoice-cum-Bill of Supply',
+                      child: Text(l10n.gstTitleInvoiceCumBillLabel)),
+                  DropdownMenuItem(
+                      value: 'Cash Bill',
+                      child: Text(l10n.gstTitleCashBillLabel)),
+                  // Kept only for users whose saved default is one of these.
+                  if (_defaultInvoiceTitle == 'Credit Note')
+                    DropdownMenuItem(
+                        value: 'Credit Note',
+                        child: Text(l10n.gstTitleCreditNoteLabel)),
+                  if (_defaultInvoiceTitle == 'Debit Note')
+                    DropdownMenuItem(
+                        value: 'Debit Note',
+                        child: Text(l10n.gstTitleDebitNoteLabel)),
+                  DropdownMenuItem(
+                      value: 'Revised Invoice',
+                      child: Text(l10n.gstTitleRevisedInvoiceLabel)),
+                ],
+                onChanged: _setDefaultInvoiceTitle,
+              ),
+              const SizedBox(height: 16),
+              Text(l10n.invoiceSettingsDefaultQuotationTitleLabel,
+                  style: const TextStyle(
+                      fontSize: 14, fontWeight: FontWeight.w500)),
+              const SizedBox(height: 4),
+              Text(
+                l10n.invoiceSettingsQuotationTitleHelper,
+                style: TextStyle(
+                    fontSize: 12,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant),
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String?>(
+                isExpanded: true,
+                value: _defaultQuotationTitle,
+                decoration: InputDecoration(
+                  border: OutlineInputBorder(
+                      borderRadius:
+                          BorderRadius.circular(AppBorderRadius.xsmall)),
+                  filled: true,
+                  fillColor: Theme.of(context).colorScheme.surface,
+                ),
+                items: [
+                  DropdownMenuItem(value: null, child: Text(l10n.labelQuotation)),
+                  DropdownMenuItem(
+                      value: 'Estimate',
+                      child: Text(l10n.quotationTitleEstimateLabel)),
+                  DropdownMenuItem(
+                      value: 'Proforma Invoice',
+                      child: Text(l10n.quotationTitleProformaLabel)),
+                ],
+                onChanged: _setDefaultQuotationTitle,
+              ),
+              // Optional feature (Settings → Accessibility).
+              if (ref.watch(deliveryNotesEnabledProvider)) ...[
+                const SizedBox(height: 16),
+                Text(l10n.invoiceSettingsDefaultDeliveryNoteTitleLabel,
+                    style: const TextStyle(
+                        fontSize: 14, fontWeight: FontWeight.w500)),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String?>(
+                  isExpanded: true,
+                  value: _defaultDeliveryNoteTitle,
+                  decoration: InputDecoration(
+                    border: OutlineInputBorder(
+                        borderRadius:
+                            BorderRadius.circular(AppBorderRadius.xsmall)),
+                    filled: true,
+                    fillColor: Theme.of(context).colorScheme.surface,
+                  ),
+                  items: [
+                    DropdownMenuItem(
+                        value: null, child: Text(l10n.labelDeliveryNote)),
+                    DropdownMenuItem(
+                        value: 'Delivery Challan',
+                        child: Text(l10n.deliveryNoteTitleChallanLabel)),
+                  ],
+                  onChanged: _setDefaultDeliveryNoteTitle,
+                ),
+                const SizedBox(height: 16),
+                Text(l10n.invoiceSettingsDeliveryNoteLayoutLabel,
+                    style: const TextStyle(
+                        fontSize: 14, fontWeight: FontWeight.w500)),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  isExpanded: true,
+                  value: _deliveryNoteLayout,
+                  decoration: InputDecoration(
+                    border: OutlineInputBorder(
+                        borderRadius:
+                            BorderRadius.circular(AppBorderRadius.xsmall)),
+                    filled: true,
+                    fillColor: Theme.of(context).colorScheme.surface,
+                  ),
+                  items: [
+                    DropdownMenuItem(
+                        value: '',
+                        child: Text(l10n.deliveryNoteLayoutSameAsInvoice)),
+                    DropdownMenuItem(
+                        value: 'challan',
+                        child: Text(l10n.deliveryNoteLayoutSimpleChallan)),
+                    DropdownMenuItem(
+                        value: 'challan_no_prices',
+                        child: Text(l10n.deliveryNoteLayoutChallanNoPrices)),
+                  ],
+                  onChanged: (v) => _setDeliveryNoteLayout(v ?? ''),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _sectionTaxV2() {
     final l10n = AppLocalizations.of(context)!;
     return _fieldWrapV2(
@@ -971,75 +1202,6 @@ class _InvoiceSettingsScreenV2State
           icon: Icons.receipt_long_rounded,
           value: _showGstFields,
           onChanged: (val) => setState(() => _showGstFields = val),
-        ),
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(AppBorderRadius.xsmall),
-            border:
-                Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                  _showGstFields
-                      ? l10n.invoiceSettingsDefaultGstTitleLabel
-                      : l10n.invoiceSettingsDefaultTaxTitleLabel,
-                  style: const TextStyle(
-                      fontSize: 14, fontWeight: FontWeight.w500)),
-              const SizedBox(height: 4),
-              Text(
-                _showGstFields
-                    ? l10n.invoiceSettingsGstTitleHelperGst
-                    : l10n.invoiceSettingsGstTitleHelperGeneric,
-                style: TextStyle(
-                    fontSize: 12,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant),
-              ),
-              const SizedBox(height: 12),
-              DropdownButtonFormField<String?>(
-                isExpanded: true,
-                value: _defaultInvoiceTitle,
-                decoration: InputDecoration(
-                  border: OutlineInputBorder(
-                      borderRadius:
-                          BorderRadius.circular(AppBorderRadius.xsmall)),
-                  filled: true,
-                  fillColor: Theme.of(context).colorScheme.surface,
-                ),
-                items: [
-                  DropdownMenuItem(value: null, child: Text(l10n.labelInvoice)),
-                  DropdownMenuItem(
-                      value: 'Tax Invoice',
-                      child: Text(l10n.gstTitleTaxInvoiceLabel)),
-                  DropdownMenuItem(
-                      value: 'Bill of Supply',
-                      child: Text(l10n.gstTitleBillOfSupplyLabel)),
-                  DropdownMenuItem(
-                      value: 'Invoice-cum-Bill of Supply',
-                      child: Text(l10n.gstTitleInvoiceCumBillLabel)),
-                  DropdownMenuItem(
-                      value: 'Cash Bill',
-                      child: Text(l10n.gstTitleCashBillLabel)),
-                  // Kept only for users whose saved default is one of these.
-                  if (_defaultInvoiceTitle == 'Credit Note')
-                    DropdownMenuItem(
-                        value: 'Credit Note',
-                        child: Text(l10n.gstTitleCreditNoteLabel)),
-                  if (_defaultInvoiceTitle == 'Debit Note')
-                    DropdownMenuItem(
-                        value: 'Debit Note',
-                        child: Text(l10n.gstTitleDebitNoteLabel)),
-                  DropdownMenuItem(
-                      value: 'Revised Invoice',
-                      child: Text(l10n.gstTitleRevisedInvoiceLabel)),
-                ],
-                onChanged: _setDefaultInvoiceTitle,
-              ),
-            ],
-          ),
         ),
         _toggleCardV2(
           title: l10n.invoiceSettingsShowRoundOffLabel,
@@ -1374,6 +1536,13 @@ class _InvoiceSettingsScreenV2State
             ],
           ),
         ),
+        _toggleCardV2(
+          title: l10n.invoiceSettingsComputerGeneratedNoteLabel,
+          subtitle: l10n.invoiceSettingsComputerGeneratedNoteSubtitle,
+          icon: Icons.computer_outlined,
+          value: _showComputerGeneratedNote,
+          onChanged: (val) => setState(() => _showComputerGeneratedNote = val),
+        ),
       ],
     );
   }
@@ -1574,10 +1743,12 @@ class _InvoiceSettingsScreenV2State
       case 2:
         return _sectionTaxV2();
       case 3:
-        return _sectionItemsV2();
+        return _sectionTitlesLayoutsV2();
       case 4:
-        return _sectionCustomerV2();
+        return _sectionItemsV2();
       case 5:
+        return _sectionCustomerV2();
+      case 6:
         return _sectionColumnsV2();
       default:
         return _sectionCustomFieldsV2();

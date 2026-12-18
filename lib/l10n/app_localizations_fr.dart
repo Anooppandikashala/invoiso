@@ -426,6 +426,90 @@ class AppLocalizationsFr extends AppLocalizations {
   String get labelReceipt => 'Reçu';
 
   @override
+  String get labelDeliveryNote => 'Bon de livraison';
+
+  @override
+  String get deliveryNoteAgainstInvoiceLabel => 'Sur facture n°';
+
+  @override
+  String get deliveryNoteTitleChallanLabel => 'Bon de livraison (challan)';
+
+  @override
+  String get createInvoiceDeliveryNoteTitleLabel => 'Titre du bon de livraison';
+
+  @override
+  String get invoiceSettingsDefaultDeliveryNoteTitleLabel =>
+      'Titre par défaut du bon de livraison';
+
+  @override
+  String get invoiceSettingsDeliveryNoteLayoutLabel =>
+      'Mise en page du bon de livraison';
+
+  @override
+  String get deliveryNoteLayoutSameAsInvoice => 'Comme la facture (avec prix)';
+
+  @override
+  String get deliveryNoteLayoutSimpleChallan =>
+      'Bon de livraison simple (avec valeurs, GST)';
+
+  @override
+  String get deliveryNoteLayoutChallanNoPrices =>
+      'Bon de livraison simple (sans prix)';
+
+  @override
+  String get navDeliveryNotes => 'Bons de livraison';
+
+  @override
+  String get deliveryNoteStatusOpen => 'Ouvert';
+
+  @override
+  String get deliveryNoteStatusDelivered => 'Livré';
+
+  @override
+  String get deliveryNoteStatusCancelled => 'Annulé';
+
+  @override
+  String get deliveryNoteStatusInvoiced => 'Facturé';
+
+  @override
+  String get deliveryNoteMarkDeliveredAction => 'Marquer comme livré';
+
+  @override
+  String get deliveryNoteCancelAction => 'Annuler le bon de livraison';
+
+  @override
+  String get deliveryNoteHideCancelledLabel =>
+      'Masquer les bons de livraison annulés';
+
+  @override
+  String deliveryNoteCancelConfirmBody(String number) {
+    return 'Annuler le bon de livraison n°$number ? Action irréversible. Le stock ne change pas.';
+  }
+
+  @override
+  String deliveryNoteRestoreBlocked(String number) {
+    return 'Le bon de livraison n°$number reste dans la corbeille : sa facture est annulée ou dans la corbeille, ou a déjà un autre bon de livraison actif.';
+  }
+
+  @override
+  String get deliveryNoteCreateAction => 'Créer un bon de livraison';
+
+  @override
+  String deliveryNoteBadge(String number) {
+    return 'BL n°$number';
+  }
+
+  @override
+  String deliveryNoteBlocksInvoiceMessage(String invoice, String note) {
+    return 'La facture n°$invoice a le bon de livraison n°$note. Annulez d’abord le bon de livraison.';
+  }
+
+  @override
+  String deliveryNoteAlreadyExists(String invoice, String note) {
+    return 'La facture n°$invoice a déjà le bon de livraison n°$note.';
+  }
+
+  @override
   String dashboardWelcomeBackMessage(String username) {
     return 'Bon retour, $username';
   }
@@ -3569,6 +3653,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get invoiceSettingsSectionTax => 'Taxe et TPS';
 
   @override
+  String get invoiceSettingsSectionTitlesLayouts => 'Titres et mises en page';
+
+  @override
   String get invoiceSettingsSectionItems => 'Articles de facture';
 
   @override
@@ -3940,7 +4027,32 @@ class AppLocalizationsFr extends AppLocalizations {
       'Présélectionné sur les nouvelles factures';
 
   @override
+  String get quotationTitleEstimateLabel => 'Estimation';
+
+  @override
+  String get quotationTitleProformaLabel => 'Facture pro forma';
+
+  @override
+  String get createInvoiceQuotationTitleLabel => 'Titre du document';
+
+  @override
+  String get invoiceSettingsDefaultQuotationTitleLabel =>
+      'Titre de devis par défaut';
+
+  @override
+  String get invoiceSettingsQuotationTitleHelper =>
+      'Présélectionné sur les nouveaux devis';
+
+  @override
   String get invoiceSettingsShowRoundOffLabel => 'Afficher l\'arrondi';
+
+  @override
+  String get invoiceSettingsComputerGeneratedNoteLabel =>
+      'Ligne « généré par ordinateur »';
+
+  @override
+  String get invoiceSettingsComputerGeneratedNoteSubtitle =>
+      'Imprime « This is a computer-generated invoice. » (avec le titre du document) à la fin de chaque PDF et reçu, dans tous les modèles.';
 
   @override
   String get invoiceSettingsShowRoundOffSubtitle =>
@@ -6373,6 +6485,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get debitNotePrefixLabel => 'Debit note prefix';
 
   @override
+  String get deliveryNotesSettingTitle => 'Bons de livraison';
+
+  @override
+  String get deliveryNotesSettingSubtitle =>
+      'Ajoute un menu Bons de livraison pour enregistrer les marchandises envoyées aux clients, depuis une facture ou avant facturation, et les convertir en factures.';
+
+  @override
+  String get deliveryNotePrefixLabel => 'Préfixe des bons de livraison';
+
+  @override
   String get quotationPrefixLabel => 'Quotation prefix';
 
   @override
@@ -7790,4 +7912,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get userMgmtNewRecoveryCodeConfirm => 'Créer un nouveau code';
+
+  @override
+  String invoiceMgmtRestoreSourceCancelledDeliveryNote(String number) {
+    return 'Le bon de livraison n°$number a été annulé après la mise à la corbeille de cette facture. La facture sera restaurée, mais le bon de livraison reste annulé et ne lui sera pas lié.';
+  }
+
+  @override
+  String invoiceMgmtRestoreSourceDeclinedQuotation(String number) {
+    return 'Le devis n°$number a été refusé après la mise à la corbeille de cette facture. La facture sera restaurée, mais le devis reste refusé et ne lui sera pas lié.';
+  }
 }

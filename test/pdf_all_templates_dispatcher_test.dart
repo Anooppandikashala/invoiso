@@ -139,6 +139,8 @@ PdfGenerationSettings _settings({
   bool showRoundOff = false,
   Map<String, dynamic>? blockLayout,
   pw.ThemeData? pdfMonoTheme,
+  bool deliveryNoteSimpleChallan = false,
+  bool deliveryNoteHidePrices = false,
 }) {
   return PdfGenerationSettings(
     company: company ?? _company,
@@ -191,6 +193,8 @@ PdfGenerationSettings _settings({
     tableItemsScale: sectionScale ?? fontSizeScale,
     totalsScale: sectionScale ?? fontSizeScale,
     attachmentsAsList: attachmentsAsList,
+    deliveryNoteSimpleChallan: deliveryNoteSimpleChallan,
+    deliveryNoteHidePrices: deliveryNoteHidePrices,
     paymentQrFromImage: paymentQrEntries != null,
     paymentQrEntries: paymentQrEntries ?? const [],
     customerFields: customerFields,
@@ -428,6 +432,95 @@ void main() {
       await out.writeAsBytes(await pdf.save());
     });
   }
+
+  // Delivery note (DeliveryNotePlan.md Phase 7): same templates, with
+  // title, but no UPI / QR / bank box even with those settings on. Rendered
+  // to output/delivery_note/ (pdftotext-check: no bank or UPI text).
+  for (final template in InvoiceTemplate.values) {
+    final pageSize =
+        template == InvoiceTemplate.thermal ? PageSize.thermal80 : PageSize.a4;
+    test('${template.name} renders a delivery note without payment details',
+        () async {
+      final settings = _settings(
+        template: template,
+        pageSize: pageSize,
+        pdfTheme: await TestPdfFontService.loadTheme(),
+        logoBytes: await File('assets/images/demo_logo.png').readAsBytes(),
+        watermarkBytes: await File('assets/images/watermark.png').readAsBytes(),
+        signatureBytes: await File('assets/images/sig.jpeg').readAsBytes(),
+      );
+      final invoice = _sampleInvoice()
+        ..type = 'Delivery Note'
+        ..invoiceTitle = 'Delivery Challan'
+        ..originalInvoiceNumber = 'INV-0042'
+        ..payments = [];
+      final pdf = PDFService.generateInvoicePDFWithSettings(invoice, settings);
+      final out = File('output/delivery_note/${template.name}.pdf');
+      await out.parent.create(recursive: true);
+      await out.writeAsBytes(await pdf.save());
+    });
+  }
+
+  // Simple challan layout (Phase 7b): with values (taxable value, tax,
+  // total — GST Rule 55) or without prices; thermal keeps its own template,
+  // prices hidden only in the no-price layout. Rendered to
+  // output/delivery_note_simple/ (pdftotext-check).
+  for (final (template, pageSize, hidePrices) in [
+    (InvoiceTemplate.classic, PageSize.a4, false),
+    (InvoiceTemplate.modern, PageSize.a5, false),
+    (InvoiceTemplate.compact, PageSize.a6, false),
+    (InvoiceTemplate.classic, PageSize.a4, true),
+    (InvoiceTemplate.compact, PageSize.a6, true),
+    (InvoiceTemplate.thermal, PageSize.thermal80, true),
+    (InvoiceTemplate.thermal, PageSize.thermal58, true),
+  ]) {
+    final name = '${pageSize.name}${hidePrices ? '_no_prices' : ''}';
+    test('$name renders the simple delivery challan', () async {
+      final settings = _settings(
+        template: template,
+        pageSize: pageSize,
+        pdfTheme: await TestPdfFontService.loadTheme(),
+        logoBytes: await File('assets/images/demo_logo.png').readAsBytes(),
+        watermarkBytes: await File('assets/images/watermark.png').readAsBytes(),
+        signatureBytes: await File('assets/images/sig.jpeg').readAsBytes(),
+        deliveryNoteSimpleChallan: true,
+        deliveryNoteHidePrices: hidePrices,
+      );
+      final invoice = _sampleInvoice()
+        ..type = 'Delivery Note'
+        ..invoiceTitle = 'Delivery Challan'
+        ..originalInvoiceNumber = '00000042'
+        ..originalInvoiceDate = DateTime(2026, 7, 17)
+        ..payments = [];
+      final pdf = PDFService.generateInvoicePDFWithSettings(invoice, settings);
+      final out = File('output/delivery_note_simple/$name.pdf');
+      await out.parent.create(recursive: true);
+      await out.writeAsBytes(await pdf.save());
+    });
+  }
+  test('simple delivery challan, worst case (ship-to, units, custom fields)',
+      () async {
+    final settings = _settings(
+      template: InvoiceTemplate.classic,
+      pageSize: PageSize.a4,
+      pdfTheme: await TestPdfFontService.loadTheme(),
+      logoBytes: await File('assets/images/demo_logo.png').readAsBytes(),
+      watermarkBytes: await File('assets/images/watermark.png').readAsBytes(),
+      signatureBytes: await File('assets/images/sig.jpeg').readAsBytes(),
+      customerFields: _worstCustomerFields,
+      deliveryNoteSimpleChallan: true,
+    );
+    final invoice = _worstCaseInvoice()
+      ..type = 'Delivery Note'
+      ..invoiceTitle = 'Delivery Challan'
+      ..originalInvoiceNumber = '00000042'
+      ..originalInvoiceDate = DateTime(2026, 7, 17)
+      ..payments = [];
+    final pdf = PDFService.generateInvoicePDFWithSettings(invoice, settings);
+    final out = File('output/delivery_note_simple/worst_a4.pdf');
+    await out.parent.create(recursive: true);
+    await out.writeAsBytes(await pdf.save());
+  });
 
   // Number format setting: lakh-grouped large amounts must fit the narrow
   // layouts (Grid A6, Thermal 58mm) as well as A4. Rendered for a visual

@@ -19,6 +19,7 @@ import 'package:invoiso/providers/attachments_settings_provider.dart';
 import 'package:invoiso/providers/cash_exchange_settings_provider.dart';
 import 'package:invoiso/providers/purchase_bills_settings_provider.dart';
 import 'package:invoiso/providers/repositories.dart';
+import 'package:invoiso/providers/delivery_notes_settings_provider.dart';
 import 'package:invoiso/providers/returns_settings_provider.dart';
 import 'package:invoiso/services/update_service.dart';
 import 'package:invoiso/widgets/update_dialog.dart';
@@ -66,14 +67,18 @@ String _invoiceTypeLabel(BuildContext context, String type) {
       return l10n.labelQuotation;
     case 'Receipt':
       return l10n.labelReceipt;
+    case 'Delivery Note':
+      return l10n.labelDeliveryNote;
     default:
       return l10n.labelInvoice;
   }
 }
 
 // Final credit / debit notes are settled at creation and never edited.
+// Delivered / cancelled / invoiced delivery notes are locked too.
 bool _isFinalNote(Invoice inv) =>
-    (inv.type == 'Credit Note' || inv.type == 'Debit Note') && !inv.isDraft;
+    ((inv.type == 'Credit Note' || inv.type == 'Debit Note') && !inv.isDraft) ||
+    (inv.type == 'Delivery Note' && !inv.isDraft && inv.status != null);
 
 // Dashboard Screen
 class DashboardScreen extends ConsumerStatefulWidget {
@@ -130,6 +135,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     });
     _loadServicesEnabled();
     _loadReturnsEnabled();
+    _loadDeliveryNotesEnabled();
     _loadAttachmentsEnabled();
     _loadReportsAdminOnly();
     _loadPurchaseBillsAdminOnly();
@@ -232,6 +238,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         .getSetting(SettingKey.returnsEnabled);
     if (!mounted) return;
     ref.read(returnsEnabledProvider.notifier).state = v == 'true';
+  }
+
+  // Delivery Notes nav item; the toggle lives in Settings → Accessibility.
+  Future<void> _loadDeliveryNotesEnabled() async {
+    final v = await ref
+        .read(settingsRepositoryProvider)
+        .getSetting(SettingKey.deliveryNotesEnabled);
+    if (!mounted) return;
+    ref.read(deliveryNotesEnabledProvider.notifier).state = v == 'true';
   }
 
   Future<void> _loadReportsAdminOnly() async {
@@ -453,6 +468,16 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         );
       case 14: // Marketplace (store templates)
         return const MarketplaceScreen();
+      case 15: // Delivery Notes (optional, Settings → Accessibility)
+        return InvoiceManagementScreenV2(
+          key: const ValueKey('delivery_note_list'),
+          onEditInvoice: editInvoice,
+          onCloneInvoice: cloneInvoice,
+          onCreateNew: _createDocumentOfType,
+          onConvertToInvoice: _convertQuotationToInvoice,
+          user: _currentUser,
+          filterType: 'Delivery Note',
+        );
       case 13:
         return InvoiceManagementScreenV2(
           key: const ValueKey('debit_note_list'),
@@ -517,9 +542,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     _shortcutsFocusNode.unfocus();
   }
 
-  // "Convert to Invoice" action on a quotation row — opens the create form
-  // pre-filled from the quotation, locked to Invoice type; on save the
-  // quotation is stamped 'converted' and the two are linked.
+  // "Convert to Invoice" action on a quotation (or standalone delivery note)
+  // row — opens the create form pre-filled from it, locked to Invoice type;
+  // on save the source is stamped 'converted' and the two are linked.
   Future<void> _convertQuotationToInvoice(Invoice quotation) async {
     if (!await _canLeaveInvoiceForm()) return;
     if (!mounted) return;
@@ -559,6 +584,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     if (_selectedIndex == 8 && index != 8) {
       await _loadServicesEnabled();
       await _loadReturnsEnabled();
+      await _loadDeliveryNotesEnabled();
       await _loadAttachmentsEnabled();
       await _loadReportsAdminOnly();
       await _loadPurchaseBillsAdminOnly();
@@ -893,6 +919,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                           Icons.assignment_late,
                           AppLocalizations.of(context)!.navDebitNotes),
                     ],
+                    if (ref.watch(deliveryNotesEnabledProvider))
+                      _buildNavItem(15, Icons.outbox_outlined, Icons.outbox,
+                          AppLocalizations.of(context)!.navDeliveryNotes),
                     _buildNavItem(5, Icons.people_outline, Icons.people,
                         AppLocalizations.of(context)!.navCustomers),
                     _buildNavItem(
@@ -1568,11 +1597,17 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
     if (!mounted) return;
     setState(() => isLoading = true);
 
+    // Read here, not from the provider: it may still be loading at startup.
+    final showDeliveryNotes = (await ref
+            .read(settingsRepositoryProvider)
+            .getSetting(SettingKey.deliveryNotesEnabled)) ==
+        'true';
     final results = await Future.wait([
       ref.read(customerRepositoryProvider).getTotalCustomerCount(), // 0
       ref.read(productRepositoryProvider).getTotalProductCount(), // 1
       ref.read(invoiceRepositoryProvider).getDashboardFinancials(), // 2
-      ref.read(invoiceRepositoryProvider).getRecentInvoices(limit: 5), // 3
+      ref.read(invoiceRepositoryProvider).getRecentInvoices(
+          limit: 5, includeDeliveryNotes: showDeliveryNotes), // 3
       ref.read(invoiceRepositoryProvider).getDueSoonInvoices(), // 4
       ref.read(invoiceRepositoryProvider).getOverdueInvoices(limit: 10), // 5
       ref.read(settingsRepositoryProvider).getCurrency(), // 6

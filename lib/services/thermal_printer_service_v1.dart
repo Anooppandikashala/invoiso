@@ -16,6 +16,7 @@ import 'package:invoiso/services/pdf/pdf_widgets.dart'
         shipToLines,
         showShipTo,
         returnInfoLines,
+        computerGeneratedNoteText,
         roundNetTotal;
 import 'package:invoiso/utils/amount_in_words.dart';
 import 'package:invoiso/utils/formatters.dart';
@@ -129,7 +130,12 @@ class ThermalPrinterService {
     final currency = invoice.currencySymbol;
     final company = settings.company;
 
-    final showItemTax =
+    // Delivery note, Simple challan without prices: Sl / Item / Qty, no amounts,
+    // receiver's signature line (DeliveryNotePlan.md Phase 7b).
+    final hidePrices =
+        invoice.type == 'Delivery Note' && settings.deliveryNoteHidePrices;
+    final showQty = settings.showQuantity || hidePrices;
+    final showItemTax = !hidePrices &&
         invoice.taxMode == TaxMode.perItem && settings.showTaxColumn;
     final qtyLabel = invoice.quantityLabel?.isNotEmpty == true
         ? invoice.quantityLabel!
@@ -302,7 +308,7 @@ class ThermalPrinterService {
     // Table layout: compact column widths, tight enough to still fit on
     // 58mm (31 chars) while leaving extra room for the name on 80mm.
     final slW = settings.showSlNo ? 2 : 0;
-    final qtyW = settings.showQuantity ? 4 : 0;
+    final qtyW = hidePrices ? 8 : settings.showQuantity ? 4 : 0;
     final rates = [for (final i in invoice.items) AmountFormat.money(i.effectivePrice)];
     final totals = [for (final i in invoice.items) AmountFormat.money(i.total)];
     // Widen rate/total to the longest amount: padLeft cuts from the left, so a
@@ -310,8 +316,8 @@ class ThermalPrinterService {
     int widest(List<String> l, int min) =>
         l.fold(min, (m, s) => s.length > m ? s.length : m);
     // Header labels too: padLeft would cut a long label from the left.
-    final rateW = widest(rates, max(6, priceHeader.length)),
-        totalW = widest(totals, max(7, totalHeader.length));
+    final rateW = hidePrices ? 0 : widest(rates, max(6, priceHeader.length)),
+        totalW = hidePrices ? 0 : widest(totals, max(7, totalHeader.length));
     // GST keeps its statutory heading; otherwise the custom Tax label.
     final taxRateHeader =
         settings.showGst ? 'GST%' : (labels['tax'] ?? 'Tax%');
@@ -322,27 +328,27 @@ class ThermalPrinterService {
     ];
     final gstW = widest(taxRates, max(4, taxRateHeader.length));
     // One space between each printed column (name, rate, total always print).
-    final gaps = 2 +
+    final gaps = (hidePrices ? 0 : 2) +
         (settings.showSlNo ? 1 : 0) +
-        (settings.showQuantity ? 1 : 0) +
+        (showQty ? 1 : 0) +
         (showItemTax ? 1 : 0);
     final nameRoom =
         width - slW - qtyW - rateW - (showItemTax ? gstW : 0) - totalW - gaps;
     final nameW = nameRoom.clamp(1, 999);
     // Long amounts can leave no room for the name (or overflow the paper) —
     // print this receipt in the detailed layout instead (name on its own line).
-    final useTable = itemLayout != 'detailed' && nameRoom >= 3;
+    final useTable = (itemLayout != 'detailed' || hidePrices) && nameRoom >= 3;
 
     String singleLineRow(String sl, String name, String qty, String rate,
         String? gst, String total) {
       final parts = <String>[
         if (settings.showSlNo) padRight(sl, slW),
         padRight(name, nameW),
-        if (settings.showQuantity) padCenter(qty, qtyW),
-        padLeft(rate, rateW),
+        if (showQty) padCenter(qty, qtyW),
+        if (!hidePrices) padLeft(rate, rateW),
       ];
       if (gst != null) parts.add(padLeft(gst, gstW));
-      parts.add(padLeft(total, totalW));
+      if (!hidePrices) parts.add(padLeft(total, totalW));
       return parts.join(' ');
     }
 
@@ -393,14 +399,14 @@ class ThermalPrinterService {
       if (settings.showDescription && item.printedDescription.isNotEmpty) {
         line('  ${item.printedDescription}');
       }
-      if (settings.showDiscount && item.totalDiscount > 0) {
+      if (settings.showDiscount && !hidePrices && item.totalDiscount > 0) {
         line('  ${labels['discount'] ?? 'Disc'}: -${AmountFormat.money(item.totalDiscount)}'
             '${item.discountIsPercent ? ' (${item.discount == item.discount.roundToDouble() ? item.discount.toInt() : item.discount}%)' : ''}');
       }
     }
     hr();
     // Total qty sits under the Qty column (table) / the "Qty:" text (detailed).
-    if (settings.showTotalQuantity && settings.showQuantity) {
+    if ((settings.showTotalQuantity && settings.showQuantity) || hidePrices) {
       final totalQtyStr = totalQuantity == totalQuantity.roundToDouble()
           ? totalQuantity.toInt().toString()
           : totalQuantity.toStringAsFixed(2);
@@ -418,79 +424,81 @@ class ThermalPrinterService {
       hr();
     }
 
-    // ── Totals ──
-    twoCol('Subtotal:', '$currency ${AmountFormat.money(invoice.grossSubtotal)}');
-    if (invoice.totalDiscount > 0) {
-      twoCol('Discount:', '-$currency ${AmountFormat.money(invoice.taxableDiscount)}');
-    }
-    void chargeRow(String label, double amount) => twoCol(
-        label.isEmpty ? 'Extra Cost' : label,
-        amount < 0
-            ? '-$currency ${AmountFormat.money(-amount)}'
-            : '$currency ${AmountFormat.money(amount)}');
-    // Taxed charges are part of the taxable value → before the tax row.
-    for (final c in invoice.additionalCosts) {
-      final v = invoice.chargeTaxableValue(c);
-      if (v != null) chargeRow(c.label, v);
-    }
-    if (invoice.taxMode != TaxMode.none) {
-      twoCol(invoiceTaxLabel(invoice), '$currency ${AmountFormat.money(invoice.tax)}');
-    }
-    for (final c in invoice.additionalCosts) {
-      if (invoice.chargeTaxableValue(c) == null) chargeRow(c.label, c.amount);
-    }
-    if (invoice.invoiceDiscountAmount > 0) {
-      twoCol(
-          invoice.invoiceDiscountType == InvoiceDiscountType.percent
-              ? 'Extra Discount (${invoice.invoiceDiscountValue.toStringAsFixed(1)}%)'
-              : 'Extra Discount',
-          '-$currency ${AmountFormat.money(invoice.invoiceDiscountAmount)}');
-    }
-    twoCol(
-      'TOTAL',
-      '$currency ${AmountFormat.money(invoice.total)}',
-      bold: true,
-    );
-    if (effectivePreviousBalance > 0) {
-      twoCol('Prev Balance Due:',
-          '$currency ${AmountFormat.money(effectivePreviousBalance)}');
-      twoCol('Total Due',
-          '$currency ${AmountFormat.money(invoice.total + effectivePreviousBalance)}',
-          bold: true);
-    }
-    if (settings.showRoundOff) {
-      final netTotal = roundNetTotal(invoice.total + effectivePreviousBalance);
-      twoCol('Round off:', '$currency ${AmountFormat.money(netTotal.roundOff)}');
-      twoCol('NET AMOUNT', '$currency ${AmountFormat.money(netTotal.rounded)}',
-          bold: true);
-      line(AmountInWords.amount(netTotal.rounded,
-          indian: invoice.currencyCode == 'INR'));
-    }
-
-    if (invoice.taxMode != TaxMode.none && invoice.tax > 0) {
-      final isIndia = (company?.country ?? '').isEmpty ||
-          company!.country.toLowerCase() == 'india';
-      hr();
-      line('=== TAX SUMMARY ===', align: PosAlign.center, bold: true);
-      twoCol('Taxable Amt:',
-          '$currency ${AmountFormat.money(invoice.subtotal + invoice.taxableChargesTotal)}');
-      if (settings.showCgstSgst && isIndia && invoice.isInterState) {
-        twoCol('IGST:', '$currency ${AmountFormat.money(invoice.tax)}');
-      } else if (settings.showCgstSgst && isIndia) {
-        twoCol('SGST:', '$currency ${AmountFormat.money(invoice.tax / 2)}');
-        twoCol('CGST:', '$currency ${AmountFormat.money(invoice.tax / 2)}');
+    // ── Totals (none on a no-price delivery note) ──
+    if (!hidePrices) {
+      twoCol('Subtotal:', '$currency ${AmountFormat.money(invoice.grossSubtotal)}');
+      if (invoice.totalDiscount > 0) {
+        twoCol('Discount:', '-$currency ${AmountFormat.money(invoice.taxableDiscount)}');
       }
-      twoCol('Total Tax:', '$currency ${AmountFormat.money(invoice.tax)}');
-    }
-
-    if (invoice.amountPaid > 0) {
-      hr();
-      twoCol('Paid:', '$currency ${AmountFormat.money(invoice.amountPaid)}');
-      if (invoice.balanceDue <= 0) {
-        twoCol('PAID IN FULL', '', bold: true);
-      } else {
-        twoCol('Balance Due', '$currency ${AmountFormat.money(invoice.balanceDue)}',
+      void chargeRow(String label, double amount) => twoCol(
+          label.isEmpty ? 'Extra Cost' : label,
+          amount < 0
+              ? '-$currency ${AmountFormat.money(-amount)}'
+              : '$currency ${AmountFormat.money(amount)}');
+      // Taxed charges are part of the taxable value → before the tax row.
+      for (final c in invoice.additionalCosts) {
+        final v = invoice.chargeTaxableValue(c);
+        if (v != null) chargeRow(c.label, v);
+      }
+      if (invoice.taxMode != TaxMode.none) {
+        twoCol(invoiceTaxLabel(invoice), '$currency ${AmountFormat.money(invoice.tax)}');
+      }
+      for (final c in invoice.additionalCosts) {
+        if (invoice.chargeTaxableValue(c) == null) chargeRow(c.label, c.amount);
+      }
+      if (invoice.invoiceDiscountAmount > 0) {
+        twoCol(
+            invoice.invoiceDiscountType == InvoiceDiscountType.percent
+                ? 'Extra Discount (${invoice.invoiceDiscountValue.toStringAsFixed(1)}%)'
+                : 'Extra Discount',
+            '-$currency ${AmountFormat.money(invoice.invoiceDiscountAmount)}');
+      }
+      twoCol(
+        'TOTAL',
+        '$currency ${AmountFormat.money(invoice.total)}',
+        bold: true,
+      );
+      if (effectivePreviousBalance > 0) {
+        twoCol('Prev Balance Due:',
+            '$currency ${AmountFormat.money(effectivePreviousBalance)}');
+        twoCol('Total Due',
+            '$currency ${AmountFormat.money(invoice.total + effectivePreviousBalance)}',
             bold: true);
+      }
+      if (settings.showRoundOff) {
+        final netTotal = roundNetTotal(invoice.total + effectivePreviousBalance);
+        twoCol('Round off:', '$currency ${AmountFormat.money(netTotal.roundOff)}');
+        twoCol('NET AMOUNT', '$currency ${AmountFormat.money(netTotal.rounded)}',
+            bold: true);
+        line(AmountInWords.amount(netTotal.rounded,
+            indian: invoice.currencyCode == 'INR'));
+      }
+
+      if (invoice.taxMode != TaxMode.none && invoice.tax > 0) {
+        final isIndia = (company?.country ?? '').isEmpty ||
+            company!.country.toLowerCase() == 'india';
+        hr();
+        line('=== TAX SUMMARY ===', align: PosAlign.center, bold: true);
+        twoCol('Taxable Amt:',
+            '$currency ${AmountFormat.money(invoice.subtotal + invoice.taxableChargesTotal)}');
+        if (settings.showCgstSgst && isIndia && invoice.isInterState) {
+          twoCol('IGST:', '$currency ${AmountFormat.money(invoice.tax)}');
+        } else if (settings.showCgstSgst && isIndia) {
+          twoCol('SGST:', '$currency ${AmountFormat.money(invoice.tax / 2)}');
+          twoCol('CGST:', '$currency ${AmountFormat.money(invoice.tax / 2)}');
+        }
+        twoCol('Total Tax:', '$currency ${AmountFormat.money(invoice.tax)}');
+      }
+
+      if (invoice.amountPaid > 0) {
+        hr();
+        twoCol('Paid:', '$currency ${AmountFormat.money(invoice.amountPaid)}');
+        if (invoice.balanceDue <= 0) {
+          twoCol('PAID IN FULL', '', bold: true);
+        } else {
+          twoCol('Balance Due', '$currency ${AmountFormat.money(invoice.balanceDue)}',
+              bold: true);
+        }
       }
     }
 
@@ -510,10 +518,31 @@ class ThermalPrinterService {
       line(invoice.notes!);
     }
 
+    if (hidePrices) {
+      hr();
+      line('');
+      line('');
+      line('-' * 20);
+      line("Receiver's Signature");
+    }
+
     // ── Footer ──
     hr();
     if (settings.thankYouNote.isNotEmpty) {
       line(settings.thankYouNote, align: PosAlign.center, bold: true);
+    }
+    if (settings.showComputerGeneratedNote) {
+      // Word-wrapped here: the printer would split words at the paper edge.
+      var row = '';
+      for (final w in computerGeneratedNoteText(invoice).split(' ')) {
+        if (row.isNotEmpty && row.length + 1 + w.length > width) {
+          line(row, align: PosAlign.center);
+          row = w;
+        } else {
+          row = row.isEmpty ? w : '$row $w';
+        }
+      }
+      line(row, align: PosAlign.center);
     }
     if (settings.showFooterBranding) {
       line('Generated by Invoiso', align: PosAlign.center);

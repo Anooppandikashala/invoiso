@@ -50,6 +50,10 @@ abstract class InvoiceRepository {
   Future<void> setInvoiceStatus(String id, String status);
   /// Voids invoice [id], returning its stock. One-way — no undo.
   Future<void> declineInvoice(String id, {bool restock = true});
+  /// Delivery note Open → Delivered. No stock change.
+  Future<void> markDeliveryNoteDelivered(String id);
+  /// Delivery note Open / Delivered → Cancelled. One-way, no stock change.
+  Future<void> cancelDeliveryNote(String id);
   Future<void> permanentDeleteInvoice(String id);
   Future<List<Invoice>> getDeletedInvoices();
   Future<void> deleteInvoice(String id);
@@ -64,7 +68,10 @@ abstract class InvoiceRepository {
   /// again at actual save time.
   Future<String> peekNextInvoiceNumber(String type);
   Future<({int count, double revenue, double outstanding})> getDashboardFinancials();
-  Future<List<Invoice>> getRecentInvoices({int limit = 5});
+  /// Active delivery note per invoice id (not cancelled, not trashed).
+  Future<Map<String, Invoice>> getActiveDeliveryNotes(List<String> invoiceIds);
+  Future<List<Invoice>> getRecentInvoices(
+      {int limit = 5, bool includeDeliveryNotes = false});
   Future<List<Invoice>> getDueSoonInvoices();
   Future<List<Invoice>> getOverdueInvoices({int limit = 10});
   /// This customer's not-fully-paid invoices, oldest first, across all

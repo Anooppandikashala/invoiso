@@ -425,6 +425,92 @@ class AppLocalizationsEs extends AppLocalizations {
   String get labelReceipt => 'Recibo';
 
   @override
+  String get labelDeliveryNote => 'Nota de entrega';
+
+  @override
+  String get deliveryNoteAgainstInvoiceLabel => 'Contra factura n.º';
+
+  @override
+  String get deliveryNoteTitleChallanLabel => 'Albarán';
+
+  @override
+  String get createInvoiceDeliveryNoteTitleLabel =>
+      'Título de la nota de entrega';
+
+  @override
+  String get invoiceSettingsDefaultDeliveryNoteTitleLabel =>
+      'Título predeterminado de la nota de entrega';
+
+  @override
+  String get invoiceSettingsDeliveryNoteLayoutLabel =>
+      'Diseño de la nota de entrega';
+
+  @override
+  String get deliveryNoteLayoutSameAsInvoice =>
+      'Igual que la factura (con precios)';
+
+  @override
+  String get deliveryNoteLayoutSimpleChallan =>
+      'Albarán simple (con valores, GST)';
+
+  @override
+  String get deliveryNoteLayoutChallanNoPrices =>
+      'Albarán simple (sin precios)';
+
+  @override
+  String get navDeliveryNotes => 'Notas de entrega';
+
+  @override
+  String get deliveryNoteStatusOpen => 'Abierta';
+
+  @override
+  String get deliveryNoteStatusDelivered => 'Entregada';
+
+  @override
+  String get deliveryNoteStatusCancelled => 'Cancelada';
+
+  @override
+  String get deliveryNoteStatusInvoiced => 'Facturada';
+
+  @override
+  String get deliveryNoteMarkDeliveredAction => 'Marcar como entregada';
+
+  @override
+  String get deliveryNoteCancelAction => 'Cancelar nota de entrega';
+
+  @override
+  String get deliveryNoteHideCancelledLabel =>
+      'Ocultar notas de entrega canceladas';
+
+  @override
+  String deliveryNoteCancelConfirmBody(String number) {
+    return '¿Cancelar la nota de entrega #$number? No se puede deshacer. El stock no cambia.';
+  }
+
+  @override
+  String deliveryNoteRestoreBlocked(String number) {
+    return 'La nota de entrega #$number sigue en la papelera: su factura está cancelada o en la papelera, o ya tiene otra nota de entrega activa.';
+  }
+
+  @override
+  String get deliveryNoteCreateAction => 'Crear nota de entrega';
+
+  @override
+  String deliveryNoteBadge(String number) {
+    return 'NE #$number';
+  }
+
+  @override
+  String deliveryNoteBlocksInvoiceMessage(String invoice, String note) {
+    return 'La factura #$invoice tiene la nota de entrega #$note. Cancele primero la nota de entrega.';
+  }
+
+  @override
+  String deliveryNoteAlreadyExists(String invoice, String note) {
+    return 'La factura #$invoice ya tiene la nota de entrega #$note.';
+  }
+
+  @override
   String dashboardWelcomeBackMessage(String username) {
     return 'Bienvenido de nuevo, $username';
   }
@@ -3559,6 +3645,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get invoiceSettingsSectionTax => 'Impuesto y GST';
 
   @override
+  String get invoiceSettingsSectionTitlesLayouts => 'Títulos y diseños';
+
+  @override
   String get invoiceSettingsSectionItems => 'Artículos de la factura';
 
   @override
@@ -3927,7 +4016,32 @@ class AppLocalizationsEs extends AppLocalizations {
       'Preseleccionado en las nuevas facturas';
 
   @override
+  String get quotationTitleEstimateLabel => 'Estimación';
+
+  @override
+  String get quotationTitleProformaLabel => 'Factura proforma';
+
+  @override
+  String get createInvoiceQuotationTitleLabel => 'Título del documento';
+
+  @override
+  String get invoiceSettingsDefaultQuotationTitleLabel =>
+      'Título predeterminado del presupuesto';
+
+  @override
+  String get invoiceSettingsQuotationTitleHelper =>
+      'Preseleccionado en los nuevos presupuestos';
+
+  @override
   String get invoiceSettingsShowRoundOffLabel => 'Mostrar redondeo';
+
+  @override
+  String get invoiceSettingsComputerGeneratedNoteLabel =>
+      'Línea «generado por computadora»';
+
+  @override
+  String get invoiceSettingsComputerGeneratedNoteSubtitle =>
+      'Imprime «This is a computer-generated invoice.» (con el título del documento) al final de cada PDF y recibo, en todas las plantillas.';
 
   @override
   String get invoiceSettingsShowRoundOffSubtitle =>
@@ -6357,6 +6471,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get debitNotePrefixLabel => 'Debit note prefix';
 
   @override
+  String get deliveryNotesSettingTitle => 'Notas de entrega / Albaranes';
+
+  @override
+  String get deliveryNotesSettingSubtitle =>
+      'Añade un menú de Notas de entrega para registrar mercancías enviadas a clientes, desde una factura o antes de facturar, y convertirlas en facturas.';
+
+  @override
+  String get deliveryNotePrefixLabel => 'Prefijo de nota de entrega';
+
+  @override
   String get quotationPrefixLabel => 'Quotation prefix';
 
   @override
@@ -7769,4 +7893,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get userMgmtNewRecoveryCodeConfirm => 'Crear código nuevo';
+
+  @override
+  String invoiceMgmtRestoreSourceCancelledDeliveryNote(String number) {
+    return 'La nota de entrega #$number se canceló después de enviar esta factura a la papelera. La factura se restaurará, pero la nota de entrega seguirá cancelada y no quedará vinculada a ella.';
+  }
+
+  @override
+  String invoiceMgmtRestoreSourceDeclinedQuotation(String number) {
+    return 'La cotización #$number se rechazó después de enviar esta factura a la papelera. La factura se restaurará, pero la cotización seguirá rechazada y no quedará vinculada a ella.';
+  }
 }

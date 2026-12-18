@@ -95,6 +95,12 @@ class SqliteInvoiceRepository implements InvoiceRepository {
   Future<void> declineInvoice(String id, {bool restock = true}) =>
       InvoiceService.declineInvoice(id, restock: restock);
   @override
+  Future<void> markDeliveryNoteDelivered(String id) =>
+      InvoiceService.markDeliveryNoteDelivered(id);
+  @override
+  Future<void> cancelDeliveryNote(String id) =>
+      InvoiceService.cancelDeliveryNote(id);
+  @override
   Future<void> permanentDeleteInvoice(String id) => InvoiceService.permanentDeleteInvoice(id);
   @override
   Future<List<Invoice>> getDeletedInvoices() => InvoiceService.getDeletedInvoices();
@@ -107,7 +113,14 @@ class SqliteInvoiceRepository implements InvoiceRepository {
   Future<({int count, double revenue, double outstanding})> getDashboardFinancials() =>
       InvoiceService.getDashboardFinancials();
   @override
-  Future<List<Invoice>> getRecentInvoices({int limit = 5}) => InvoiceService.getRecentInvoices(limit: limit);
+  Future<Map<String, Invoice>> getActiveDeliveryNotes(
+          List<String> invoiceIds) =>
+      InvoiceService.getActiveDeliveryNotes(invoiceIds);
+  @override
+  Future<List<Invoice>> getRecentInvoices(
+          {int limit = 5, bool includeDeliveryNotes = false}) =>
+      InvoiceService.getRecentInvoices(
+          limit: limit, includeDeliveryNotes: includeDeliveryNotes);
   @override
   Future<List<Invoice>> getDueSoonInvoices() => InvoiceService.getDueSoonInvoices();
   @override

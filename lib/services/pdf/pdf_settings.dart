@@ -36,6 +36,7 @@ class PdfGenerationSettings {
   final String invoicePrefix;
   final String creditNotePrefix;
   final String debitNotePrefix;
+  final String deliveryNotePrefix;
   final String? quotationPrefix; // null = use invoicePrefix
   final String? receiptPrefix; // null = use invoicePrefix
   final bool showGst;
@@ -110,6 +111,14 @@ class PdfGenerationSettings {
   final CustomerFieldSettings customerFields;
   // Attachments page(s): one photo per row with its caption, else a grid.
   final bool attachmentsAsList;
+  // Delivery notes print the simple challan instead of the invoice
+  // template (DeliveryNotePlan.md Phase 7b) — with values, or without prices
+  // when [deliveryNoteHidePrices] (thermal hides prices only then).
+  final bool deliveryNoteSimpleChallan;
+  final bool deliveryNoteHidePrices;
+  // "This is a computer-generated <title>." at the end of every document
+  // (ComputerGeneratedNotePlan.md); setting unset = on.
+  final bool showComputerGeneratedNote;
 
   /// Items-table header on every page of a long table (custom templates).
   final bool repeatTableHeader;
@@ -137,6 +146,7 @@ class PdfGenerationSettings {
     required this.invoicePrefix,
     this.creditNotePrefix = 'CN-',
     this.debitNotePrefix = 'DN-',
+    this.deliveryNotePrefix = 'DC-',
     this.quotationPrefix,
     this.receiptPrefix,
     required this.showGst,
@@ -197,6 +207,9 @@ class PdfGenerationSettings {
     this.metadataColumns = const {},
     this.customerFields = const CustomerFieldSettings(),
     this.attachmentsAsList = false,
+    this.deliveryNoteSimpleChallan = false,
+    this.deliveryNoteHidePrices = false,
+    this.showComputerGeneratedNote = true,
     this.repeatTableHeader = false,
     this.paymentQrFromImage = false,
     this.paymentQrEntries = const [],
@@ -221,6 +234,8 @@ class PdfGenerationSettings {
         return creditNotePrefix;
       case 'Debit Note':
         return debitNotePrefix;
+      case 'Delivery Note':
+        return deliveryNotePrefix;
       case 'Quotation':
         return quotationPrefix ?? invoicePrefix;
       case 'Receipt':

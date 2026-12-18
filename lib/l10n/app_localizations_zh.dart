@@ -408,6 +408,85 @@ class AppLocalizationsZh extends AppLocalizations {
   String get labelReceipt => '收据';
 
   @override
+  String get labelDeliveryNote => '送货单';
+
+  @override
+  String get deliveryNoteAgainstInvoiceLabel => '关联发票号';
+
+  @override
+  String get deliveryNoteTitleChallanLabel => '送货单（发货单）';
+
+  @override
+  String get createInvoiceDeliveryNoteTitleLabel => '送货单标题';
+
+  @override
+  String get invoiceSettingsDefaultDeliveryNoteTitleLabel => '默认送货单标题';
+
+  @override
+  String get invoiceSettingsDeliveryNoteLayoutLabel => '送货单版式';
+
+  @override
+  String get deliveryNoteLayoutSameAsInvoice => '与发票相同（含价格）';
+
+  @override
+  String get deliveryNoteLayoutSimpleChallan => '简易送货单（含金额，GST）';
+
+  @override
+  String get deliveryNoteLayoutChallanNoPrices => '简易送货单（无价格）';
+
+  @override
+  String get navDeliveryNotes => '送货单';
+
+  @override
+  String get deliveryNoteStatusOpen => '待送';
+
+  @override
+  String get deliveryNoteStatusDelivered => '已送达';
+
+  @override
+  String get deliveryNoteStatusCancelled => '已取消';
+
+  @override
+  String get deliveryNoteStatusInvoiced => '已开票';
+
+  @override
+  String get deliveryNoteMarkDeliveredAction => '标记为已送达';
+
+  @override
+  String get deliveryNoteCancelAction => '取消送货单';
+
+  @override
+  String get deliveryNoteHideCancelledLabel => '隐藏已取消的送货单';
+
+  @override
+  String deliveryNoteCancelConfirmBody(String number) {
+    return '取消送货单 #$number？此操作无法撤销，库存不变。';
+  }
+
+  @override
+  String deliveryNoteRestoreBlocked(String number) {
+    return '送货单 #$number 仍留在回收站：其发票已取消或在回收站中，或已有另一张有效送货单。';
+  }
+
+  @override
+  String get deliveryNoteCreateAction => '创建送货单';
+
+  @override
+  String deliveryNoteBadge(String number) {
+    return '送货单 #$number';
+  }
+
+  @override
+  String deliveryNoteBlocksInvoiceMessage(String invoice, String note) {
+    return '发票 #$invoice 有送货单 #$note。请先取消该送货单。';
+  }
+
+  @override
+  String deliveryNoteAlreadyExists(String invoice, String note) {
+    return '发票 #$invoice 已有送货单 #$note。';
+  }
+
+  @override
   String dashboardWelcomeBackMessage(String username) {
     return '欢迎回来，$username';
   }
@@ -3373,6 +3452,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get invoiceSettingsSectionTax => '税费与 GST';
 
   @override
+  String get invoiceSettingsSectionTitlesLayouts => '标题与版式';
+
+  @override
   String get invoiceSettingsSectionItems => '发票项目';
 
   @override
@@ -3714,7 +3796,29 @@ class AppLocalizationsZh extends AppLocalizations {
   String get invoiceSettingsGstTitleHelperGeneric => '在新发票上预选';
 
   @override
+  String get quotationTitleEstimateLabel => '估价单';
+
+  @override
+  String get quotationTitleProformaLabel => '形式发票';
+
+  @override
+  String get createInvoiceQuotationTitleLabel => '单据标题';
+
+  @override
+  String get invoiceSettingsDefaultQuotationTitleLabel => '默认报价单标题';
+
+  @override
+  String get invoiceSettingsQuotationTitleHelper => '在新报价单上预选';
+
+  @override
   String get invoiceSettingsShowRoundOffLabel => '显示取整';
+
+  @override
+  String get invoiceSettingsComputerGeneratedNoteLabel => '“电脑生成”声明';
+
+  @override
+  String get invoiceSettingsComputerGeneratedNoteSubtitle =>
+      '在每份 PDF 和收据末尾打印 “This is a computer-generated invoice.”（使用单据标题），适用于所有模板。';
 
   @override
   String get invoiceSettingsShowRoundOffSubtitle =>
@@ -6023,6 +6127,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get debitNotePrefixLabel => 'Debit note prefix';
 
   @override
+  String get deliveryNotesSettingTitle => '送货单';
+
+  @override
+  String get deliveryNotesSettingSubtitle =>
+      '添加送货单菜单，用于记录发给客户的货物（可从发票创建或在开票前创建），并可转换为发票。';
+
+  @override
+  String get deliveryNotePrefixLabel => '送货单前缀';
+
+  @override
   String get quotationPrefixLabel => 'Quotation prefix';
 
   @override
@@ -7360,4 +7474,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get userMgmtNewRecoveryCodeConfirm => '创建新代码';
+
+  @override
+  String invoiceMgmtRestoreSourceCancelledDeliveryNote(String number) {
+    return '此发票移入回收站后，送货单 #$number 已被取消。发票将被恢复，但送货单仍为已取消状态，且不会与其关联。';
+  }
+
+  @override
+  String invoiceMgmtRestoreSourceDeclinedQuotation(String number) {
+    return '此发票移入回收站后，报价单 #$number 已被拒绝。发票将被恢复，但报价单仍为已拒绝状态，且不会与其关联。';
+  }
 }

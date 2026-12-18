@@ -22,6 +22,7 @@ import 'package:invoiso/services/pdf/pdf_font_service.dart';
 import 'package:invoiso/services/thermal_printer_service_v1.dart';
 import 'pdf_settings.dart';
 import 'pdf_widgets.dart';
+import 'pdf_template_challan.dart';
 import 'pdf_template_classic.dart';
 import 'pdf_template_minimal.dart';
 import 'pdf_template_modern.dart';
@@ -165,6 +166,9 @@ class PDFService {
       BackendServices.settings.getSetting(SettingKey.showTaxIdInPdf), // 73
       BackendServices.settings.getSetting(SettingKey.showHsnColumn), // 74
       BackendServices.settings.getSetting(SettingKey.columnLabels), // 75
+      BackendServices.settings.getSetting(SettingKey.deliveryNotePrefix), // 76
+      BackendServices.settings.getSetting(SettingKey.deliveryNoteLayout), // 77
+      BackendServices.settings.getSetting(SettingKey.showComputerGeneratedNote), // 78
     ]);
     // Installed .invoiso template, decoded in memory only; replaces a custom layout.
     final pack = await loadActiveTemplatePack(results[70] as String?);
@@ -198,6 +202,7 @@ class PDFService {
       invoicePrefix: rawPrefix.isNotEmpty ? '$rawPrefix-' : '',
       creditNotePrefix: dashed((results[61] as String?) ?? 'CN'),
       debitNotePrefix: dashed((results[62] as String?) ?? 'DN'),
+      deliveryNotePrefix: dashed((results[76] as String?) ?? 'DC'),
       quotationPrefix: optionalDashed(results[63] as String?),
       receiptPrefix: optionalDashed(results[64] as String?),
       showGst: results[3] as bool,
@@ -265,6 +270,10 @@ class PDFService {
       totalsScale: pdfSectionScale(results[59] as String?, fontSizeScale),
       customerFields: results[60] as CustomerFieldSettings,
       attachmentsAsList: results[65] == 'list',
+      deliveryNoteSimpleChallan:
+          results[77] == 'challan' || results[77] == 'challan_no_prices',
+      deliveryNoteHidePrices: results[77] == 'challan_no_prices',
+      showComputerGeneratedNote: results[78] != 'false',
       paymentQrFromImage: results[66] == 'image',
       paymentQrEntries: PaymentQrEntry.listFromJson(results[67] as String?),
       blockLayout: blockLayout,
@@ -332,6 +341,14 @@ class PDFService {
       }
       effectiveUpiId = null;
     }
+    final cgNote =
+        s.showComputerGeneratedNote ? computerGeneratedNoteText(invoice) : '';
+    // Delivery notes take no payment: no UPI / QR / bank details.
+    final takesPayment = invoice.type != 'Delivery Note';
+    if (!takesPayment) {
+      effectiveUpiId = null;
+      qrImageBytes = null;
+    }
     final showUpiQr = s.showQrStr == 'true' &&
         invoice.status != 'declined' &&
         ((effectiveUpiId != null && effectiveUpiId.isNotEmpty) ||
@@ -339,7 +356,7 @@ class PDFService {
         invoice.balanceDue > 0;
 
     BankAccount? effectiveBank;
-    if (s.showBankDetails) {
+    if (s.showBankDetails && takesPayment) {
       final savedId = invoice.bankAccountId;
       if (savedId != null && savedId.isNotEmpty) {
         effectiveBank =
@@ -347,6 +364,65 @@ class PDFService {
       }
       effectiveBank ??= s.bankAccounts.where((e) => e.isDefault).firstOrNull ??
           s.bankAccounts.firstOrNull;
+    }
+
+    // Simple challan for delivery notes: replaces the invoice template,
+    // marketplace ones too. Thermal paper keeps the thermal template, which
+    // hides prices itself in the no-price layout.
+    if (invoice.type == 'Delivery Note' &&
+        s.deliveryNoteSimpleChallan &&
+        s.template != InvoiceTemplate.thermal) {
+      pdf.addPage(buildChallanTemplate(
+        invoice,
+        s.company,
+        s.prefixFor(invoice.type),
+        showValues: !s.deliveryNoteHidePrices,
+        currencySymbol: currencySymbol,
+        showCgstSgst: effectiveShowCgstSgst,
+        showIgst: showIgst,
+        showTaxColumn: s.showTaxColumn,
+        showRoundOff: s.showRoundOff,
+        showGst: s.showGst,
+        showTaxId: s.showTaxId,
+        showHsn: s.showHsnColumn,
+        hsnLabel: s.columnLabels['hsn'] ??
+            (isIndiaCountry(s.company?.country) ? 'HSN/SAC' : 'HS Code'),
+        showSlNo: s.showSlNo,
+        showAliasName: s.showAliasName,
+        showDescription: s.showDescription,
+        datePattern: s.datePattern,
+        showTimeInPdf: s.showTimeInPdf,
+        pdfTimeFormat: s.pdfTimeFormat,
+        logoBytes: s.logoBytes,
+        showLogo: s.showLogo,
+        logoSizePx: s.logoSizePx,
+        signatureBytes: s.signatureBytes,
+        signatureSizePx: s.signatureSizePx,
+        showFooterBranding: s.showFooterBranding,
+        computerGeneratedNote: cgNote,
+        themeColor: s.themeColor,
+        pageFormat: s.pageFormat,
+        columnLabels: s.columnLabels,
+        fontSizeScale: s.fontSizeScale,
+        attachmentsAsList: s.attachmentsAsList,
+        pdfTheme: pdfTheme,
+        pageMargins: s.pageMargins,
+        showLeadingZeros: s.showLeadingZeros,
+        showPhone: s.showPhone,
+        showEmail: s.showEmail,
+        showWebsite: s.showWebsite,
+        showAddress: s.showAddress,
+        showCompanyName: s.showCompanyName,
+        showPan: s.showPan,
+        showFssai: s.showFssai,
+        showCustomerBusinessName: s.showCustomerBusinessName,
+        showCustomerAddress: s.showCustomerAddress,
+        showCustomerPhone: s.showCustomerPhone,
+        showCustomerEmail: s.showCustomerEmail,
+        showCustomerGstin: s.showCustomerGstin,
+        customerFields: s.customerFields,
+      ));
+      return pdf;
     }
 
     // Imported block layouts replace the built-in templates entirely.
@@ -476,6 +552,7 @@ class PDFService {
           logoBytes: s.logoBytes,
           thankYouNote: s.thankYouNote,
           showFooterBranding: s.showFooterBranding,
+          computerGeneratedNote: cgNote,
           themeColor: s.themeColor,
           signatureBytes: s.signatureBytes,
           signaturePosition: s.signaturePosition,
@@ -547,6 +624,7 @@ class PDFService {
           logoBytes: s.logoBytes,
           thankYouNote: s.thankYouNote,
           showFooterBranding: s.showFooterBranding,
+          computerGeneratedNote: cgNote,
           themeColor: s.themeColor,
           signatureBytes: s.signatureBytes,
           signaturePosition: s.signaturePosition,
@@ -618,6 +696,7 @@ class PDFService {
           logoBytes: s.logoBytes,
           thankYouNote: s.thankYouNote,
           showFooterBranding: s.showFooterBranding,
+          computerGeneratedNote: cgNote,
           themeColor: s.themeColor,
           signatureBytes: s.signatureBytes,
           signaturePosition: s.signaturePosition,
@@ -689,6 +768,7 @@ class PDFService {
           logoBytes: s.logoBytes,
           thankYouNote: s.thankYouNote,
           showFooterBranding: s.showFooterBranding,
+          computerGeneratedNote: cgNote,
           themeColor: s.themeColor,
           signatureBytes: s.signatureBytes,
           signaturePosition: s.signaturePosition,
@@ -758,6 +838,7 @@ class PDFService {
           logoBytes: s.logoBytes,
           thankYouNote: s.thankYouNote,
           showFooterBranding: s.showFooterBranding,
+          computerGeneratedNote: cgNote,
           themeColor: s.themeColor,
           signatureBytes: s.signatureBytes,
           signaturePosition: s.signaturePosition,
@@ -816,6 +897,7 @@ class PDFService {
           datePattern: s.datePattern,
           thankYouNote: s.thankYouNote,
           showFooterBranding: s.showFooterBranding,
+          computerGeneratedNote: cgNote,
           themeColor: s.themeColor,
           previousBalanceDue: effectivePreviousBalance,
           pageFormat: s.pageFormat,
@@ -838,6 +920,8 @@ class PDFService {
           showWebsite: s.showWebsite,
           showCompanyName: s.showCompanyName,
           showAddress: s.showAddress,
+          hidePrices:
+              invoice.type == 'Delivery Note' && s.deliveryNoteHidePrices,
         ));
       case InvoiceTemplate.gridClassic:
         pw.MultiPage gridPage({required bool brandingInFrame}) =>
@@ -877,6 +961,7 @@ class PDFService {
           logoSizePx: s.logoSizePx,
           thankYouNote: s.thankYouNote,
           showFooterBranding: s.showFooterBranding,
+          computerGeneratedNote: cgNote,
           themeColor: s.themeColor,
           signatureBytes: s.signatureBytes,
           signaturePosition: s.signaturePosition,
