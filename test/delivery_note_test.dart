@@ -9,6 +9,7 @@ import 'package:invoiso/common/common.dart';
 import 'package:invoiso/database/database_helper.dart';
 import 'package:invoiso/database/invoice_service.dart';
 import 'package:invoiso/database/product_service.dart';
+import 'package:invoiso/database/report_service.dart';
 import 'package:invoiso/database/settings_service.dart';
 import 'package:invoiso/models/customer.dart';
 import 'package:invoiso/models/invoice.dart';
@@ -16,6 +17,17 @@ import 'package:invoiso/models/invoice_item.dart';
 import 'package:invoiso/models/product.dart';
 import 'package:invoiso/services/pdf/pdf_preview_sample.dart';
 import 'package:invoiso/services/pdf/pdf_settings.dart';
+import 'package:invoiso/repositories/sqlite/sqlite_company_info_repository.dart';
+import 'package:invoiso/repositories/sqlite/sqlite_invoice_repository.dart';
+import 'package:invoiso/repositories/sqlite/sqlite_report_repository.dart';
+import 'package:invoiso/repositories/sqlite/sqlite_company_registry_repository.dart';
+import 'package:invoiso/repositories/sqlite/sqlite_installation_repository.dart';
+import 'package:invoiso/repositories/sqlite/sqlite_invoice_attachment_repository.dart';
+import 'package:invoiso/repositories/sqlite/sqlite_payment_repository.dart';
+import 'package:invoiso/repositories/sqlite/sqlite_return_repository.dart';
+import 'package:invoiso/repositories/sqlite/sqlite_settings_repository.dart';
+import 'package:invoiso/services/backend_services.dart';
+import 'package:invoiso/services/gst/gstr1_service.dart';
 
 final _product = Product(
     id: 'p1', name: 'Mouse', description: '', price: 100, stock: 0,
@@ -374,5 +386,76 @@ void main() {
     final shown =
         await InvoiceService.getRecentInvoices(includeDeliveryNotes: true);
     expect(shown.map((i) => i.id), ['2', '1']);
+  });
+
+  // Phase 9: reports, dashboard figures, statements, previous balance and
+  // GSTR-1 must not see delivery notes (Phase 3 audit, here as a test).
+  test('Phase 9: totals unchanged with delivery notes present', () async {
+    BackendServices.configure( // GSTR-1 reads settings through it
+      settings: SqliteSettingsRepository(),
+      companyInfo: SqliteCompanyInfoRepository(),
+      invoices: SqliteInvoiceRepository(),
+      payments: SqlitePaymentRepository(),
+      installation: SqliteInstallationRepository(),
+      attachments: SqliteInvoiceAttachmentRepository(),
+      returns: SqliteReturnRepository(),
+      companyRegistry: SqliteCompanyRegistryRepository(),
+    );
+    final from = DateTime(2026, 12, 1), to = DateTime(2026, 12, 31);
+    Future<List<String>> snapshot() async {
+      final fin = await InvoiceService.getDashboardFinancials();
+      final kpi = await ReportService.getRevenueSummary(from, to);
+      final statementKeys = await ReportService.getStatementCustomers();
+      final gst = await Gstr1Service.load(Gstr1Period.month(2026, 12),
+          invoices: SqliteInvoiceRepository(),
+          reports: SqliteReportRepository(),
+          companyInfo: SqliteCompanyInfoRepository());
+      return [
+        'fin ${fin.count} ${fin.revenue} ${fin.outstanding}',
+        'monthly ${await InvoiceService.getMonthlyRevenue()}',
+        'due ${(await InvoiceService.getDueSoonInvoices()).map((i) => i.id)}',
+        'overdue ${(await InvoiceService.getOverdueInvoices()).map((i) => i.id)}',
+        'kpi ${kpi.invoiceCount} ${kpi.billed} ${kpi.collected} ${kpi.outstanding}',
+        for (final m in await ReportService.getMonthlyRevenueTrend(from, to))
+          'trend ${m.month} ${m.billed} ${m.invoiceCount}',
+        for (final a in await ReportService.getAgedReceivables())
+          'aged ${a.invoiceId} ${a.outstanding}',
+        for (final t in await ReportService.getTaxByRate(from, to))
+          'tax ${t.rate} ${t.taxCollected} ${t.taxableAmount}',
+        for (final h in await ReportService.getHsnSummary(from, to))
+          'hsn ${h.hsn} ${h.quantity} ${h.taxable}',
+        for (final d in await ReportService.getDocumentsIssued(from, to))
+          'docs ${d.type} ${d.from} ${d.to} ${d.total}',
+        for (final c in await ReportService.getTopCustomers(from, to))
+          'topc ${c.name} ${c.invoiceCount} ${c.billed}',
+        for (final t in await ReportService.getTopProducts(from, to))
+          'topp ${t.name} ${t.unitsSold} ${t.revenue}',
+        'status ${(await ReportService.getPaymentStatusBreakdown(from, to)).unpaid}',
+        for (final r in await ReportService.getInvoiceStatusList(from, to))
+          'list ${r.id} ${r.total}',
+        'owed ${await ReportService.getOutstandingByCustomer()}',
+        for (final k in statementKeys) ...[
+          'stmt ${k.key} ${k.invoiceCount}',
+          for (final st in await ReportService.getCustomerStatements(
+              k.key, from, to))
+            'stmt ${st.invoiced} ${st.closingBalance}',
+        ],
+        'prev ${await InvoiceService.getPreviousBalanceDueForCustomer(customerId: 'c1', currencyCode: 'INR', asOfDate: DateTime(2027))}',
+        'gstr1 ${gst.register.length} ${gst.b2cs.length} ${gst.hsnB2c.length} '
+            '${gst.docs.map((d) => '${d.type}:${d.total}')}',
+      ];
+    }
+
+    await InvoiceService.insertInvoice(_doc('i1', 'Invoice', number: '1'));
+    final before = await snapshot();
+    expect(before.first, isNot('fin 0 0.0 0.0')); // the invoice counts
+
+    await InvoiceService.insertInvoice(_doc('d1', 'Delivery Note',
+        number: '1', qty: 50, originalInvoiceId: 'i1'));
+    await InvoiceService.insertInvoice(_doc('d2', 'Delivery Note',
+        number: '2', qty: 70, status: 'delivered'));
+    await InvoiceService.insertInvoice(_doc('d3', 'Delivery Note',
+        number: '3', qty: 90, status: 'declined'));
+    expect(await snapshot(), before);
   });
 }
