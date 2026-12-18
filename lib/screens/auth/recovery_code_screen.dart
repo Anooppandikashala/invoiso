@@ -80,7 +80,8 @@ class _RecoveryCodeScreenState extends ConsumerState<RecoveryCodeScreen> {
 
   Future<void> _create() async {
     final code =
-        await RecoveryCodes(ref.read(settingsRepositoryProvider)).create(widget.user.id);
+        await RecoveryCodes(ref.read(settingsRepositoryProvider))
+        .create(widget.user.id, actingUser: widget.user);
     final company = await ref.read(companyInfoRepositoryProvider).getCompanyInfo();
     if (!mounted) return;
     setState(() {
