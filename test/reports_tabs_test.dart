@@ -590,4 +590,43 @@ void main() {
     final itc = find.ancestor(of: find.text('C Net ITC available'), matching: find.byType(Row)).first;
     expect(find.descendant(of: itc, matching: find.textContaining('0.18')), findsNothing);
   });
+
+  testWidgets('short window: side panel scrolls to the period list', (tester) async {
+    final onError = FlutterError.onError;
+    FlutterError.onError = (d) {
+      if (!d.exceptionAsString().contains('overflowed')) onError?.call(d);
+    };
+    addTearDown(() => FlutterError.onError = onError);
+    tester.view.physicalSize = const Size(1280, 600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(ProviderScope(
+      overrides: sqliteRepositoryOverrides,
+      child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const Scaffold(body: ReportsScreen()),
+      ),
+    ));
+    await settle(tester);
+
+    // Revenue tab: the last period choice can be scrolled into view and tapped.
+    Future<void> expectPeriodReachable() async {
+      final custom = find.text('Custom…');
+      await tester.ensureVisible(custom);
+      await tester.pump();
+      final rect = tester.getRect(custom);
+      expect(rect.bottom, lessThanOrEqualTo(600));
+      final hit = tester.hitTestOnBinding(rect.center);
+      expect(hit.path.any((e) => e.target == tester.renderObject(custom)), isTrue);
+    }
+
+    await expectPeriodReachable();
+    // Customers tab (customer statements use the same period).
+    await tester.ensureVisible(find.text('Customers').first);
+    await tester.tap(find.text('Customers').first);
+    await settle(tester);
+    expect(find.text('Statements'), findsWidgets);
+    await expectPeriodReachable();
+  });
 }

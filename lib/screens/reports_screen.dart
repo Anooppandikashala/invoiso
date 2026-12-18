@@ -1107,6 +1107,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     return Container(
       width: 192,
       color: Theme.of(context).colorScheme.surfaceContainerHighest,
+      // The whole panel scrolls: on a short window the nav items alone fill
+      // the height and the period list was pushed off-screen.
+      child: SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1169,33 +1172,30 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                       letterSpacing: 0.8)),
             ),
-            Expanded(
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (final p in _DatePreset.values) _periodItem(p, primary),
-                    if (_preset == _DatePreset.custom &&
-                        _customFrom != null &&
-                        _customTo != null)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(40, 2, 16, 8),
-                        child: Text(
-                          '${_formatDate(_customFrom!)} –\n${_formatDate(_customTo!)}',
-                          style: TextStyle(
-                              fontSize: 11,
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onSurfaceVariant,
-                              height: 1.5),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final p in _DatePreset.values) _periodItem(p, primary),
+                if (_preset == _DatePreset.custom &&
+                    _customFrom != null &&
+                    _customTo != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(40, 2, 16, 8),
+                    child: Text(
+                      '${_formatDate(_customFrom!)} –\n${_formatDate(_customTo!)}',
+                      style: TextStyle(
+                          fontSize: 11,
+                          color: Theme.of(context)
+                              .colorScheme
+                              .onSurfaceVariant,
+                          height: 1.5),
+                    ),
+                  ),
+              ],
             ),
           ],
         ],
+      ),
       ),
     );
   }
