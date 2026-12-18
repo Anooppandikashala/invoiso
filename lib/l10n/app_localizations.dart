@@ -5976,6 +5976,12 @@ abstract class AppLocalizations {
   /// **'Tax & GST'**
   String get invoiceSettingsSectionTax;
 
+  /// No description provided for @invoiceSettingsSectionTitlesLayouts.
+  ///
+  /// In en, this message translates to:
+  /// **'Titles & Layouts'**
+  String get invoiceSettingsSectionTitlesLayouts;
+
   /// No description provided for @invoiceSettingsSectionItems.
   ///
   /// In en, this message translates to:

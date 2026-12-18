@@ -3608,6 +3608,9 @@ class AppLocalizationsNe extends AppLocalizations {
   String get invoiceSettingsSectionTax => 'कर र GST';
 
   @override
+  String get invoiceSettingsSectionTitlesLayouts => 'शीर्षक र लेआउट';
+
+  @override
   String get invoiceSettingsSectionItems => 'बीजक वस्तुहरू';
 
   @override

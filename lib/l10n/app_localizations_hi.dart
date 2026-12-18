@@ -3596,6 +3596,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get invoiceSettingsSectionTax => 'टैक्स और GST';
 
   @override
+  String get invoiceSettingsSectionTitlesLayouts => 'शीर्षक और लेआउट';
+
+  @override
   String get invoiceSettingsSectionItems => 'इनवॉइस आइटम';
 
   @override

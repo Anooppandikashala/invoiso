@@ -3653,6 +3653,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get invoiceSettingsSectionTax => 'Taxe et TPS';
 
   @override
+  String get invoiceSettingsSectionTitlesLayouts => 'Titres et mises en page';
+
+  @override
   String get invoiceSettingsSectionItems => 'Articles de facture';
 
   @override

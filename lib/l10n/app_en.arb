@@ -2182,6 +2182,7 @@
   "invoiceSettingsSectionGeneral": "General",
   "invoiceSettingsSectionBranding": "Branding",
   "invoiceSettingsSectionTax": "Tax & GST",
+  "invoiceSettingsSectionTitlesLayouts": "Titles & Layouts",
   "invoiceSettingsSectionItems": "Invoice Items",
   "invoiceSettingsSectionSuppliers": "Suppliers",
   "settingsEnablePurchaseBillsSuppliersLabel": "Enable Purchase Bills & Suppliers",

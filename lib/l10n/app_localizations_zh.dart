@@ -3452,6 +3452,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get invoiceSettingsSectionTax => '税费与 GST';
 
   @override
+  String get invoiceSettingsSectionTitlesLayouts => '标题与版式';
+
+  @override
   String get invoiceSettingsSectionItems => '发票项目';
 
   @override

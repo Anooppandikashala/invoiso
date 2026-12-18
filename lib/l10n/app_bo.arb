@@ -933,6 +933,7 @@
   "invoiceSettingsTaxModePerItem": "རས་ཆས་རེ་རེར།",
   "invoiceSettingsWatermarkImageSubtitle": "ཁྲལ་ཤོག PDF ཐོག་སྟོན (མེ་འཁོར་ལག་དེབ་ཐོག་མི་འཁོད)",
   "invoiceSettingsSectionTax": "ཁྲལ་དང་ GST",
+  "invoiceSettingsSectionTitlesLayouts": "ཁ་བྱང་དང་བཀོད་པ།",
   "invoiceSettingsShowGstFieldsSubtitle": "ཁྲལ་ཤོག PDF དང CSV ཕྱིར་འདྲེན་ནང GSTIN ཐིག་ཁྲམ (HSN/SAC) སྟོན་རོགས།",
   "invoiceSettingsShowPrevBalanceLabel": "སྔོན་གྱི་ལྷག་དངུལ་སྟོན་པ།",
   "invoiceSettingsAllowFractionalQtySubtitle": "ཆ་ཤས་གྲངས་ཀ་སྒོ་ཕྱེ་བ (དཔེར་ན 1.5 ཆུ་ཚོད, 0.5 ཀི་ལོ)",

@@ -513,6 +513,7 @@ class _InvoiceSettingsScreenV2State
     Icons.settings_outlined,
     Icons.image_outlined,
     Icons.percent_rounded,
+    Icons.article_outlined,
     Icons.view_list_rounded,
     Icons.person_outline,
     Icons.table_chart_outlined,
@@ -525,9 +526,10 @@ class _InvoiceSettingsScreenV2State
       0 => l10n.invoiceSettingsSectionGeneral,
       1 => l10n.invoiceSettingsSectionBranding,
       2 => l10n.invoiceSettingsSectionTax,
-      3 => l10n.invoiceSettingsSectionItems,
-      4 => l10n.invoiceSettingsSectionCustomer,
-      5 => l10n.invoiceSettingsSectionColumns,
+      3 => l10n.invoiceSettingsSectionTitlesLayouts,
+      4 => l10n.invoiceSettingsSectionItems,
+      5 => l10n.invoiceSettingsSectionCustomer,
+      6 => l10n.invoiceSettingsSectionColumns,
       _ => 'Custom Fields',
     };
   }
@@ -940,94 +942,12 @@ class _InvoiceSettingsScreenV2State
     );
   }
 
-  Widget _sectionTaxV2() {
+  // Default document titles and the delivery note PDF layout.
+  Widget _sectionTitlesLayoutsV2() {
     final l10n = AppLocalizations.of(context)!;
     return _fieldWrapV2(
+      const [],
       [
-        TextField(
-          controller: defaultTaxRateController,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          maxLength: 5,
-          decoration: _fieldDecorationV2(context,
-              label: l10n.onboardingDefaultTaxRateLabel,
-              hint: l10n.invoiceSettingsTaxRateHint,
-              helperText: l10n.invoiceSettingsTaxRateHelper,
-              prefixIcon: const Icon(Icons.percent)),
-        ),
-      ],
-      [
-        _toggleCardV2(
-          title: l10n.invoiceSettingsTaxEnabledLabel,
-          subtitle: l10n.invoiceSettingsTaxEnabledSubtitle,
-          icon: Icons.percent_rounded,
-          value: _showTaxButtonInInvoicePage,
-          onChanged: (val) => setState(() => _showTaxButtonInInvoicePage = val),
-        ),
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(AppBorderRadius.xsmall),
-            border:
-                Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(l10n.invoiceSettingsTaxModeLabel),
-              Text(l10n.invoiceSettingsAppliesNewInvoicesOnly,
-                  style: const TextStyle(fontSize: 12)),
-              const SizedBox(height: 8),
-              SegmentedButton<bool>(
-                segments: [
-                  ButtonSegment<bool>(
-                      value: false,
-                      icon: const Icon(Icons.percent, size: 16),
-                      label: Text(l10n.invoiceSettingsTaxModeGlobal)),
-                  ButtonSegment<bool>(
-                      value: true,
-                      icon: const Icon(Icons.list_alt, size: 16),
-                      label: Text(l10n.invoiceSettingsTaxModePerItem)),
-                ],
-                selected: {_defaultTaxMode == 'perItem'},
-                onSelectionChanged: (selection) {
-                  if (!mounted) return;
-                  setState(() =>
-                      _defaultTaxMode = selection.first ? 'perItem' : 'global');
-                },
-              ),
-              const SizedBox(height: 16),
-              Text(l10n.invoiceSettingsChargesTaxLabel),
-              Text(l10n.invoiceSettingsChargesTaxSubtitle,
-                  style: const TextStyle(fontSize: 12)),
-              const SizedBox(height: 8),
-              SegmentedButton<bool>(
-                segments: [
-                  ButtonSegment<bool>(
-                      value: false,
-                      icon: const Icon(Icons.add, size: 16),
-                      label: Text(l10n.invoiceSettingsChargesTaxExtra)),
-                  ButtonSegment<bool>(
-                      value: true,
-                      icon: const Icon(Icons.check, size: 16),
-                      label: Text(l10n.invoiceSettingsChargesTaxIncluded)),
-                ],
-                selected: {_chargesIncludeTax},
-                onSelectionChanged: (selection) {
-                  if (!mounted) return;
-                  setState(() => _chargesIncludeTax = selection.first);
-                },
-              ),
-            ],
-          ),
-        ),
-        _toggleCardV2(
-          title: l10n.invoiceSettingsShowGstFieldsLabel,
-          subtitle: l10n.invoiceSettingsShowGstFieldsSubtitle,
-          icon: Icons.receipt_long_rounded,
-          value: _showGstFields,
-          onChanged: (val) => setState(() => _showGstFields = val),
-        ),
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
@@ -1184,6 +1104,98 @@ class _InvoiceSettingsScreenV2State
               ],
             ],
           ),
+        ),
+      ],
+    );
+  }
+
+  Widget _sectionTaxV2() {
+    final l10n = AppLocalizations.of(context)!;
+    return _fieldWrapV2(
+      [
+        TextField(
+          controller: defaultTaxRateController,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          maxLength: 5,
+          decoration: _fieldDecorationV2(context,
+              label: l10n.onboardingDefaultTaxRateLabel,
+              hint: l10n.invoiceSettingsTaxRateHint,
+              helperText: l10n.invoiceSettingsTaxRateHelper,
+              prefixIcon: const Icon(Icons.percent)),
+        ),
+      ],
+      [
+        _toggleCardV2(
+          title: l10n.invoiceSettingsTaxEnabledLabel,
+          subtitle: l10n.invoiceSettingsTaxEnabledSubtitle,
+          icon: Icons.percent_rounded,
+          value: _showTaxButtonInInvoicePage,
+          onChanged: (val) => setState(() => _showTaxButtonInInvoicePage = val),
+        ),
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(AppBorderRadius.xsmall),
+            border:
+                Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.invoiceSettingsTaxModeLabel),
+              Text(l10n.invoiceSettingsAppliesNewInvoicesOnly,
+                  style: const TextStyle(fontSize: 12)),
+              const SizedBox(height: 8),
+              SegmentedButton<bool>(
+                segments: [
+                  ButtonSegment<bool>(
+                      value: false,
+                      icon: const Icon(Icons.percent, size: 16),
+                      label: Text(l10n.invoiceSettingsTaxModeGlobal)),
+                  ButtonSegment<bool>(
+                      value: true,
+                      icon: const Icon(Icons.list_alt, size: 16),
+                      label: Text(l10n.invoiceSettingsTaxModePerItem)),
+                ],
+                selected: {_defaultTaxMode == 'perItem'},
+                onSelectionChanged: (selection) {
+                  if (!mounted) return;
+                  setState(() =>
+                      _defaultTaxMode = selection.first ? 'perItem' : 'global');
+                },
+              ),
+              const SizedBox(height: 16),
+              Text(l10n.invoiceSettingsChargesTaxLabel),
+              Text(l10n.invoiceSettingsChargesTaxSubtitle,
+                  style: const TextStyle(fontSize: 12)),
+              const SizedBox(height: 8),
+              SegmentedButton<bool>(
+                segments: [
+                  ButtonSegment<bool>(
+                      value: false,
+                      icon: const Icon(Icons.add, size: 16),
+                      label: Text(l10n.invoiceSettingsChargesTaxExtra)),
+                  ButtonSegment<bool>(
+                      value: true,
+                      icon: const Icon(Icons.check, size: 16),
+                      label: Text(l10n.invoiceSettingsChargesTaxIncluded)),
+                ],
+                selected: {_chargesIncludeTax},
+                onSelectionChanged: (selection) {
+                  if (!mounted) return;
+                  setState(() => _chargesIncludeTax = selection.first);
+                },
+              ),
+            ],
+          ),
+        ),
+        _toggleCardV2(
+          title: l10n.invoiceSettingsShowGstFieldsLabel,
+          subtitle: l10n.invoiceSettingsShowGstFieldsSubtitle,
+          icon: Icons.receipt_long_rounded,
+          value: _showGstFields,
+          onChanged: (val) => setState(() => _showGstFields = val),
         ),
         _toggleCardV2(
           title: l10n.invoiceSettingsShowRoundOffLabel,
@@ -1718,10 +1730,12 @@ class _InvoiceSettingsScreenV2State
       case 2:
         return _sectionTaxV2();
       case 3:
-        return _sectionItemsV2();
+        return _sectionTitlesLayoutsV2();
       case 4:
-        return _sectionCustomerV2();
+        return _sectionItemsV2();
       case 5:
+        return _sectionCustomerV2();
+      case 6:
         return _sectionColumnsV2();
       default:
         return _sectionCustomFieldsV2();

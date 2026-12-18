@@ -3584,6 +3584,9 @@ class AppLocalizationsBo extends AppLocalizations {
   String get invoiceSettingsSectionTax => 'ཁྲལ་དང་ GST';
 
   @override
+  String get invoiceSettingsSectionTitlesLayouts => 'ཁ་བྱང་དང་བཀོད་པ།';
+
+  @override
   String get invoiceSettingsSectionItems => 'ཁྲལ་ཤོག་རས་ཆས།';
 
   @override

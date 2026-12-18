@@ -3580,6 +3580,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invoiceSettingsSectionTax => 'Tax & GST';
 
   @override
+  String get invoiceSettingsSectionTitlesLayouts => 'Titles & Layouts';
+
+  @override
   String get invoiceSettingsSectionItems => 'Invoice Items';
 
   @override

@@ -3645,6 +3645,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get invoiceSettingsSectionTax => 'Impuesto y GST';
 
   @override
+  String get invoiceSettingsSectionTitlesLayouts => 'Títulos y diseños';
+
+  @override
   String get invoiceSettingsSectionItems => 'Artículos de la factura';
 
   @override
