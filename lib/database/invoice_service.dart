@@ -1388,6 +1388,25 @@ class InvoiceService {
     return (count: count, revenue: revenue, outstanding: outstanding);
   }
 
+  /// Active (not cancelled, not trashed) delivery note of each invoice in
+  /// [invoiceIds] — one per invoice. For the invoice list badge, the
+  /// "Create Delivery Note" rule and the void / delete messages.
+  static Future<Map<String, Invoice>> getActiveDeliveryNotes(
+      List<String> invoiceIds) async {
+    if (invoiceIds.isEmpty) return {};
+    final db = await dbHelper.database;
+    final rows = await db.query(
+      'invoices',
+      where: "original_invoice_id IN (${List.filled(invoiceIds.length, '?').join(',')}) "
+          "AND type = 'Delivery Note' AND deleted_at IS NULL "
+          "AND (status IS NULL OR status != 'declined')",
+      whereArgs: invoiceIds,
+    );
+    return {
+      for (final n in await _buildInvoiceList(rows)) n.originalInvoiceId!: n,
+    };
+  }
+
   /// Most recent [limit] invoices across all types. Delivery notes only when
   /// [includeDeliveryNotes] (their Accessibility toggle is on).
   static Future<List<Invoice>> getRecentInvoices(

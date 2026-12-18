@@ -467,6 +467,24 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get deliveryNoteCreateAction => 'Créer un bon de livraison';
+
+  @override
+  String deliveryNoteBadge(String number) {
+    return 'BL n°$number';
+  }
+
+  @override
+  String deliveryNoteBlocksInvoiceMessage(String invoice, String note) {
+    return 'La facture n°$invoice a le bon de livraison n°$note. Annulez d’abord le bon de livraison.';
+  }
+
+  @override
+  String deliveryNoteAlreadyExists(String invoice, String note) {
+    return 'La facture n°$invoice a déjà le bon de livraison n°$note.';
+  }
+
+  @override
   String dashboardWelcomeBackMessage(String username) {
     return 'Bon retour, $username';
   }

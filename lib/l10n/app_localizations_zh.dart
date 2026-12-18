@@ -448,6 +448,24 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get deliveryNoteCreateAction => '创建送货单';
+
+  @override
+  String deliveryNoteBadge(String number) {
+    return '送货单 #$number';
+  }
+
+  @override
+  String deliveryNoteBlocksInvoiceMessage(String invoice, String note) {
+    return '发票 #$invoice 有送货单 #$note。请先取消该送货单。';
+  }
+
+  @override
+  String deliveryNoteAlreadyExists(String invoice, String note) {
+    return '发票 #$invoice 已有送货单 #$note。';
+  }
+
+  @override
   String dashboardWelcomeBackMessage(String username) {
     return '欢迎回来，$username';
   }

@@ -936,6 +936,30 @@ abstract class AppLocalizations {
   /// **'Delivery note #{number} stays in trash: its invoice is cancelled or in trash, or already has another active delivery note.'**
   String deliveryNoteRestoreBlocked(String number);
 
+  /// No description provided for @deliveryNoteCreateAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Delivery Note'**
+  String get deliveryNoteCreateAction;
+
+  /// No description provided for @deliveryNoteBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'DC #{number}'**
+  String deliveryNoteBadge(String number);
+
+  /// No description provided for @deliveryNoteBlocksInvoiceMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice #{invoice} has delivery note #{note}. Cancel the delivery note first.'**
+  String deliveryNoteBlocksInvoiceMessage(String invoice, String note);
+
+  /// No description provided for @deliveryNoteAlreadyExists.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice #{invoice} already has delivery note #{note}.'**
+  String deliveryNoteAlreadyExists(String invoice, String note);
+
   /// No description provided for @dashboardWelcomeBackMessage.
   ///
   /// In en, this message translates to:

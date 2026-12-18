@@ -68,6 +68,8 @@ abstract class InvoiceRepository {
   /// again at actual save time.
   Future<String> peekNextInvoiceNumber(String type);
   Future<({int count, double revenue, double outstanding})> getDashboardFinancials();
+  /// Active delivery note per invoice id (not cancelled, not trashed).
+  Future<Map<String, Invoice>> getActiveDeliveryNotes(List<String> invoiceIds);
   Future<List<Invoice>> getRecentInvoices(
       {int limit = 5, bool includeDeliveryNotes = false});
   Future<List<Invoice>> getDueSoonInvoices();

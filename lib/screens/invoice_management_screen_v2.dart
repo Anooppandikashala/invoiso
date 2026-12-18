@@ -11,6 +11,7 @@ import 'package:invoiso/models/customer.dart';
 import 'package:invoiso/models/invoice.dart';
 import 'package:invoiso/models/invoice_list_filter.dart';
 import 'package:invoiso/providers/attachments_settings_provider.dart';
+import 'package:invoiso/providers/delivery_notes_settings_provider.dart';
 import 'package:invoiso/providers/repositories.dart';
 import 'package:invoiso/providers/returns_settings_provider.dart';
 import 'package:file_picker/file_picker.dart';
@@ -31,6 +32,24 @@ import 'package:invoiso/models/user.dart';
 import 'package:invoiso/widgets/customer_info_button.dart';
 import 'package:invoiso/utils/formatters.dart';
 import 'package:invoiso/widgets/discovery_banner.dart';
+
+// An invoice with an active delivery note can't be voided or deleted (the
+// service refuses); names the note to cancel first. True = blocked.
+Future<bool> _blockedByDeliveryNote(
+    BuildContext context, WidgetRef ref, Invoice invoice) async {
+  final note = (await ref
+      .read(invoiceRepositoryProvider)
+      .getActiveDeliveryNotes([invoice.id]))[invoice.id];
+  if (note == null) return false;
+  if (context.mounted) {
+    AppError.show(
+        context,
+        AppLocalizations.of(context)!.deliveryNoteBlocksInvoiceMessage(
+            invoice.invoiceNumber ?? invoice.id,
+            note.invoiceNumber ?? note.id));
+  }
+  return true;
+}
 
 class InvoiceManagementScreenV2 extends ConsumerStatefulWidget {
   final Function(Invoice) onEditInvoice;
@@ -115,6 +134,8 @@ class _InvoiceManagementScreenV2State
   List<Invoice> _pageInvoices = [];
   // Credit / debit notes raised against this page's invoices, by invoice id.
   Map<String, List<Invoice>> _notesByInvoice = {};
+  // Active delivery note of this page's invoices, by invoice id.
+  Map<String, Invoice> _deliveryNoteByInvoice = {};
   // Photo counts for this page's invoices (paperclip badge + menu label).
   Map<String, ({int public, int private})> _attachmentCounts = {};
   final Set<String> _selectedIds = {};
@@ -231,12 +252,18 @@ class _InvoiceManagementScreenV2State
                   .read(returnRepositoryProvider)
                   .getNotesForInvoices(pageInvoices.map((i) => i.id).toList())
               : <String, List<Invoice>>{};
+      final deliveryNotes = widget.filterType == 'Invoice'
+          ? await ref
+              .read(invoiceRepositoryProvider)
+              .getActiveDeliveryNotes(pageInvoices.map((i) => i.id).toList())
+          : <String, Invoice>{};
       final attachmentCounts = await BackendServices.attachments.countsFor(
           pageInvoices.map((i) => i.id).toList());
       if (mounted) {
         setState(() {
           _pageInvoices = pageInvoices;
           _notesByInvoice = notes;
+          _deliveryNoteByInvoice = deliveryNotes;
           _attachmentCounts = attachmentCounts;
           _totalCount = results[1] as int;
           _isLoadingPage = false;
@@ -404,6 +431,9 @@ class _InvoiceManagementScreenV2State
                 : l10n.invoiceMgmtHasCreditNotesMessage(number));
         return;
       }
+      if (await _blockedByDeliveryNote(context, ref, invoice) || !mounted) {
+        return;
+      }
     }
     final confirmed = await AppError.confirm(
       context,
@@ -446,6 +476,7 @@ class _InvoiceManagementScreenV2State
               : l10n.invoiceMgmtDeclineHasCreditNotesMessage(number));
       return;
     }
+    if (await _blockedByDeliveryNote(context, ref, invoice) || !mounted) return;
     // Only stock-tracked lines move stock — no choice to offer otherwise.
     final hasStock = invoice.items.any((i) => !i.product.unlimitedStock);
     var restock = true;
@@ -704,6 +735,18 @@ class _InvoiceManagementScreenV2State
               : l10n.invoiceMgmtHasCreditNotesMessage(number));
       return;
     }
+    final heldByNote = (await ref
+            .read(invoiceRepositoryProvider)
+            .getActiveDeliveryNotes(_selectedIds.toList()))
+        .keys
+        .toSet();
+    if (!mounted) return;
+    if (heldByNote.isNotEmpty &&
+        await _blockedByDeliveryNote(context, ref,
+            _pageInvoices.firstWhere((i) => heldByNote.contains(i.id)))) {
+      return;
+    }
+    if (!mounted) return;
     final count = _selectedIds.length;
     final confirmed = await AppError.confirm(
       context,
@@ -2118,6 +2161,16 @@ class _InvoiceManagementScreenV2State
             value: 'debit_note',
             child: _MenuRow(Icons.note_add_outlined,
                 l10n.actionCreateDebitNote, Colors.indigo)),
+      // One active delivery note per invoice (DeliveryNotePlan.md §4).
+      if (widget.filterType == 'Invoice' &&
+          !isDeclined &&
+          !isDraft &&
+          ref.read(deliveryNotesEnabledProvider) &&
+          !_deliveryNoteByInvoice.containsKey(invoice.id))
+        PopupMenuItem(
+            value: 'delivery_note',
+            child: _MenuRow(Icons.local_shipping_outlined,
+                l10n.deliveryNoteCreateAction, Colors.teal)),
       if (widget.filterType == 'Invoice' &&
           !isDeclined &&
           !isDraft &&
@@ -2206,6 +2259,8 @@ class _InvoiceManagementScreenV2State
         _openCreditNote(invoice);
       case 'debit_note':
         _openDebitNote(invoice);
+      case 'delivery_note':
+        _openDeliveryNote(invoice);
       case 'apply_credit':
         _applyCustomerCredit(invoice);
       case 'void':
@@ -2439,6 +2494,15 @@ class _InvoiceManagementScreenV2State
                   if (_notesByInvoice.containsKey(invoice.id)) ...[
                     const SizedBox(height: 4),
                     _linkedNotesChips(invoice, _notesByInvoice[invoice.id]!),
+                  ],
+                  if (ref.watch(deliveryNotesEnabledProvider) &&
+                      _deliveryNoteByInvoice.containsKey(invoice.id)) ...[
+                    const SizedBox(height: 4),
+                    _statusPill(
+                        AppLocalizations.of(context)!.deliveryNoteBadge(
+                            _deliveryNoteByInvoice[invoice.id]!.invoiceNumber ??
+                                _deliveryNoteByInvoice[invoice.id]!.id),
+                        Colors.teal),
                   ],
                   // Narrow mode drops the fixed 110px Date column (it, plus
                   // the checkbox/Sl.No/status/actions columns all fixed at
@@ -3278,6 +3342,25 @@ class _InvoiceManagementScreenV2State
     widget.onCloneInvoice(full, 'Debit Note');
   }
 
+  // New delivery note from [invoice]: lines copied, linked (create form,
+  // clone path). Re-checked here — the page may be stale.
+  Future<void> _openDeliveryNote(Invoice invoice) async {
+    final repo = ref.read(invoiceRepositoryProvider);
+    final existing = (await repo.getActiveDeliveryNotes([invoice.id]))[invoice.id];
+    final full = await repo.getInvoiceById(invoice.id);
+    if (!mounted || full == null) return;
+    if (existing != null) {
+      AppError.show(
+          context,
+          AppLocalizations.of(context)!.deliveryNoteAlreadyExists(
+              invoice.invoiceNumber ?? invoice.id,
+              existing.invoiceNumber ?? existing.id));
+      await _loadPage();
+      return;
+    }
+    widget.onCloneInvoice(full, 'Delivery Note');
+  }
+
   Future<void> _openCreditNote(Invoice invoice) async {
     final full = await ref
         .read(invoiceRepositoryProvider)
@@ -3433,6 +3516,9 @@ class _TrashDialogState extends ConsumerState<_TrashDialog> {
             notes.every((n) => n.isDraft)
                 ? l10n.invoiceMgmtHasDraftNotesMessage(number)
                 : l10n.invoiceMgmtHasCreditNotesMessage(number));
+        return;
+      }
+      if (await _blockedByDeliveryNote(context, ref, invoice) || !mounted) {
         return;
       }
     }

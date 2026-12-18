@@ -460,6 +460,24 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get deliveryNoteCreateAction => 'डिलीवरी चालान बनाएँ';
+
+  @override
+  String deliveryNoteBadge(String number) {
+    return 'DC #$number';
+  }
+
+  @override
+  String deliveryNoteBlocksInvoiceMessage(String invoice, String note) {
+    return 'इनवॉइस #$invoice पर डिलीवरी चालान #$note है। पहले डिलीवरी चालान रद्द करें।';
+  }
+
+  @override
+  String deliveryNoteAlreadyExists(String invoice, String note) {
+    return 'इनवॉइस #$invoice पर पहले से डिलीवरी चालान #$note है।';
+  }
+
+  @override
   String dashboardWelcomeBackMessage(String username) {
     return 'वापसी पर स्वागत है, $username';
   }

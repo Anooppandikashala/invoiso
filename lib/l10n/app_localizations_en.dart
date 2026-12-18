@@ -459,6 +459,24 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get deliveryNoteCreateAction => 'Create Delivery Note';
+
+  @override
+  String deliveryNoteBadge(String number) {
+    return 'DC #$number';
+  }
+
+  @override
+  String deliveryNoteBlocksInvoiceMessage(String invoice, String note) {
+    return 'Invoice #$invoice has delivery note #$note. Cancel the delivery note first.';
+  }
+
+  @override
+  String deliveryNoteAlreadyExists(String invoice, String note) {
+    return 'Invoice #$invoice already has delivery note #$note.';
+  }
+
+  @override
   String dashboardWelcomeBackMessage(String username) {
     return 'Welcome back, $username';
   }

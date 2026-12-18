@@ -463,6 +463,24 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
+  String get deliveryNoteCreateAction => 'སྐྱེལ་འདྲེན་ཡིག་ཆ་བཟོ།';
+
+  @override
+  String deliveryNoteBadge(String number) {
+    return 'DC #$number';
+  }
+
+  @override
+  String deliveryNoteBlocksInvoiceMessage(String invoice, String note) {
+    return 'ཐོ་ཁྲ་ #$invoice ལ་སྐྱེལ་འདྲེན་ཡིག་ཆ་ #$note ཡོད། སྔོན་ལ་སྐྱེལ་འདྲེན་ཡིག་ཆ་མེད་པར་བཟོས།';
+  }
+
+  @override
+  String deliveryNoteAlreadyExists(String invoice, String note) {
+    return 'ཐོ་ཁྲ་ #$invoice ལ་སྐྱེལ་འདྲེན་ཡིག་ཆ་ #$note ཡོད་ཟིན།';
+  }
+
+  @override
   String dashboardWelcomeBackMessage(String username) {
     return 'ཡང་བསུ་བ, $username';
   }

@@ -466,6 +466,24 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get deliveryNoteCreateAction => 'Crear nota de entrega';
+
+  @override
+  String deliveryNoteBadge(String number) {
+    return 'NE #$number';
+  }
+
+  @override
+  String deliveryNoteBlocksInvoiceMessage(String invoice, String note) {
+    return 'La factura #$invoice tiene la nota de entrega #$note. Cancele primero la nota de entrega.';
+  }
+
+  @override
+  String deliveryNoteAlreadyExists(String invoice, String note) {
+    return 'La factura #$invoice ya tiene la nota de entrega #$note.';
+  }
+
+  @override
   String dashboardWelcomeBackMessage(String username) {
     return 'Bienvenido de nuevo, $username';
   }

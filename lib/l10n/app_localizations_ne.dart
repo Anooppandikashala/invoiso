@@ -462,6 +462,24 @@ class AppLocalizationsNe extends AppLocalizations {
   }
 
   @override
+  String get deliveryNoteCreateAction => 'डेलिभरी चलान बनाउनुहोस्';
+
+  @override
+  String deliveryNoteBadge(String number) {
+    return 'DC #$number';
+  }
+
+  @override
+  String deliveryNoteBlocksInvoiceMessage(String invoice, String note) {
+    return 'इनभ्वाइस #$invoice मा डेलिभरी चलान #$note छ। पहिले डेलिभरी चलान रद्द गर्नुहोस्।';
+  }
+
+  @override
+  String deliveryNoteAlreadyExists(String invoice, String note) {
+    return 'इनभ्वाइस #$invoice मा पहिले नै डेलिभरी चलान #$note छ।';
+  }
+
+  @override
   String dashboardWelcomeBackMessage(String username) {
     return 'फेरि स्वागत छ, $username';
   }

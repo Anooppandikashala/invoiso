@@ -211,6 +211,37 @@
       }
     }
   },
+  "deliveryNoteCreateAction": "Create Delivery Note",
+  "deliveryNoteBadge": "DC #{number}",
+  "@deliveryNoteBadge": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "deliveryNoteBlocksInvoiceMessage": "Invoice #{invoice} has delivery note #{note}. Cancel the delivery note first.",
+  "@deliveryNoteBlocksInvoiceMessage": {
+    "placeholders": {
+      "invoice": {
+        "type": "String"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "deliveryNoteAlreadyExists": "Invoice #{invoice} already has delivery note #{note}.",
+  "@deliveryNoteAlreadyExists": {
+    "placeholders": {
+      "invoice": {
+        "type": "String"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  },
   "dashboardWelcomeBackMessage": "Welcome back, {username}",
   "@dashboardWelcomeBackMessage": {
     "placeholders": {

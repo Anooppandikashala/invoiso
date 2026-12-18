@@ -1,6 +1,7 @@
 // Delivery Notes list (DeliveryNotePlan.md Phase 5): status chips, row menu
 // by state, Mark as Delivered, Cancel, and the Trash message when a note
-// can't come back. Same ffi sqflite harness as invoice_status_test.
+// can't come back. Phase 6: the invoice list's Create Delivery Note action,
+// DC badge and void / trash messages. Same harness as invoice_status_test.
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -16,6 +17,7 @@ import 'package:invoiso/models/invoice.dart';
 import 'package:invoiso/models/invoice_item.dart';
 import 'package:invoiso/models/product.dart';
 import 'package:invoiso/models/user.dart';
+import 'package:invoiso/providers/delivery_notes_settings_provider.dart';
 import 'package:invoiso/providers/sqlite_repository_overrides.dart';
 import 'package:invoiso/repositories/sqlite/sqlite_company_info_repository.dart';
 import 'package:invoiso/repositories/sqlite/sqlite_installation_repository.dart';
@@ -92,22 +94,28 @@ void main() {
   }
 
   final converted = <String>[];
-  Future<void> pumpList(WidgetTester tester, Future<void> Function() seed) async {
+  final cloned = <String>[];
+  Future<void> pumpList(WidgetTester tester, Future<void> Function() seed,
+      {String filterType = 'Delivery Note'}) async {
     await tester.runAsync(seed);
     tester.view.physicalSize = const Size(1800, 1200);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     converted.clear();
+    cloned.clear();
     await tester.pumpWidget(ProviderScope(
-      overrides: sqliteRepositoryOverrides,
+      overrides: [
+        ...sqliteRepositoryOverrides,
+        deliveryNotesEnabledProvider.overrideWith((ref) => true),
+      ],
       child: MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: InvoiceManagementScreenV2(
-            filterType: 'Delivery Note',
+            filterType: filterType,
             onEditInvoice: (_) {},
-            onCloneInvoice: (_, __) {},
+            onCloneInvoice: (inv, type) => cloned.add('${inv.id}:$type'),
             onConvertToInvoice: (inv) => converted.add(inv.id),
             user: User(
                 id: 'u1', username: 'admin', password: '', userType: 'admin'),
@@ -208,6 +216,54 @@ void main() {
     await tester.runAsync(() async {
       expect((await InvoiceService.getDeletedInvoices()).map((i) => i.id),
           ['1']);
+    });
+  });
+
+  testWidgets('invoice list: Create Delivery Note opens the form linked',
+      (tester) async {
+    await pumpList(tester, () => InvoiceService.insertInvoice(doc('9', 'Invoice')),
+        filterType: 'Invoice');
+    await openMenu(tester);
+    await tester.tap(find.text('Create Delivery Note'));
+    await tester.pump();
+    await settle(tester);
+    expect(cloned, ['9:Delivery Note']);
+  });
+
+  testWidgets(
+      'invoice list: active note shows a DC badge, hides the action, '
+      'and blocks void / trash with a message', (tester) async {
+    await pumpList(tester, () async {
+      await InvoiceService.insertInvoice(doc('9', 'Invoice'));
+      await InvoiceService.insertInvoice(Invoice(
+        id: '2',
+        invoiceNumber: '00000002',
+        customer: customer,
+        items: [InvoiceItem(product: product, quantity: 1)],
+        date: DateTime(2026, 1, 1),
+        type: 'Delivery Note',
+        originalInvoiceId: '9',
+      ));
+    }, filterType: 'Invoice');
+    expect(find.text('DC #00000002'), findsOneWidget);
+
+    await openMenu(tester);
+    expect(find.text('Create Delivery Note'), findsNothing);
+    await tester.tap(find.text('Cancel / Void'));
+    await tester.pump();
+    await settle(tester);
+    expect(find.textContaining('Cancel the delivery note first'), findsOneWidget);
+    expect(await tester.runAsync(() => status('9')), isNull);
+
+    await tester.pump(const Duration(seconds: 5)); // let the snackbar go
+    await settle(tester);
+    await openMenu(tester);
+    await tester.tap(find.text('Move to Trash'));
+    await tester.pump();
+    await settle(tester);
+    expect(find.textContaining('Cancel the delivery note first'), findsWidgets);
+    await tester.runAsync(() async {
+      expect(await InvoiceService.getDeletedInvoices(), isEmpty);
     });
   });
 }

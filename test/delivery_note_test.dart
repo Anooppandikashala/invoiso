@@ -347,6 +347,25 @@ void main() {
     expect(await _status('q1'), 'declined');
   });
 
+  test('Phase 6: active delivery note per invoice', () async {
+    await InvoiceService.insertInvoice(_doc('i1', 'Invoice'));
+    await InvoiceService.insertInvoice(_doc('i2', 'Invoice'));
+    await InvoiceService.insertInvoice(_doc('i3', 'Invoice'));
+    await InvoiceService.insertInvoice(
+        _doc('d1', 'Delivery Note', originalInvoiceId: 'i1'));
+    await InvoiceService.insertInvoice(_doc('d2', 'Delivery Note',
+        originalInvoiceId: 'i2', status: 'declined'));
+    await InvoiceService.insertInvoice(
+        _doc('d3', 'Delivery Note', originalInvoiceId: 'i3'));
+    await InvoiceService.softDeleteInvoice('d3');
+
+    final active =
+        await InvoiceService.getActiveDeliveryNotes(['i1', 'i2', 'i3']);
+    expect(active.keys, ['i1']);
+    expect(active['i1']!.id, 'd1');
+    expect(await InvoiceService.getActiveDeliveryNotes([]), isEmpty);
+  });
+
   test('Phase 3: recent list shows delivery notes only when asked', () async {
     await InvoiceService.insertInvoice(_doc('1', 'Invoice'));
     await InvoiceService.insertInvoice(_doc('2', 'Delivery Note'));
