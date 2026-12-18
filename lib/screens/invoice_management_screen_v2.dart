@@ -36,10 +36,11 @@ class InvoiceManagementScreenV2 extends ConsumerStatefulWidget {
   final Function(Invoice) onEditInvoice;
   final Function(Invoice, String) onCloneInvoice;
   final User user;
-  final String filterType; // 'Invoice' | 'Quotation' | 'Receipt'
+  final String filterType; // 'Invoice' | 'Quotation' | 'Receipt' | notes
   // Opens the create form with [filterType] preselected. Null hides the button.
   final void Function(String type)? onCreateNew;
-  // Converts a quotation to an invoice. Only wired for the Quotation list.
+  // Converts a quotation (or standalone delivery note) to an invoice. Only
+  // wired for the Quotation and Delivery Note lists.
   final void Function(Invoice quotation)? onConvertToInvoice;
 
   const InvoiceManagementScreenV2({
@@ -71,10 +72,19 @@ class _InvoiceManagementScreenV2State
         return l10n.docTypeCreditNote;
       case 'Debit Note':
         return l10n.docTypeDebitNote;
+      case 'Delivery Note':
+        return l10n.labelDeliveryNote;
       default:
         return l10n.labelInvoice;
     }
   }
+
+  bool get _isDeliveryNoteList => widget.filterType == 'Delivery Note';
+
+  // Delivered / cancelled / invoiced delivery notes can't be edited (the
+  // service refuses the save).
+  bool _isLockedDeliveryNote(Invoice inv) =>
+      inv.type == 'Delivery Note' && !inv.isDraft && inv.status != null;
 
   // Credit / Debit Notes: editing or cloning via the invoice form makes no
   // sense, so those row actions are hidden and a Void action is offered.
@@ -192,7 +202,9 @@ class _InvoiceManagementScreenV2State
         paymentStatus:
             widget.filterType == 'Invoice' ? _paymentStatusFilterV2 : 'all',
         hidePaid: _hidePaid,
-        hideDeclined: widget.filterType == 'Invoice' && _hideDeclined,
+        hideDeclined:
+            (widget.filterType == 'Invoice' || _isDeliveryNoteList) &&
+                _hideDeclined,
       );
       final results = await Future.wait([
         ref.read(invoiceRepositoryProvider).getInvoicesPaginated(
@@ -324,6 +336,28 @@ class _InvoiceManagementScreenV2State
         .setInvoiceStatus(quotation.id, status);
     if (!mounted) return;
     _currentPage = 0;
+    await _loadPage();
+  }
+
+  Future<void> _markDelivered(Invoice note) async {
+    await ref.read(invoiceRepositoryProvider).markDeliveryNoteDelivered(note.id);
+    if (!mounted) return;
+    await _loadPage();
+  }
+
+  // One-way, like voiding an invoice. No stock moves (plan §5, option B).
+  Future<void> _cancelDeliveryNote(Invoice note) async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await AppError.confirm(
+      context,
+      title: l10n.deliveryNoteCancelAction,
+      message:
+          l10n.deliveryNoteCancelConfirmBody(note.invoiceNumber ?? note.id),
+      confirmLabel: l10n.deliveryNoteCancelAction,
+    );
+    if (!confirmed) return;
+    await ref.read(invoiceRepositoryProvider).cancelDeliveryNote(note.id);
+    if (!mounted) return;
     await _loadPage();
   }
 
@@ -1514,10 +1548,12 @@ class _InvoiceManagementScreenV2State
                       onChanged: (v) => setDialogState(() => tempHidePaid = v),
                       activeColor: Theme.of(dialogContext).primaryColor,
                     ),
-                    if (widget.filterType == 'Invoice')
+                    if (widget.filterType == 'Invoice' || _isDeliveryNoteList)
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: Text(AppLocalizations.of(context)!.invoiceMgmtHideDeclinedLabel),
+                        title: Text(_isDeliveryNoteList
+                            ? AppLocalizations.of(context)!.deliveryNoteHideCancelledLabel
+                            : AppLocalizations.of(context)!.invoiceMgmtHideDeclinedLabel),
                         value: tempHideDeclined,
                         onChanged: (v) => setDialogState(() => tempHideDeclined = v),
                         activeColor: Theme.of(dialogContext).primaryColor,
@@ -1942,6 +1978,7 @@ class _InvoiceManagementScreenV2State
                       }
                     }),
           ),
+          if (!_isDeliveryNoteList)
           _buildBulkButton(
             icon: Icons.payments_outlined,
             label: AppLocalizations.of(context)!.invoiceMgmtMarkPaidLabel,
@@ -1986,7 +2023,7 @@ class _InvoiceManagementScreenV2State
     return [
       if (!isWide) ...[
         PopupMenuItem(value: 'view', child: _MenuRow(Icons.visibility_outlined, l10n.actionView, Colors.green)),
-        if ((!_isReturnType || isDraft) && !isDeclined)
+        if ((!_isReturnType || isDraft) && !isDeclined && !_isLockedDeliveryNote(invoice))
           PopupMenuItem(value: 'edit', child: _MenuRow(Icons.edit_outlined, l10n.actionEdit, Colors.blue)),
         if (widget.filterType == 'Invoice' && !isDeclined && !isDraft)
           PopupMenuItem(
@@ -2035,6 +2072,28 @@ class _InvoiceManagementScreenV2State
                 value: 'mark_declined',
                 child: _MenuRow(Icons.cancel_outlined, l10n.invoiceMgmtMarkAsDeclined, Colors.red)),
         ],
+        const PopupMenuDivider(),
+      ],
+      // Delivery note lifecycle (DeliveryNotePlan.md §4). Convert only for a
+      // standalone note — one made from an invoice is already billed.
+      if (_isDeliveryNoteList && !isDraft) ...[
+        if (invoice.status == null)
+          PopupMenuItem(
+              value: 'mark_delivered',
+              child: _MenuRow(Icons.local_shipping_outlined,
+                  l10n.deliveryNoteMarkDeliveredAction, Colors.green)),
+        if ((invoice.status == null || invoice.status == 'delivered') &&
+            invoice.originalInvoiceId == null &&
+            widget.onConvertToInvoice != null)
+          PopupMenuItem(
+              value: 'convert',
+              child: _MenuRow(Icons.swap_horiz,
+                  l10n.invoiceMgmtConvertToInvoiceAction, Colors.indigo)),
+        if (invoice.status == null || invoice.status == 'delivered')
+          PopupMenuItem(
+              value: 'cancel_delivery_note',
+              child: _MenuRow(Icons.cancel_outlined,
+                  l10n.deliveryNoteCancelAction, Colors.red)),
         const PopupMenuDivider(),
       ],
       if (!_isReturnType)
@@ -2091,8 +2150,11 @@ class _InvoiceManagementScreenV2State
               child: _MenuRow(
                   Icons.block_outlined, l10n.actionCancelVoid, Colors.red)),
       ],
+      // Delivered / invoiced delivery notes stay (cancel first).
       if (widget.user.isAdmin() &&
-          (widget.filterType != 'Credit Note' || isDraft))
+          (widget.filterType != 'Credit Note' || isDraft) &&
+          !(_isDeliveryNoteList &&
+              (invoice.status == 'delivered' || invoice.status == 'converted')))
         PopupMenuItem(
             value: 'delete', child: _MenuRow(Icons.delete_outline, l10n.invoiceMgmtMoveToTrashTitle, Colors.red)),
     ];
@@ -2134,6 +2196,10 @@ class _InvoiceManagementScreenV2State
         _setQuotationStatus(invoice, 'accepted');
       case 'mark_declined':
         _setQuotationStatus(invoice, 'declined');
+      case 'mark_delivered':
+        _markDelivered(invoice);
+      case 'cancel_delivery_note':
+        _cancelDeliveryNote(invoice);
       case 'duplicate':
         _showCloneDialog(invoice);
       case 'credit_note':
@@ -2179,7 +2245,7 @@ class _InvoiceManagementScreenV2State
       children: [
         _buildActionButton(Icons.visibility_outlined, Colors.green, l10n.actionView,
             () => _viewInvoice(invoice)),
-        if ((!_isReturnType || isDraft) && !isDeclined)
+        if ((!_isReturnType || isDraft) && !isDeclined && !_isLockedDeliveryNote(invoice))
           _buildActionButton(
               Icons.edit_outlined, Colors.blue, l10n.actionEdit, () => widget.onEditInvoice(invoice)),
         if (widget.filterType == 'Invoice' && !isDeclined && !isDraft)
@@ -2243,7 +2309,7 @@ class _InvoiceManagementScreenV2State
             SizedBox(width: 76, child: Text(l10n.invoiceMgmtColStatus, style: style)),
             Expanded(child: Text(l10n.invoiceMgmtColOutstanding, style: style)),
           ],
-          if (widget.filterType == 'Quotation')
+          if (widget.filterType == 'Quotation' || _isDeliveryNoteList)
             SizedBox(width: 96, child: Text(l10n.invoiceMgmtColStatus, style: style)),
           SizedBox(width: isWide ? 300 : 48, child: Text(l10n.invoiceMgmtColActions, style: style)),
         ],
@@ -2360,7 +2426,8 @@ class _InvoiceManagementScreenV2State
                     const SizedBox(height: 4),
                     _statusPill(AppLocalizations.of(context)!.invoiceStatusDeclinedBadge, Colors.red),
                   ],
-                  if (_isReturnType && invoice.originalInvoiceNumber != null) ...[
+                  if ((_isReturnType || _isDeliveryNoteList) &&
+                      invoice.originalInvoiceNumber != null) ...[
                     const SizedBox(height: 2),
                     Text(
                         AppLocalizations.of(context)!
@@ -2448,12 +2515,14 @@ class _InvoiceManagementScreenV2State
                     ),
             ),
           ],
-          if (widget.filterType == 'Quotation')
+          if (widget.filterType == 'Quotation' || _isDeliveryNoteList)
             SizedBox(
               width: 96,
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: _buildQuotationStatusChip(invoice.status),
+                child: _isDeliveryNoteList
+                    ? _buildDeliveryNoteStatusChip(invoice)
+                    : _buildQuotationStatusChip(invoice.status),
               ),
             ),
           SizedBox(width: isWide ? 300 : 48, child: _rowActionsV2(invoice, isWide)),
@@ -2911,6 +2980,19 @@ class _InvoiceManagementScreenV2State
     return _statusPill(label, color);
   }
 
+  // Delivery note lifecycle chip: Draft / Open / Delivered / Cancelled /
+  // Invoiced.
+  Widget _buildDeliveryNoteStatusChip(Invoice note) {
+    final l10n = AppLocalizations.of(context)!;
+    if (note.isDraft) return _statusPill(l10n.quotationStatusDraft, Colors.blueGrey);
+    return switch (note.status) {
+      'delivered' => _statusPill(l10n.deliveryNoteStatusDelivered, Colors.green),
+      'declined' => _statusPill(l10n.deliveryNoteStatusCancelled, Colors.red),
+      'converted' => _statusPill(l10n.deliveryNoteStatusInvoiced, Colors.indigo),
+      _ => _statusPill(l10n.deliveryNoteStatusOpen, Colors.blue),
+    };
+  }
+
   // "CN −₹X" / "DN +₹X" under an invoice that has notes raised against it.
   Widget _linkedNotesChips(Invoice invoice, List<Invoice> notes) {
     final l10n = AppLocalizations.of(context)!;
@@ -3310,6 +3392,19 @@ class _TrashDialogState extends ConsumerState<_TrashDialog> {
       }
     }
     await ref.read(invoiceRepositoryProvider).restoreInvoice(invoice.id);
+    // The service keeps a delivery note in trash while its invoice is gone
+    // or already has another active note.
+    if (invoice.type == 'Delivery Note' &&
+        (await ref.read(invoiceRepositoryProvider).getDeletedInvoices())
+            .any((i) => i.id == invoice.id)) {
+      if (!mounted) return;
+      AppError.show(
+          context,
+          AppLocalizations.of(context)!.deliveryNoteRestoreBlocked(
+              invoice.invoiceNumber ?? invoice.id));
+      return;
+    }
+    if (!mounted) return;
     setState(() => _invoices.removeWhere((i) => i.id == invoice.id));
     widget.onRestored();
     if (mounted) {

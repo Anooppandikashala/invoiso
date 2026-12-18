@@ -75,8 +75,10 @@ String _invoiceTypeLabel(BuildContext context, String type) {
 }
 
 // Final credit / debit notes are settled at creation and never edited.
+// Delivered / cancelled / invoiced delivery notes are locked too.
 bool _isFinalNote(Invoice inv) =>
-    (inv.type == 'Credit Note' || inv.type == 'Debit Note') && !inv.isDraft;
+    ((inv.type == 'Credit Note' || inv.type == 'Debit Note') && !inv.isDraft) ||
+    (inv.type == 'Delivery Note' && !inv.isDraft && inv.status != null);
 
 // Dashboard Screen
 class DashboardScreen extends ConsumerStatefulWidget {
@@ -466,6 +468,16 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         );
       case 14: // Marketplace (store templates)
         return const MarketplaceScreen();
+      case 15: // Delivery Notes (optional, Settings → Accessibility)
+        return InvoiceManagementScreenV2(
+          key: const ValueKey('delivery_note_list'),
+          onEditInvoice: editInvoice,
+          onCloneInvoice: cloneInvoice,
+          onCreateNew: _createDocumentOfType,
+          onConvertToInvoice: _convertQuotationToInvoice,
+          user: _currentUser,
+          filterType: 'Delivery Note',
+        );
       case 13:
         return InvoiceManagementScreenV2(
           key: const ValueKey('debit_note_list'),
@@ -530,9 +542,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     _shortcutsFocusNode.unfocus();
   }
 
-  // "Convert to Invoice" action on a quotation row — opens the create form
-  // pre-filled from the quotation, locked to Invoice type; on save the
-  // quotation is stamped 'converted' and the two are linked.
+  // "Convert to Invoice" action on a quotation (or standalone delivery note)
+  // row — opens the create form pre-filled from it, locked to Invoice type;
+  // on save the source is stamped 'converted' and the two are linked.
   Future<void> _convertQuotationToInvoice(Invoice quotation) async {
     if (!await _canLeaveInvoiceForm()) return;
     if (!mounted) return;
@@ -907,6 +919,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                           Icons.assignment_late,
                           AppLocalizations.of(context)!.navDebitNotes),
                     ],
+                    if (ref.watch(deliveryNotesEnabledProvider))
+                      _buildNavItem(15, Icons.outbox_outlined, Icons.outbox,
+                          AppLocalizations.of(context)!.navDeliveryNotes),
                     _buildNavItem(5, Icons.people_outline, Icons.people,
                         AppLocalizations.of(context)!.navCustomers),
                     _buildNavItem(

@@ -876,6 +876,66 @@ abstract class AppLocalizations {
   /// **'Against invoice #'**
   String get deliveryNoteAgainstInvoiceLabel;
 
+  /// No description provided for @navDeliveryNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery Notes'**
+  String get navDeliveryNotes;
+
+  /// No description provided for @deliveryNoteStatusOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get deliveryNoteStatusOpen;
+
+  /// No description provided for @deliveryNoteStatusDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get deliveryNoteStatusDelivered;
+
+  /// No description provided for @deliveryNoteStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get deliveryNoteStatusCancelled;
+
+  /// No description provided for @deliveryNoteStatusInvoiced.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoiced'**
+  String get deliveryNoteStatusInvoiced;
+
+  /// No description provided for @deliveryNoteMarkDeliveredAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as Delivered'**
+  String get deliveryNoteMarkDeliveredAction;
+
+  /// No description provided for @deliveryNoteCancelAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel Delivery Note'**
+  String get deliveryNoteCancelAction;
+
+  /// No description provided for @deliveryNoteHideCancelledLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide cancelled delivery notes'**
+  String get deliveryNoteHideCancelledLabel;
+
+  /// No description provided for @deliveryNoteCancelConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel delivery note #{number}? This can\'t be undone. Stock doesn\'t change.'**
+  String deliveryNoteCancelConfirmBody(String number);
+
+  /// No description provided for @deliveryNoteRestoreBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery note #{number} stays in trash: its invoice is cancelled or in trash, or already has another active delivery note.'**
+  String deliveryNoteRestoreBlocked(String number);
+
   /// No description provided for @dashboardWelcomeBackMessage.
   ///
   /// In en, this message translates to:

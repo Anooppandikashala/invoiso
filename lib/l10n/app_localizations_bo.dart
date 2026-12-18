@@ -428,6 +428,41 @@ class AppLocalizationsBo extends AppLocalizations {
   String get deliveryNoteAgainstInvoiceLabel => 'ཐོ་ཁྲ་ # ལ་བརྟེན།';
 
   @override
+  String get navDeliveryNotes => 'སྐྱེལ་འདྲེན་ཡིག་ཆ།';
+
+  @override
+  String get deliveryNoteStatusOpen => 'ཁ་ཕྱེ་ཡོད།';
+
+  @override
+  String get deliveryNoteStatusDelivered => 'སྐྱེལ་ཟིན།';
+
+  @override
+  String get deliveryNoteStatusCancelled => 'མེད་པར་བཟོས།';
+
+  @override
+  String get deliveryNoteStatusInvoiced => 'ཐོ་ཁྲ་བཟོས་ཟིན།';
+
+  @override
+  String get deliveryNoteMarkDeliveredAction => 'སྐྱེལ་ཟིན་པར་རྟགས་རྒྱག';
+
+  @override
+  String get deliveryNoteCancelAction => 'སྐྱེལ་འདྲེན་ཡིག་ཆ་མེད་པར་བཟོ།';
+
+  @override
+  String get deliveryNoteHideCancelledLabel =>
+      'མེད་པར་བཟོས་པའི་སྐྱེལ་འདྲེན་ཡིག་ཆ་སྦས།';
+
+  @override
+  String deliveryNoteCancelConfirmBody(String number) {
+    return 'སྐྱེལ་འདྲེན་ཡིག་ཆ་ #$number མེད་པར་བཟོ་འམ། ཕྱིར་ལྡོག་བྱེད་མི་ཐུབ། ཉོ་ཚོང་གསོག་ཉར་མི་འགྱུར།';
+  }
+
+  @override
+  String deliveryNoteRestoreBlocked(String number) {
+    return 'སྐྱེལ་འདྲེན་ཡིག་ཆ་ #$number སྙིགས་སྣོད་དུ་གནས་ངེས། དེའི་ཐོ་ཁྲ་མེད་པར་བཟོས་ཡོད་པའམ་སྙིགས་སྣོད་དུ་ཡོད། ཡང་ན་སྐྱེལ་འདྲེན་ཡིག་ཆ་གཞན་ཞིག་ཡོད།';
+  }
+
+  @override
   String dashboardWelcomeBackMessage(String username) {
     return 'ཡང་བསུ་བ, $username';
   }

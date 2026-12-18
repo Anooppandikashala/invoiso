@@ -414,6 +414,40 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deliveryNoteAgainstInvoiceLabel => '关联发票号';
 
   @override
+  String get navDeliveryNotes => '送货单';
+
+  @override
+  String get deliveryNoteStatusOpen => '待送';
+
+  @override
+  String get deliveryNoteStatusDelivered => '已送达';
+
+  @override
+  String get deliveryNoteStatusCancelled => '已取消';
+
+  @override
+  String get deliveryNoteStatusInvoiced => '已开票';
+
+  @override
+  String get deliveryNoteMarkDeliveredAction => '标记为已送达';
+
+  @override
+  String get deliveryNoteCancelAction => '取消送货单';
+
+  @override
+  String get deliveryNoteHideCancelledLabel => '隐藏已取消的送货单';
+
+  @override
+  String deliveryNoteCancelConfirmBody(String number) {
+    return '取消送货单 #$number？此操作无法撤销，库存不变。';
+  }
+
+  @override
+  String deliveryNoteRestoreBlocked(String number) {
+    return '送货单 #$number 仍留在回收站：其发票已取消或在回收站中，或已有另一张有效送货单。';
+  }
+
+  @override
   String dashboardWelcomeBackMessage(String username) {
     return '欢迎回来，$username';
   }

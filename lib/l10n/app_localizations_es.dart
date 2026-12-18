@@ -431,6 +431,41 @@ class AppLocalizationsEs extends AppLocalizations {
   String get deliveryNoteAgainstInvoiceLabel => 'Contra factura n.º';
 
   @override
+  String get navDeliveryNotes => 'Notas de entrega';
+
+  @override
+  String get deliveryNoteStatusOpen => 'Abierta';
+
+  @override
+  String get deliveryNoteStatusDelivered => 'Entregada';
+
+  @override
+  String get deliveryNoteStatusCancelled => 'Cancelada';
+
+  @override
+  String get deliveryNoteStatusInvoiced => 'Facturada';
+
+  @override
+  String get deliveryNoteMarkDeliveredAction => 'Marcar como entregada';
+
+  @override
+  String get deliveryNoteCancelAction => 'Cancelar nota de entrega';
+
+  @override
+  String get deliveryNoteHideCancelledLabel =>
+      'Ocultar notas de entrega canceladas';
+
+  @override
+  String deliveryNoteCancelConfirmBody(String number) {
+    return '¿Cancelar la nota de entrega #$number? No se puede deshacer. El stock no cambia.';
+  }
+
+  @override
+  String deliveryNoteRestoreBlocked(String number) {
+    return 'La nota de entrega #$number sigue en la papelera: su factura está cancelada o en la papelera, o ya tiene otra nota de entrega activa.';
+  }
+
+  @override
   String dashboardWelcomeBackMessage(String username) {
     return 'Bienvenido de nuevo, $username';
   }

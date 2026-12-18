@@ -425,6 +425,41 @@ class AppLocalizationsHi extends AppLocalizations {
   String get deliveryNoteAgainstInvoiceLabel => 'इनवॉइस # के विरुद्ध';
 
   @override
+  String get navDeliveryNotes => 'डिलीवरी चालान';
+
+  @override
+  String get deliveryNoteStatusOpen => 'खुला';
+
+  @override
+  String get deliveryNoteStatusDelivered => 'डिलीवर हुआ';
+
+  @override
+  String get deliveryNoteStatusCancelled => 'रद्द';
+
+  @override
+  String get deliveryNoteStatusInvoiced => 'इनवॉइस बना';
+
+  @override
+  String get deliveryNoteMarkDeliveredAction =>
+      'डिलीवर के रूप में चिह्नित करें';
+
+  @override
+  String get deliveryNoteCancelAction => 'डिलीवरी चालान रद्द करें';
+
+  @override
+  String get deliveryNoteHideCancelledLabel => 'रद्द डिलीवरी चालान छिपाएँ';
+
+  @override
+  String deliveryNoteCancelConfirmBody(String number) {
+    return 'डिलीवरी चालान #$number रद्द करें? इसे वापस नहीं किया जा सकता। स्टॉक नहीं बदलेगा।';
+  }
+
+  @override
+  String deliveryNoteRestoreBlocked(String number) {
+    return 'डिलीवरी चालान #$number ट्रैश में ही रहेगा: इसका इनवॉइस रद्द है या ट्रैश में है, या उस पर पहले से दूसरा सक्रिय डिलीवरी चालान है।';
+  }
+
+  @override
   String dashboardWelcomeBackMessage(String username) {
     return 'वापसी पर स्वागत है, $username';
   }

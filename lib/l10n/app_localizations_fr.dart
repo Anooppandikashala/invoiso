@@ -432,6 +432,41 @@ class AppLocalizationsFr extends AppLocalizations {
   String get deliveryNoteAgainstInvoiceLabel => 'Sur facture n°';
 
   @override
+  String get navDeliveryNotes => 'Bons de livraison';
+
+  @override
+  String get deliveryNoteStatusOpen => 'Ouvert';
+
+  @override
+  String get deliveryNoteStatusDelivered => 'Livré';
+
+  @override
+  String get deliveryNoteStatusCancelled => 'Annulé';
+
+  @override
+  String get deliveryNoteStatusInvoiced => 'Facturé';
+
+  @override
+  String get deliveryNoteMarkDeliveredAction => 'Marquer comme livré';
+
+  @override
+  String get deliveryNoteCancelAction => 'Annuler le bon de livraison';
+
+  @override
+  String get deliveryNoteHideCancelledLabel =>
+      'Masquer les bons de livraison annulés';
+
+  @override
+  String deliveryNoteCancelConfirmBody(String number) {
+    return 'Annuler le bon de livraison n°$number ? Action irréversible. Le stock ne change pas.';
+  }
+
+  @override
+  String deliveryNoteRestoreBlocked(String number) {
+    return 'Le bon de livraison n°$number reste dans la corbeille : sa facture est annulée ou dans la corbeille, ou a déjà un autre bon de livraison actif.';
+  }
+
+  @override
   String dashboardWelcomeBackMessage(String username) {
     return 'Bon retour, $username';
   }

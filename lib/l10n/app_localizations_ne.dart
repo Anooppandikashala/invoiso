@@ -428,6 +428,40 @@ class AppLocalizationsNe extends AppLocalizations {
   String get deliveryNoteAgainstInvoiceLabel => 'इनभ्वाइस # विरुद्ध';
 
   @override
+  String get navDeliveryNotes => 'डेलिभरी चलान';
+
+  @override
+  String get deliveryNoteStatusOpen => 'खुला';
+
+  @override
+  String get deliveryNoteStatusDelivered => 'डेलिभर भयो';
+
+  @override
+  String get deliveryNoteStatusCancelled => 'रद्द';
+
+  @override
+  String get deliveryNoteStatusInvoiced => 'इनभ्वाइस बन्यो';
+
+  @override
+  String get deliveryNoteMarkDeliveredAction => 'डेलिभर भएको चिन्ह लगाउनुहोस्';
+
+  @override
+  String get deliveryNoteCancelAction => 'डेलिभरी चलान रद्द गर्नुहोस्';
+
+  @override
+  String get deliveryNoteHideCancelledLabel => 'रद्द डेलिभरी चलान लुकाउनुहोस्';
+
+  @override
+  String deliveryNoteCancelConfirmBody(String number) {
+    return 'डेलिभरी चलान #$number रद्द गर्ने? यो फिर्ता गर्न सकिँदैन। स्टक परिवर्तन हुँदैन।';
+  }
+
+  @override
+  String deliveryNoteRestoreBlocked(String number) {
+    return 'डेलिभरी चलान #$number ट्र्यासमै रहन्छ: यसको इनभ्वाइस रद्द छ वा ट्र्यासमा छ, वा त्यसमा पहिले नै अर्को सक्रिय डेलिभरी चलान छ।';
+  }
+
+  @override
   String dashboardWelcomeBackMessage(String username) {
     return 'फेरि स्वागत छ, $username';
   }

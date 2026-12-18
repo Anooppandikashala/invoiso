@@ -425,6 +425,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deliveryNoteAgainstInvoiceLabel => 'Against invoice #';
 
   @override
+  String get navDeliveryNotes => 'Delivery Notes';
+
+  @override
+  String get deliveryNoteStatusOpen => 'Open';
+
+  @override
+  String get deliveryNoteStatusDelivered => 'Delivered';
+
+  @override
+  String get deliveryNoteStatusCancelled => 'Cancelled';
+
+  @override
+  String get deliveryNoteStatusInvoiced => 'Invoiced';
+
+  @override
+  String get deliveryNoteMarkDeliveredAction => 'Mark as Delivered';
+
+  @override
+  String get deliveryNoteCancelAction => 'Cancel Delivery Note';
+
+  @override
+  String get deliveryNoteHideCancelledLabel => 'Hide cancelled delivery notes';
+
+  @override
+  String deliveryNoteCancelConfirmBody(String number) {
+    return 'Cancel delivery note #$number? This can\'t be undone. Stock doesn\'t change.';
+  }
+
+  @override
+  String deliveryNoteRestoreBlocked(String number) {
+    return 'Delivery note #$number stays in trash: its invoice is cancelled or in trash, or already has another active delivery note.';
+  }
+
+  @override
   String dashboardWelcomeBackMessage(String username) {
     return 'Welcome back, $username';
   }

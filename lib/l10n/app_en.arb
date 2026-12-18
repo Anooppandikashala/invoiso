@@ -187,6 +187,30 @@
   "labelReceipt": "Receipt",
   "labelDeliveryNote": "Delivery Note",
   "deliveryNoteAgainstInvoiceLabel": "Against invoice #",
+  "navDeliveryNotes": "Delivery Notes",
+  "deliveryNoteStatusOpen": "Open",
+  "deliveryNoteStatusDelivered": "Delivered",
+  "deliveryNoteStatusCancelled": "Cancelled",
+  "deliveryNoteStatusInvoiced": "Invoiced",
+  "deliveryNoteMarkDeliveredAction": "Mark as Delivered",
+  "deliveryNoteCancelAction": "Cancel Delivery Note",
+  "deliveryNoteHideCancelledLabel": "Hide cancelled delivery notes",
+  "deliveryNoteCancelConfirmBody": "Cancel delivery note #{number}? This can't be undone. Stock doesn't change.",
+  "@deliveryNoteCancelConfirmBody": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "deliveryNoteRestoreBlocked": "Delivery note #{number} stays in trash: its invoice is cancelled or in trash, or already has another active delivery note.",
+  "@deliveryNoteRestoreBlocked": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
   "dashboardWelcomeBackMessage": "Welcome back, {username}",
   "@dashboardWelcomeBackMessage": {
     "placeholders": {
