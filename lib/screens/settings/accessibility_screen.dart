@@ -290,7 +290,7 @@ class _AccessibilityScreenState extends ConsumerState<AccessibilityScreen> {
                   child: SwitchListTile(
                     contentPadding:
                         const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                    secondary: const Icon(Icons.local_shipping_outlined),
+                    secondary: const Icon(Icons.outbox_outlined),
                     title: Text(l10n.deliveryNotesSettingTitle,
                         style: const TextStyle(fontWeight: FontWeight.w600)),
                     subtitle: Text(l10n.deliveryNotesSettingSubtitle,
