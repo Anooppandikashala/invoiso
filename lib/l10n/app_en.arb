@@ -185,6 +185,7 @@
   "labelInvoice": "Invoice",
   "labelQuotation": "Quotation",
   "labelReceipt": "Receipt",
+  "labelDeliveryNote": "Delivery Note",
   "dashboardWelcomeBackMessage": "Welcome back, {username}",
   "@dashboardWelcomeBackMessage": {
     "placeholders": {
@@ -4069,5 +4070,21 @@
   "userMgmtRecoveryCodeButton": "Recovery code",
   "userMgmtNewRecoveryCodeTitle": "Make a new recovery code?",
   "userMgmtNewRecoveryCodeBody": "You already have a recovery code. A new one stops the old code working.",
-  "userMgmtNewRecoveryCodeConfirm": "Make new code"
+  "userMgmtNewRecoveryCodeConfirm": "Make new code",
+  "invoiceMgmtRestoreSourceCancelledDeliveryNote": "Delivery note #{number} was cancelled after this invoice went to trash. The invoice will be restored, but the delivery note stays cancelled and won't be linked to it.",
+  "@invoiceMgmtRestoreSourceCancelledDeliveryNote": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "invoiceMgmtRestoreSourceDeclinedQuotation": "Quotation #{number} was declined after this invoice went to trash. The invoice will be restored, but the quotation stays declined and won't be linked to it.",
+  "@invoiceMgmtRestoreSourceDeclinedQuotation": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  }
 }

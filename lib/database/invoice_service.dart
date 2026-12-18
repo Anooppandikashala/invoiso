@@ -992,14 +992,24 @@ class InvoiceService {
         where: "id = ? AND (type != 'Credit Note' OR is_draft = 1) "
             "AND NOT (type IN ('Credit Note', 'Debit Note', 'Delivery Note') AND original_invoice_id IN "
             "(SELECT id FROM invoices WHERE deleted_at IS NOT NULL "
-            "OR status = 'declined'))",
+            "OR status = 'declined')) "
+            // One active delivery note per invoice: an uncancelled one stays
+            // in trash while its invoice already has another.
+            "AND NOT (type = 'Delivery Note' AND COALESCE(status, '') != 'declined' "
+            'AND EXISTS (SELECT 1 FROM invoices o '
+            'WHERE o.original_invoice_id = invoices.original_invoice_id '
+            "AND o.type = 'Delivery Note' AND o.id != invoices.id "
+            "AND o.deleted_at IS NULL AND COALESCE(o.status, '') != 'declined'))",
         whereArgs: [id],
       );
-      // Re-link the source quotation — unless the invoice is declined or the
-      // quotation was converted into another invoice while this one was trashed.
+      // Re-link the source quotation — unless the invoice is declined, the
+      // quotation was converted into another invoice while this one was
+      // trashed, or the user declined / cancelled the source meanwhile (that
+      // choice stands; the trash dialog warns before restoring).
       await txn.rawUpdate(
         "UPDATE invoices SET status = 'converted', converted_to_invoice_id = ? "
-        'WHERE converted_to_invoice_id IS NULL AND id = '
+        'WHERE converted_to_invoice_id IS NULL '
+        "AND COALESCE(status, '') != 'declined' AND id = "
         '(SELECT converted_from_invoice_id FROM invoices '
         "WHERE id = ? AND (status IS NULL OR status != 'declined'))",
         [id, id],
@@ -1378,12 +1388,16 @@ class InvoiceService {
     return (count: count, revenue: revenue, outstanding: outstanding);
   }
 
-  /// Most recent [limit] invoices across all types.
-  static Future<List<Invoice>> getRecentInvoices({int limit = 5}) async {
+  /// Most recent [limit] invoices across all types. Delivery notes only when
+  /// [includeDeliveryNotes] (their Accessibility toggle is on).
+  static Future<List<Invoice>> getRecentInvoices(
+      {int limit = 5, bool includeDeliveryNotes = false}) async {
     final db = await dbHelper.database;
     final rows = await db.query(
       'invoices',
-      where: 'deleted_at IS NULL',
+      where: includeDeliveryNotes
+          ? 'deleted_at IS NULL'
+          : "deleted_at IS NULL AND type != 'Delivery Note'",
       orderBy: 'id DESC',
       limit: limit,
     );

@@ -408,6 +408,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get labelReceipt => '收据';
 
   @override
+  String get labelDeliveryNote => '送货单';
+
+  @override
   String dashboardWelcomeBackMessage(String username) {
     return '欢迎回来，$username';
   }
@@ -7385,4 +7388,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get userMgmtNewRecoveryCodeConfirm => '创建新代码';
+
+  @override
+  String invoiceMgmtRestoreSourceCancelledDeliveryNote(String number) {
+    return '此发票移入回收站后，送货单 #$number 已被取消。发票将被恢复，但送货单仍为已取消状态，且不会与其关联。';
+  }
+
+  @override
+  String invoiceMgmtRestoreSourceDeclinedQuotation(String number) {
+    return '此发票移入回收站后，报价单 #$number 已被拒绝。发票将被恢复，但报价单仍为已拒绝状态，且不会与其关联。';
+  }
 }

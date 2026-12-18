@@ -425,6 +425,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get labelReceipt => 'Recibo';
 
   @override
+  String get labelDeliveryNote => 'Nota de entrega';
+
+  @override
   String dashboardWelcomeBackMessage(String username) {
     return 'Bienvenido de nuevo, $username';
   }
@@ -7796,4 +7799,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get userMgmtNewRecoveryCodeConfirm => 'Crear código nuevo';
+
+  @override
+  String invoiceMgmtRestoreSourceCancelledDeliveryNote(String number) {
+    return 'La nota de entrega #$number se canceló después de enviar esta factura a la papelera. La factura se restaurará, pero la nota de entrega seguirá cancelada y no quedará vinculada a ella.';
+  }
+
+  @override
+  String invoiceMgmtRestoreSourceDeclinedQuotation(String number) {
+    return 'La cotización #$number se rechazó después de enviar esta factura a la papelera. La factura se restaurará, pero la cotización seguirá rechazada y no quedará vinculada a ella.';
+  }
 }

@@ -117,6 +117,7 @@
   "labelInvoice": "Factura",
   "labelQuotation": "Presupuesto",
   "labelReceipt": "Recibo",
+  "labelDeliveryNote": "Nota de entrega",
   "dashboardWelcomeBackMessage": "Bienvenido de nuevo, {username}",
   "dashboardBusinessGlanceSubtitle": "Aquí tienes un vistazo de tu negocio",
   "dashboardDueSoonTitle": "Próximas a vencer",
@@ -1853,5 +1854,7 @@
   "userMgmtNewRecoveryCodeConfirm": "Crear código nuevo",
   "deliveryNotesSettingTitle": "Notas de entrega / Albaranes",
   "deliveryNotesSettingSubtitle": "Añade un menú de Notas de entrega para registrar mercancías enviadas a clientes, desde una factura o antes de facturar, y convertirlas en facturas.",
-  "deliveryNotePrefixLabel": "Prefijo de nota de entrega"
+  "deliveryNotePrefixLabel": "Prefijo de nota de entrega",
+  "invoiceMgmtRestoreSourceCancelledDeliveryNote": "La nota de entrega #{number} se canceló después de enviar esta factura a la papelera. La factura se restaurará, pero la nota de entrega seguirá cancelada y no quedará vinculada a ella.",
+  "invoiceMgmtRestoreSourceDeclinedQuotation": "La cotización #{number} se rechazó después de enviar esta factura a la papelera. La factura se restaurará, pero la cotización seguirá rechazada y no quedará vinculada a ella."
 }

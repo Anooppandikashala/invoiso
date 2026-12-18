@@ -68,7 +68,8 @@ abstract class InvoiceRepository {
   /// again at actual save time.
   Future<String> peekNextInvoiceNumber(String type);
   Future<({int count, double revenue, double outstanding})> getDashboardFinancials();
-  Future<List<Invoice>> getRecentInvoices({int limit = 5});
+  Future<List<Invoice>> getRecentInvoices(
+      {int limit = 5, bool includeDeliveryNotes = false});
   Future<List<Invoice>> getDueSoonInvoices();
   Future<List<Invoice>> getOverdueInvoices({int limit = 10});
   /// This customer's not-fully-paid invoices, oldest first, across all

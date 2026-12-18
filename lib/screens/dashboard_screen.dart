@@ -67,6 +67,8 @@ String _invoiceTypeLabel(BuildContext context, String type) {
       return l10n.labelQuotation;
     case 'Receipt':
       return l10n.labelReceipt;
+    case 'Delivery Note':
+      return l10n.labelDeliveryNote;
     default:
       return l10n.labelInvoice;
   }
@@ -1580,11 +1582,17 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
     if (!mounted) return;
     setState(() => isLoading = true);
 
+    // Read here, not from the provider: it may still be loading at startup.
+    final showDeliveryNotes = (await ref
+            .read(settingsRepositoryProvider)
+            .getSetting(SettingKey.deliveryNotesEnabled)) ==
+        'true';
     final results = await Future.wait([
       ref.read(customerRepositoryProvider).getTotalCustomerCount(), // 0
       ref.read(productRepositoryProvider).getTotalProductCount(), // 1
       ref.read(invoiceRepositoryProvider).getDashboardFinancials(), // 2
-      ref.read(invoiceRepositoryProvider).getRecentInvoices(limit: 5), // 3
+      ref.read(invoiceRepositoryProvider).getRecentInvoices(
+          limit: 5, includeDeliveryNotes: showDeliveryNotes), // 3
       ref.read(invoiceRepositoryProvider).getDueSoonInvoices(), // 4
       ref.read(invoiceRepositoryProvider).getOverdueInvoices(limit: 10), // 5
       ref.read(settingsRepositoryProvider).getCurrency(), // 6

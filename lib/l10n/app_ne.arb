@@ -117,6 +117,7 @@
   "labelInvoice": "बीजक",
   "labelQuotation": "कोटेसन",
   "labelReceipt": "रसिद",
+  "labelDeliveryNote": "डेलिभरी चलान",
   "dashboardWelcomeBackMessage": "फेरि स्वागत छ, {username}",
   "dashboardBusinessGlanceSubtitle": "तपाईंको व्यवसायको एक झलक यहाँ छ",
   "dashboardDueSoonTitle": "चाँडै म्याद सकिने",
@@ -1853,5 +1854,7 @@
   "userMgmtNewRecoveryCodeConfirm": "नयाँ कोड बनाउनुहोस्",
   "deliveryNotesSettingTitle": "डेलिभरी नोट / चलान",
   "deliveryNotesSettingSubtitle": "ग्राहकलाई पठाइएका सामान बीजकबाट वा बिल गर्नुअघि दर्ता गर्न डेलिभरी नोट मेनु थप्छ, र तिनलाई बीजकमा बदल्छ।",
-  "deliveryNotePrefixLabel": "डेलिभरी नोट उपसर्ग"
+  "deliveryNotePrefixLabel": "डेलिभरी नोट उपसर्ग",
+  "invoiceMgmtRestoreSourceCancelledDeliveryNote": "यो इनभ्वाइस ट्र्यासमा पठाएपछि डेलिभरी चलान #{number} रद्द गरियो। इनभ्वाइस फर्किनेछ, तर डेलिभरी चलान रद्द नै रहनेछ र यससँग जोडिने छैन।",
+  "invoiceMgmtRestoreSourceDeclinedQuotation": "यो इनभ्वाइस ट्र्यासमा पठाएपछि कोटेसन #{number} अस्वीकार गरियो। इनभ्वाइस फर्किनेछ, तर कोटेसन अस्वीकृत नै रहनेछ र यससँग जोडिने छैन।"
 }

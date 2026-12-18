@@ -117,6 +117,7 @@
   "labelInvoice": "发票",
   "labelQuotation": "报价单",
   "labelReceipt": "收据",
+  "labelDeliveryNote": "送货单",
   "dashboardWelcomeBackMessage": "欢迎回来，{username}",
   "dashboardBusinessGlanceSubtitle": "这里是您业务的概览",
   "dashboardDueSoonTitle": "即将到期",
@@ -1853,5 +1854,7 @@
   "userMgmtNewRecoveryCodeConfirm": "创建新代码",
   "deliveryNotesSettingTitle": "送货单",
   "deliveryNotesSettingSubtitle": "添加送货单菜单，用于记录发给客户的货物（可从发票创建或在开票前创建），并可转换为发票。",
-  "deliveryNotePrefixLabel": "送货单前缀"
+  "deliveryNotePrefixLabel": "送货单前缀",
+  "invoiceMgmtRestoreSourceCancelledDeliveryNote": "此发票移入回收站后，送货单 #{number} 已被取消。发票将被恢复，但送货单仍为已取消状态，且不会与其关联。",
+  "invoiceMgmtRestoreSourceDeclinedQuotation": "此发票移入回收站后，报价单 #{number} 已被拒绝。发票将被恢复，但报价单仍为已拒绝状态，且不会与其关联。"
 }

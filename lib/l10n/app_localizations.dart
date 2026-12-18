@@ -864,6 +864,12 @@ abstract class AppLocalizations {
   /// **'Receipt'**
   String get labelReceipt;
 
+  /// No description provided for @labelDeliveryNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery Note'**
+  String get labelDeliveryNote;
+
   /// No description provided for @dashboardWelcomeBackMessage.
   ///
   /// In en, this message translates to:
@@ -13069,6 +13075,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Make new code'**
   String get userMgmtNewRecoveryCodeConfirm;
+
+  /// No description provided for @invoiceMgmtRestoreSourceCancelledDeliveryNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery note #{number} was cancelled after this invoice went to trash. The invoice will be restored, but the delivery note stays cancelled and won\'t be linked to it.'**
+  String invoiceMgmtRestoreSourceCancelledDeliveryNote(String number);
+
+  /// No description provided for @invoiceMgmtRestoreSourceDeclinedQuotation.
+  ///
+  /// In en, this message translates to:
+  /// **'Quotation #{number} was declined after this invoice went to trash. The invoice will be restored, but the quotation stays declined and won\'t be linked to it.'**
+  String invoiceMgmtRestoreSourceDeclinedQuotation(String number);
 }
 
 class _AppLocalizationsDelegate

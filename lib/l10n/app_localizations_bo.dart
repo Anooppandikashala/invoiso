@@ -422,6 +422,9 @@ class AppLocalizationsBo extends AppLocalizations {
   String get labelReceipt => 'ལག་ཁྱེར།';
 
   @override
+  String get labelDeliveryNote => 'སྐྱེལ་འདྲེན་ཡིག་ཆ།';
+
+  @override
   String dashboardWelcomeBackMessage(String username) {
     return 'ཡང་བསུ་བ, $username';
   }
@@ -7679,4 +7682,14 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String get userMgmtNewRecoveryCodeConfirm => 'ཨང་རྟགས་གསར་པ་བཟོ།';
+
+  @override
+  String invoiceMgmtRestoreSourceCancelledDeliveryNote(String number) {
+    return 'ཐོ་ཁྲ་འདི་སྙིགས་སྣོད་དུ་བཅུག་རྗེས་སྐྱེལ་འདྲེན་ཡིག་ཆ་ #$number མེད་པར་བཟོས་ཟིན། ཐོ་ཁྲ་སླར་གསོ་བྱེད་ངེས། འོན་ཀྱང་སྐྱེལ་འདྲེན་ཡིག་ཆ་མེད་པར་བཟོས་པ་ལྟར་གནས་ཤིང་འདི་དང་འབྲེལ་མི་སྲིད།';
+  }
+
+  @override
+  String invoiceMgmtRestoreSourceDeclinedQuotation(String number) {
+    return 'ཐོ་ཁྲ་འདི་སྙིགས་སྣོད་དུ་བཅུག་རྗེས་རིན་གོང་ཚད་འཇོག་ #$number ངོས་ལེན་མ་བྱས། ཐོ་ཁྲ་སླར་གསོ་བྱེད་ངེས། འོན་ཀྱང་རིན་གོང་ཚད་འཇོག་ངོས་ལེན་མ་བྱས་པ་ལྟར་གནས་ཤིང་འདི་དང་འབྲེལ་མི་སྲིད།';
+  }
 }

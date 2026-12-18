@@ -426,6 +426,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get labelReceipt => 'Reçu';
 
   @override
+  String get labelDeliveryNote => 'Bon de livraison';
+
+  @override
   String dashboardWelcomeBackMessage(String username) {
     return 'Bon retour, $username';
   }
@@ -7817,4 +7820,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get userMgmtNewRecoveryCodeConfirm => 'Créer un nouveau code';
+
+  @override
+  String invoiceMgmtRestoreSourceCancelledDeliveryNote(String number) {
+    return 'Le bon de livraison n°$number a été annulé après la mise à la corbeille de cette facture. La facture sera restaurée, mais le bon de livraison reste annulé et ne lui sera pas lié.';
+  }
+
+  @override
+  String invoiceMgmtRestoreSourceDeclinedQuotation(String number) {
+    return 'Le devis n°$number a été refusé après la mise à la corbeille de cette facture. La facture sera restaurée, mais le devis reste refusé et ne lui sera pas lié.';
+  }
 }

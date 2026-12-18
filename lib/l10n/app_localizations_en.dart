@@ -419,6 +419,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get labelReceipt => 'Receipt';
 
   @override
+  String get labelDeliveryNote => 'Delivery Note';
+
+  @override
   String dashboardWelcomeBackMessage(String username) {
     return 'Welcome back, $username';
   }
@@ -7669,4 +7672,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get userMgmtNewRecoveryCodeConfirm => 'Make new code';
+
+  @override
+  String invoiceMgmtRestoreSourceCancelledDeliveryNote(String number) {
+    return 'Delivery note #$number was cancelled after this invoice went to trash. The invoice will be restored, but the delivery note stays cancelled and won\'t be linked to it.';
+  }
+
+  @override
+  String invoiceMgmtRestoreSourceDeclinedQuotation(String number) {
+    return 'Quotation #$number was declined after this invoice went to trash. The invoice will be restored, but the quotation stays declined and won\'t be linked to it.';
+  }
 }

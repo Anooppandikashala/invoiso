@@ -117,6 +117,7 @@
   "labelInvoice": "इनवॉइस",
   "labelQuotation": "कोटेशन",
   "labelReceipt": "रसीद",
+  "labelDeliveryNote": "डिलीवरी चालान",
   "dashboardWelcomeBackMessage": "वापसी पर स्वागत है, {username}",
   "dashboardBusinessGlanceSubtitle": "यहाँ आपके व्यवसाय की एक झलक है",
   "dashboardDueSoonTitle": "जल्द देय",
@@ -1853,5 +1854,7 @@
   "userMgmtNewRecoveryCodeConfirm": "नया कोड बनाएँ",
   "deliveryNotesSettingTitle": "डिलीवरी नोट / चालान",
   "deliveryNotesSettingSubtitle": "ग्राहकों को भेजे गए माल को दर्ज करने के लिए डिलीवरी नोट मेनू जोड़ता है, इनवॉइस से या बिलिंग से पहले, और उन्हें इनवॉइस में बदलता है।",
-  "deliveryNotePrefixLabel": "डिलीवरी नोट उपसर्ग"
+  "deliveryNotePrefixLabel": "डिलीवरी नोट उपसर्ग",
+  "invoiceMgmtRestoreSourceCancelledDeliveryNote": "इस इनवॉइस को ट्रैश में डालने के बाद डिलीवरी चालान #{number} रद्द किया गया। इनवॉइस वापस आ जाएगा, पर डिलीवरी चालान रद्द ही रहेगा और उससे जुड़ा नहीं रहेगा।",
+  "invoiceMgmtRestoreSourceDeclinedQuotation": "इस इनवॉइस को ट्रैश में डालने के बाद कोटेशन #{number} अस्वीकार किया गया। इनवॉइस वापस आ जाएगा, पर कोटेशन अस्वीकृत ही रहेगा और उससे जुड़ा नहीं रहेगा।"
 }

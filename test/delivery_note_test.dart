@@ -6,7 +6,6 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:invoiso/common/common.dart';
-import 'package:invoiso/common/setting_key.dart';
 import 'package:invoiso/database/database_helper.dart';
 import 'package:invoiso/database/invoice_service.dart';
 import 'package:invoiso/database/product_service.dart';
@@ -289,5 +288,72 @@ void main() {
       expect(await _trashed('d3'), isTrue);
       expect(await _trashed('d4'), isTrue);
     });
+  });
+
+  test('restore blocked while the invoice has another active note', () async {
+    await InvoiceService.insertInvoice(_doc('i1', 'Invoice'));
+    await InvoiceService.insertInvoice(
+        _doc('d1', 'Delivery Note', originalInvoiceId: 'i1'));
+    await InvoiceService.softDeleteInvoice('d1');
+    await InvoiceService.insertInvoice(
+        _doc('d2', 'Delivery Note', originalInvoiceId: 'i1'));
+
+    await InvoiceService.restoreInvoice('d1');
+    expect(await _trashed('d1'), isTrue);
+
+    // Once d2 is cancelled, d1 can come back.
+    await InvoiceService.cancelDeliveryNote('d2');
+    await InvoiceService.restoreInvoice('d1');
+    expect(await _trashed('d1'), isFalse);
+  });
+
+  test('a cancelled note restores even beside an active one', () async {
+    await InvoiceService.insertInvoice(_doc('i1', 'Invoice'));
+    await InvoiceService.insertInvoice(
+        _doc('d1', 'Delivery Note', originalInvoiceId: 'i1'));
+    await InvoiceService.cancelDeliveryNote('d1');
+    await InvoiceService.softDeleteInvoice('d1');
+    await InvoiceService.insertInvoice(
+        _doc('d2', 'Delivery Note', originalInvoiceId: 'i1'));
+    await InvoiceService.restoreInvoice('d1');
+    expect(await _trashed('d1'), isFalse);
+  });
+
+  test('restoring the invoice keeps a cancel made while it was in trash',
+      () async {
+    await InvoiceService.insertInvoice(_doc('d1', 'Delivery Note'));
+    await InvoiceService.insertInvoice(
+        _doc('i1', 'Invoice', convertedFromInvoiceId: 'd1'));
+    await InvoiceService.softDeleteInvoice('i1');
+    await InvoiceService.cancelDeliveryNote('d1');
+
+    await InvoiceService.restoreInvoice('i1');
+    expect(await _trashed('i1'), isFalse);
+    expect(await _status('d1'), 'declined');
+    expect((await InvoiceService.getInvoiceById('d1'))!.convertedToInvoiceId,
+        isNull);
+  });
+
+  test('restoring the invoice keeps a quotation declined meanwhile', () async {
+    await InvoiceService.insertInvoice(_doc('q1', 'Quotation'));
+    await InvoiceService.insertInvoice(
+        _doc('i1', 'Invoice', convertedFromInvoiceId: 'q1'));
+    await InvoiceService.softDeleteInvoice('i1');
+    expect(await _status('q1'), 'accepted');
+    await InvoiceService.setInvoiceStatus('q1', 'declined');
+
+    await InvoiceService.restoreInvoice('i1');
+    expect(await _trashed('i1'), isFalse);
+    expect(await _status('q1'), 'declined');
+  });
+
+  test('Phase 3: recent list shows delivery notes only when asked', () async {
+    await InvoiceService.insertInvoice(_doc('1', 'Invoice'));
+    await InvoiceService.insertInvoice(_doc('2', 'Delivery Note'));
+    final hidden = await InvoiceService.getRecentInvoices();
+    expect(hidden.map((i) => i.id), ['1']);
+    final shown =
+        await InvoiceService.getRecentInvoices(includeDeliveryNotes: true);
+    expect(shown.map((i) => i.id), ['2', '1']);
   });
 }

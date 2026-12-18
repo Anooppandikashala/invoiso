@@ -422,6 +422,9 @@ class AppLocalizationsNe extends AppLocalizations {
   String get labelReceipt => 'रसिद';
 
   @override
+  String get labelDeliveryNote => 'डेलिभरी चलान';
+
+  @override
   String dashboardWelcomeBackMessage(String username) {
     return 'फेरि स्वागत छ, $username';
   }
@@ -7723,4 +7726,14 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get userMgmtNewRecoveryCodeConfirm => 'नयाँ कोड बनाउनुहोस्';
+
+  @override
+  String invoiceMgmtRestoreSourceCancelledDeliveryNote(String number) {
+    return 'यो इनभ्वाइस ट्र्यासमा पठाएपछि डेलिभरी चलान #$number रद्द गरियो। इनभ्वाइस फर्किनेछ, तर डेलिभरी चलान रद्द नै रहनेछ र यससँग जोडिने छैन।';
+  }
+
+  @override
+  String invoiceMgmtRestoreSourceDeclinedQuotation(String number) {
+    return 'यो इनभ्वाइस ट्र्यासमा पठाएपछि कोटेसन #$number अस्वीकार गरियो। इनभ्वाइस फर्किनेछ, तर कोटेसन अस्वीकृत नै रहनेछ र यससँग जोडिने छैन।';
+  }
 }

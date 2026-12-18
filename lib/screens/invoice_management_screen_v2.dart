@@ -3285,6 +3285,30 @@ class _TrashDialogState extends ConsumerState<_TrashDialog> {
         return;
       }
     }
+    // Its quotation / delivery note was declined or cancelled while it sat in
+    // trash: that stays, so the invoice comes back unlinked. Say so first.
+    if (invoice.convertedFromInvoiceId != null) {
+      final source = await ref
+          .read(invoiceRepositoryProvider)
+          .getInvoiceById(invoice.convertedFromInvoiceId!);
+      if (!mounted) return;
+      if (source != null &&
+          source.status == 'declined' &&
+          source.convertedToInvoiceId == null) {
+        final l10n = AppLocalizations.of(context)!;
+        final number = source.invoiceNumber ?? source.id;
+        final confirmed = await AppError.confirm(
+          context,
+          title: l10n.actionRestore,
+          message: source.type == 'Delivery Note'
+              ? l10n.invoiceMgmtRestoreSourceCancelledDeliveryNote(number)
+              : l10n.invoiceMgmtRestoreSourceDeclinedQuotation(number),
+          confirmLabel: l10n.actionRestore,
+          confirmColor: Colors.green,
+        );
+        if (!confirmed || !mounted) return;
+      }
+    }
     await ref.read(invoiceRepositoryProvider).restoreInvoice(invoice.id);
     setState(() => _invoices.removeWhere((i) => i.id == invoice.id));
     widget.onRestored();

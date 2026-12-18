@@ -164,4 +164,17 @@ void main() {
     expect(InvoiceCsvColumn.defaults, isNot(contains(InvoiceCsvColumn.privateNotes)));
     expect(InvoiceCsvColumn.defaults, isNot(contains(InvoiceCsvColumn.notes)));
   });
+
+  test('delivery note status: open / delivered / cancelled / invoiced', () async {
+    final rows = <String>[];
+    for (final st in [null, 'delivered', 'declined', 'converted']) {
+      final dn = _invoice()
+        ..type = 'Delivery Note'
+        ..status = st;
+      final csv = await ExportService.buildInvoicesCsv([dn],
+          type: 'Delivery Note', columns: [InvoiceCsvColumn.status]);
+      rows.add(csv.split('\n').last);
+    }
+    expect(rows, ['"open"', '"delivered"', '"cancelled"', '"invoiced"']);
+  });
 }

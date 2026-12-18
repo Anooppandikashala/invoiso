@@ -168,8 +168,14 @@ class ExportService {
                 ? ''
                 : GstUtils.stateLabel(inv.placeOfSupply!),
             InvoiceCsvColumn.type => inv.type,
-            InvoiceCsvColumn.status =>
-              inv.status ?? (inv.type == 'Quotation' ? 'draft' : ''),
+            InvoiceCsvColumn.status => inv.type == 'Delivery Note'
+                ? switch (inv.status) {
+                    null => 'open',
+                    'declined' => 'cancelled',
+                    'converted' => 'invoiced',
+                    final s => s,
+                  }
+                : inv.status ?? (inv.type == 'Quotation' ? 'draft' : ''),
             InvoiceCsvColumn.subtotal => inv.subtotal.toStringAsFixed(2),
             InvoiceCsvColumn.discount =>
               (inv.totalDiscount + inv.invoiceDiscountAmount).toStringAsFixed(2),
