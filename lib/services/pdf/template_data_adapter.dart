@@ -378,7 +378,8 @@ Map<String, dynamic> buildTemplateData(
       'showRoundOff': s.showRoundOff,
       'showDescription': s.showDescription,
       'descriptionNewLine': s.descriptionNewLine,
-      'showBankDetails': s.showBankDetails,
+      // Delivery notes take no payment: no bank box heading either.
+      'showBankDetails': s.showBankDetails && invoice.type != 'Delivery Note',
       'showUpiQr': showUpiQr,
       'thankYouNote': s.thankYouNote,
       'logoPosition': s.logoPosition.name, // 'left' | 'right'

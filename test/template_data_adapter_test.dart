@@ -416,6 +416,9 @@ void main() {
     expect(dc['numberLabel'], 'Delivery Challan No.');
     expect(_data(doc('Delivery Note', null))['invoice']['numberLabel'],
         'Delivery Note No.');
+    // No payment on a delivery note: marketplace bank headings stay hidden.
+    expect(_data(doc('Delivery Note', null))['settings']['showBankDetails'], false);
+    expect(_data(doc('Invoice', null))['settings']['showBankDetails'], true);
   });
 
   test('customer additional fields as label/value cells, per PDF switches', () {
