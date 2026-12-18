@@ -1,7 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 class AppError {
+  // The SnackBar's own timer is effectively off; _HoverHold closes it.
+  static const _held = Duration(days: 1);
+
   static void show(
     BuildContext context,
     String message, {
@@ -11,7 +16,8 @@ class AppError {
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Row(
+        duration: _held,
+        content: _HoverHold(child: Row(
           children: [
             Icon(
               isError ? Icons.error_outline : Icons.info_outline,
@@ -29,7 +35,7 @@ class AppError {
                 onPressed: () => Clipboard.setData(ClipboardData(text: message)),
               ),
           ],
-        ),
+        )),
         backgroundColor: isError ? Colors.red[700] : Colors.blueGrey[700],
         behavior: SnackBarBehavior.floating,
         showCloseIcon: true,
@@ -49,13 +55,14 @@ class AppError {
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Row(
+        duration: _held,
+        content: _HoverHold(child: Row(
           children: [
             const Icon(Icons.check_circle_outline, color: Colors.white, size: 20),
             const SizedBox(width: 8),
             Expanded(child: Text(message)),
           ],
-        ),
+        )),
         backgroundColor: Colors.green[700],
         behavior: SnackBarBehavior.floating,
         showCloseIcon: true,
@@ -111,4 +118,44 @@ class AppError {
     );
     return result ?? false;
   }
+}
+
+/// Closes its SnackBar 4 s after it appears, but not while the pointer is
+/// over it (desktop): the countdown restarts when the pointer leaves.
+class _HoverHold extends StatefulWidget {
+  const _HoverHold({required this.child});
+  final Widget child;
+
+  @override
+  State<_HoverHold> createState() => _HoverHoldState();
+}
+
+class _HoverHoldState extends State<_HoverHold> {
+  Timer? _timer;
+
+  void _schedule() {
+    _timer?.cancel();
+    _timer = Timer(const Duration(seconds: 4), () {
+      if (mounted) ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _schedule();
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => MouseRegion(
+        onEnter: (_) => _timer?.cancel(),
+        onExit: (_) => _schedule(),
+        child: widget.child,
+      );
 }
