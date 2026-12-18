@@ -429,7 +429,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deliveryNoteLayoutSameAsInvoice => '与发票相同（含价格）';
 
   @override
-  String get deliveryNoteLayoutSimpleChallan => '简易送货单（无价格）';
+  String get deliveryNoteLayoutSimpleChallan => '简易送货单（含金额，GST）';
+
+  @override
+  String get deliveryNoteLayoutChallanNoPrices => '简易送货单（无价格）';
 
   @override
   String get navDeliveryNotes => '送货单';

@@ -56,7 +56,7 @@ pw.Page buildThermalTemplate(
   bool showPan = true,
   bool showFssai = true,
   Map<String, String> columnLabels = const {},
-  // Delivery note, Simple challan layout: Sl / Item / Qty only, no amounts,
+  // Delivery note, Simple challan without prices: Sl / Item / Qty only, no amounts,
   // receiver's signature line (DeliveryNotePlan.md Phase 7b).
   bool hidePrices = false,
 }) {

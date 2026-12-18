@@ -129,10 +129,10 @@ class ThermalPrinterService {
     final currency = invoice.currencySymbol;
     final company = settings.company;
 
-    // Delivery note, Simple challan layout: Sl / Item / Qty, no amounts,
+    // Delivery note, Simple challan without prices: Sl / Item / Qty, no amounts,
     // receiver's signature line (DeliveryNotePlan.md Phase 7b).
     final hidePrices =
-        invoice.type == 'Delivery Note' && settings.deliveryNoteSimpleChallan;
+        invoice.type == 'Delivery Note' && settings.deliveryNoteHidePrices;
     final showQty = settings.showQuantity || hidePrices;
     final showItemTax = !hidePrices &&
         invoice.taxMode == TaxMode.perItem && settings.showTaxColumn;

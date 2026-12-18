@@ -269,7 +269,9 @@ class PDFService {
       totalsScale: pdfSectionScale(results[59] as String?, fontSizeScale),
       customerFields: results[60] as CustomerFieldSettings,
       attachmentsAsList: results[65] == 'list',
-      deliveryNoteSimpleChallan: results[77] == 'challan',
+      deliveryNoteSimpleChallan:
+          results[77] == 'challan' || results[77] == 'challan_no_prices',
+      deliveryNoteHidePrices: results[77] == 'challan_no_prices',
       paymentQrFromImage: results[66] == 'image',
       paymentQrEntries: PaymentQrEntry.listFromJson(results[67] as String?),
       blockLayout: blockLayout,
@@ -360,9 +362,9 @@ class PDFService {
           s.bankAccounts.firstOrNull;
     }
 
-    // Simple challan (no prices) for delivery notes: replaces the invoice
-    // template, marketplace ones too. Thermal paper keeps the thermal
-    // template, which hides prices itself.
+    // Simple challan for delivery notes: replaces the invoice template,
+    // marketplace ones too. Thermal paper keeps the thermal template, which
+    // hides prices itself in the no-price layout.
     if (invoice.type == 'Delivery Note' &&
         s.deliveryNoteSimpleChallan &&
         s.template != InvoiceTemplate.thermal) {
@@ -370,6 +372,12 @@ class PDFService {
         invoice,
         s.company,
         s.prefixFor(invoice.type),
+        showValues: !s.deliveryNoteHidePrices,
+        currencySymbol: currencySymbol,
+        showCgstSgst: effectiveShowCgstSgst,
+        showIgst: showIgst,
+        showTaxColumn: s.showTaxColumn,
+        showRoundOff: s.showRoundOff,
         showGst: s.showGst,
         showTaxId: s.showTaxId,
         showHsn: s.showHsnColumn,
@@ -902,7 +910,7 @@ class PDFService {
           showCompanyName: s.showCompanyName,
           showAddress: s.showAddress,
           hidePrices:
-              invoice.type == 'Delivery Note' && s.deliveryNoteSimpleChallan,
+              invoice.type == 'Delivery Note' && s.deliveryNoteHidePrices,
         ));
       case InvoiceTemplate.gridClassic:
         pw.MultiPage gridPage({required bool brandingInFrame}) =>

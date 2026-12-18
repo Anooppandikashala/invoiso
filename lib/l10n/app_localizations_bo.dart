@@ -448,6 +448,10 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String get deliveryNoteLayoutSimpleChallan =>
+      'སྐྱེལ་འདྲེན་ཆ་ལན་སྟབས་བདེ། (རིན་ཐང་བཅས། GST)';
+
+  @override
+  String get deliveryNoteLayoutChallanNoPrices =>
       'སྐྱེལ་འདྲེན་ཆ་ལན་སྟབས་བདེ། (རིན་གོང་མེད།)';
 
   @override

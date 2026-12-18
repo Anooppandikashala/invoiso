@@ -450,7 +450,12 @@ class AppLocalizationsEs extends AppLocalizations {
       'Igual que la factura (con precios)';
 
   @override
-  String get deliveryNoteLayoutSimpleChallan => 'Albarán simple (sin precios)';
+  String get deliveryNoteLayoutSimpleChallan =>
+      'Albarán simple (con valores, GST)';
+
+  @override
+  String get deliveryNoteLayoutChallanNoPrices =>
+      'Albarán simple (sin precios)';
 
   @override
   String get navDeliveryNotes => 'Notas de entrega';

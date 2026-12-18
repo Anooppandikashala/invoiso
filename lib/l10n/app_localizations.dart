@@ -909,8 +909,14 @@ abstract class AppLocalizations {
   /// No description provided for @deliveryNoteLayoutSimpleChallan.
   ///
   /// In en, this message translates to:
-  /// **'Simple challan (no prices)'**
+  /// **'Simple challan (with values, GST)'**
   String get deliveryNoteLayoutSimpleChallan;
+
+  /// No description provided for @deliveryNoteLayoutChallanNoPrices.
+  ///
+  /// In en, this message translates to:
+  /// **'Simple challan (no prices)'**
+  String get deliveryNoteLayoutChallanNoPrices;
 
   /// No description provided for @navDeliveryNotes.
   ///

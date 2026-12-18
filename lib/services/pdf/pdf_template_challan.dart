@@ -8,16 +8,25 @@ import 'package:invoiso/models/customer_field_settings.dart';
 import 'package:invoiso/models/invoice.dart';
 import 'package:invoiso/services/pdf/pdf_attachments_page.dart';
 import 'package:invoiso/services/pdf/pdf_settings.dart';
+import 'package:invoiso/utils/formatters.dart';
 import 'pdf_widgets.dart';
 
-/// Simple delivery challan (DeliveryNotePlan.md Phase 7b): no prices — Sl /
-/// Item / HSN / Qty / Unit, total quantity, transport custom fields and a
-/// receiver's signature box. Used for delivery notes when the "Delivery
-/// note layout" setting is Simple challan, on any non-thermal paper size.
+/// Simple delivery challan (DeliveryNotePlan.md Phase 7b): Sl / Item / HSN /
+/// Qty / Unit, total quantity, transport custom fields and a receiver's
+/// signature box. [showValues] adds Rate / GST% / Amount and the taxable
+/// value + tax + total (GST Rule 55); off = the no-price layout. Used for
+/// delivery notes when the "Delivery note layout" setting is a Simple
+/// challan, on any non-thermal paper size.
 pw.MultiPage buildChallanTemplate(
   Invoice invoice,
   CompanyInfo? company,
   String invoicePrefix, {
+  bool showValues = true,
+  String currencySymbol = '',
+  bool showCgstSgst = false,
+  bool showIgst = false,
+  bool showTaxColumn = true,
+  bool showRoundOff = false,
   bool showGst = true,
   bool showTaxId = true,
   bool showHsn = true,
@@ -104,6 +113,11 @@ pw.MultiPage buildChallanTemplate(
       ? invoice.quantityLabel!
       : 'Qty';
   final totalQty = invoice.items.fold(0.0, (s, i) => s + i.quantity);
+  final taxCol = showValues &&
+      showTaxColumn &&
+      invoice.taxMode == TaxMode.perItem;
+  // Column index after Sl / Item / [HSN] / Qty / [Unit].
+  final valueStart = 3 + (hsnCol ? 1 : 0) + (unitCol ? 1 : 0);
   pw.Widget cell(String t,
           {bool bold = false, pw.TextAlign align = pw.TextAlign.left}) =>
       pw.Padding(
@@ -266,6 +280,11 @@ pw.MultiPage buildChallanTemplate(
           if (hsnCol) 2: const pw.FlexColumnWidth(1.8),
           (hsnCol ? 3 : 2): const pw.FlexColumnWidth(1.2),
           if (unitCol) (hsnCol ? 4 : 3): const pw.FlexColumnWidth(1.2),
+          if (showValues) ...{
+            valueStart: const pw.FlexColumnWidth(1.6),
+            if (taxCol) valueStart + 1: const pw.FlexColumnWidth(1),
+            valueStart + (taxCol ? 2 : 1): const pw.FlexColumnWidth(1.8),
+          },
         },
         children: [
           pw.TableRow(
@@ -277,6 +296,15 @@ pw.MultiPage buildChallanTemplate(
               if (hsnCol) cell(hsnLabel, bold: true),
               cell(qtyLabel, bold: true, align: pw.TextAlign.right),
               if (unitCol) cell('Unit', bold: true),
+              if (showValues) ...[
+                cell(columnLabels['price'] ?? 'Rate',
+                    bold: true, align: pw.TextAlign.right),
+                if (taxCol)
+                  cell(showGst ? 'GST%' : (columnLabels['tax'] ?? 'Tax%'),
+                      bold: true, align: pw.TextAlign.right),
+                cell(columnLabels['total'] ?? 'Amount',
+                    bold: true, align: pw.TextAlign.right),
+              ],
             ],
           ),
           for (var i = 0; i < invoice.items.length; i++)
@@ -301,6 +329,16 @@ pw.MultiPage buildChallanTemplate(
               cell(qtyText(invoice.items[i].quantity),
                   align: pw.TextAlign.right),
               if (unitCol) cell(invoice.items[i].effectiveUnit),
+              if (showValues) ...[
+                cell(AmountFormat.money(invoice.items[i].effectivePrice),
+                    align: pw.TextAlign.right),
+                if (taxCol)
+                  cell(
+                      '${AppFormatters.formatTaxRate(invoice.items[i].product.tax_rate)}%',
+                      align: pw.TextAlign.right),
+                cell(AmountFormat.money(invoice.items[i].total),
+                    align: pw.TextAlign.right),
+              ],
             ]),
           pw.TableRow(children: [
             cell(''),
@@ -308,9 +346,40 @@ pw.MultiPage buildChallanTemplate(
             if (hsnCol) cell(''),
             cell(qtyText(totalQty), bold: true, align: pw.TextAlign.right),
             if (unitCol) cell(''),
+            if (showValues) ...[
+              cell(''),
+              if (taxCol) cell(''),
+              cell(''),
+            ],
           ]),
         ],
       ),
+
+      // ── Taxable value, tax, total (GST Rule 55) ──
+      if (showValues) ...[
+        pw.SizedBox(height: 6),
+        pw.Align(
+          alignment: pw.Alignment.centerRight,
+          child: pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.end,
+            children: [
+              pw.SizedBox(
+                width: 200,
+                child: pdfTotalRow(
+                    'Taxable Value',
+                    '$currencySymbol ${AmountFormat.money(invoice.subtotal + invoice.taxableChargesTotal)}',
+                    fontSize: fs),
+              ),
+              buildEnhancedTotals(invoice, PdfColors.grey200, PdfColors.black,
+                  accent, currencySymbol,
+                  fontSize: fs,
+                  showCgstSgst: showCgstSgst,
+                  showIgst: showIgst,
+                  showRoundOff: showRoundOff),
+            ],
+          ),
+        ),
+      ],
 
       if ((invoice.notes ?? '').trim().isNotEmpty) ...[
         pw.SizedBox(height: 8),

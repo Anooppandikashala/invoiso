@@ -86,7 +86,7 @@ class _InvoiceSettingsScreenV2State
   String? _defaultInvoiceTitle;
   String? _defaultQuotationTitle;
   String? _defaultDeliveryNoteTitle;
-  bool _deliveryNoteSimpleChallan = false;
+  String _deliveryNoteLayout = '';
   bool _allowDuplicateInvoiceItems = false;
   bool _invoiceLeadingZeros = true;
 
@@ -227,7 +227,7 @@ class _InvoiceSettingsScreenV2State
       _defaultQuotationTitle = results[46] as String?;
       _defaultDeliveryNoteTitle =
           (deliveryNoteTitle?.isEmpty ?? true) ? null : deliveryNoteTitle;
-      _deliveryNoteSimpleChallan = deliveryNoteLayout == 'challan';
+      _deliveryNoteLayout = deliveryNoteLayout ?? '';
       _allowDuplicateInvoiceItems = results[25] as bool;
       _showCgstSgst = (results[26] as String?) == 'true';
       _defaultTaxMode = (results[27] as String?) ?? 'global';
@@ -472,11 +472,11 @@ class _InvoiceSettingsScreenV2State
     setState(() => _defaultDeliveryNoteTitle = title);
   }
 
-  Future<void> _setDeliveryNoteSimpleChallan(bool challan) async {
+  Future<void> _setDeliveryNoteLayout(String layout) async {
     await ref
         .read(settingsRepositoryProvider)
-        .setSetting(SettingKey.deliveryNoteLayout, challan ? 'challan' : '');
-    setState(() => _deliveryNoteSimpleChallan = challan);
+        .setSetting(SettingKey.deliveryNoteLayout, layout);
+    setState(() => _deliveryNoteLayout = layout);
   }
 
   Future<void> _setDefaultQuotationTitle(String? title) async {
@@ -1158,9 +1158,9 @@ class _InvoiceSettingsScreenV2State
                     style: const TextStyle(
                         fontSize: 14, fontWeight: FontWeight.w500)),
                 const SizedBox(height: 12),
-                DropdownButtonFormField<bool>(
+                DropdownButtonFormField<String>(
                   isExpanded: true,
-                  value: _deliveryNoteSimpleChallan,
+                  value: _deliveryNoteLayout,
                   decoration: InputDecoration(
                     border: OutlineInputBorder(
                         borderRadius:
@@ -1170,13 +1170,16 @@ class _InvoiceSettingsScreenV2State
                   ),
                   items: [
                     DropdownMenuItem(
-                        value: false,
+                        value: '',
                         child: Text(l10n.deliveryNoteLayoutSameAsInvoice)),
                     DropdownMenuItem(
-                        value: true,
+                        value: 'challan',
                         child: Text(l10n.deliveryNoteLayoutSimpleChallan)),
+                    DropdownMenuItem(
+                        value: 'challan_no_prices',
+                        child: Text(l10n.deliveryNoteLayoutChallanNoPrices)),
                   ],
-                  onChanged: (v) => _setDeliveryNoteSimpleChallan(v ?? false),
+                  onChanged: (v) => _setDeliveryNoteLayout(v ?? ''),
                 ),
               ],
             ],

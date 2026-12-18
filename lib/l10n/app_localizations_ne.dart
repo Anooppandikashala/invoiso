@@ -444,7 +444,10 @@ class AppLocalizationsNe extends AppLocalizations {
   String get deliveryNoteLayoutSameAsInvoice => 'इनभ्वाइस जस्तै (मूल्यसहित)';
 
   @override
-  String get deliveryNoteLayoutSimpleChallan => 'सरल चलान (मूल्य बिना)';
+  String get deliveryNoteLayoutSimpleChallan => 'सरल चलान (मूल्यसहित, GST)';
+
+  @override
+  String get deliveryNoteLayoutChallanNoPrices => 'सरल चलान (मूल्य बिना)';
 
   @override
   String get navDeliveryNotes => 'डेलिभरी चलान';

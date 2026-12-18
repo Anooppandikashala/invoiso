@@ -450,6 +450,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get deliveryNoteLayoutSimpleChallan =>
+      'Bon de livraison simple (avec valeurs, GST)';
+
+  @override
+  String get deliveryNoteLayoutChallanNoPrices =>
       'Bon de livraison simple (sans prix)';
 
   @override

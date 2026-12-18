@@ -441,7 +441,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deliveryNoteLayoutSameAsInvoice => 'Same as invoice (with prices)';
 
   @override
-  String get deliveryNoteLayoutSimpleChallan => 'Simple challan (no prices)';
+  String get deliveryNoteLayoutSimpleChallan =>
+      'Simple challan (with values, GST)';
+
+  @override
+  String get deliveryNoteLayoutChallanNoPrices => 'Simple challan (no prices)';
 
   @override
   String get navDeliveryNotes => 'Delivery Notes';

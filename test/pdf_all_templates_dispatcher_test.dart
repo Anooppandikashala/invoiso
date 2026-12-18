@@ -140,6 +140,7 @@ PdfGenerationSettings _settings({
   Map<String, dynamic>? blockLayout,
   pw.ThemeData? pdfMonoTheme,
   bool deliveryNoteSimpleChallan = false,
+  bool deliveryNoteHidePrices = false,
 }) {
   return PdfGenerationSettings(
     company: company ?? _company,
@@ -193,6 +194,7 @@ PdfGenerationSettings _settings({
     totalsScale: sectionScale ?? fontSizeScale,
     attachmentsAsList: attachmentsAsList,
     deliveryNoteSimpleChallan: deliveryNoteSimpleChallan,
+    deliveryNoteHidePrices: deliveryNoteHidePrices,
     paymentQrFromImage: paymentQrEntries != null,
     paymentQrEntries: paymentQrEntries ?? const [],
     customerFields: customerFields,
@@ -459,17 +461,21 @@ void main() {
     });
   }
 
-  // Simple challan layout (Phase 7b): no prices on any paper; thermal keeps
-  // its own template with prices hidden. Rendered to
-  // output/delivery_note_simple/ (pdftotext-check: no amounts).
-  for (final (template, pageSize) in [
-    (InvoiceTemplate.classic, PageSize.a4),
-    (InvoiceTemplate.modern, PageSize.a5),
-    (InvoiceTemplate.compact, PageSize.a6),
-    (InvoiceTemplate.thermal, PageSize.thermal80),
-    (InvoiceTemplate.thermal, PageSize.thermal58),
+  // Simple challan layout (Phase 7b): with values (taxable value, tax,
+  // total — GST Rule 55) or without prices; thermal keeps its own template,
+  // prices hidden only in the no-price layout. Rendered to
+  // output/delivery_note_simple/ (pdftotext-check).
+  for (final (template, pageSize, hidePrices) in [
+    (InvoiceTemplate.classic, PageSize.a4, false),
+    (InvoiceTemplate.modern, PageSize.a5, false),
+    (InvoiceTemplate.compact, PageSize.a6, false),
+    (InvoiceTemplate.classic, PageSize.a4, true),
+    (InvoiceTemplate.compact, PageSize.a6, true),
+    (InvoiceTemplate.thermal, PageSize.thermal80, true),
+    (InvoiceTemplate.thermal, PageSize.thermal58, true),
   ]) {
-    test('${pageSize.name} renders the simple delivery challan', () async {
+    final name = '${pageSize.name}${hidePrices ? '_no_prices' : ''}';
+    test('$name renders the simple delivery challan', () async {
       final settings = _settings(
         template: template,
         pageSize: pageSize,
@@ -478,6 +484,7 @@ void main() {
         watermarkBytes: await File('assets/images/watermark.png').readAsBytes(),
         signatureBytes: await File('assets/images/sig.jpeg').readAsBytes(),
         deliveryNoteSimpleChallan: true,
+        deliveryNoteHidePrices: hidePrices,
       );
       final invoice = _sampleInvoice()
         ..type = 'Delivery Note'
@@ -486,7 +493,7 @@ void main() {
         ..originalInvoiceDate = DateTime(2026, 7, 17)
         ..payments = [];
       final pdf = PDFService.generateInvoicePDFWithSettings(invoice, settings);
-      final out = File('output/delivery_note_simple/${pageSize.name}.pdf');
+      final out = File('output/delivery_note_simple/$name.pdf');
       await out.parent.create(recursive: true);
       await out.writeAsBytes(await pdf.save());
     });
