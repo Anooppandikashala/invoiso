@@ -870,6 +870,12 @@ abstract class AppLocalizations {
   /// **'Delivery Note'**
   String get labelDeliveryNote;
 
+  /// No description provided for @deliveryNoteAgainstInvoiceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Against invoice #'**
+  String get deliveryNoteAgainstInvoiceLabel;
+
   /// No description provided for @dashboardWelcomeBackMessage.
   ///
   /// In en, this message translates to:

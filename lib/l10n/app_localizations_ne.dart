@@ -425,6 +425,9 @@ class AppLocalizationsNe extends AppLocalizations {
   String get labelDeliveryNote => 'डेलिभरी चलान';
 
   @override
+  String get deliveryNoteAgainstInvoiceLabel => 'इनभ्वाइस # विरुद्ध';
+
+  @override
   String dashboardWelcomeBackMessage(String username) {
     return 'फेरि स्वागत छ, $username';
   }

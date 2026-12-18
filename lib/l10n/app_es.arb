@@ -118,6 +118,7 @@
   "labelQuotation": "Presupuesto",
   "labelReceipt": "Recibo",
   "labelDeliveryNote": "Nota de entrega",
+  "deliveryNoteAgainstInvoiceLabel": "Contra factura n.º",
   "dashboardWelcomeBackMessage": "Bienvenido de nuevo, {username}",
   "dashboardBusinessGlanceSubtitle": "Aquí tienes un vistazo de tu negocio",
   "dashboardDueSoonTitle": "Próximas a vencer",

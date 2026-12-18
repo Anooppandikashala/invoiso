@@ -118,6 +118,7 @@
   "labelQuotation": "报价单",
   "labelReceipt": "收据",
   "labelDeliveryNote": "送货单",
+  "deliveryNoteAgainstInvoiceLabel": "关联发票号",
   "dashboardWelcomeBackMessage": "欢迎回来，{username}",
   "dashboardBusinessGlanceSubtitle": "这里是您业务的概览",
   "dashboardDueSoonTitle": "即将到期",

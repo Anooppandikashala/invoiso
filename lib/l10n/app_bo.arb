@@ -118,6 +118,7 @@
   "labelQuotation": "རིན་གྲངས།",
   "labelReceipt": "ལག་ཁྱེར།",
   "labelDeliveryNote": "སྐྱེལ་འདྲེན་ཡིག་ཆ།",
+  "deliveryNoteAgainstInvoiceLabel": "ཐོ་ཁྲ་ # ལ་བརྟེན།",
   "dashboardWelcomeBackMessage": "ཡང་བསུ་བ, {username}",
   "dashboardBusinessGlanceSubtitle": "འདིར་ཁྱེད་ཀྱི་ཚོང་ལས་ཀྱི་མཐོང་ཆུང་ཡོད།",
   "dashboardDueSoonTitle": "མགྱོགས་པོར་དུས་ཚོད།",

@@ -428,6 +428,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get labelDeliveryNote => 'Nota de entrega';
 
   @override
+  String get deliveryNoteAgainstInvoiceLabel => 'Contra factura n.º';
+
+  @override
   String dashboardWelcomeBackMessage(String username) {
     return 'Bienvenido de nuevo, $username';
   }

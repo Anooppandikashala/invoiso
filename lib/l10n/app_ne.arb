@@ -118,6 +118,7 @@
   "labelQuotation": "कोटेसन",
   "labelReceipt": "रसिद",
   "labelDeliveryNote": "डेलिभरी चलान",
+  "deliveryNoteAgainstInvoiceLabel": "इनभ्वाइस # विरुद्ध",
   "dashboardWelcomeBackMessage": "फेरि स्वागत छ, {username}",
   "dashboardBusinessGlanceSubtitle": "तपाईंको व्यवसायको एक झलक यहाँ छ",
   "dashboardDueSoonTitle": "चाँडै म्याद सकिने",

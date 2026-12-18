@@ -425,6 +425,9 @@ class AppLocalizationsBo extends AppLocalizations {
   String get labelDeliveryNote => 'སྐྱེལ་འདྲེན་ཡིག་ཆ།';
 
   @override
+  String get deliveryNoteAgainstInvoiceLabel => 'ཐོ་ཁྲ་ # ལ་བརྟེན།';
+
+  @override
   String dashboardWelcomeBackMessage(String username) {
     return 'ཡང་བསུ་བ, $username';
   }

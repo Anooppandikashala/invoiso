@@ -14,6 +14,7 @@ import 'package:invoiso/domain/invoice_totals_calculator.dart';
 import 'package:invoiso/l10n/app_localizations.dart';
 import 'package:invoiso/providers/app_config_provider.dart';
 import 'package:invoiso/providers/attachments_settings_provider.dart';
+import 'package:invoiso/providers/delivery_notes_settings_provider.dart';
 import 'package:invoiso/providers/repositories.dart';
 import 'package:uuid/uuid.dart';
 import 'package:invoiso/models/customer.dart';
@@ -58,7 +59,8 @@ class CreateInvoiceScreenV2 extends ConsumerStatefulWidget {
   /// invoice (cloneFrom != null implies invoiceToEdit == null).
   final Invoice? cloneFrom;
 
-  /// The invoice type to use for the clone ('Invoice' or 'Quotation').
+  /// The invoice type to use for the clone ('Invoice' or 'Quotation';
+  /// 'Delivery Note' from an invoice row links the note to that invoice).
   /// Defaults to the source invoice type when null.
   final String? cloneType;
 
@@ -69,7 +71,8 @@ class CreateInvoiceScreenV2 extends ConsumerStatefulWidget {
   /// Set when this form is a quotation→invoice conversion: the id of the source
   /// quotation. On save the quotation is stamped 'converted' and linked, and
   /// the new invoice records it as its source. Implies cloneFrom is that
-  /// quotation and cloneType == 'Invoice'.
+  /// quotation and cloneType == 'Invoice'. A standalone delivery note converts
+  /// the same way (its id goes here).
   final String? convertFromQuotationId;
 
   /// Called when the user taps "New Invoice" while in edit mode.
@@ -316,6 +319,18 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
           }
         });
       }
+      // A delivery note made from an invoice: show the link, lock the customer.
+      if (_invoice!.type == 'Delivery Note' &&
+          _invoice!.originalInvoiceId != null) {
+        final originalId = _invoice!.originalInvoiceId!;
+        WidgetsBinding.instance.addPostFrameCallback((_) async {
+          final original = await ref
+              .read(invoiceRepositoryProvider)
+              .getInvoiceById(originalId);
+          if (!mounted || original == null) return;
+          setState(() => _againstInvoice = original);
+        });
+      }
       // A draft credit / debit note reopened: note fields + linked invoice
       // (with what's already returned, for the Left cap).
       if (_invoice!.type == 'Credit Note' || _invoice!.type == 'Debit Note') {
@@ -389,6 +404,11 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
       // items are the extra charge, not a copy of the invoice.
       final debitNoteFor = widget.cloneType == 'Debit Note' && src.type == 'Invoice';
       if (debitNoteFor) {
+        _againstInvoice = src;
+      }
+      // "Create Delivery Note" from an invoice row: lines copied (editable),
+      // linked to that invoice.
+      if (widget.cloneType == 'Delivery Note' && src.type == 'Invoice') {
         _againstInvoice = src;
       }
       // Credit note from an invoice row: lines / extra costs / discount are
@@ -1479,7 +1499,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
   // Reopened draft note saved / finalized before its linked invoice finished
   // loading — load it now so the link and Left cap aren't lost.
   Future<void> _ensureDraftLinkLoaded() async {
-    final draftLinkId = _invoice?.isDraft == true && _isReturnDoc
+    final draftLinkId = _invoice?.isDraft == true && _linksToInvoice
         ? _invoice!.originalInvoiceId
         : null;
     if (draftLinkId != null && _againstInvoice == null) {
@@ -1579,12 +1599,12 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
       final invoice = Invoice(
         id: invoiceId,
         invoiceNumber: invoiceNumber,
-        customer: _isReturnDoc && _againstInvoice != null
+        customer: _linksToInvoice && _againstInvoice != null
             ? _againstInvoice!.customer
             : _resolveInvoiceCustomer(),
         items: List.from(invoiceItems),
         date: _selectedOrderDate,
-        dueDate: _selectedDueDate,
+        dueDate: _isDeliveryNote ? null : _selectedDueDate,
         notes: notesController.text.isNotEmpty ? notesController.text : null,
         privateNotes: privateNotesController.text.trim().isNotEmpty
             ? privateNotesController.text
@@ -1605,9 +1625,10 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
             ? _placeOfSupply
             : null,
         reverseCharge: _showGstFields && _reverseCharge,
-        upiId: _selectedUpi?.id,
-        paymentQrId: _selectedPaymentQr?.id,
-        bankAccountId: _selectedBankAccount?.accountNumber,
+        upiId: _isDeliveryNote ? null : _selectedUpi?.id,
+        paymentQrId: _isDeliveryNote ? null : _selectedPaymentQr?.id,
+        bankAccountId:
+            _isDeliveryNote ? null : _selectedBankAccount?.accountNumber,
         quantityLabel:
             _quantityLabel.trim().isEmpty ? null : _quantityLabel.trim(),
         additionalCosts: _buildAdditionalCosts(),
@@ -1618,11 +1639,11 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
         customInvoiceNumber: customInvoiceNumberController.text.trim().isEmpty
             ? null
             : customInvoiceNumberController.text.trim(),
-        originalInvoiceId: _isReturnDoc ? _againstInvoice?.id : null,
-        originalInvoiceNumber: _isReturnDoc && _againstInvoice != null
+        originalInvoiceId: _linksToInvoice ? _againstInvoice?.id : null,
+        originalInvoiceNumber: _linksToInvoice && _againstInvoice != null
             ? (_againstInvoice!.invoiceNumber ?? _againstInvoice!.id)
             : null,
-        originalInvoiceDate: _isReturnDoc ? _againstInvoice?.date : null,
+        originalInvoiceDate: _linksToInvoice ? _againstInvoice?.date : null,
         returnReason:
             _isReturnDoc && _returnReason.trim().isNotEmpty ? _returnReason : null,
         creditSettlement:
@@ -1923,12 +1944,12 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
       final invoice = Invoice(
         id: isNewRow ? await InvoicePdfServices.generateNextId() : _invoice!.id,
         invoiceNumber: null,
-        customer: _isReturnDoc && _againstInvoice != null
+        customer: _linksToInvoice && _againstInvoice != null
             ? _againstInvoice!.customer
             : _resolveInvoiceCustomer(),
         items: List.from(invoiceItems),
         date: _selectedOrderDate,
-        dueDate: _selectedDueDate,
+        dueDate: _isDeliveryNote ? null : _selectedDueDate,
         notes: notesController.text.isNotEmpty ? notesController.text : null,
         privateNotes: privateNotesController.text.trim().isNotEmpty
             ? privateNotesController.text
@@ -1949,9 +1970,10 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
             ? _placeOfSupply
             : null,
         reverseCharge: _showGstFields && _reverseCharge,
-        upiId: _selectedUpi?.id,
-        paymentQrId: _selectedPaymentQr?.id,
-        bankAccountId: _selectedBankAccount?.accountNumber,
+        upiId: _isDeliveryNote ? null : _selectedUpi?.id,
+        paymentQrId: _isDeliveryNote ? null : _selectedPaymentQr?.id,
+        bankAccountId:
+            _isDeliveryNote ? null : _selectedBankAccount?.accountNumber,
         quantityLabel:
             _quantityLabel.trim().isEmpty ? null : _quantityLabel.trim(),
         additionalCosts: _buildAdditionalCosts(),
@@ -1962,11 +1984,11 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
         customInvoiceNumber: customInvoiceNumberController.text.trim().isEmpty
             ? null
             : customInvoiceNumberController.text.trim(),
-        originalInvoiceId: _isReturnDoc ? _againstInvoice?.id : null,
-        originalInvoiceNumber: _isReturnDoc && _againstInvoice != null
+        originalInvoiceId: _linksToInvoice ? _againstInvoice?.id : null,
+        originalInvoiceNumber: _linksToInvoice && _againstInvoice != null
             ? (_againstInvoice!.invoiceNumber ?? _againstInvoice!.id)
             : null,
-        originalInvoiceDate: _isReturnDoc ? _againstInvoice?.date : null,
+        originalInvoiceDate: _linksToInvoice ? _againstInvoice?.date : null,
         returnReason:
             _isReturnDoc && _returnReason.trim().isNotEmpty ? _returnReason : null,
         creditSettlement:
@@ -4345,7 +4367,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
         customer: _resolveInvoiceCustomer(),
         items: List.from(invoiceItems),
         date: _selectedOrderDate,
-        dueDate: _selectedDueDate,
+        dueDate: _isDeliveryNote ? null : _selectedDueDate,
         notes: notesController.text.isNotEmpty ? notesController.text : null,
         privateNotes: privateNotesController.text.trim().isNotEmpty
             ? privateNotesController.text
@@ -4363,9 +4385,10 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
             ? _placeOfSupply
             : null,
         reverseCharge: _showGstFields && _reverseCharge,
-        upiId: _selectedUpi?.id,
-        paymentQrId: _selectedPaymentQr?.id,
-        bankAccountId: _selectedBankAccount?.accountNumber,
+        upiId: _isDeliveryNote ? null : _selectedUpi?.id,
+        paymentQrId: _isDeliveryNote ? null : _selectedPaymentQr?.id,
+        bankAccountId:
+            _isDeliveryNote ? null : _selectedBankAccount?.accountNumber,
         quantityLabel:
             _quantityLabel.trim().isEmpty ? null : _quantityLabel.trim(),
         additionalCosts: _buildAdditionalCosts(),
@@ -4376,6 +4399,13 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
         customInvoiceNumber: customInvoiceNumberController.text.trim().isEmpty
             ? null
             : customInvoiceNumberController.text.trim(),
+        // A delivery note keeps the invoice it was made from — the link can't
+        // change here, and the update rewrites these columns.
+        originalInvoiceId: _isDeliveryNote ? _invoice!.originalInvoiceId : null,
+        originalInvoiceNumber:
+            _isDeliveryNote ? _invoice!.originalInvoiceNumber : null,
+        originalInvoiceDate:
+            _isDeliveryNote ? _invoice!.originalInvoiceDate : null,
         isDraft: finalize ? false : _invoice!.isDraft,
       );
 
@@ -5073,6 +5103,8 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
         return AppLocalizations.of(context)!.docTypeCreditNote;
       case 'Debit Note':
         return AppLocalizations.of(context)!.docTypeDebitNote;
+      case 'Delivery Note':
+        return AppLocalizations.of(context)!.labelDeliveryNote;
       default:
         return AppLocalizations.of(context)!.labelInvoice;
     }
@@ -5080,6 +5112,9 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
 
   bool get _isReturnDoc =>
       invoiceType == 'Credit Note' || invoiceType == 'Debit Note';
+  bool get _isDeliveryNote => invoiceType == 'Delivery Note';
+  // Documents that may point at an invoice (original_invoice_*).
+  bool get _linksToInvoice => _isReturnDoc || _isDeliveryNote;
   // Order time, next to the order date. Uses the PDF's 12/24-hour setting.
   Widget _orderTimeFieldV2() {
     final text = DateFormat(_pdfTimeFormat == '12' ? 'h:mm a' : 'HH:mm', 'en_US')
@@ -5351,7 +5386,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
   // A note linked to an invoice belongs to that invoice's customer — the card
   // is read-only until the link is cleared.
   bool get _customerLocked =>
-      _lockedByCreditNotes || (_isReturnDoc && _againstInvoice != null);
+      _lockedByCreditNotes || (_linksToInvoice && _againstInvoice != null);
 
   // "Reduce invoice balance" only makes sense while the linked invoice is owed.
   // Receipts are paid on the spot, so they never have a balance to reduce.
@@ -5971,7 +6006,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
           ),
           if (_invoiceDetailsExpanded) ...[
           const SizedBox(height: 14),
-          if (_isReturnDoc)
+          if (_isReturnDoc || (_isDeliveryNote && _againstInvoice != null))
             TextField(
               enabled: false,
               controller:
@@ -5993,6 +6028,10 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                 DropdownMenuItem(value: 'Invoice', child: Text(AppLocalizations.of(context)!.labelInvoice)),
                 DropdownMenuItem(value: 'Quotation', child: Text(AppLocalizations.of(context)!.labelQuotation)),
                 DropdownMenuItem(value: 'Receipt', child: Text(AppLocalizations.of(context)!.labelReceipt)),
+                // Optional feature (Accessibility); an existing note always
+                // needs its item.
+                if (ref.watch(deliveryNotesEnabledProvider) || _isDeliveryNote)
+                  DropdownMenuItem(value: 'Delivery Note', child: Text(AppLocalizations.of(context)!.labelDeliveryNote)),
               ],
               onChanged: (isEditing || widget.convertFromQuotationId != null)
                   ? null
@@ -6000,6 +6039,15 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                       if (value != null) resetInvoiceType(value);
                     },
             ),
+          if (_isDeliveryNote && _againstInvoice != null) ...[
+            const SizedBox(height: 12),
+            InputDecorator(
+              decoration: _flatFieldDecorationV2(AppLocalizations.of(context)!
+                      .deliveryNoteAgainstInvoiceLabel)
+                  .copyWith(enabled: false),
+              child: Text(_againstInvoiceText(_againstInvoice!)),
+            ),
+          ],
           if (_isReturnDoc) ...[
             const SizedBox(height: 12),
             _againstInvoiceFieldV2(),
@@ -6120,6 +6168,8 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
               ],
             ],
           ),
+          // Nothing is owed on a delivery note.
+          if (!_isDeliveryNote) ...[
           const SizedBox(height: 12),
           TextField(
             controller: dueDateController,
@@ -6156,6 +6206,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
               }
             },
           ),
+          ],
           if (invoiceType == 'Invoice') ...[
             const SizedBox(height: 12),
             DropdownButtonFormField<String?>(
@@ -7545,7 +7596,8 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
             ),
           ],
         ],
-        if (_qrFromImage && _paymentQrEntries.isNotEmpty) ...[
+        // Delivery notes take no payment: no QR / UPI / bank pickers.
+        if (!_isDeliveryNote && _qrFromImage && _paymentQrEntries.isNotEmpty) ...[
           const SizedBox(height: 12),
           DropdownButtonFormField<PaymentQrEntry?>(
             isExpanded: true,
@@ -7569,7 +7621,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
             },
           ),
         ],
-        if (!_qrFromImage && _upiEntries.isNotEmpty) ...[
+        if (!_isDeliveryNote && !_qrFromImage && _upiEntries.isNotEmpty) ...[
           const SizedBox(height: 12),
           DropdownButtonFormField<UpiEntry?>(
             isExpanded: true,
@@ -7590,7 +7642,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
             },
           ),
         ],
-        if (_bankAccounts.isNotEmpty) ...[
+        if (!_isDeliveryNote && _bankAccounts.isNotEmpty) ...[
           const SizedBox(height: 12),
           DropdownButtonFormField<BankAccount?>(
             isExpanded: true,

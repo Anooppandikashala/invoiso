@@ -186,6 +186,7 @@
   "labelQuotation": "Quotation",
   "labelReceipt": "Receipt",
   "labelDeliveryNote": "Delivery Note",
+  "deliveryNoteAgainstInvoiceLabel": "Against invoice #",
   "dashboardWelcomeBackMessage": "Welcome back, {username}",
   "@dashboardWelcomeBackMessage": {
     "placeholders": {

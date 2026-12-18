@@ -411,6 +411,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get labelDeliveryNote => '送货单';
 
   @override
+  String get deliveryNoteAgainstInvoiceLabel => '关联发票号';
+
+  @override
   String dashboardWelcomeBackMessage(String username) {
     return '欢迎回来，$username';
   }

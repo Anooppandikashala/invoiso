@@ -118,6 +118,7 @@
   "labelQuotation": "कोटेशन",
   "labelReceipt": "रसीद",
   "labelDeliveryNote": "डिलीवरी चालान",
+  "deliveryNoteAgainstInvoiceLabel": "इनवॉइस # के विरुद्ध",
   "dashboardWelcomeBackMessage": "वापसी पर स्वागत है, {username}",
   "dashboardBusinessGlanceSubtitle": "यहाँ आपके व्यवसाय की एक झलक है",
   "dashboardDueSoonTitle": "जल्द देय",

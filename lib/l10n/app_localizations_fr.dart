@@ -429,6 +429,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get labelDeliveryNote => 'Bon de livraison';
 
   @override
+  String get deliveryNoteAgainstInvoiceLabel => 'Sur facture n°';
+
+  @override
   String dashboardWelcomeBackMessage(String username) {
     return 'Bon retour, $username';
   }
