@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
 import 'package:invoiso/common/common.dart';
 import 'package:invoiso/domain/invoice_calculator.dart';
 import 'package:invoiso/l10n/app_localizations.dart';
@@ -9,6 +10,7 @@ import 'package:invoiso/providers/repositories.dart';
 import 'package:invoiso/services/payment_receipt_service.dart';
 import 'package:invoiso/utils/app_date.dart';
 import 'package:invoiso/utils/formatters.dart';
+import 'package:uuid/uuid.dart';
 
 const paymentMethods = ['Cash', 'UPI', 'Card', 'Bank Transfer', 'Check', 'Online', 'Other'];
 
@@ -57,6 +59,9 @@ class _ApplyPaymentDialogState extends ConsumerState<ApplyPaymentDialog> {
   DateTime _selectedDate = DateTime.now();
   String? _selectedMethod;
   bool _isSaving = false;
+  // Kept when Save is pressed again after a lost connection (cloud), so a
+  // payment whose reply was lost isn't recorded twice.
+  String? _requestId;
   bool _isLoadingPayments = true;
   List<InvoicePayment> _payments = [];
 
@@ -124,7 +129,9 @@ class _ApplyPaymentDialogState extends ConsumerState<ApplyPaymentDialog> {
             notes: _notesController.text.trim().isEmpty
                 ? null
                 : _notesController.text.trim(),
+            requestId: _requestId ??= const Uuid().v4(),
           );
+      _requestId = null; // the next payment is a new one
       widget.onPaymentRecorded();
       await _loadPayments();
       _notesController.clear();
@@ -143,6 +150,7 @@ class _ApplyPaymentDialogState extends ConsumerState<ApplyPaymentDialog> {
         );
       }
     } catch (e) {
+      if (e is! http.ClientException) _requestId = null; // nothing was saved
       if (mounted) {
         setState(() => _isSaving = false);
         ScaffoldMessenger.of(context).showSnackBar(

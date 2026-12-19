@@ -1,6 +1,10 @@
 import 'package:invoiso/models/invoice.dart';
 import 'package:invoiso/models/invoice_payment.dart';
 
+/// [requestId] (cloud): one id per Save the user means, kept when Save is
+/// pressed again after a lost connection. The payments it saved get ids made
+/// from it, so if the earlier try was saved, those are returned (batch: their
+/// count) and nothing is added twice. Null = always a new payment.
 abstract class PaymentRepository {
   Future<InvoicePayment> addPayment({
     required Invoice invoice,
@@ -8,12 +12,14 @@ abstract class PaymentRepository {
     required DateTime datePaid,
     String? paymentMethod,
     String? notes,
+    String? requestId,
   });
   Future<int> addPaymentBatch({
     required List<Invoice> invoices,
     required DateTime datePaid,
     String? paymentMethod,
     String? notes,
+    String? requestId,
   });
   /// Applies a single payment across multiple invoices for the same
   /// customer (e.g. smallest outstanding balance first, so it clears as
@@ -25,6 +31,7 @@ abstract class PaymentRepository {
     required DateTime datePaid,
     String? paymentMethod,
     String? notes,
+    String? requestId,
   });
   Future<List<InvoicePayment>> getPaymentsForInvoice(String invoiceId);
   Future<double> getTotalPaidForInvoice(String invoiceId);

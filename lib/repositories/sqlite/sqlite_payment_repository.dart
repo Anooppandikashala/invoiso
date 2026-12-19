@@ -3,6 +3,8 @@ import 'package:invoiso/models/invoice.dart';
 import 'package:invoiso/models/invoice_payment.dart';
 import 'package:invoiso/repositories/payment_repository.dart';
 
+/// `requestId` is unused here: a local save can't lose its reply (it either
+/// commits or throws), and the screens hold it only after a network error.
 class SqlitePaymentRepository implements PaymentRepository {
   @override
   Future<InvoicePayment> writeOff({
@@ -18,6 +20,7 @@ class SqlitePaymentRepository implements PaymentRepository {
     required DateTime datePaid,
     String? paymentMethod,
     String? notes,
+    String? requestId,
   }) =>
       PaymentService.addPayment(
         invoice: invoice,
@@ -32,6 +35,7 @@ class SqlitePaymentRepository implements PaymentRepository {
     required DateTime datePaid,
     String? paymentMethod,
     String? notes,
+    String? requestId,
   }) =>
       PaymentService.addPaymentBatch(
         invoices: invoices,
@@ -45,6 +49,7 @@ class SqlitePaymentRepository implements PaymentRepository {
     required DateTime datePaid,
     String? paymentMethod,
     String? notes,
+    String? requestId,
   }) =>
       PaymentService.applyPaymentAcrossInvoices(
         allocations: allocations,

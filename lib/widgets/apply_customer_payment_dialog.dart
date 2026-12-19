@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
 import 'package:invoiso/domain/invoice_calculator.dart';
 import 'package:invoiso/models/customer.dart';
 import 'package:invoiso/models/invoice.dart';
@@ -7,6 +8,7 @@ import 'package:invoiso/providers/repositories.dart';
 import 'package:invoiso/utils/app_date.dart';
 import 'package:invoiso/widgets/apply_payment_dialog.dart' show PaymentSummaryCard;
 import 'package:invoiso/utils/formatters.dart';
+import 'package:uuid/uuid.dart';
 
 /// Applies one payment across several of a customer's open invoices —
 /// smallest outstanding balance first by default, editable per invoice
@@ -29,6 +31,9 @@ class ApplyCustomerPaymentDialog extends ConsumerStatefulWidget {
 class _ApplyCustomerPaymentDialogState extends ConsumerState<ApplyCustomerPaymentDialog> {
   bool _isLoading = true;
   bool _isSaving = false;
+  // Kept when Save is pressed again after a lost connection (cloud), so a
+  // payment whose reply was lost isn't recorded twice.
+  String? _requestId;
   List<Invoice> _openInvoices = [];
   String? _selectedCurrency;
   final Map<String, TextEditingController> _rowControllers = {};
@@ -138,6 +143,7 @@ class _ApplyCustomerPaymentDialogState extends ConsumerState<ApplyCustomerPaymen
             datePaid: _selectedDate,
             paymentMethod: _selectedMethod,
             notes: _notesController.text.trim().isEmpty ? null : _notesController.text.trim(),
+            requestId: _requestId ??= const Uuid().v4(),
           );
       widget.onPaymentApplied();
       if (!mounted) return;
@@ -150,6 +156,7 @@ class _ApplyCustomerPaymentDialogState extends ConsumerState<ApplyCustomerPaymen
         backgroundColor: Colors.green,
       ));
     } catch (e) {
+      if (e is! http.ClientException) _requestId = null; // nothing was saved
       if (mounted) {
         setState(() => _isSaving = false);
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
