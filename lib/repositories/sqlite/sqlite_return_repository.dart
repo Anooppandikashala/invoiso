@@ -38,6 +38,7 @@ class SqliteReturnRepository implements ReturnRepository {
     required DateTime date,
     String? method,
     String? notes,
+    String? requestId, // unused: a local save can't lose its reply
   }) =>
       ReturnService.recordRefund(
         creditNote: creditNote,
@@ -54,6 +55,7 @@ class SqliteReturnRepository implements ReturnRepository {
     required DateTime date,
     String? method,
     String? notes,
+    String? requestId, // unused: a local save can't lose its reply
   }) =>
       ReturnService.convertCreditToRefund(
         creditNote: creditNote,
@@ -67,6 +69,7 @@ class SqliteReturnRepository implements ReturnRepository {
   Future<double> applyCustomerCreditToInvoice({
     required Invoice invoice,
     required double amount,
+    String? requestId, // unused: a local save can't lose its reply
   }) =>
       ReturnService.applyCustomerCreditToInvoice(
         invoice: invoice,

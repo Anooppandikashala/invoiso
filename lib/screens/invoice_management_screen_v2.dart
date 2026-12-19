@@ -123,6 +123,8 @@ class _InvoiceManagementScreenV2State
   // Mark as Paid pressed again after a lost connection (cloud) reuses it, so
   // the payments aren't recorded twice.
   String? _markPaidRequestId;
+  // Apply credit pressed again after a lost connection, per invoice.
+  final _creditRequestIds = <String, String>{};
   bool _hidePaid = false;
   bool _hideDeclined = false;
   String _dueDateFilter =
@@ -3177,13 +3179,16 @@ class _InvoiceManagementScreenV2State
     if (confirmed != true) return;
     try {
       await returns.applyCustomerCreditToInvoice(
-          invoice: invoice, amount: amount);
+          invoice: invoice, amount: amount,
+          requestId: _creditRequestIds.putIfAbsent(invoice.id, () => const Uuid().v4()));
+      _creditRequestIds.remove(invoice.id);
       _loadPage();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(l10n.returnCreditAppliedMessage)));
       }
     } catch (e) {
+      if (e is! http.ClientException) _creditRequestIds.remove(invoice.id);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text(

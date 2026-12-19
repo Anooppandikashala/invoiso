@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
 
 import 'package:invoiso/domain/invoice_calculator.dart';
 import 'package:invoiso/l10n/app_localizations.dart';
@@ -10,6 +11,7 @@ import 'package:invoiso/providers/repositories.dart';
 import 'package:invoiso/services/refund_receipt_service.dart';
 import 'package:invoiso/widgets/return_l10n.dart';
 import 'package:invoiso/utils/formatters.dart';
+import 'package:uuid/uuid.dart';
 
 const _methods = <String>['Cash', 'Bank Transfer', 'Check', 'Online', 'Other'];
 
@@ -36,6 +38,9 @@ class _RecordRefundDialogState extends ConsumerState<RecordRefundDialog> {
   final DateTime _date = DateTime.now();
   bool _loading = true;
   bool _saving = false;
+  // Kept when Save is pressed again after a lost connection (cloud), so a
+  // refund whose reply was lost isn't paid out twice.
+  String? _requestId;
   double _remaining = 0;
 
   String get _sym => widget.creditNote.currencySymbol;
@@ -89,6 +94,7 @@ class _RecordRefundDialogState extends ConsumerState<RecordRefundDialog> {
         date: _date,
         method: _method,
         notes: _notesCtrl.text.trim().isEmpty ? null : _notesCtrl.text.trim(),
+        requestId: _requestId ??= const Uuid().v4(),
       );
       widget.onRefunded();
       final remainingAfter = await repo.getRemainingCustomerCredit(
@@ -111,6 +117,7 @@ class _RecordRefundDialogState extends ConsumerState<RecordRefundDialog> {
         ),
       ));
     } catch (e) {
+      if (e is! http.ClientException) _requestId = null; // nothing was saved
       if (!mounted) return;
       setState(() => _saving = false);
       ScaffoldMessenger.of(context)
