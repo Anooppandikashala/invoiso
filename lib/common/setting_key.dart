@@ -139,6 +139,8 @@ enum SettingKey {
   showHsnColumn, // 'true'/'false' = HSN/SAC (HS Code outside India) column on PDFs; unset = follows showGstFields
   columnLabels, // JSON map of custom item-table header labels (keys in kColumnLabelKeys); missing key = default header
   recoveryCodes, // JSON map userId → {hash, salt, createdAt} of the admin recovery code (PasswordRecoveryPlan.md)
+  analyticsEnabled, // whether the anonymous usage heartbeat may be sent (default false — privacy-first, opt-in)
+  analyticsNoticeShown, // '1' once the first-run analytics notice has been shown
 }
 
 extension SettingKeyExtension on SettingKey {
@@ -424,6 +426,10 @@ extension SettingKeyExtension on SettingKey {
         return 'column_labels';
       case SettingKey.recoveryCodes:
         return 'recovery_codes';
+      case SettingKey.analyticsEnabled:
+        return 'analytics_enabled';
+      case SettingKey.analyticsNoticeShown:
+        return 'analytics_notice_shown';
 
     }
   }
