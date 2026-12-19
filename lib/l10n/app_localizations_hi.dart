@@ -7798,4 +7798,38 @@ class AppLocalizationsHi extends AppLocalizations {
   String invoiceMgmtRestoreSourceDeclinedQuotation(String number) {
     return 'इस इनवॉइस को ट्रैश में डालने के बाद कोटेशन #$number अस्वीकार किया गया। इनवॉइस वापस आ जाएगा, पर कोटेशन अस्वीकृत ही रहेगा और उससे जुड़ा नहीं रहेगा।';
   }
+
+  @override
+  String get cloudOfflineBanner =>
+      'इंटरनेट कनेक्शन नहीं है — अभी बदलाव सहेजे नहीं जा सकते';
+
+  @override
+  String get cloudNotSentMessage =>
+      'इंटरनेट कनेक्शन नहीं है — कुछ भी नहीं भेजा गया। ऑनलाइन होने पर फिर से कोशिश करें।';
+
+  @override
+  String get cloudUnknownOutcomeMessage =>
+      'सर्वर का जवाब आने से पहले कनेक्शन टूट गया। अगर आप कुछ सहेज रहे थे, तो दोबारा कोशिश करने से पहले जाँच लें कि वह सहेजा गया या नहीं।';
+
+  @override
+  String cloudImportStoppedMessage(int done, int total) {
+    return 'कनेक्शन टूटने से पहले $total में से $done आयात हुए।';
+  }
+
+  @override
+  String cloudImportStoppedAtLeastMessage(int done, int total) {
+    return 'कनेक्शन टूटने से पहले $total में से कम से कम $done आयात हुए।';
+  }
+
+  @override
+  String get cloudImportAgainMessage =>
+      'ऑनलाइन होने पर वही फ़ाइल फिर से आयात करें: पहले से आयात हुई पंक्तियाँ डुप्लिकेट के रूप में दिखेंगी — उनके लिए अधिलेखित करें चुनें ताकि उनका पूरा विवरण सहेजा जाए।';
+
+  @override
+  String get cloudImportUnmatchedCustomersMessage =>
+      'बिना ईमेल या फ़ोन वाले ग्राहकों का मिलान नहीं हो सकता, इसलिए पहले सूची जाँच लें।';
+
+  @override
+  String get cloudImportUnmatchedSuppliersMessage =>
+      'बिना GSTIN, फ़ोन या ईमेल वाले आपूर्तिकर्ताओं का मिलान नहीं हो सकता, इसलिए पहले सूची जाँच लें।';
 }

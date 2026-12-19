@@ -7791,4 +7791,38 @@ class AppLocalizationsBo extends AppLocalizations {
   String invoiceMgmtRestoreSourceDeclinedQuotation(String number) {
     return 'ཐོ་ཁྲ་འདི་སྙིགས་སྣོད་དུ་བཅུག་རྗེས་རིན་གོང་ཚད་འཇོག་ #$number ངོས་ལེན་མ་བྱས། ཐོ་ཁྲ་སླར་གསོ་བྱེད་ངེས། འོན་ཀྱང་རིན་གོང་ཚད་འཇོག་ངོས་ལེན་མ་བྱས་པ་ལྟར་གནས་ཤིང་འདི་དང་འབྲེལ་མི་སྲིད།';
   }
+
+  @override
+  String get cloudOfflineBanner =>
+      'དྲ་རྒྱའི་འབྲེལ་མཐུད་མེད། ད་ལྟ་བཟོ་བཅོས་ཉར་ཚགས་བྱེད་མི་ཐུབ།';
+
+  @override
+  String get cloudNotSentMessage =>
+      'དྲ་རྒྱའི་འབྲེལ་མཐུད་མེད། ཅི་ཡང་བསྐུར་མེད། དྲ་ཐོག་ཏུ་ཡོང་རྗེས་ཡང་བསྐྱར་ཚོད་ལྟ་བྱོས།';
+
+  @override
+  String get cloudUnknownOutcomeMessage =>
+      'ཞབས་ཞུ་འཕྲུལ་ཆས་ཀྱི་ལན་མ་ཐོབ་གོང་འབྲེལ་མཐུད་ཆད། ཁྱེད་ཀྱིས་ཅི་ཞིག་ཉར་ཚགས་བྱེད་བཞིན་ཡོད་ན། ཡང་བསྐྱར་ཚོད་ལྟ་མ་བྱས་གོང་དེ་ཉར་ཚགས་བྱས་མིན་ཞིབ་བཤེར་བྱོས།';
+
+  @override
+  String cloudImportStoppedMessage(int done, int total) {
+    return 'འབྲེལ་མཐུད་མ་ཆད་གོང་ $total ནང་ནས་ $done ནང་འདྲེན་བྱས།';
+  }
+
+  @override
+  String cloudImportStoppedAtLeastMessage(int done, int total) {
+    return 'འབྲེལ་མཐུད་མ་ཆད་གོང་ $total ནང་ནས་ཉུང་མཐར་ $done ནང་འདྲེན་བྱས།';
+  }
+
+  @override
+  String get cloudImportAgainMessage =>
+      'དྲ་ཐོག་ཏུ་ཡོང་རྗེས་ཡིག་ཆ་དེ་ཉིད་ཡང་བསྐྱར་ནང་འདྲེན་བྱོས། སྔར་ནང་འདྲེན་བྱས་པའི་ཕྲེང་རྣམས་བསྐྱར་ཟློས་སུ་མངོན། དེ་དག་གི་ཞིབ་ཕྲ་ཆ་ཚང་ཉར་ཚགས་ཡོང་ཆེད་ «ཚབ་བརྗེ།» འདེམས་རོགས།';
+
+  @override
+  String get cloudImportUnmatchedCustomersMessage =>
+      'གློག་འཕྲིན་ནམ་ཁ་པར་མེད་པའི་ཚོང་ཉོ་བ་རྣམས་མཐུན་སྒྲིག་བྱེད་མི་ཐུབ། དེས་ན་སྔོན་ལ་ཐོ་གཞུང་ཞིབ་བཤེར་བྱོས།';
+
+  @override
+  String get cloudImportUnmatchedSuppliersMessage =>
+      'GSTIN དང་ཁ་པར། གློག་འཕྲིན་མེད་པའི་མཁོ་སྤྲོད་པ་རྣམས་མཐུན་སྒྲིག་བྱེད་མི་ཐུབ། དེས་ན་སྔོན་ལ་ཐོ་གཞུང་ཞིབ་བཤེར་བྱོས།';
 }

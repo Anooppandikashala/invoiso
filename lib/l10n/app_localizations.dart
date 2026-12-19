@@ -13243,6 +13243,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Quotation #{number} was declined after this invoice went to trash. The invoice will be restored, but the quotation stays declined and won\'t be linked to it.'**
   String invoiceMgmtRestoreSourceDeclinedQuotation(String number);
+
+  /// No description provided for @cloudOfflineBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection — changes can\'t be saved right now'**
+  String get cloudOfflineBanner;
+
+  /// No description provided for @cloudNotSentMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection — nothing was sent. Try again when you are back online.'**
+  String get cloudNotSentMessage;
+
+  /// No description provided for @cloudUnknownOutcomeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection lost before the server replied. If you were saving something, check whether it was saved before trying again.'**
+  String get cloudUnknownOutcomeMessage;
+
+  /// No description provided for @cloudImportStoppedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported {done} of {total} before the connection dropped.'**
+  String cloudImportStoppedMessage(int done, int total);
+
+  /// No description provided for @cloudImportStoppedAtLeastMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported at least {done} of {total} before the connection dropped.'**
+  String cloudImportStoppedAtLeastMessage(int done, int total);
+
+  /// No description provided for @cloudImportAgainMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Import the same file again when you are back online: rows already in are listed as duplicates — choose Overwrite for them so all their details are saved.'**
+  String get cloudImportAgainMessage;
+
+  /// No description provided for @cloudImportUnmatchedCustomersMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers without email or phone can\'t be matched, so check the list first.'**
+  String get cloudImportUnmatchedCustomersMessage;
+
+  /// No description provided for @cloudImportUnmatchedSuppliersMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Suppliers without GSTIN, phone or email can\'t be matched, so check the list first.'**
+  String get cloudImportUnmatchedSuppliersMessage;
 }
 
 class _AppLocalizationsDelegate

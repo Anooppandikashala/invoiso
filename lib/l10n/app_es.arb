@@ -1882,5 +1882,13 @@
   "deliveryNotesSettingSubtitle": "Añade un menú de Notas de entrega para registrar mercancías enviadas a clientes, desde una factura o antes de facturar, y convertirlas en facturas.",
   "deliveryNotePrefixLabel": "Prefijo de nota de entrega",
   "invoiceMgmtRestoreSourceCancelledDeliveryNote": "La nota de entrega #{number} se canceló después de enviar esta factura a la papelera. La factura se restaurará, pero la nota de entrega seguirá cancelada y no quedará vinculada a ella.",
-  "invoiceMgmtRestoreSourceDeclinedQuotation": "La cotización #{number} se rechazó después de enviar esta factura a la papelera. La factura se restaurará, pero la cotización seguirá rechazada y no quedará vinculada a ella."
+  "invoiceMgmtRestoreSourceDeclinedQuotation": "La cotización #{number} se rechazó después de enviar esta factura a la papelera. La factura se restaurará, pero la cotización seguirá rechazada y no quedará vinculada a ella.",
+  "cloudOfflineBanner": "Sin conexión a internet: ahora no se pueden guardar los cambios",
+  "cloudNotSentMessage": "Sin conexión a internet: no se envió nada. Inténtelo de nuevo cuando vuelva a estar en línea.",
+  "cloudUnknownOutcomeMessage": "Se perdió la conexión antes de que el servidor respondiera. Si estaba guardando algo, compruebe si se guardó antes de volver a intentarlo.",
+  "cloudImportStoppedMessage": "Se importaron {done} de {total} antes de que se cortara la conexión.",
+  "cloudImportStoppedAtLeastMessage": "Se importaron al menos {done} de {total} antes de que se cortara la conexión.",
+  "cloudImportAgainMessage": "Importe de nuevo el mismo archivo cuando vuelva a estar en línea: las filas ya importadas aparecen como duplicadas; elija Sobrescribir para que se guarden todos sus datos.",
+  "cloudImportUnmatchedCustomersMessage": "Los clientes sin correo ni teléfono no se pueden emparejar, así que revise la lista primero.",
+  "cloudImportUnmatchedSuppliersMessage": "Los proveedores sin GSTIN, teléfono ni correo no se pueden emparejar, así que revise la lista primero."
 }

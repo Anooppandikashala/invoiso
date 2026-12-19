@@ -7829,4 +7829,38 @@ class AppLocalizationsNe extends AppLocalizations {
   String invoiceMgmtRestoreSourceDeclinedQuotation(String number) {
     return 'यो इनभ्वाइस ट्र्यासमा पठाएपछि कोटेसन #$number अस्वीकार गरियो। इनभ्वाइस फर्किनेछ, तर कोटेसन अस्वीकृत नै रहनेछ र यससँग जोडिने छैन।';
   }
+
+  @override
+  String get cloudOfflineBanner =>
+      'इन्टरनेट जडान छैन — अहिले परिवर्तनहरू सुरक्षित गर्न सकिँदैन';
+
+  @override
+  String get cloudNotSentMessage =>
+      'इन्टरनेट जडान छैन — केही पनि पठाइएन। अनलाइन भएपछि फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get cloudUnknownOutcomeMessage =>
+      'सर्भरको जवाफ आउनुअघि जडान टुट्यो। तपाईं केही सुरक्षित गर्दै हुनुहुन्थ्यो भने, फेरि प्रयास गर्नुअघि त्यो सुरक्षित भयो कि भएन जाँच गर्नुहोस्।';
+
+  @override
+  String cloudImportStoppedMessage(int done, int total) {
+    return 'जडान टुट्नुअघि $total मध्ये $done आयात भए।';
+  }
+
+  @override
+  String cloudImportStoppedAtLeastMessage(int done, int total) {
+    return 'जडान टुट्नुअघि $total मध्ये कम्तीमा $done आयात भए।';
+  }
+
+  @override
+  String get cloudImportAgainMessage =>
+      'अनलाइन भएपछि उही फाइल फेरि आयात गर्नुहोस्: पहिले नै आयात भएका पङ्क्तिहरू दोहोरिएको रूपमा देखिन्छन् — तिनका सबै विवरण सुरक्षित होस् भनेर ओभरराइट छान्नुहोस्।';
+
+  @override
+  String get cloudImportUnmatchedCustomersMessage =>
+      'इमेल वा फोन नभएका ग्राहकहरू मिलाउन सकिँदैन, त्यसैले पहिले सूची जाँच गर्नुहोस्।';
+
+  @override
+  String get cloudImportUnmatchedSuppliersMessage =>
+      'GSTIN, फोन वा इमेल नभएका आपूर्तिकर्ताहरू मिलाउन सकिँदैन, त्यसैले पहिले सूची जाँच गर्नुहोस्।';
 }

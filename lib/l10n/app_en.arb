@@ -4160,5 +4160,33 @@
         "type": "String"
       }
     }
-  }
+  },
+  "cloudOfflineBanner": "No internet connection — changes can't be saved right now",
+  "cloudNotSentMessage": "No internet connection — nothing was sent. Try again when you are back online.",
+  "cloudUnknownOutcomeMessage": "Connection lost before the server replied. If you were saving something, check whether it was saved before trying again.",
+  "cloudImportStoppedMessage": "Imported {done} of {total} before the connection dropped.",
+  "@cloudImportStoppedMessage": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "cloudImportStoppedAtLeastMessage": "Imported at least {done} of {total} before the connection dropped.",
+  "@cloudImportStoppedAtLeastMessage": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "cloudImportAgainMessage": "Import the same file again when you are back online: rows already in are listed as duplicates — choose Overwrite for them so all their details are saved.",
+  "cloudImportUnmatchedCustomersMessage": "Customers without email or phone can't be matched, so check the list first.",
+  "cloudImportUnmatchedSuppliersMessage": "Suppliers without GSTIN, phone or email can't be matched, so check the list first."
 }

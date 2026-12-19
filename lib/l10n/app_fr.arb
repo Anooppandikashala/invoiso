@@ -1882,5 +1882,13 @@
   "deliveryNotesSettingSubtitle": "Ajoute un menu Bons de livraison pour enregistrer les marchandises envoyées aux clients, depuis une facture ou avant facturation, et les convertir en factures.",
   "deliveryNotePrefixLabel": "Préfixe des bons de livraison",
   "invoiceMgmtRestoreSourceCancelledDeliveryNote": "Le bon de livraison n°{number} a été annulé après la mise à la corbeille de cette facture. La facture sera restaurée, mais le bon de livraison reste annulé et ne lui sera pas lié.",
-  "invoiceMgmtRestoreSourceDeclinedQuotation": "Le devis n°{number} a été refusé après la mise à la corbeille de cette facture. La facture sera restaurée, mais le devis reste refusé et ne lui sera pas lié."
+  "invoiceMgmtRestoreSourceDeclinedQuotation": "Le devis n°{number} a été refusé après la mise à la corbeille de cette facture. La facture sera restaurée, mais le devis reste refusé et ne lui sera pas lié.",
+  "cloudOfflineBanner": "Pas de connexion internet — impossible d'enregistrer les modifications pour le moment",
+  "cloudNotSentMessage": "Pas de connexion internet — rien n'a été envoyé. Réessayez une fois de nouveau en ligne.",
+  "cloudUnknownOutcomeMessage": "Connexion perdue avant la réponse du serveur. Si vous enregistriez quelque chose, vérifiez s'il a été enregistré avant de réessayer.",
+  "cloudImportStoppedMessage": "{done} sur {total} importés avant la coupure de la connexion.",
+  "cloudImportStoppedAtLeastMessage": "Au moins {done} sur {total} importés avant la coupure de la connexion.",
+  "cloudImportAgainMessage": "Importez à nouveau le même fichier une fois en ligne : les lignes déjà importées apparaissent comme doublons — choisissez Écraser pour qu'elles soient enregistrées en entier.",
+  "cloudImportUnmatchedCustomersMessage": "Les clients sans e-mail ni téléphone ne peuvent pas être reconnus : vérifiez d'abord la liste.",
+  "cloudImportUnmatchedSuppliersMessage": "Les fournisseurs sans GSTIN, téléphone ni e-mail ne peuvent pas être reconnus : vérifiez d'abord la liste."
 }

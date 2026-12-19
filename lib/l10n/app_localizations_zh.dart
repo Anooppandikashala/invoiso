@@ -7489,4 +7489,35 @@ class AppLocalizationsZh extends AppLocalizations {
   String invoiceMgmtRestoreSourceDeclinedQuotation(String number) {
     return '此发票移入回收站后，报价单 #$number 已被拒绝。发票将被恢复，但报价单仍为已拒绝状态，且不会与其关联。';
   }
+
+  @override
+  String get cloudOfflineBanner => '无网络连接——目前无法保存更改';
+
+  @override
+  String get cloudNotSentMessage => '无网络连接——未发送任何内容。恢复联网后请重试。';
+
+  @override
+  String get cloudUnknownOutcomeMessage =>
+      '服务器回复前连接已断开。如果您正在保存内容，请先确认是否已保存，再重试。';
+
+  @override
+  String cloudImportStoppedMessage(int done, int total) {
+    return '连接断开前已导入 $done/$total 条。';
+  }
+
+  @override
+  String cloudImportStoppedAtLeastMessage(int done, int total) {
+    return '连接断开前至少已导入 $done/$total 条。';
+  }
+
+  @override
+  String get cloudImportAgainMessage =>
+      '恢复联网后请再次导入同一文件：已导入的行会显示为重复项——请为它们选择“覆盖”，以保存其全部信息。';
+
+  @override
+  String get cloudImportUnmatchedCustomersMessage => '没有邮箱或电话的客户无法匹配，请先检查列表。';
+
+  @override
+  String get cloudImportUnmatchedSuppliersMessage =>
+      '没有 GSTIN、电话或邮箱的供应商无法匹配，请先检查列表。';
 }

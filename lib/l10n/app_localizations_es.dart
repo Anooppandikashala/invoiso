@@ -7908,4 +7908,38 @@ class AppLocalizationsEs extends AppLocalizations {
   String invoiceMgmtRestoreSourceDeclinedQuotation(String number) {
     return 'La cotización #$number se rechazó después de enviar esta factura a la papelera. La factura se restaurará, pero la cotización seguirá rechazada y no quedará vinculada a ella.';
   }
+
+  @override
+  String get cloudOfflineBanner =>
+      'Sin conexión a internet: ahora no se pueden guardar los cambios';
+
+  @override
+  String get cloudNotSentMessage =>
+      'Sin conexión a internet: no se envió nada. Inténtelo de nuevo cuando vuelva a estar en línea.';
+
+  @override
+  String get cloudUnknownOutcomeMessage =>
+      'Se perdió la conexión antes de que el servidor respondiera. Si estaba guardando algo, compruebe si se guardó antes de volver a intentarlo.';
+
+  @override
+  String cloudImportStoppedMessage(int done, int total) {
+    return 'Se importaron $done de $total antes de que se cortara la conexión.';
+  }
+
+  @override
+  String cloudImportStoppedAtLeastMessage(int done, int total) {
+    return 'Se importaron al menos $done de $total antes de que se cortara la conexión.';
+  }
+
+  @override
+  String get cloudImportAgainMessage =>
+      'Importe de nuevo el mismo archivo cuando vuelva a estar en línea: las filas ya importadas aparecen como duplicadas; elija Sobrescribir para que se guarden todos sus datos.';
+
+  @override
+  String get cloudImportUnmatchedCustomersMessage =>
+      'Los clientes sin correo ni teléfono no se pueden emparejar, así que revise la lista primero.';
+
+  @override
+  String get cloudImportUnmatchedSuppliersMessage =>
+      'Los proveedores sin GSTIN, teléfono ni correo no se pueden emparejar, así que revise la lista primero.';
 }

@@ -7927,4 +7927,38 @@ class AppLocalizationsFr extends AppLocalizations {
   String invoiceMgmtRestoreSourceDeclinedQuotation(String number) {
     return 'Le devis n°$number a été refusé après la mise à la corbeille de cette facture. La facture sera restaurée, mais le devis reste refusé et ne lui sera pas lié.';
   }
+
+  @override
+  String get cloudOfflineBanner =>
+      'Pas de connexion internet — impossible d\'enregistrer les modifications pour le moment';
+
+  @override
+  String get cloudNotSentMessage =>
+      'Pas de connexion internet — rien n\'a été envoyé. Réessayez une fois de nouveau en ligne.';
+
+  @override
+  String get cloudUnknownOutcomeMessage =>
+      'Connexion perdue avant la réponse du serveur. Si vous enregistriez quelque chose, vérifiez s\'il a été enregistré avant de réessayer.';
+
+  @override
+  String cloudImportStoppedMessage(int done, int total) {
+    return '$done sur $total importés avant la coupure de la connexion.';
+  }
+
+  @override
+  String cloudImportStoppedAtLeastMessage(int done, int total) {
+    return 'Au moins $done sur $total importés avant la coupure de la connexion.';
+  }
+
+  @override
+  String get cloudImportAgainMessage =>
+      'Importez à nouveau le même fichier une fois en ligne : les lignes déjà importées apparaissent comme doublons — choisissez Écraser pour qu\'elles soient enregistrées en entier.';
+
+  @override
+  String get cloudImportUnmatchedCustomersMessage =>
+      'Les clients sans e-mail ni téléphone ne peuvent pas être reconnus : vérifiez d\'abord la liste.';
+
+  @override
+  String get cloudImportUnmatchedSuppliersMessage =>
+      'Les fournisseurs sans GSTIN, téléphone ni e-mail ne peuvent pas être reconnus : vérifiez d\'abord la liste.';
 }

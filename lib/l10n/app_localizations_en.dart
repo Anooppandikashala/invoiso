@@ -7776,4 +7776,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String invoiceMgmtRestoreSourceDeclinedQuotation(String number) {
     return 'Quotation #$number was declined after this invoice went to trash. The invoice will be restored, but the quotation stays declined and won\'t be linked to it.';
   }
+
+  @override
+  String get cloudOfflineBanner =>
+      'No internet connection — changes can\'t be saved right now';
+
+  @override
+  String get cloudNotSentMessage =>
+      'No internet connection — nothing was sent. Try again when you are back online.';
+
+  @override
+  String get cloudUnknownOutcomeMessage =>
+      'Connection lost before the server replied. If you were saving something, check whether it was saved before trying again.';
+
+  @override
+  String cloudImportStoppedMessage(int done, int total) {
+    return 'Imported $done of $total before the connection dropped.';
+  }
+
+  @override
+  String cloudImportStoppedAtLeastMessage(int done, int total) {
+    return 'Imported at least $done of $total before the connection dropped.';
+  }
+
+  @override
+  String get cloudImportAgainMessage =>
+      'Import the same file again when you are back online: rows already in are listed as duplicates — choose Overwrite for them so all their details are saved.';
+
+  @override
+  String get cloudImportUnmatchedCustomersMessage =>
+      'Customers without email or phone can\'t be matched, so check the list first.';
+
+  @override
+  String get cloudImportUnmatchedSuppliersMessage =>
+      'Suppliers without GSTIN, phone or email can\'t be matched, so check the list first.';
 }
