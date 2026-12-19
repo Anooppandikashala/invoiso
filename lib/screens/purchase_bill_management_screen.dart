@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
 import 'package:invoiso/common/common.dart';
 import 'package:invoiso/common/constants.dart';
 import 'package:invoiso/domain/invoice_calculator.dart';
@@ -1610,6 +1611,10 @@ class _PurchaseBillFormScreenState extends ConsumerState<_PurchaseBillFormScreen
   List<PurchaseBillItem> _items = [];
   String _currencySymbol = '₹';
   bool _isSaving = false;
+  // A new bill's id, kept when Save is pressed again after a lost connection
+  // (cloud): if the earlier try was saved, this Save updates that bill
+  // instead of adding a second one (stock twice).
+  String? _pendingId;
   String _productQuery = '';
   List<Product> _productResults = [];
   Timer? _productSearchDebounce;
@@ -1857,8 +1862,9 @@ class _PurchaseBillFormScreenState extends ConsumerState<_PurchaseBillFormScreen
                   '')
               .trim()
           : '';
+      final retry = _pendingId != null;
       final bill = PurchaseBill(
-        id: widget.billToEdit?.id ?? const Uuid().v4(),
+        id: widget.billToEdit?.id ?? (_pendingId ??= const Uuid().v4()),
         supplierId: _useExistingSupplier ? _supplierId : null,
         supplierName: _supplierNameController.text.trim(),
         billNumber: _billNumberController.text.trim().isEmpty ? null : _billNumberController.text.trim(),
@@ -1874,11 +1880,12 @@ class _PurchaseBillFormScreenState extends ConsumerState<_PurchaseBillFormScreen
       );
 
       final repo = ref.read(purchaseBillRepositoryProvider);
-      if (_isEditing) {
+      if (_isEditing || (retry && await repo.getPurchaseBillById(bill.id) != null)) {
         await repo.updatePurchaseBill(bill);
       } else {
         await repo.insertPurchaseBill(bill);
       }
+      _pendingId = null;
 
       if (mounted) {
         AppError.showSuccess(context,
@@ -1888,6 +1895,8 @@ class _PurchaseBillFormScreenState extends ConsumerState<_PurchaseBillFormScreen
         widget.onDone();
       }
     } catch (e) {
+      // Only a lost connection can have saved it; otherwise start fresh.
+      if (e is! http.ClientException) _pendingId = null;
       if (mounted) {
         setState(() => _isSaving = false);
         AppError.show(context, l10n.purchaseBillMgmtSaveErrorMessage(e.toString()));
