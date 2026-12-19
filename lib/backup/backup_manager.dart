@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:invoiso/common/app_config.dart';
 import 'package:invoiso/database/company_registry_service.dart';
 import 'package:invoiso/database/database_helper.dart';
@@ -28,8 +29,15 @@ class BackupManager {
   static const String _zipAttachmentsDir = 'attachments';
   static const String _zipTemplatesDir = 'templates';
 
-  // Tables excluded from JSON exports (contain sensitive data).
-  static const Set<String> _excludedFromJsonExport = {'users'};
+  // Tables excluded from JSON exports (contain sensitive data, or are
+  // internal bookkeeping that must never be restored from a file:
+  // _migration_log is the migration audit trail, android_metadata is
+  // sqflite's own table on Android, not app data).
+  static const Set<String> _excludedFromJsonExport = {
+    'users',
+    '_migration_log',
+    'android_metadata',
+  };
 
   // Restore order ensures parent tables are inserted before child tables,
   // preventing foreign-key constraint violations.
@@ -53,6 +61,68 @@ class BackupManager {
     'cash_ledger',
     'cash_ledger_history',
   ];
+
+  // App-data tables the JSON exporter writes that are NOT in
+  // [_restoreTableOrder] (they have no FK order to respect, so they are
+  // restored after the ordered tables). The exporter writes exactly these
+  // plus [_restoreTableOrder] plus the '_metadata' block — never widen this
+  // set to "any existing table". Currently empty: product_metadata,
+  // cash_ledger and cash_ledger_history moved into [_restoreTableOrder]
+  // upstream (4.5.4), so listing them here too would insert them twice.
+  static const List<String> _extraJsonRestoreTables = [];
+
+  // The ONLY tables a JSON backup may restore. Every key of a parsed JSON
+  // backup is checked against this set before any SQL runs (see
+  // [_validateJsonRestoreKeys]); anything else — including 'users',
+  // '_migration_log', 'android_metadata' and any other '_'-prefixed key —
+  // makes the restore throw and refuse. 'settings' stays in the set: the
+  // exporter writes it and the onboarding carve-out depends on restoring it.
+  // The '_metadata' block is not a table and is exempted by the check.
+  static const Set<String> _allowedJsonRestoreTables = {
+    'customers',
+    'products',
+    'company_info',
+    'settings',
+    'invoices',
+    'invoice_items',
+    'invoice_payments',
+    'invoice_attachments',
+    'customer_credits',
+    'refunds',
+    'suppliers',
+    'purchase_bills',
+    'purchase_bill_items',
+    'supplier_payments',
+    'stock_transactions',
+    'product_metadata',
+    'cash_ledger',
+    'cash_ledger_history',
+  };
+
+  @visibleForTesting
+  static Set<String> get allowedJsonRestoreTablesForTest =>
+      _allowedJsonRestoreTables;
+
+  // Throws if [backupData] carries any key that is not an allowed restore
+  // table (or the '_metadata' block). Runs before any table name from the
+  // file is interpolated into SQL, so a crafted backup can never plant a
+  // row in 'users' or any other table outside the allowlist.
+  static void _validateJsonRestoreKeys(Map<String, dynamic> backupData) {
+    for (final key in backupData.keys) {
+      if (key == '_metadata') continue;
+      if (_allowedJsonRestoreTables.contains(key)) continue;
+      if (key == 'users') {
+        throw Exception(
+          'Refused to restore JSON backup: the "users" table is never '
+          'included in a JSON backup, so this file looks tampered with.',
+        );
+      }
+      throw Exception(
+        'This backup was created by a newer version of the app '
+        '(unknown table "$key"). Update the app to restore it.',
+      );
+    }
+  }
 
   // Create backup of the entire database
   Future<BackupResult> createBackup({
@@ -265,9 +335,15 @@ class BackupManager {
 
       // Verify integrity before touching the live database
       if (!await verifyBackup(backupPath)) {
+        // verifyBackup only answers yes/no; recover the specific reason for
+        // a JSON file so the refusal still names the problem (e.g. the
+        // unknown table) instead of the generic corruption message.
+        final reason = backupPath.endsWith(_jsonExtension)
+            ? await _jsonRefusalMessage(backupPath)
+            : null;
         return BackupResult(
           success: false,
-          message: 'Backup file is corrupted or invalid',
+          message: reason ?? 'Backup file is corrupted or invalid',
         );
       }
 
@@ -398,6 +474,10 @@ class BackupManager {
     final jsonContent = await File(backupPath).readAsString();
     final backupData = jsonDecode(jsonContent) as Map<String, dynamic>;
 
+    // Allowlist first: refuse any key outside the set before a JSON-supplied
+    // table name can reach SQL at all.
+    _validateJsonRestoreKeys(backupData);
+
     // Validate metadata version
     const supportedVersion = '1.0';
     final metadata = backupData['_metadata'] as Map<String, dynamic>?;
@@ -415,9 +495,10 @@ class BackupManager {
 
     // A backup from a newer build can carry tables/columns we don't have —
     // refuse up front instead of failing mid-restore with a raw SQL error.
+    // Every key here has already passed the allowlist, so interpolating it
+    // is safe; '_metadata' is the exporter's own block, not a table.
     for (final entry in backupData.entries) {
-      // android_metadata is sqflite's own table on Android, not app data.
-      if (entry.key.startsWith('_') || entry.key == 'android_metadata') continue;
+      if (entry.key == '_metadata') continue;
       final cols = (await database.rawQuery('PRAGMA table_info(${entry.key})'))
           .map((c) => c['name'] as String)
           .toSet();
@@ -436,53 +517,78 @@ class BackupManager {
       }
     }
 
-    await database.transaction((txn) async {
-      // Onboarding is device setup, not company data — a backup taken before
-      // the wizard existed must not send the user through it again.
-      final onboarding = await txn.query('settings',
-          where: 'key = ?', whereArgs: ['onboarding_completed']);
+    // Same timestamped safety copy of the live DB as _restoreDatabaseFile
+    // takes: kept if the restore fails, deleted once it succeeds.
+    final dbPath = DatabaseHelper.path!;
+    final stamp = DateTime.now().millisecondsSinceEpoch;
+    final safetyPath = '$dbPath.pre_restore_backup_$stamp';
+    await File(dbPath).copy(safetyPath);
+    var keepSafetyCopy = false;
+    try {
+      await database.transaction((txn) async {
+        // Onboarding is device setup, not company data — a backup taken before
+        // the wizard existed must not send the user through it again.
+        final onboarding = await txn.query('settings',
+            where: 'key = ?', whereArgs: ['onboarding_completed']);
 
-      // Clear existing data in reverse FK order
-      for (final tableName in _restoreTableOrder.reversed) {
-        await txn.delete(tableName);
-      }
+        // Clear existing data in reverse FK order — but ONLY for tables the
+        // backup actually carries. Tables absent from the file keep their
+        // live data: a partial backup must never wipe a table it says
+        // nothing about.
+        for (final tableName in [..._restoreTableOrder, ..._extraJsonRestoreTables].reversed) {
+          if (!backupData.containsKey(tableName)) continue;
+          await txn.delete(tableName);
+        }
 
-      // Restore in FK-safe order (parents before children)
-      for (final tableName in _restoreTableOrder) {
-        if (!backupData.containsKey(tableName)) continue;
-        final tableData = backupData[tableName] as List<dynamic>;
-        for (final row in tableData) {
-          final values = Map<String, dynamic>.from(row as Map<String, dynamic>);
-          // Pre-v37 backups have no invoice_items.id.
-          if (tableName == 'invoice_items' && values['id'] == null) {
-            values['id'] = const Uuid().v4();
+        // Restore in FK-safe order (parents before children)
+        for (final tableName in _restoreTableOrder) {
+          if (!backupData.containsKey(tableName)) continue;
+          final tableData = backupData[tableName] as List<dynamic>;
+          for (final row in tableData) {
+            final values = Map<String, dynamic>.from(row as Map<String, dynamic>);
+            // Pre-v37 backups have no invoice_items.id.
+            if (tableName == 'invoice_items' && values['id'] == null) {
+              values['id'] = const Uuid().v4();
+            }
+            await txn.insert(
+              tableName,
+              values,
+              conflictAlgorithm: ConflictAlgorithm.replace,
+            );
           }
-          await txn.insert(
-            tableName,
-            values,
-            conflictAlgorithm: ConflictAlgorithm.replace,
-          );
         }
-      }
-      if (onboarding.isNotEmpty) {
-        await txn.insert('settings', onboarding.first,
-            conflictAlgorithm: ConflictAlgorithm.replace);
-      }
-
-      // Restore any tables not in the ordered list (excluding metadata keys)
-      for (final entry in backupData.entries) {
-        if (entry.key.startsWith('_') || entry.key == 'android_metadata') continue;
-        if (_restoreTableOrder.contains(entry.key)) continue;
-        final tableData = entry.value as List<dynamic>;
-        for (final row in tableData) {
-          await txn.insert(
-            entry.key,
-            row as Map<String, dynamic>,
-            conflictAlgorithm: ConflictAlgorithm.replace,
-          );
+        // Extra app-data tables (no FK order to respect).
+        for (final tableName in _extraJsonRestoreTables) {
+          if (!backupData.containsKey(tableName)) continue;
+          final tableData = backupData[tableName] as List<dynamic>;
+          for (final row in tableData) {
+            await txn.insert(
+              tableName,
+              Map<String, dynamic>.from(row as Map<String, dynamic>),
+              conflictAlgorithm: ConflictAlgorithm.replace,
+            );
+          }
         }
+        if (onboarding.isNotEmpty) {
+          await txn.insert('settings', onboarding.first,
+              conflictAlgorithm: ConflictAlgorithm.replace);
+        }
+      });
+    } catch (e) {
+      // The transaction rolled back, so live data is intact — but keep the
+      // safety copy and say where it is, exactly as _restoreDatabaseFile does.
+      keepSafetyCopy = true;
+      throw Exception(
+        'JSON restore failed ($e). '
+        'Your previous data is saved at: $safetyPath',
+      );
+    } finally {
+      // Clean up safety copy only once the live DB is known-good
+      if (!keepSafetyCopy) {
+        final safetyFile = File(safetyPath);
+        if (await safetyFile.exists()) await safetyFile.delete();
       }
-    });
+    }
   }
 
   // Get list of a company's available backups (its own store, plus — for the
@@ -635,6 +741,28 @@ class BackupManager {
     }
   }
 
+  // For a JSON backup that verifyBackup() rejects, recover the specific
+  // reason (unknown table, bad version, unparseable JSON) so restoreBackup()
+  // can report it. Returns null when no specific reason can be determined.
+  Future<String?> _jsonRefusalMessage(String backupPath) async {
+    try {
+      final data =
+          jsonDecode(await File(backupPath).readAsString()) as Map<String, dynamic>;
+      _validateJsonRestoreKeys(data);
+      final metadata = data['_metadata'] as Map<String, dynamic>?;
+      final backupVersion = metadata?['version'] as String?;
+      if (backupVersion != null && backupVersion != '1.0') {
+        return 'Incompatible backup version: $backupVersion. '
+            'This backup was created with a newer version of the app.';
+      }
+      return null;
+    } on Exception catch (e) {
+      return e.toString().replaceFirst('Exception: ', '');
+    } catch (_) {
+      return null;
+    }
+  }
+
   // Verify backup integrity
   Future<bool> verifyBackup(String backupPath) async {
     try {
@@ -661,7 +789,15 @@ class BackupManager {
         return true;
       } else if (extension == _jsonExtension.replaceAll('.', '')) {
         final content = await file.readAsString();
-        jsonDecode(content);
+        final data = jsonDecode(content) as Map<String, dynamic>;
+        // A file that would be refused at restore must fail verification
+        // too: same allowlist check, plus the version check.
+        _validateJsonRestoreKeys(data);
+        final metadata = data['_metadata'] as Map<String, dynamic>?;
+        if (metadata != null) {
+          final backupVersion = metadata['version'] as String?;
+          if (backupVersion != null && backupVersion != '1.0') return false;
+        }
         return true;
       }
 
