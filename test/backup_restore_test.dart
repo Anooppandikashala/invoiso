@@ -138,6 +138,7 @@ final testAdmin = User(id: 'admin-1', username: 'admin', password: '', userType:
         [{'key': 'onboarding_completed', 'value': 'true'}]);
   });
 
+<<<<<<< HEAD
   test('JSON restore never imports recovery_codes and keeps the live row',
       () async {
     // H4: a crafted backup must not plant an admin recovery code.
@@ -168,6 +169,9 @@ final testAdmin = User(id: 'admin-1', username: 'admin', password: '', userType:
   });
 
   test('JSON restore replaces only tables the backup carries (absent tables keep their rows)',
+=======
+  test('JSON restore replaces only tables present in the backup (absent tables keep rows)',
+>>>>>>> fix/payment-service-validation
       () async {
     final live = await DatabaseHelper().database;
     const kept = {'users', '_migration_log', 'sqlite_sequence', 'android_metadata'};
@@ -202,6 +206,7 @@ final testAdmin = User(id: 'admin-1', username: 'admin', password: '', userType:
     expect(result.success, isTrue, reason: result.message);
 
     final db = await DatabaseHelper().database;
+<<<<<<< HEAD
     // The one carried table was replaced (empty in the backup, so empty live).
     expect(await db.query('settings'), isEmpty,
         reason: 'settings was carried by the backup and must be replaced');
@@ -210,6 +215,12 @@ final testAdmin = User(id: 'admin-1', username: 'admin', password: '', userType:
     for (final t in tables.where((t) => t != 'settings')) {
       expect(await db.query(t), hasLength(before[t]!),
           reason: '$t lost rows after restore');
+=======
+    expect(await db.query('settings'), isEmpty,
+        reason: 'settings was in the backup and must be replaced');
+    for (final t in tables.where((t) => t != 'settings')) {
+      expect(await db.query(t), isNotEmpty, reason: '$t lost rows after restore');
+>>>>>>> fix/payment-service-validation
     }
   });
 
