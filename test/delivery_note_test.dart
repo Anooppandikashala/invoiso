@@ -411,41 +411,41 @@ void main() {
     );
     final from = DateTime(2026, 12, 1), to = DateTime(2026, 12, 31);
     Future<List<String>> snapshot() async {
-      final fin = await InvoiceService.getDashboardFinancials();
-      final kpi = await ReportService.getRevenueSummary(from, to);
-      final statementKeys = await ReportService.getStatementCustomers();
+      final fin = await InvoiceService.getDashboardFinancials(currencyCode: 'INR');
+      final kpi = await ReportService.getRevenueSummary(from, to, currencyCode: 'INR');
+      final statementKeys = await ReportService.getStatementCustomers(currencyCode: 'INR');
       final gst = await Gstr1Service.load(Gstr1Period.month(2026, 12),
           invoices: SqliteInvoiceRepository(),
           reports: SqliteReportRepository(),
           companyInfo: SqliteCompanyInfoRepository());
       return [
         'fin ${fin.count} ${fin.revenue} ${fin.outstanding}',
-        'monthly ${await InvoiceService.getMonthlyRevenue()}',
+        'monthly ${await InvoiceService.getMonthlyRevenue(currencyCode: 'INR')}',
         'due ${(await InvoiceService.getDueSoonInvoices()).map((i) => i.id)}',
         'overdue ${(await InvoiceService.getOverdueInvoices()).map((i) => i.id)}',
         'kpi ${kpi.invoiceCount} ${kpi.billed} ${kpi.collected} ${kpi.outstanding}',
-        for (final m in await ReportService.getMonthlyRevenueTrend(from, to))
+        for (final m in await ReportService.getMonthlyRevenueTrend(from, to, currencyCode: 'INR'))
           'trend ${m.month} ${m.billed} ${m.invoiceCount}',
-        for (final a in await ReportService.getAgedReceivables())
+        for (final a in await ReportService.getAgedReceivables(currencyCode: 'INR'))
           'aged ${a.invoiceId} ${a.outstanding}',
-        for (final t in await ReportService.getTaxByRate(from, to))
+        for (final t in await ReportService.getTaxByRate(from, to, currencyCode: 'INR'))
           'tax ${t.rate} ${t.taxCollected} ${t.taxableAmount}',
-        for (final h in await ReportService.getHsnSummary(from, to))
+        for (final h in await ReportService.getHsnSummary(from, to, currencyCode: 'INR'))
           'hsn ${h.hsn} ${h.quantity} ${h.taxable}',
         for (final d in await ReportService.getDocumentsIssued(from, to))
           'docs ${d.type} ${d.from} ${d.to} ${d.total}',
-        for (final c in await ReportService.getTopCustomers(from, to))
+        for (final c in await ReportService.getTopCustomers(from, to, currencyCode: 'INR'))
           'topc ${c.name} ${c.invoiceCount} ${c.billed}',
-        for (final t in await ReportService.getTopProducts(from, to))
+        for (final t in await ReportService.getTopProducts(from, to, currencyCode: 'INR'))
           'topp ${t.name} ${t.unitsSold} ${t.revenue}',
-        'status ${(await ReportService.getPaymentStatusBreakdown(from, to)).unpaid}',
-        for (final r in await ReportService.getInvoiceStatusList(from, to))
+        'status ${(await ReportService.getPaymentStatusBreakdown(from, to, currencyCode: 'INR')).unpaid}',
+        for (final r in await ReportService.getInvoiceStatusList(from, to, currencyCode: 'INR'))
           'list ${r.id} ${r.total}',
-        'owed ${await ReportService.getOutstandingByCustomer()}',
+        'owed ${await ReportService.getOutstandingByCustomer(currencyCode: 'INR')}',
         for (final k in statementKeys) ...[
           'stmt ${k.key} ${k.invoiceCount}',
           for (final st in await ReportService.getCustomerStatements(
-              k.key, from, to))
+              k.key, from, to, currencyCode: 'INR'))
             'stmt ${st.invoiced} ${st.closingBalance}',
         ],
         'prev ${await InvoiceService.getPreviousBalanceDueForCustomer(customerId: 'c1', currencyCode: 'INR', asOfDate: DateTime(2027))}',

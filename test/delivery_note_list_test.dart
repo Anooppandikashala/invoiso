@@ -245,7 +245,10 @@ void main() {
         originalInvoiceId: '9',
       ));
     }, filterType: 'Invoice');
-    expect(find.text('DC #00000002'), findsOneWidget);
+    // M4: insertInvoice allocates the authoritative number inside the
+    // transaction, so the first delivery note is 00000001 whatever number
+    // the caller passed.
+    expect(find.text('DC #00000001'), findsOneWidget);
 
     await openMenu(tester);
     expect(find.text('Create Delivery Note'), findsNothing);
