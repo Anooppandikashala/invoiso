@@ -990,7 +990,10 @@ class InvoiceService {
         'invoices',
         {'deleted_at': null},
         where: "id = ? AND (type != 'Credit Note' OR is_draft = 1) "
-            "AND NOT (type IN ('Credit Note', 'Debit Note', 'Delivery Note') AND original_invoice_id IN "
+            // IS NOT NULL: a standalone delivery note has no invoice, and
+            // `NULL IN (...)` is NULL, which would block its restore.
+            "AND NOT (type IN ('Credit Note', 'Debit Note', 'Delivery Note') "
+            'AND original_invoice_id IS NOT NULL AND original_invoice_id IN '
             "(SELECT id FROM invoices WHERE deleted_at IS NOT NULL "
             "OR status = 'declined')) "
             // One active delivery note per invoice: an uncancelled one stays

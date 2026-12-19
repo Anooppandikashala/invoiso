@@ -319,6 +319,14 @@ void main() {
     expect(await _trashed('d1'), isFalse);
   });
 
+  test('a standalone note (no invoice) restores from trash', () async {
+    await InvoiceService.insertInvoice(_doc('d1', 'Delivery Note'));
+    await InvoiceService.softDeleteInvoice('d1');
+    expect(await _trashed('d1'), isTrue);
+    await InvoiceService.restoreInvoice('d1');
+    expect(await _trashed('d1'), isFalse);
+  });
+
   test('a cancelled note restores even beside an active one', () async {
     await InvoiceService.insertInvoice(_doc('i1', 'Invoice'));
     await InvoiceService.insertInvoice(
