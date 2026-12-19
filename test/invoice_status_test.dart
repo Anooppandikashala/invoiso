@@ -77,7 +77,7 @@ void main() {
     gstin: '',
   );
 
-  Future<Product> addProduct({int stock = 10}) async {
+  Future<Product> addProduct({int stock = 10, bool unlimited = false}) async {
     final p = Product(
       id: 'p1',
       name: 'Widget',
@@ -86,6 +86,7 @@ void main() {
       stock: stock,
       hsncode: '',
       tax_rate: 0,
+      unlimitedStock: unlimited,
     );
     await ProductService.insertProduct(p);
     return p;
@@ -142,7 +143,8 @@ void main() {
     await InvoiceService.declineInvoice('i1');
     expect(await stockOf('p1'), 10);
 
-    final fin = await InvoiceService.getDashboardFinancials();
+    final fin =
+        await InvoiceService.getDashboardFinancials(currencyCode: 'INR');
     expect(fin.count, 0);
     expect(fin.outstanding, 0.0);
   });
@@ -238,7 +240,8 @@ void main() {
 
     expect(await InvoiceService.getOverdueInvoices(), isEmpty);
     expect(await InvoiceService.getOpenInvoicesForCustomer('c1'), isEmpty);
-    expect((await InvoiceService.getDashboardFinancials()).count, 0);
+    expect((await InvoiceService.getDashboardFinancials(currencyCode: 'INR'))
+        .count, 0);
   });
 
   test('export skips drafts', () async {
@@ -357,18 +360,23 @@ void main() {
       );
     }
 
-    expect((await InvoiceService.getDashboardFinancials()).revenue, 100.0);
-    final monthly = await InvoiceService.getMonthlyRevenue();
+    expect(
+        (await InvoiceService.getDashboardFinancials(currencyCode: 'INR'))
+            .revenue,
+        100.0);
+    final monthly =
+        await InvoiceService.getMonthlyRevenue(currencyCode: 'INR');
     expect(monthly.fold<double>(0, (s, m) => s + (m['revenue'] as double)),
         100.0);
-    final top = (await InvoiceService.getTopCustomers()).single;
+    final top =
+        (await InvoiceService.getTopCustomers(currencyCode: 'INR')).single;
     expect(top['total_paid'], 100.0);
     expect(top['invoice_count'], 1);
   });
 
   test('top products skip declined invoices', () async {
     await seedActiveAndDeclined();
-    final top = await InvoiceService.getTopProducts();
+    final top = await InvoiceService.getTopProducts(currencyCode: 'INR');
     expect(top.single['total_qty'], 3.0);
   });
 
@@ -386,6 +394,9 @@ void main() {
 
   test('search matches invoice_number, not just id', () async {
     final p = await addProduct();
+    // M4: the number passed here is the UI's display-only preview — the
+    // authoritative number is assigned inside the insert transaction, so
+    // the search uses the number actually stored.
     await InvoiceService.insertInvoice(Invoice(
       id: 'i1',
       invoiceNumber: '00000042',
@@ -395,18 +406,21 @@ void main() {
       dueDate: DateTime(2026, 1, 15),
       type: 'Invoice',
     ));
+    final assigned =
+        (await InvoiceService.getInvoiceById('i1'))!.invoiceNumber!;
+    expect(assigned, isNot('00000042'));
     Future<List<String>> ids(String q) async =>
         (await InvoiceService.getInvoicesPaginated(
                 searchQuery: q, filterType: 'Invoice', customerId: 'c1'))
             .map((i) => i.id)
             .toList();
 
-    expect(await ids('42'), ['i1']);
+    expect(await ids(assigned), ['i1']);
     expect(
         await InvoiceService.getInvoiceCount(
-            searchQuery: '42', filterType: 'Invoice'),
+            searchQuery: assigned, filterType: 'Invoice'),
         1);
-    expect(await ids('99'), isEmpty);
+    expect(await ids('99999999'), isEmpty);
   });
 
   test('unpaid / overdue list filters skip declined; "all" keeps them',
@@ -620,7 +634,9 @@ void main() {
     AmountFormat.style = AmountSeparator.indian;
     addTearDown(() => AmountFormat.style = AmountSeparator.none);
     await pumpInvoiceList(tester, seed: () async {
-      final p = await addProduct();
+      // Display seed only (a 12,345-unit total for the number format) —
+      // unlimited stock so the M5 floor doesn't refuse a formatting fixture.
+      final p = await addProduct(unlimited: true);
       await InvoiceService.insertInvoice(Invoice(
         id: 'big',
         customer: customer,

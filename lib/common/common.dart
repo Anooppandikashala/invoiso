@@ -302,6 +302,15 @@ class UpiEntry {
 
   /// Returns the label if set, otherwise falls back to the UPI ID itself.
   String get displayLabel => label.trim().isNotEmpty ? label.trim() : id;
+
+  /// A UPI ID is usable only if it cannot break the `upi://pay` query
+  /// string: `&`, `?`, `#` would start a new parameter or fragment, and
+  /// whitespace is never valid in a UPI ID. The QR builder percent-encodes
+  /// the ID as well (defence in depth), but a bad ID is refused at save
+  /// time — see Company Info. An empty ID is not valid either; callers
+  /// skip empty rows before calling this.
+  static bool isValidId(String id) =>
+      id.isNotEmpty && !id.contains(RegExp(r'[&\?#\s]'));
 }
 
 /// An uploaded payment QR image (PayPal, Wise, bank QR...) for users who

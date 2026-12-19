@@ -135,7 +135,16 @@ class RecoveryCodes {
 
   /// Makes and stores a new code for [userId] (the old one stops working);
   /// returns it formatted — the only time it is ever shown.
-  Future<String> create(String userId, {Random? random, DateTime? now}) async {
+  ///
+  /// M2: creating a code replaces the admin's credential, so the service
+  /// itself checks the acting user — an admin creating their own code —
+  /// instead of trusting every screen to gate it.
+  Future<String> create(String userId,
+      {required User actingUser, Random? random, DateTime? now}) async {
+    if (!actingUser.isAdmin() || actingUser.id != userId) {
+      throw StateError(
+          'Only an admin can create their own recovery code.');
+    }
     final code = generate(random);
     final salt = PasswordUtils.generateSalt();
     final all = await _read();

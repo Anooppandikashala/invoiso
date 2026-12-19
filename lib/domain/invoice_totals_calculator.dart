@@ -24,12 +24,23 @@ import 'package:invoiso/models/additional_cost.dart';
 // InvoiceLineAmount.displayTotal Qty × price incl. discount/extraCost,
 //                         WITHOUT backing out tax. "What the line item row
 //                         shows as its total." == item.total.
-// InvoiceLineAmount.itemTax      lineTotal × taxRatePercent/100. == item.taxAmount.
+// InvoiceLineAmount.itemTax      lineTotal × taxRatePercent/100, rounded
+//                         to 2 decimals. == item.taxAmount.
 // InvoiceTotals.subtotal/tax/total  Invoice-wide sums of the above across
-//                         all lines — see totals() below.
+//                         all lines, AFTER the invoice-level discount (which
+//                         reduces the taxable value first) — see totals() below.
+//                         Every figure is rounded to 2 decimals (L11), so the
+//                         printed components add up exactly to the total.
 //
 // Rule of thumb: effectivePrice for calculating, netPrice() only for showing
 // a tax-exclusive number to the user, displayTotal/total for the row's price tag.
+
+// Money is rounded to 2 decimals (nearest paisa/cent) AT COMPUTATION TIME
+// (L11) — never only at display. Every amount the calculator produces is
+// already a 2-decimal figure, so the components a user adds up on a printed
+// invoice reconcile exactly with the printed total. Same rule the GSTR-1
+// builder uses in its `_r` helper: `(v * 100).round() / 100`.
+double _round2(double v) => (v * 100).round() / 100;
 
 enum TaxRateFormat {
   fraction,
@@ -51,10 +62,13 @@ class InvoiceLineAmount {
     required this.displayTotal,
   });
 
-  double get itemTax => lineTotal * (taxRatePercent / 100);
+  // lineTotal is already rounded to 2 decimals (see line()); the tax on it
+  // is rounded too, so the per-line tax figures sum exactly to totals().tax.
+  double get itemTax => _round2(lineTotal * (taxRatePercent / 100));
 }
 
 class InvoiceTotals {
+  /// Taxable value after line discounts AND the invoice-level discount.
   final double subtotal;
   final double grossSubtotal;
   final double totalDiscount;
@@ -65,6 +79,12 @@ class InvoiceTotals {
   /// on them (part of [tax]). Taxable value = [subtotal] + [taxableChargesTotal].
   final double taxableChargesTotal;
   final double chargesTax;
+  /// Total before the invoice-level discount was applied (undiscounted
+  /// subtotal + undiscounted tax + additional costs). The discount itself is
+  /// [invoiceDiscountAmount]; [total] is NOT preDiscountTotal minus the
+  /// discount — the discount also lowers the tax, so total is recomputed
+  /// from the discounted base instead.
+  final double preDiscountTotal;
 
   const InvoiceTotals({
     required this.subtotal,
@@ -75,16 +95,22 @@ class InvoiceTotals {
     this.invoiceDiscountAmount = 0.0,
     this.taxableChargesTotal = 0.0,
     this.chargesTax = 0.0,
+    required this.preDiscountTotal,
   });
 
-  double get preDiscountTotal => subtotal + tax + additionalCostsTotal;
+  /// Line discounts on the same tax-excluded basis as [grossSubtotal].
+  /// [subtotal] is already net of the invoice-level discount too, so the
+  /// printed rows reconcile as
+  /// grossSubtotal − taxableDiscount − invoiceDiscountAmount + tax = [total].
+  /// All three inputs are 2-decimal figures; the difference is rounded so
+  /// binary float dust (e.g. 100.05000000000001) never leaks out.
+  double get taxableDiscount =>
+      _round2(grossSubtotal - subtotal - invoiceDiscountAmount);
 
-  /// Line discounts on the same tax-excluded basis as [grossSubtotal], so
-  /// Subtotal − Discount = [subtotal] on printed totals.
-  double get taxableDiscount => grossSubtotal - subtotal;
-
-  double get total =>
-      (preDiscountTotal - invoiceDiscountAmount).clamp(0.0, double.infinity);
+  /// subtotal/tax/additionalCostsTotal are all 2-decimal figures; the sum
+  /// is rounded so float dust never leaks into the displayed total.
+  double get total => _round2(subtotal + tax + additionalCostsTotal)
+      .clamp(0.0, double.infinity);
 }
 
 class InvoiceTotalsCalculator {
@@ -115,10 +141,10 @@ class InvoiceTotalsCalculator {
   }) {
     // % discount applies to price × qty (before extra cost); per-unit vs
     // flat makes no difference for a percentage.
-    final discountTotal = discountIsPercent
+    final discountTotal = _round2(discountIsPercent
         ? price * quantity * discount / 100
-        : (discountPerUnit ? discount * quantity : discount);
-    final displayTotal = price * quantity - discountTotal + extraCost;
+        : (discountPerUnit ? discount * quantity : discount));
+    final displayTotal = _round2(price * quantity - discountTotal + extraCost);
     // When price is tax-inclusive, back out the tax so lineTotal holds the
     // taxable base — itemTax and every downstream subtotal/tax sum then
     // stay correct without touching the totals() aggregation formula.
@@ -130,7 +156,10 @@ class InvoiceTotalsCalculator {
     final taxDivisor = (priceIncludesTax && backOutRatePercent > 0)
         ? (1 + backOutRatePercent / 100)
         : 1.0;
-    final lineTotal = displayTotal / taxDivisor;
+    // L11: round at computation time — a line whose tax-inclusive price
+    // backs out to a repeating decimal (e.g. 100/1.18) must not carry
+    // sub-paise fractions into the invoice sums.
+    final lineTotal = _round2(displayTotal / taxDivisor);
     return InvoiceLineAmount(
       lineTotal: lineTotal,
       // Back out tax here too, so grossSubtotal (pre-discount subtotal,
@@ -138,7 +167,7 @@ class InvoiceTotalsCalculator {
       // basis as subtotal — otherwise mixing inclusive/exclusive items
       // with a discount flips the displayed pre-discount figure between
       // tax-inclusive and tax-exclusive depending on which is shown.
-      grossTotal: (price * quantity + extraCost) / taxDivisor,
+      grossTotal: _round2((price * quantity + extraCost) / taxDivisor),
       discountTotal: discountTotal,
       taxRatePercent: taxRatePercent,
       displayTotal: displayTotal,
@@ -199,6 +228,84 @@ class InvoiceTotalsCalculator {
     return out;
   }
 
+  /// Applies the invoice-level discount to [lines] and returns the
+  /// discounted lines plus the discount actually allocated. GST rule: the
+  /// discount reduces the TAXABLE VALUE first, and tax is then recomputed
+  /// on the discounted base (see [totals]).
+  ///
+  /// Allocation is pro-rata by each line's [InvoiceLineAmount.lineTotal].
+  /// A percent discount scales every line by (1 − value/100); a flat
+  /// discount splits the same way, capped so no line goes below zero and
+  /// the total allocated equals the discount (any rounding remainder goes
+  /// on the largest line). A discount larger than the subtotal allocates
+  /// the whole subtotal and no more. The discount applies to item lines
+  /// ONLY — additional costs are never discounted.
+  ///
+  /// L11: each line's share is rounded to 2 decimals and any rounding
+  /// remainder goes on the largest line, so every discounted lineTotal is
+  /// an exact 2-decimal figure and the shares still sum exactly to the
+  /// discount — otherwise the discounted bases would carry sub-paise
+  /// fractions into totals() and the printed lines would not add up.
+  static ({List<InvoiceLineAmount> lines, double discountAmount})
+      applyInvoiceDiscount({
+    required List<InvoiceLineAmount> lines,
+    required InvoiceDiscountType invoiceDiscountType,
+    required double invoiceDiscountValue,
+  }) {
+    if (invoiceDiscountValue <= 0 || lines.isEmpty) {
+      return (lines: lines, discountAmount: 0.0);
+    }
+    // Only positive bases absorb discount; a zero/negative line is left alone.
+    final bases = [
+      for (final l in lines) l.lineTotal > 0 ? l.lineTotal : 0.0
+    ];
+    final baseTotal = bases.fold(0.0, (a, b) => a + b);
+    if (baseTotal <= 0) return (lines: lines, discountAmount: 0.0);
+
+    final List<double> rawShares;
+    if (invoiceDiscountType == InvoiceDiscountType.percent) {
+      final factor = (invoiceDiscountValue / 100).clamp(0.0, 1.0);
+      rawShares = [for (final b in bases) b * factor];
+    } else {
+      final discount = invoiceDiscountValue.clamp(0.0, baseTotal);
+      rawShares = [for (final b in bases) discount * b / baseTotal];
+    }
+    // Round each share to 2 decimals; the rounded shares can be a paisa
+    // off the discount, so put the difference on the largest line.
+    final shares = [for (final s in rawShares) _round2(s)];
+    final target = _round2(rawShares.fold(0.0, (a, b) => a + b));
+    final remainder = _round2(target - shares.fold(0.0, (a, b) => a + b));
+    if (remainder != 0) {
+      var largest = 0;
+      for (var i = 1; i < bases.length; i++) {
+        if (bases[i] > bases[largest]) largest = i;
+      }
+      shares[largest] =
+          (shares[largest] + remainder).clamp(0.0, bases[largest]);
+    }
+
+    final discounted = <InvoiceLineAmount>[];
+    var allocated = 0.0;
+    for (var i = 0; i < lines.length; i++) {
+      final l = lines[i];
+      // grossTotal / discountTotal / displayTotal are pre-invoice-discount
+      // (line-level) figures; only the taxable base moves, so itemTax —
+      // lineTotal × rate — follows it automatically.
+      final discountedTotal = l.lineTotal > 0
+          ? _round2(l.lineTotal - shares[i]).clamp(0.0, double.infinity)
+          : l.lineTotal;
+      allocated += l.lineTotal - discountedTotal;
+      discounted.add(InvoiceLineAmount(
+        lineTotal: discountedTotal,
+        grossTotal: l.grossTotal,
+        discountTotal: l.discountTotal,
+        taxRatePercent: l.taxRatePercent,
+        displayTotal: l.displayTotal,
+      ));
+    }
+    return (lines: discounted, discountAmount: allocated);
+  }
+
   static InvoiceTotals totals({
     required Iterable<InvoiceLineAmount> lines,
     required TaxMode taxMode,
@@ -208,21 +315,46 @@ class InvoiceTotalsCalculator {
     InvoiceDiscountType invoiceDiscountType = InvoiceDiscountType.percent,
     double invoiceDiscountValue = 0,
   }) {
-    double subtotal = 0;
+    final undiscounted = lines.toList();
+    double undiscountedSubtotal = 0;
     double grossSubtotal = 0;
     double totalDiscount = 0;
-    double itemTax = 0;
+    double undiscountedItemTax = 0;
 
-    for (final line in lines) {
-      subtotal += line.lineTotal;
+    for (final line in undiscounted) {
+      undiscountedSubtotal += line.lineTotal;
       grossSubtotal += line.grossTotal;
       totalDiscount += line.discountTotal;
-      if (taxMode == TaxMode.perItem) itemTax += line.itemTax;
+      if (taxMode == TaxMode.perItem) undiscountedItemTax += line.itemTax;
     }
 
     final globalRateFraction = globalTaxRateFormat == TaxRateFormat.percent
         ? globalTaxRate / 100
         : globalTaxRate;
+    final undiscountedTax = switch (taxMode) {
+      TaxMode.global => undiscountedSubtotal * globalRateFraction,
+      TaxMode.perItem => undiscountedItemTax,
+      TaxMode.none => 0.0,
+    };
+
+    // Invoice-level discount first: it reduces the taxable value, and tax
+    // is then recomputed on the discounted base. Additional costs are not
+    // discounted (see applyInvoiceDiscount).
+    final discounted = applyInvoiceDiscount(
+      lines: undiscounted,
+      invoiceDiscountType: invoiceDiscountType,
+      invoiceDiscountValue: invoiceDiscountValue,
+    );
+    final discountedLines = discounted.lines;
+    final invoiceDiscountAmount = discounted.discountAmount;
+
+    double subtotal = 0;
+    double itemTax = 0;
+    for (final line in discountedLines) {
+      subtotal += line.lineTotal;
+      if (taxMode == TaxMode.perItem) itemTax += line.itemTax;
+    }
+
     final itemsTax = switch (taxMode) {
       TaxMode.global => subtotal * globalRateFraction,
       TaxMode.perItem => itemTax,
@@ -250,22 +382,22 @@ class InvoiceTotalsCalculator {
     }
     final tax = itemsTax + chargesTax;
 
-    final preDiscountTotal = subtotal + tax + additionalCostsTotal;
-    final invoiceDiscountAmount = invoiceDiscountValue <= 0
-        ? 0.0
-        : (invoiceDiscountType == InvoiceDiscountType.percent
-            ? preDiscountTotal * invoiceDiscountValue / 100
-            : invoiceDiscountValue);
-
+    // L11: round the aggregates to 2 decimals at computation time. The
+    // line figures feeding them are already 2-decimal (see line() and
+    // applyInvoiceDiscount); the sums are rounded here so binary float
+    // dust and the unrounded charge bases (chargeTaxableValue backs tax
+    // out of an inclusive amount) never leak into a stored total.
     return InvoiceTotals(
-      subtotal: subtotal,
-      grossSubtotal: grossSubtotal,
-      totalDiscount: totalDiscount,
-      tax: tax,
-      additionalCostsTotal: additionalCostsTotal,
-      invoiceDiscountAmount: invoiceDiscountAmount,
-      taxableChargesTotal: taxableChargesTotal,
-      chargesTax: chargesTax,
+      subtotal: _round2(subtotal),
+      grossSubtotal: _round2(grossSubtotal),
+      totalDiscount: _round2(totalDiscount),
+      tax: _round2(tax),
+      additionalCostsTotal: _round2(additionalCostsTotal),
+      invoiceDiscountAmount: _round2(invoiceDiscountAmount),
+      taxableChargesTotal: _round2(taxableChargesTotal),
+      chargesTax: _round2(chargesTax),
+      preDiscountTotal: _round2(
+          undiscountedSubtotal + undiscountedTax + additionalCostsTotal),
     );
   }
 }

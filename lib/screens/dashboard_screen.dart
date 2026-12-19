@@ -41,6 +41,7 @@ import 'package:invoiso/services/pdf_service.dart';
 import 'package:invoiso/utils/formatters.dart';
 import 'package:invoiso/widgets/apply_payment_dialog.dart';
 import 'package:invoiso/widgets/customer_info_button.dart';
+import 'package:invoiso/services/analytics/cloudflare_analytics_service.dart';
 import 'package:invoiso/utils/session_manager.dart';
 
 import 'package:invoiso/models/user.dart';
@@ -144,7 +145,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       if (mounted) setState(() {});
     });
     _loadCompanies();
-    SessionManager.initialize(_onSessionTimeout);
+    _startSession();
     if (ref.read(appEditionConfigProvider).enableUpdateCheck) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _checkForUpdates());
     }
@@ -159,6 +160,50 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       WidgetsBinding.instance
           .addPostFrameCallback((_) => _shortcutsFocusNode.requestFocus());
     }
+  }
+
+  // Session start is async on purpose: the analytics opt-in must be read
+  // (and cached in CloudflareAnalyticsService) BEFORE
+  // SessionManager.initialize fires its first heartbeat, so a disabled
+  // toggle means no HTTP call at all — not even one. The resume-after-expiry
+  // heartbeat in SessionManager.onUserActivity goes through the same
+  // sendHeartbeat() gate, so it is covered too.
+  Future<void> _startSession() async {
+    final v = await ref
+        .read(settingsRepositoryProvider)
+        .getSetting(SettingKey.analyticsEnabled);
+    CloudflareAnalyticsService.setAnalyticsEnabled(v == 'true');
+    if (!mounted) return;
+    SessionManager.initialize(_onSessionTimeout);
+    WidgetsBinding.instance
+        .addPostFrameCallback((_) => _maybeShowAnalyticsNotice());
+  }
+
+  /// First-run notice, shown once: explains what the heartbeat sends
+  /// (installation ID, platform, app version — no personal data) and that
+  /// it is off by default. The toggle lives in Settings → Accessibility.
+  Future<void> _maybeShowAnalyticsNotice() async {
+    final shown = await ref
+        .read(settingsRepositoryProvider)
+        .getSetting(SettingKey.analyticsNoticeShown);
+    if (shown == '1' || !mounted) return;
+    final l10n = AppLocalizations.of(context)!;
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.analyticsNoticeTitle),
+        content: Text(l10n.analyticsNoticeBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(l10n.actionOk),
+          ),
+        ],
+      ),
+    );
+    await ref
+        .read(settingsRepositoryProvider)
+        .setSetting(SettingKey.analyticsNoticeShown, '1');
   }
 
   Future<void> _loadCompanies() async {
@@ -1597,26 +1642,38 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
     if (!mounted) return;
     setState(() => isLoading = true);
 
+    // The dashboard is strictly per-currency (M10 rule): revenue,
+    // outstanding, monthly revenue and the top lists are all scoped to the
+    // company's currency, so amounts in different currencies are never
+    // added together. Load it first — the scoped calls below need it.
+    // (The in-list getCurrency() at index 6 stays as the display currency.)
+    final dashboardCurrency =
+        await ref.read(settingsRepositoryProvider).getCurrency();
     // Read here, not from the provider: it may still be loading at startup.
     final showDeliveryNotes = (await ref
             .read(settingsRepositoryProvider)
             .getSetting(SettingKey.deliveryNotesEnabled)) ==
         'true';
+
     final results = await Future.wait([
       ref.read(customerRepositoryProvider).getTotalCustomerCount(), // 0
       ref.read(productRepositoryProvider).getTotalProductCount(), // 1
-      ref.read(invoiceRepositoryProvider).getDashboardFinancials(), // 2
+      ref.read(invoiceRepositoryProvider).getDashboardFinancials(
+          currencyCode: dashboardCurrency.code), // 2
       ref.read(invoiceRepositoryProvider).getRecentInvoices(
           limit: 5, includeDeliveryNotes: showDeliveryNotes), // 3
       ref.read(invoiceRepositoryProvider).getDueSoonInvoices(), // 4
       ref.read(invoiceRepositoryProvider).getOverdueInvoices(limit: 10), // 5
       ref.read(settingsRepositoryProvider).getCurrency(), // 6
-      ref.read(invoiceRepositoryProvider).getMonthlyRevenue(), // 7
+      ref.read(invoiceRepositoryProvider)
+          .getMonthlyRevenue(currencyCode: dashboardCurrency.code), // 7
       ref
           .read(settingsRepositoryProvider)
           .getSetting(SettingKey.dashboardLayout), // 8
-      ref.read(invoiceRepositoryProvider).getTopCustomers(), // 9
-      ref.read(invoiceRepositoryProvider).getTopProducts(), // 10
+      ref.read(invoiceRepositoryProvider)
+          .getTopCustomers(currencyCode: dashboardCurrency.code), // 9
+      ref.read(invoiceRepositoryProvider)
+          .getTopProducts(currencyCode: dashboardCurrency.code), // 10
       ref
           .read(settingsRepositoryProvider)
           .getSetting(SettingKey.layoutBannerDismissed), // 11
@@ -2560,6 +2617,7 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
                                                         builder: (_) =>
                                                             ApplyPaymentDialog(
                                                           invoice: invoice,
+                                                          currentUser: widget.user,
                                                           onPaymentRecorded:
                                                               () {
                                                             if (!mounted) {
@@ -2832,6 +2890,7 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
                               barrierDismissible: false,
                               builder: (_) => ApplyPaymentDialog(
                                 invoice: invoice,
+                                currentUser: widget.user,
                                 onPaymentRecorded: _loadDashboardData,
                               ),
                             )),
@@ -3010,6 +3069,7 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
                         barrierDismissible: false,
                         builder: (_) => ApplyPaymentDialog(
                           invoice: invoice,
+                          currentUser: widget.user,
                           onPaymentRecorded: _loadDashboardData,
                         ),
                       ),
@@ -4597,6 +4657,7 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
                           barrierDismissible: false,
                           builder: (_) => ApplyPaymentDialog(
                             invoice: inv,
+                            currentUser: widget.user,
                             onPaymentRecorded: _loadDashboardData,
                           ),
                         ),
@@ -4969,6 +5030,7 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
               barrierDismissible: false,
               builder: (_) => ApplyPaymentDialog(
                 invoice: inv,
+                currentUser: widget.user,
                 onPaymentRecorded: _loadDashboardData,
               ),
             );

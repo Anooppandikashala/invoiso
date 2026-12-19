@@ -967,7 +967,7 @@ void main() {
 
     test('revenue summary subtracts a credit note', () async {
       await seedSale();
-      final before = await ReportService.getRevenueSummary(from, to);
+      final before = await ReportService.getRevenueSummary(from, to, currencyCode: 'INR');
       expect(before.billed, 1000);
 
       final original = (await InvoiceService.getInvoiceById('i1'))!;
@@ -981,14 +981,14 @@ void main() {
         originalInvoice: original,
       );
 
-      final after = await ReportService.getRevenueSummary(from, to);
+      final after = await ReportService.getRevenueSummary(from, to, currencyCode: 'INR');
       expect(after.billed, 700);
     });
 
     test('revenue collected drops by a refund paid out', () async {
       await seedSale();
       final original = (await InvoiceService.getInvoiceById('i1'))!;
-      final before = await ReportService.getRevenueSummary(from, to);
+      final before = await ReportService.getRevenueSummary(from, to, currencyCode: 'INR');
       expect(before.collected, 1000);
 
       await ReturnService.createCreditNote(
@@ -1007,7 +1007,7 @@ void main() {
         ),
       );
 
-      final after = await ReportService.getRevenueSummary(from, to);
+      final after = await ReportService.getRevenueSummary(from, to, currencyCode: 'INR');
       expect(after.collected, 800);
       expect(after.billed, 800);
     });
@@ -1025,7 +1025,7 @@ void main() {
         originalInvoice: original,
       );
 
-      final buckets = await ReportService.getTaxByRate(from, to);
+      final buckets = await ReportService.getTaxByRate(from, to, currencyCode: 'INR');
       expect(buckets, hasLength(1));
       expect(buckets.first.taxCollected, closeTo(90, 0.01));
     });
@@ -1041,7 +1041,7 @@ void main() {
           date: DateTime(2026, 3, 6))
         ..isInterState = true);
 
-      final b = (await ReportService.getTaxByRate(from, to)).single;
+      final b = (await ReportService.getTaxByRate(from, to, currencyCode: 'INR')).single;
       expect(b.taxCollected, closeTo(270, 0.01));
       expect(b.igst, closeTo(90, 0.01));
       expect(b.cgst, closeTo(90, 0.01));
@@ -1075,7 +1075,7 @@ void main() {
         originalInvoice: original,
       );
 
-      final rows = await ReportService.getHsnSummary(from, to);
+      final rows = await ReportService.getHsnSummary(from, to, currencyCode: 'INR');
       expect(rows, hasLength(2));
       final b2b = rows.first, b2c = rows.last;
       expect(b2b.b2b, isTrue);
@@ -1121,7 +1121,7 @@ void main() {
           AdditionalCost(label: 'Freight', amount: 100, taxable: true),
         ]);
 
-      final b = (await ReportService.getTaxByRate(from, to)).single;
+      final b = (await ReportService.getTaxByRate(from, to, currencyCode: 'INR')).single;
       expect(b.rate, 18);
       expect(b.taxableAmount, closeTo(1000 + 100 + 100 + 500 + 100, 0.01));
       expect(b.taxCollected, closeTo(180 + 18 + 18 + 90 + 18, 0.01));
@@ -1144,7 +1144,7 @@ void main() {
           AdditionalCost(label: 'Courier', amount: 50, hsn: '9968'),
         ]);
 
-      final rows = await ReportService.getHsnSummary(from, to);
+      final rows = await ReportService.getHsnSummary(from, to, currencyCode: 'INR');
       expect(rows.map((r) => r.hsn), ['8471', '9965']);
       final freight = rows.last;
       expect(freight.quantity, 0);
@@ -1164,7 +1164,7 @@ void main() {
           items: [_item(p, 1)],
           date: DateTime(2026, 3, 5)));
 
-      final rows = await ReportService.getHsnSummary(from, to);
+      final rows = await ReportService.getHsnSummary(from, to, currencyCode: 'INR');
       expect(rows.single.b2b, isTrue);
       expect(rows.single.invalidGstinCustomers, {'Bad Co'});
     });
@@ -1206,7 +1206,7 @@ void main() {
         originalInvoice: original,
       );
 
-      final products = await ReportService.getTopProducts(from, to);
+      final products = await ReportService.getTopProducts(from, to, currencyCode: 'INR');
       expect(products, hasLength(1));
       expect(products.first.unitsSold, 6); // 10 sold − 4 returned
       expect(products.first.revenue, 600);
@@ -1265,7 +1265,11 @@ void main() {
     final sources = await ReturnService.getCustomerCreditSources(
         customerId: 'c1', currencyCode: 'INR');
     expect(sources, hasLength(1));
-    expect(sources.single.noteNumber, 'CN-cn1');
+    // M4: the 'CN-cn1' number the helper passes is the UI's display-only
+    // preview — the stored number is allocated in the insert transaction.
+    final storedNumber =
+        (await InvoiceService.getInvoiceById('cn1'))!.invoiceNumber;
+    expect(sources.single.noteNumber, storedNumber);
     expect(sources.single.againstNumber, original.invoiceNumber);
     expect(
         sources.single.remaining,

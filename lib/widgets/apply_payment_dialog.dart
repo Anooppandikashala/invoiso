@@ -5,6 +5,7 @@ import 'package:invoiso/domain/invoice_calculator.dart';
 import 'package:invoiso/l10n/app_localizations.dart';
 import 'package:invoiso/models/invoice.dart';
 import 'package:invoiso/models/invoice_payment.dart';
+import 'package:invoiso/models/user.dart';
 import 'package:invoiso/providers/repositories.dart';
 import 'package:invoiso/services/payment_receipt_service.dart';
 import 'package:invoiso/utils/app_date.dart';
@@ -37,10 +38,15 @@ class ApplyPaymentDialog extends ConsumerStatefulWidget {
   final Invoice invoice;
   final VoidCallback onPaymentRecorded;
 
+  /// The logged-in user — deleting a payment is admin-only (M2) and the
+  /// service layer enforces it, so the dialog must carry the actor.
+  final User currentUser;
+
   const ApplyPaymentDialog({
     super.key,
     required this.invoice,
     required this.onPaymentRecorded,
+    required this.currentUser,
   });
 
   @override
@@ -178,7 +184,10 @@ class _ApplyPaymentDialogState extends ConsumerState<ApplyPaymentDialog> {
     );
     if (confirmed != true) return;
 
-    await ref.read(paymentRepositoryProvider).deletePayment(payment.id);
+    await ref.read(paymentRepositoryProvider).deletePayment(
+          payment.id,
+          actingUser: widget.currentUser,
+        );
     widget.onPaymentRecorded();
     await _loadPayments();
   }
@@ -259,7 +268,11 @@ class _ApplyPaymentDialogState extends ConsumerState<ApplyPaymentDialog> {
     try {
       await ref
           .read(paymentRepositoryProvider)
-          .writeOff(invoice: widget.invoice, date: date, reason: reason);
+          .writeOff(
+              invoice: widget.invoice,
+              date: date,
+              reason: reason,
+              actingUser: widget.currentUser);
       widget.onPaymentRecorded();
       await _loadPayments();
       if (mounted) {
@@ -301,7 +314,9 @@ class _ApplyPaymentDialogState extends ConsumerState<ApplyPaymentDialog> {
       ),
     );
     if (confirmed != true) return;
-    await ref.read(paymentRepositoryProvider).deletePayment(writeOff.id);
+    await ref
+        .read(paymentRepositoryProvider)
+        .deletePayment(writeOff.id, actingUser: widget.currentUser);
     widget.onPaymentRecorded();
     await _loadPayments();
   }
