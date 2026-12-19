@@ -138,6 +138,35 @@ final testAdmin = User(id: 'admin-1', username: 'admin', password: '', userType:
         [{'key': 'onboarding_completed', 'value': 'true'}]);
   });
 
+  test('JSON restore never imports recovery_codes and keeps the live row',
+      () async {
+    // H4: a crafted backup must not plant an admin recovery code.
+    final live = await DatabaseHelper().database;
+    await live.insert(
+        'settings', {'key': 'recovery_codes', 'value': '{"admin-1":"live"}'},
+        conflictAlgorithm: ConflictAlgorithm.replace);
+    final path = writeJson('planted.json', {
+      'settings': [
+        {'key': 'currency', 'value': 'INR'},
+        {'key': 'recovery_codes', 'value': '{"admin-1":"planted"}'},
+      ],
+    });
+
+    final result = await BackupManager()
+        .restoreBackup(backupPath: path, actingUser: testAdmin);
+    expect(result.success, isTrue, reason: result.message);
+
+    final db = await DatabaseHelper().database;
+    expect(
+        await db.query('settings', where: "key = 'recovery_codes'"),
+        [
+          {'key': 'recovery_codes', 'value': '{"admin-1":"live"}'}
+        ]);
+    expect(await db.query('settings', where: "key = 'currency'"), [
+      {'key': 'currency', 'value': 'INR'}
+    ]);
+  });
+
   test('JSON restore replaces only tables the backup carries (absent tables keep their rows)',
       () async {
     final live = await DatabaseHelper().database;
@@ -164,6 +193,10 @@ final testAdmin = User(id: 'admin-1', username: 'admin', password: '', userType:
     // A partial backup carrying only an (empty) settings table.
     final path = writeJson('partial.json', {'settings': <Map<String, dynamic>>[]});
 
+    // M2: restoreBackup() requires the acting user. M8 (rebase 4.5.4):
+    // upstream 4.5.4 added this test asserting the old wipe-everything
+    // behaviour; a partial backup now replaces only the tables it carries
+    // and absent tables keep their live rows.
     final result = await BackupManager()
         .restoreBackup(backupPath: path, actingUser: testAdmin);
     expect(result.success, isTrue, reason: result.message);
@@ -312,7 +345,8 @@ final testAdmin = User(id: 'admin-1', username: 'admin', password: '', userType:
 
     // "New PC": template not installed.
     await TemplatePackStore().remove('gst-tax-invoice');
-    final r = await BackupManager().restoreBackup(backupPath: path);
+    final r = await BackupManager()
+        .restoreBackup(backupPath: path, actingUser: testAdmin);
     expect(r.success, isTrue, reason: r.message);
     expect((await TemplatePackStore().find('gst-tax-invoice'))!.version, 2);
     expect(await TemplatePackStore().bytesOf('gst-tax-invoice'), pack);
@@ -331,7 +365,8 @@ final testAdmin = User(id: 'admin-1', username: 'admin', password: '', userType:
     final path = await backup();
     await TemplatePackStore().install(Uint8List.fromList(pack(3)));
 
-    final r = await BackupManager().restoreBackup(backupPath: path);
+    final r = await BackupManager()
+        .restoreBackup(backupPath: path, actingUser: testAdmin);
     expect(r.success, isTrue, reason: r.message);
     expect((await TemplatePackStore().find('teal-services'))!.version, 3);
   });
