@@ -1668,6 +1668,12 @@ abstract class AppLocalizations {
   /// **'Invoice saved, but the payment was not recorded: {error}. Add it from the Invoices list.'**
   String createInvoicePaymentNotRecordedMessage(String error);
 
+  /// No description provided for @createInvoiceSavedEarlierMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{number} was already saved by your earlier try (the connection dropped before the app got the answer). Changes made after that weren\'t saved — edit it to add them.'**
+  String createInvoiceSavedEarlierMessage(String number);
+
   /// No description provided for @createInvoiceDueShortLabel.
   ///
   /// In en, this message translates to:

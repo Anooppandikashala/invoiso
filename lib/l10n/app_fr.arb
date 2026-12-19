@@ -251,6 +251,7 @@
   "createInvoicePaymentSectionLabel": "Paiement",
   "createInvoiceBalanceDueLabel": "Solde dû",
   "createInvoicePaymentNotRecordedMessage": "Facture enregistrée, mais le paiement n'a pas été enregistré : {error}. Ajoutez-le depuis la liste des factures.",
+  "createInvoiceSavedEarlierMessage": "{number} a déjà été enregistrée lors de votre essai précédent (la connexion a été coupée avant la réponse). Les modifications faites ensuite n'ont pas été enregistrées : modifiez-la pour les ajouter.",
   "createInvoiceDueShortLabel": "Dû",
   "createInvoiceTotalDueLabel": "Total dû",
   "createInvoiceUpdatedSuccessMessage": "{invoiceTypeLabel} mis(e) à jour avec succès !",

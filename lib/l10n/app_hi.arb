@@ -251,6 +251,7 @@
   "createInvoicePaymentSectionLabel": "भुगतान",
   "createInvoiceBalanceDueLabel": "शेष देय राशि",
   "createInvoicePaymentNotRecordedMessage": "इनवॉइस सहेजा गया, लेकिन भुगतान दर्ज नहीं हुआ: {error}. इसे इनवॉइस सूची से जोड़ें।",
+  "createInvoiceSavedEarlierMessage": "{number} आपके पिछले प्रयास में पहले ही सहेजा जा चुका है (जवाब मिलने से पहले कनेक्शन टूट गया)। उसके बाद किए गए बदलाव सहेजे नहीं गए — उन्हें जोड़ने के लिए इसे संपादित करें।",
   "createInvoiceDueShortLabel": "बकाया",
   "createInvoiceTotalDueLabel": "कुल बकाया",
   "createInvoiceUpdatedSuccessMessage": "{invoiceTypeLabel} सफलतापूर्वक अपडेट किया गया!",

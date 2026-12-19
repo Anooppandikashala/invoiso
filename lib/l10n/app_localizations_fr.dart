@@ -925,6 +925,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String createInvoiceSavedEarlierMessage(String number) {
+    return '$number a déjà été enregistrée lors de votre essai précédent (la connexion a été coupée avant la réponse). Les modifications faites ensuite n\'ont pas été enregistrées : modifiez-la pour les ajouter.';
+  }
+
+  @override
   String get createInvoiceDueShortLabel => 'Dû';
 
   @override

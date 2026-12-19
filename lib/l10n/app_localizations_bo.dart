@@ -918,6 +918,11 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
+  String createInvoiceSavedEarlierMessage(String number) {
+    return '$number སྔོན་གྱི་ཚོད་ལྟ་ནས་ཉར་ཚགས་བྱས་ཟིན། (ལན་མ་ཐོབ་གོང་འབྲེལ་མཐུད་ཆད་པ།) དེའི་རྗེས་ཀྱི་བཟོ་བཅོས་ཉར་ཚགས་མ་བྱུང་། དེ་དག་སྣོན་པར་རྩོམ་སྒྲིག་བྱོས།';
+  }
+
+  @override
   String get createInvoiceDueShortLabel => 'འབབ།';
 
   @override

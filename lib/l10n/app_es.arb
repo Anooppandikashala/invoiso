@@ -251,6 +251,7 @@
   "createInvoicePaymentSectionLabel": "Pago",
   "createInvoiceBalanceDueLabel": "Saldo pendiente",
   "createInvoicePaymentNotRecordedMessage": "Factura guardada, pero el pago no se registró: {error}. Agréguelo desde la lista de facturas.",
+  "createInvoiceSavedEarlierMessage": "{number} ya se guardó en su intento anterior (la conexión se cortó antes de recibir la respuesta). Los cambios posteriores no se guardaron: edítela para añadirlos.",
   "createInvoiceDueShortLabel": "Vence",
   "createInvoiceTotalDueLabel": "Total adeudado",
   "createInvoiceUpdatedSuccessMessage": "¡{invoiceTypeLabel} actualizado(a) con éxito!",

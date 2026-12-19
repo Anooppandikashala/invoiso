@@ -915,6 +915,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String createInvoiceSavedEarlierMessage(String number) {
+    return '$number was already saved by your earlier try (the connection dropped before the app got the answer). Changes made after that weren\'t saved — edit it to add them.';
+  }
+
+  @override
   String get createInvoiceDueShortLabel => 'Due';
 
   @override

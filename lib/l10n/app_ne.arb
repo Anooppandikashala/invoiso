@@ -251,6 +251,7 @@
   "createInvoicePaymentSectionLabel": "भुक्तानी",
   "createInvoiceBalanceDueLabel": "बाँकी रकम",
   "createInvoicePaymentNotRecordedMessage": "बीजक सुरक्षित भयो, तर भुक्तानी रेकर्ड भएन: {error}. यसलाई बीजक सूचीबाट थप्नुहोस्।",
+  "createInvoiceSavedEarlierMessage": "{number} तपाईंको अघिल्लो प्रयासमा नै सुरक्षित भइसकेको छ (जवाफ आउनुअघि जडान टुट्यो)। त्यसपछिका परिवर्तनहरू सुरक्षित भएनन् — थप्न यसलाई सम्पादन गर्नुहोस्।",
   "createInvoiceDueShortLabel": "बाँकी",
   "createInvoiceTotalDueLabel": "कुल बाँकी",
   "createInvoiceUpdatedSuccessMessage": "{invoiceTypeLabel} सफलतापूर्वक अद्यावधिक गरियो!",

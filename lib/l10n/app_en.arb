@@ -527,6 +527,14 @@
       }
     }
   },
+  "createInvoiceSavedEarlierMessage": "{number} was already saved by your earlier try (the connection dropped before the app got the answer). Changes made after that weren't saved — edit it to add them.",
+  "@createInvoiceSavedEarlierMessage": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
   "createInvoiceDueShortLabel": "Due",
   "createInvoiceTotalDueLabel": "Total Due",
   "createInvoiceUpdatedSuccessMessage": "{invoiceTypeLabel} updated successfully!",

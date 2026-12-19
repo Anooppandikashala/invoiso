@@ -913,6 +913,11 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String createInvoiceSavedEarlierMessage(String number) {
+    return '$number आपके पिछले प्रयास में पहले ही सहेजा जा चुका है (जवाब मिलने से पहले कनेक्शन टूट गया)। उसके बाद किए गए बदलाव सहेजे नहीं गए — उन्हें जोड़ने के लिए इसे संपादित करें।';
+  }
+
+  @override
   String get createInvoiceDueShortLabel => 'बकाया';
 
   @override

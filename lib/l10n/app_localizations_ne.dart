@@ -914,6 +914,11 @@ class AppLocalizationsNe extends AppLocalizations {
   }
 
   @override
+  String createInvoiceSavedEarlierMessage(String number) {
+    return '$number तपाईंको अघिल्लो प्रयासमा नै सुरक्षित भइसकेको छ (जवाफ आउनुअघि जडान टुट्यो)। त्यसपछिका परिवर्तनहरू सुरक्षित भएनन् — थप्न यसलाई सम्पादन गर्नुहोस्।';
+  }
+
+  @override
   String get createInvoiceDueShortLabel => 'बाँकी';
 
   @override

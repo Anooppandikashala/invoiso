@@ -926,6 +926,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String createInvoiceSavedEarlierMessage(String number) {
+    return '$number ya se guardó en su intento anterior (la conexión se cortó antes de recibir la respuesta). Los cambios posteriores no se guardaron: edítela para añadirlos.';
+  }
+
+  @override
   String get createInvoiceDueShortLabel => 'Vence';
 
   @override

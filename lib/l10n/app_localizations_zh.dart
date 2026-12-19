@@ -887,6 +887,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String createInvoiceSavedEarlierMessage(String number) {
+    return '$number 已在您上次尝试时保存（收到回复前连接中断）。之后所做的更改未保存——请编辑它以添加这些更改。';
+  }
+
+  @override
   String get createInvoiceDueShortLabel => '应付';
 
   @override

@@ -251,6 +251,7 @@
   "createInvoicePaymentSectionLabel": "དངུལ་སྤྲོད།",
   "createInvoiceBalanceDueLabel": "ལྷག་མའི་བུ་ལོན།",
   "createInvoicePaymentNotRecordedMessage": "ཐོ་ཡིག་ཉར་ཚགས་བྱས་ཟིན། འོན་ཀྱང་དངུལ་སྤྲོད་ཐོ་འགོད་མ་བྱུང་། {error}། ཐོ་ཡིག་ཐོ་གཞུང་ནས་སྣོན་རོགས།",
+  "createInvoiceSavedEarlierMessage": "{number} སྔོན་གྱི་ཚོད་ལྟ་ནས་ཉར་ཚགས་བྱས་ཟིན། (ལན་མ་ཐོབ་གོང་འབྲེལ་མཐུད་ཆད་པ།) དེའི་རྗེས་ཀྱི་བཟོ་བཅོས་ཉར་ཚགས་མ་བྱུང་། དེ་དག་སྣོན་པར་རྩོམ་སྒྲིག་བྱོས།",
   "createInvoiceDueShortLabel": "འབབ།",
   "createInvoiceTotalDueLabel": "འབབ་ཆ་ཚང་།",
   "createInvoiceUpdatedSuccessMessage": "{invoiceTypeLabel} ལེགས་གསར་བཅོས་བྱུང་།",
