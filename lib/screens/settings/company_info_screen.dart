@@ -16,6 +16,7 @@ import 'package:invoiso/common/invoiso_colors.dart';
 import 'package:invoiso/services/backend_services.dart';
 import 'package:invoiso/models/company_info.dart';
 import 'package:invoiso/utils/window_title.dart';
+import 'package:invoiso/utils/cmyk_jpeg.dart';
 
 import 'package:invoiso/common/app_countries.dart';
 import 'package:uuid/uuid.dart';
@@ -438,6 +439,15 @@ class _CompanyInfoScreenState extends ConsumerState<CompanyInfoScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.companyInfoInvalidImageMessage)),
+      );
+      return;
+    }
+
+    // pdf package renders CMYK JPEGs as garbled gray
+    if (isCmykJpeg(bytes)) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.companyInfoCmykImageMessage)),
       );
       return;
     }

@@ -19,6 +19,7 @@ import 'package:invoiso/screens/onboarding/onboarding_step_done.dart';
 import 'package:invoiso/screens/onboarding/onboarding_step_invoice.dart';
 import 'package:invoiso/screens/onboarding/onboarding_step_purchase_bills.dart';
 import 'package:invoiso/utils/formatters.dart';
+import 'package:invoiso/utils/cmyk_jpeg.dart';
 
 /// One-time, skippable first-login setup wizard. Each step persists its own
 /// fields immediately on "Next" so progress survives even if the app is
@@ -127,11 +128,29 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
     final file = File(result.files.single.path!);
     final bytes = await file.readAsBytes();
-    if (bytes.length > 2 * 1024 * 1024) return;
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context)!;
+    void showError(String message) => ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+    if (bytes.length > 2 * 1024 * 1024) {
+      showError(l10n.companyInfoImageTooLargeMessage);
+      return;
+    }
 
     final decodedImage = img.decodeImage(bytes);
-    if (decodedImage == null) return;
-    if (decodedImage.width > 1080 || decodedImage.height > 1080) return;
+    if (decodedImage == null) {
+      showError(l10n.companyInfoInvalidImageMessage);
+      return;
+    }
+    if (decodedImage.width > 1080 || decodedImage.height > 1080) {
+      showError(l10n.companyInfoImageDimensionsMessage);
+      return;
+    }
+    // pdf package renders CMYK JPEGs as garbled gray
+    if (isCmykJpeg(bytes)) {
+      showError(l10n.companyInfoCmykImageMessage);
+      return;
+    }
 
     setState(() {
       _logoFile = file;
