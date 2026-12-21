@@ -680,6 +680,27 @@ void main() {
     });
   }
 
+  // PDF Settings → Orientation: every template but Compact (A6) / thermal
+  // prints on a turned page; the A4 product columns stay.
+  for (final template in InvoiceTemplate.values) {
+    test('${template.name} landscape setting', () async {
+      final settings = _settings(
+        template: template,
+        pageSize: _pageSizeFor(template),
+        pdfTheme: await TestPdfFontService.loadTheme(),
+        logoBytes: await File('assets/images/demo_logo.png').readAsBytes(),
+        watermarkBytes: await File('assets/images/watermark.png').readAsBytes(),
+        signatureBytes: await File('assets/images/sig.jpeg').readAsBytes(),
+        landscape: true,
+      );
+      final pdf =
+          PDFService.generateInvoicePDFWithSettings(_sampleInvoice(), settings);
+      expect(await pdf.save(), isNotEmpty);
+      final format = pdf.document.pdfPageList.pages.first.pageFormat;
+      expect(format.width > format.height, template.supportsLandscape);
+    });
+  }
+
   // Customer photos: Attachments section after the invoice, grid and list,
   // on every page size each template supports. Thermal never prints them.
   // Rendered for a visual check in output/attachments/.

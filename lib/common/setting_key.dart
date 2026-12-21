@@ -84,7 +84,7 @@ enum SettingKey {
   showTimeInPdf, // whether the invoice creation time is appended to the date on PDFs/thermal receipts (default true)
   pdfTimeFormat, // time format used when showTimeInPdf is on: '24' (HH:mm) | '12' (h:mm a); default '24'
   showSlNoInPdf, // whether to print the Sl No column in the A4/Letter invoice items table (default true)
-  pdfLandscape, // whether the Grid Classic invoice PDF renders in landscape orientation (default false)
+  pdfLandscape, // whether the invoice PDF renders in landscape (all templates but Compact / thermal; default false)
   customFieldsEnabled, // whether the user-defined Custom Fields feature is on (default false)
   customFieldDefs, // JSON list of CustomFieldDef objects
   returnsEnabled, // whether the Credit / Debit Notes (returns) feature is on (default false)

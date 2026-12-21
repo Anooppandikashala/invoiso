@@ -26,8 +26,11 @@ class InvoicePdfServices {
         final pdf = await PDFService.generateInvoicePDF(invoice,
             datePattern: dateFmt.key);
         final pageSize = await BackendServices.settings.getPageSize();
+        final landscape = template.supportsLandscape &&
+            await BackendServices.settings.getPdfLandscape();
+        final pageFmt = PDFService.pageSizeToFormat(pageSize);
         await Printing.layoutPdf(
-            format: PDFService.pageSizeToFormat(pageSize),
+            format: landscape ? pageFmt.landscape : pageFmt,
             onLayout: (PdfPageFormat format) async => pdf.save());
       }
     } catch (e) {

@@ -366,6 +366,14 @@ class PDFService {
           s.bankAccounts.firstOrNull;
     }
 
+    // Landscape (PDF Settings → Orientation): turned page for the A4
+    // templates. Grid Classic turns its own page; Compact / thermal can't.
+    final turnedFormat = s.landscape &&
+            s.template.supportsLandscape &&
+            s.template != InvoiceTemplate.gridClassic
+        ? s.pageFormat.landscape
+        : s.pageFormat;
+
     // Simple challan for delivery notes: replaces the invoice template,
     // marketplace ones too. Thermal paper keeps the thermal template, which
     // hides prices itself in the no-price layout.
@@ -401,7 +409,9 @@ class PDFService {
         showFooterBranding: s.showFooterBranding,
         computerGeneratedNote: cgNote,
         themeColor: s.themeColor,
-        pageFormat: s.pageFormat,
+        pageFormat: s.landscape && s.template.supportsLandscape
+            ? s.pageFormat.landscape
+            : s.pageFormat,
         columnLabels: s.columnLabels,
         fontSizeScale: s.fontSizeScale,
         attachmentsAsList: s.attachmentsAsList,
@@ -426,7 +436,15 @@ class PDFService {
     }
 
     // Imported block layouts replace the built-in templates entirely.
-    final blockLayout = s.blockLayout;
+    // Landscape turns any store / custom layout (the engine reads
+    // page.orientation; the layout's own paper size is kept).
+    final layoutPage = s.blockLayout?['page'] ?? s.blockLayout?['paper'];
+    final blockLayout = s.landscape && s.blockLayout != null
+        ? {
+            ...s.blockLayout!,
+            'page': {if (layoutPage is Map) ...layoutPage, 'orientation': 'landscape'},
+          }
+        : s.blockLayout;
     final blocks = blockLayout?['layout'];
     if (blockLayout != null && blocks is List && blocks.isNotEmpty) {
       // A broken imported layout must never stop invoices from printing: build
@@ -558,7 +576,7 @@ class PDFService {
           signaturePosition: s.signaturePosition,
           signatureSizePx: s.signatureSizePx,
           previousBalanceDue: effectivePreviousBalance,
-          pageFormat: s.pageFormat,
+          pageFormat: turnedFormat,
           metadataColumns: s.metadataColumns,
           columnLabels: s.columnLabels,
           fontSizeScale: s.fontSizeScale,
@@ -630,7 +648,7 @@ class PDFService {
           signaturePosition: s.signaturePosition,
           signatureSizePx: s.signatureSizePx,
           previousBalanceDue: effectivePreviousBalance,
-          pageFormat: s.pageFormat,
+          pageFormat: turnedFormat,
           metadataColumns: s.metadataColumns,
           columnLabels: s.columnLabels,
           fontSizeScale: s.fontSizeScale,
@@ -702,7 +720,7 @@ class PDFService {
           signaturePosition: s.signaturePosition,
           signatureSizePx: s.signatureSizePx,
           previousBalanceDue: effectivePreviousBalance,
-          pageFormat: s.pageFormat,
+          pageFormat: turnedFormat,
           metadataColumns: s.metadataColumns,
           columnLabels: s.columnLabels,
           fontSizeScale: s.fontSizeScale,
@@ -774,7 +792,7 @@ class PDFService {
           signaturePosition: s.signaturePosition,
           signatureSizePx: s.signatureSizePx,
           previousBalanceDue: effectivePreviousBalance,
-          pageFormat: s.pageFormat,
+          pageFormat: turnedFormat,
           metadataColumns: s.metadataColumns,
           columnLabels: s.columnLabels,
           fontSizeScale: s.fontSizeScale,
@@ -1163,8 +1181,11 @@ class PDFService {
                       } else {
                         final pageSize =
                             await BackendServices.settings.getPageSize();
+                        final landscape = template.supportsLandscape &&
+                            await BackendServices.settings.getPdfLandscape();
+                        final pageFmt = pageSizeToFormat(pageSize);
                         await Printing.layoutPdf(
-                            format: pageSizeToFormat(pageSize),
+                            format: landscape ? pageFmt.landscape : pageFmt,
                             onLayout: (_) async => pdfBytes);
                       }
                     },

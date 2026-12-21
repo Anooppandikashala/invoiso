@@ -74,6 +74,11 @@ enum BackupType { database, json }
 enum PageSize { a4, a5, a6, thermal80, thermal58 }
 
 extension InvoiceTemplatePageSizeExtension on InvoiceTemplate {
+  /// Can print on a turned page (PDF Settings → Orientation); Compact (A6)
+  /// and thermal rolls can't.
+  bool get supportsLandscape =>
+      this != InvoiceTemplate.compact && this != InvoiceTemplate.thermal;
+
   bool supportsPageSize(PageSize pageSize) {
     switch (pageSize) {
       case PageSize.a6:
@@ -586,6 +591,7 @@ class ProductColumnsConfig {
   final bool metaSupplierName;
   final bool metaSkuCode;
   final bool metaNotes;
+  final bool metaMrp;
   // Not a column: when true, purchase price is hidden from non-admin users
   // (product screen, CSV export, cost/profit reports). Default false.
   final bool purchasePriceAdminOnly;
@@ -614,6 +620,7 @@ class ProductColumnsConfig {
     this.metaSupplierName = true,
     this.metaSkuCode = true,
     this.metaNotes = true,
+    this.metaMrp = true,
     this.purchasePriceAdminOnly = false,
     this.stockEditAdminOnly = false,
   });
@@ -639,6 +646,7 @@ class ProductColumnsConfig {
         'metaSupplierName': metaSupplierName,
         'metaSkuCode': metaSkuCode,
         'metaNotes': metaNotes,
+        'metaMrp': metaMrp,
         'purchasePriceAdminOnly': purchasePriceAdminOnly,
         'stockEditAdminOnly': stockEditAdminOnly,
       };
@@ -665,6 +673,7 @@ class ProductColumnsConfig {
         metaSupplierName: json['metaSupplierName'] as bool? ?? true,
         metaSkuCode: json['metaSkuCode'] as bool? ?? true,
         metaNotes: json['metaNotes'] as bool? ?? true,
+        metaMrp: json['metaMrp'] as bool? ?? true,
         purchasePriceAdminOnly:
             json['purchasePriceAdminOnly'] as bool? ?? false,
         stockEditAdminOnly: json['stockEditAdminOnly'] as bool? ?? false,
@@ -691,6 +700,7 @@ class ProductColumnsConfig {
     bool? metaSupplierName,
     bool? metaSkuCode,
     bool? metaNotes,
+    bool? metaMrp,
     bool? purchasePriceAdminOnly,
     bool? stockEditAdminOnly,
   }) =>
@@ -715,6 +725,7 @@ class ProductColumnsConfig {
         metaSupplierName: metaSupplierName ?? this.metaSupplierName,
         metaSkuCode: metaSkuCode ?? this.metaSkuCode,
         metaNotes: metaNotes ?? this.metaNotes,
+        metaMrp: metaMrp ?? this.metaMrp,
         purchasePriceAdminOnly:
             purchasePriceAdminOnly ?? this.purchasePriceAdminOnly,
         stockEditAdminOnly: stockEditAdminOnly ?? this.stockEditAdminOnly,

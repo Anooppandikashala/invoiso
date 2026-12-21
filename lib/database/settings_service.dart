@@ -466,7 +466,7 @@ class SettingsService {
     await setSetting(SettingKey.showSlNoInPdf, show.toString());
   }
 
-  /// Whether the Grid Classic invoice PDF renders in landscape. Defaults to false.
+  /// Whether the invoice PDF renders in landscape (not Compact / thermal). Defaults to false.
   static Future<bool> getPdfLandscape() async {
     final val = await getSetting(SettingKey.pdfLandscape);
     return val == 'true';
