@@ -2351,6 +2351,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get productMgmtNotesLabel => '备注';
 
   @override
+  String get productMgmtMrpLabel => '建议零售价';
+
+  @override
   String get fieldEnterValidPriceMessage => '请输入有效价格';
 
   @override
@@ -2438,6 +2441,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get productMgmtCsvDescNotes => '自由文本备注';
+
+  @override
+  String get productMgmtCsvDescMrp => '建议零售价（数字），留空 = 无';
 
   @override
   String get productMgmtCsvDuplicateNote =>
@@ -4013,7 +4019,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pdfSettingsMetadataColumnsWarning =>
-      'Metadata columns print on any A4 template (not A5/A6 or thermal receipts). Each one narrows the others — if the table looks cramped, turn a few off, or switch Grid Classic to Landscape above. Values are captured when an item is added; editing the product later won\'t change past invoices.';
+      'Metadata columns print on any A4 template (not A5/A6 or thermal receipts). Each one narrows the others — if the table looks cramped, turn a few off, or switch to Landscape in PDF Settings → Orientation. Values are captured when an item is added; editing the product later won\'t change past invoices.';
 
   @override
   String get pdfSettingsItemLayoutLabel => '项目布局';
@@ -4293,6 +4299,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get companyInfoInvalidImageMessage => '图片文件无效。';
+
+  @override
+  String get companyInfoCmykImageMessage =>
+      '此图片使用 CMYK 颜色，不受支持。请另存为 PNG 后重新上传。';
 
   @override
   String get companyInfoImageDimensionsMessage => '图片最大尺寸必须为1080x1080像素。';
@@ -4588,6 +4598,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get productColumnsMetaNotesLabel => '备注';
+
+  @override
+  String get productColumnsMetaMrpLabel => '建议零售价';
 
   @override
   String get productColumnsExtraCostLabel => '额外费用';
@@ -7195,6 +7208,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get columnLabelsScopeNote => '适用于所有模板（包括市场模板）和热敏小票。留空的项目，模板保留其自己的标题。';
+
+  @override
+  String get columnLabelsMetadataNote => '在发票设置 → 产品元数据列中开启的额外产品列。仅在 A4 模板上打印。';
 
   @override
   String get columnLabelsQtyNote => '数量名称会随每张新发票保存。其他名称适用于所有 PDF，包括已有发票。';

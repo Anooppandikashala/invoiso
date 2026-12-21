@@ -2438,6 +2438,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get productMgmtNotesLabel => 'नोट्स';
 
   @override
+  String get productMgmtMrpLabel => 'एमआरपी';
+
+  @override
   String get fieldEnterValidPriceMessage => 'मान्य मूल्य दर्ज करें';
 
   @override
@@ -2533,6 +2536,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get productMgmtCsvDescNotes => 'स्वतंत्र-पाठ टिप्पणियां';
+
+  @override
+  String get productMgmtCsvDescMrp =>
+      'अधिकतम खुदरा मूल्य (संख्या), खाली = कोई नहीं';
 
   @override
   String get productMgmtCsvDuplicateNote =>
@@ -4188,7 +4195,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get pdfSettingsMetadataColumnsWarning =>
-      'Metadata columns print on any A4 template (not A5/A6 or thermal receipts). Each one narrows the others — if the table looks cramped, turn a few off, or switch Grid Classic to Landscape above. Values are captured when an item is added; editing the product later won\'t change past invoices.';
+      'Metadata columns print on any A4 template (not A5/A6 or thermal receipts). Each one narrows the others — if the table looks cramped, turn a few off, or switch to Landscape in PDF Settings → Orientation. Values are captured when an item is added; editing the product later won\'t change past invoices.';
 
   @override
   String get pdfSettingsItemLayoutLabel => 'आइटम लेआउट';
@@ -4482,6 +4489,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get companyInfoInvalidImageMessage => 'अमान्य छवि फ़ाइल।';
+
+  @override
+  String get companyInfoCmykImageMessage =>
+      'यह छवि CMYK रंग में है, जो समर्थित नहीं है। कृपया इसे PNG के रूप में सहेजें और फिर से अपलोड करें।';
 
   @override
   String get companyInfoImageDimensionsMessage =>
@@ -4790,6 +4801,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get productColumnsMetaNotesLabel => 'नोट्स';
+
+  @override
+  String get productColumnsMetaMrpLabel => 'एमआरपी';
 
   @override
   String get productColumnsExtraCostLabel => 'अतिरिक्त लागत';
@@ -7483,6 +7497,10 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get columnLabelsScopeNote =>
       'सभी टेम्पलेट (मार्केटप्लेस टेम्पलेट सहित) और थर्मल रसीद पर लागू होता है। खाली छोड़े गए फ़ील्ड के लिए टेम्पलेट अपना शीर्षक रखता है।';
+
+  @override
+  String get columnLabelsMetadataNote =>
+      'इनवॉइस सेटिंग्स → उत्पाद मेटाडेटा कॉलम में चालू किए गए अतिरिक्त उत्पाद कॉलम। ये केवल A4 टेम्पलेट पर छपते हैं।';
 
   @override
   String get columnLabelsQtyNote =>

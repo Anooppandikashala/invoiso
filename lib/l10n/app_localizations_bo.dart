@@ -2432,6 +2432,9 @@ class AppLocalizationsBo extends AppLocalizations {
   String get productMgmtNotesLabel => 'ཟིན་བྲིས།';
 
   @override
+  String get productMgmtMrpLabel => 'MRP';
+
+  @override
   String get fieldEnterValidPriceMessage => 'ནུས་ལྡན་གྱི་གོང་ཚད་འཇུག་རོགས།';
 
   @override
@@ -2525,6 +2528,9 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String get productMgmtCsvDescNotes => 'ཡིག་ཟིན་ཐོར་བུ།';
+
+  @override
+  String get productMgmtCsvDescMrp => 'ཚོང་གོང་མཐོ་ཤོས། (ཨང་ཀི), སྟོང་པ = མེད།';
 
   @override
   String get productMgmtCsvDuplicateNote =>
@@ -4181,7 +4187,7 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String get pdfSettingsMetadataColumnsWarning =>
-      'Metadata columns print on any A4 template (not A5/A6 or thermal receipts). Each one narrows the others — if the table looks cramped, turn a few off, or switch Grid Classic to Landscape above. Values are captured when an item is added; editing the product later won\'t change past invoices.';
+      'Metadata columns print on any A4 template (not A5/A6 or thermal receipts). Each one narrows the others — if the table looks cramped, turn a few off, or switch to Landscape in PDF Settings → Orientation. Values are captured when an item is added; editing the product later won\'t change past invoices.';
 
   @override
   String get pdfSettingsItemLayoutLabel => 'རྣམ་གྲངས་བཀོད་པ།';
@@ -4477,6 +4483,10 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String get companyInfoInvalidImageMessage => 'ནུས་མེད་པའི་པར་རིས་ཡིག་ཆ།';
+
+  @override
+  String get companyInfoCmykImageMessage =>
+      'པར་འདི་ CMYK ཚོན་མདོག་ཡིན་པས་རྒྱབ་སྐྱོར་མེད། PNG ལ་ཉར་ནས་ཡང་བསྐྱར་སྐྱེལ་འཇུག་གནང་རོགས།';
 
   @override
   String get companyInfoImageDimensionsMessage =>
@@ -4784,6 +4794,9 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String get productColumnsMetaNotesLabel => 'མཆན།';
+
+  @override
+  String get productColumnsMetaMrpLabel => 'MRP';
 
   @override
   String get productColumnsExtraCostLabel => 'འཕར་མའི་གོང་རྐང་།';
@@ -7475,6 +7488,10 @@ class AppLocalizationsBo extends AppLocalizations {
   @override
   String get columnLabelsScopeNote =>
       'དཔེ་གཞི་ཡོངས་ (ཚོང་ར་དཔེ་གཞི་ཚུད་) དང་དྲོད་ཤུགས་འཛིན་ཤོག་ལ་འཇུག སྟོང་པར་བཞག་པའི་ས་ཁོངས་ལ་དཔེ་གཞིས་རང་གི་ཁ་བྱང་ཉར།';
+
+  @override
+  String get columnLabelsMetadataNote =>
+      'ཚོང་ཁྲའི་སྒྲིག་འགོད → ཐོན་རྫས་ཀྱི་གནས་ཚུལ་སྟར་པའི་ནང་ཁ་ཕྱེ་བའི་ཐོན་རྫས་སྟར་པ་ཁ་སྣོན། A4 དཔེ་གཞི་ཁོ་ནར་པར་འདེབས།';
 
   @override
   String get columnLabelsQtyNote =>

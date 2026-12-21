@@ -2470,6 +2470,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get productMgmtNotesLabel => 'Notes';
 
   @override
+  String get productMgmtMrpLabel => 'PVC';
+
+  @override
   String get fieldEnterValidPriceMessage => 'Saisissez un prix valide';
 
   @override
@@ -2568,6 +2571,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get productMgmtCsvDescNotes => 'Notes en texte libre';
+
+  @override
+  String get productMgmtCsvDescMrp =>
+      'Prix de vente maximum conseillé (numérique), vide = aucun';
 
   @override
   String get productMgmtCsvDuplicateNote =>
@@ -4269,7 +4276,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pdfSettingsMetadataColumnsWarning =>
-      'Metadata columns print on any A4 template (not A5/A6 or thermal receipts). Each one narrows the others — if the table looks cramped, turn a few off, or switch Grid Classic to Landscape above. Values are captured when an item is added; editing the product later won\'t change past invoices.';
+      'Metadata columns print on any A4 template (not A5/A6 or thermal receipts). Each one narrows the others — if the table looks cramped, turn a few off, or switch to Landscape in PDF Settings → Orientation. Values are captured when an item is added; editing the product later won\'t change past invoices.';
 
   @override
   String get pdfSettingsItemLayoutLabel => 'Disposition des articles';
@@ -4570,6 +4577,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get companyInfoInvalidImageMessage => 'Fichier image invalide.';
+
+  @override
+  String get companyInfoCmykImageMessage =>
+      'Cette image utilise des couleurs CMJN (CMYK), non prises en charge. Enregistrez-la en PNG et importez-la à nouveau.';
 
   @override
   String get companyInfoImageDimensionsMessage =>
@@ -4884,6 +4895,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get productColumnsMetaNotesLabel => 'Notes';
+
+  @override
+  String get productColumnsMetaMrpLabel => 'PVC';
 
   @override
   String get productColumnsExtraCostLabel => 'Coût supplémentaire';
@@ -7606,6 +7620,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get columnLabelsScopeNote =>
       'S\'applique à tous les modèles, y compris ceux du Marketplace, et aux tickets thermiques. Un modèle garde son propre en-tête pour chaque champ laissé vide.';
+
+  @override
+  String get columnLabelsMetadataNote =>
+      'Colonnes produit supplémentaires activées dans Paramètres de facture → Colonnes de métadonnées produit. Imprimées uniquement sur les modèles A4.';
 
   @override
   String get columnLabelsQtyNote =>

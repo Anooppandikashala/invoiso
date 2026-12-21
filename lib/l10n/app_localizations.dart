@@ -4050,6 +4050,12 @@ abstract class AppLocalizations {
   /// **'Notes'**
   String get productMgmtNotesLabel;
 
+  /// No description provided for @productMgmtMrpLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'MRP'**
+  String get productMgmtMrpLabel;
+
   /// No description provided for @fieldEnterValidPriceMessage.
   ///
   /// In en, this message translates to:
@@ -4223,6 +4229,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Free-text notes'**
   String get productMgmtCsvDescNotes;
+
+  /// No description provided for @productMgmtCsvDescMrp.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum retail price (numeric), blank = none'**
+  String get productMgmtCsvDescMrp;
 
   /// No description provided for @productMgmtCsvDuplicateNote.
   ///
@@ -7017,7 +7029,7 @@ abstract class AppLocalizations {
   /// No description provided for @pdfSettingsMetadataColumnsWarning.
   ///
   /// In en, this message translates to:
-  /// **'Metadata columns print on any A4 template (not A5/A6 or thermal receipts). Each one narrows the others — if the table looks cramped, turn a few off, or switch Grid Classic to Landscape above. Values are captured when an item is added; editing the product later won\'t change past invoices.'**
+  /// **'Metadata columns print on any A4 template (not A5/A6 or thermal receipts). Each one narrows the others — if the table looks cramped, turn a few off, or switch to Landscape in PDF Settings → Orientation. Values are captured when an item is added; editing the product later won\'t change past invoices.'**
   String get pdfSettingsMetadataColumnsWarning;
 
   /// No description provided for @pdfSettingsItemLayoutLabel.
@@ -7566,6 +7578,12 @@ abstract class AppLocalizations {
   /// **'Invalid image file.'**
   String get companyInfoInvalidImageMessage;
 
+  /// No description provided for @companyInfoCmykImageMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This image uses CMYK colour, which is not supported. Please save it as PNG and upload again.'**
+  String get companyInfoCmykImageMessage;
+
   /// No description provided for @companyInfoImageDimensionsMessage.
   ///
   /// In en, this message translates to:
@@ -8105,6 +8123,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Notes'**
   String get productColumnsMetaNotesLabel;
+
+  /// No description provided for @productColumnsMetaMrpLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'MRP'**
+  String get productColumnsMetaMrpLabel;
 
   /// No description provided for @productColumnsExtraCostLabel.
   ///
@@ -12703,6 +12727,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Applies to all templates, including Marketplace templates, and to thermal receipts. A template keeps its own heading for any field left blank.'**
   String get columnLabelsScopeNote;
+
+  /// No description provided for @columnLabelsMetadataNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra product columns switched on in Invoice Settings → Product metadata columns. They print on A4 templates only.'**
+  String get columnLabelsMetadataNote;
 
   /// No description provided for @columnLabelsQtyNote.
   ///
