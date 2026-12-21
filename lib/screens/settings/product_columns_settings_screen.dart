@@ -354,6 +354,12 @@ class _ProductColumnsSettingsScreenState
                                   _config.copyWith(metaExpiryDate: v)),
                             ),
                             _subTile(
+                              title: l10n.productColumnsMetaMrpLabel,
+                              value: _config.metaMrp,
+                              onChanged: (v) => setState(() =>
+                                  _config = _config.copyWith(metaMrp: v)),
+                            ),
+                            _subTile(
                               title:
                                   l10n.productColumnsMetaManufactureDateLabel,
                               value: _config.metaManufactureDate,

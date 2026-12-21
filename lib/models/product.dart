@@ -133,6 +133,7 @@ class ProductMetadata {
   String? supplierName;
   String? skuCode;
   String? notes;
+  double? mrp;
 
   ProductMetadata({
     required this.productId,
@@ -145,6 +146,7 @@ class ProductMetadata {
     this.supplierName,
     this.skuCode,
     this.notes,
+    this.mrp,
   });
 
   bool get isEmpty =>
@@ -156,7 +158,8 @@ class ProductMetadata {
       (manufactureName?.isEmpty ?? true) &&
       (supplierName?.isEmpty ?? true) &&
       (skuCode?.isEmpty ?? true) &&
-      (notes?.isEmpty ?? true);
+      (notes?.isEmpty ?? true) &&
+      mrp == null;
 
   factory ProductMetadata.fromMap(Map<String, dynamic> map) {
     return ProductMetadata(
@@ -170,6 +173,7 @@ class ProductMetadata {
       supplierName: map['supplier_name'] as String?,
       skuCode: map['sku_code'] as String?,
       notes: map['notes'] as String?,
+      mrp: (map['mrp'] as num?)?.toDouble(),
     );
   }
 
@@ -185,6 +189,7 @@ class ProductMetadata {
       'supplier_name': supplierName,
       'sku_code': skuCode,
       'notes': notes,
+      'mrp': mrp,
     };
   }
 

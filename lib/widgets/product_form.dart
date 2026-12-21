@@ -76,6 +76,7 @@ class ProductFormState extends ConsumerState<ProductForm> {
   final _supplierNameController = TextEditingController();
   final _skuCodeController = TextEditingController();
   final _notesController = TextEditingController();
+  final _mrpController = TextEditingController();
   String _selectedUnit = '';
   DateTime? _expiryDate;
   DateTime? _manufactureDate;
@@ -166,6 +167,7 @@ class ProductFormState extends ConsumerState<ProductForm> {
       _supplierNameController,
       _skuCodeController,
       _notesController,
+      _mrpController,
     ]) {
       c.dispose();
     }
@@ -258,6 +260,7 @@ class ProductFormState extends ConsumerState<ProductForm> {
           supplierName: _supplierNameController.text.trim(),
           skuCode: _skuCodeController.text.trim(),
           notes: _notesController.text.trim(),
+          mrp: double.tryParse(_mrpController.text.trim()),
         ),
       );
       return product;
@@ -295,6 +298,7 @@ class ProductFormState extends ConsumerState<ProductForm> {
       _supplierNameController,
       _skuCodeController,
       _notesController,
+      _mrpController,
     ]) {
       c.clear();
     }
@@ -408,6 +412,14 @@ class ProductFormState extends ConsumerState<ProductForm> {
             const SizedBox(height: 16),
             _buildFormField(
                 _defaultDiscountController, l10n.productMgmtDefaultDiscountLabel, Icons.discount,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                isPrice: true,
+                required: false,
+                prefixText: '$_currencySymbol '),
+          ],
+          if (_columnsConfig.productMetadata && _columnsConfig.metaMrp) ...[
+            const SizedBox(height: 16),
+            _buildFormField(_mrpController, l10n.productMgmtMrpLabel, Icons.sell_outlined,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 isPrice: true,
                 required: false,

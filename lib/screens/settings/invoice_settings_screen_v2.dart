@@ -14,6 +14,7 @@ import 'package:invoiso/providers/delivery_notes_settings_provider.dart';
 import 'package:invoiso/providers/returns_settings_provider.dart';
 import 'package:invoiso/common/constants.dart';
 import 'package:invoiso/utils/formatters.dart';
+import 'package:invoiso/utils/cmyk_jpeg.dart';
 
 class InvoiceSettingsScreenV2 extends ConsumerStatefulWidget {
   final VoidCallback? onNavigateToCustomization;
@@ -98,6 +99,7 @@ class _InvoiceSettingsScreenV2State
     'containerNumber',
     'batchNumber',
     'expiryDate',
+    'mrp',
     'manufactureDate',
     'manufactureName',
     'supplierName',
@@ -410,6 +412,17 @@ class _InvoiceSettingsScreenV2State
       }
       return;
     }
+    // pdf package renders CMYK JPEGs as garbled gray
+    if (isCmykJpeg(bytes)) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+              content: Text(AppLocalizations.of(context)!
+                  .companyInfoCmykImageMessage)),
+        );
+      }
+      return;
+    }
     final base64Sig = base64Encode(bytes);
     await ref.read(settingsRepositoryProvider).setSignatureImage(base64Sig);
     if (mounted) {
@@ -436,6 +449,17 @@ class _InvoiceSettingsScreenV2State
           SnackBar(
               content: Text(AppLocalizations.of(context)!
                   .invoiceSettingsWatermarkTooLargeMessage)),
+        );
+      }
+      return;
+    }
+    // pdf package renders CMYK JPEGs as garbled gray
+    if (isCmykJpeg(bytes)) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+              content: Text(AppLocalizations.of(context)!
+                  .companyInfoCmykImageMessage)),
         );
       }
       return;
@@ -1658,6 +1682,8 @@ class _InvoiceSettingsScreenV2State
         return l10n.productColumnsMetaSkuCodeLabel;
       case 'notes':
         return l10n.productColumnsMetaNotesLabel;
+      case 'mrp':
+        return l10n.productColumnsMetaMrpLabel;
       default:
         return key;
     }

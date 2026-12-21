@@ -503,4 +503,16 @@ void main() {
         _data(inv, settings: _settings(columnLabels: {'price': 'Price', 'tax': 'Sales Tax'}))['labels'],
         {'price': 'Price', 'tax': 'Sales Tax', 'qty': 'Hours'});
   });
+
+  test('MRP metadata column: amount format, renamed metadata headers', () {
+    final data = _data(_invoice(),
+        settings: _settings(
+            metadataColumns: {'manufactureName': true, 'mrp': true},
+            columnLabels: {'manufactureName': 'Company'}));
+    expect(data['settings']['metadataColumns'], [
+      {'key': 'manufactureName', 'label': 'Company', 'width': 1.4},
+      {'key': 'mrp', 'label': 'MRP', 'width': 1.4},
+    ]);
+    expect((data['items'] as List).first['meta']['mrp'], '999.00');
+  });
 }

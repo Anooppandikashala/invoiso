@@ -1218,8 +1218,12 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                       expiryDate != null && expiryDate.isBefore(DateTime.now());
                   final storageLocation =
                       _columnsConfig.metaStorageLocation ? meta?.storageLocation : null;
+                  // MRP is read-only here: set on the product (MrpColumnPlan.md).
+                  final mrp = _columnsConfig.metaMrp && meta?.mrp != null
+                      ? '$_currencySymbol${AmountFormat.money(meta!.mrp!)}'
+                      : null;
                   if ((storageLocation == null || storageLocation.isEmpty) &&
-                      expiryDate == null) {
+                      expiryDate == null && mrp == null) {
                     return const SizedBox.shrink();
                   }
                   return Padding(
@@ -1252,6 +1256,17 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                             visualDensity: VisualDensity.compact,
                             materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                             backgroundColor: isExpired ? Colors.red[50] : Colors.orange[50],
+                          ),
+                        if (mrp != null)
+                          Chip(
+                            avatar: const Icon(Icons.sell_outlined,
+                                size: 14, color: Colors.indigo),
+                            label: Text(
+                                '${AppLocalizations.of(context)!.productMgmtMrpLabel} $mrp',
+                                style: const TextStyle(fontSize: AppFontSize.xsmall)),
+                            visualDensity: VisualDensity.compact,
+                            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            backgroundColor: Colors.indigo[50],
                           ),
                       ],
                     ),
@@ -2244,8 +2259,10 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                       expiryDate != null && expiryDate.isBefore(DateTime.now());
                   final storageLocation =
                       _columnsConfig.metaStorageLocation ? meta?.storageLocation : null;
+                  // MRP is read-only here: set on the product (MrpColumnPlan.md).
+                  final mrp = _lineMrp(item);
                   if ((storageLocation == null || storageLocation.isEmpty) &&
-                      expiryDate == null) {
+                      expiryDate == null && mrp == null) {
                     return const SizedBox.shrink();
                   }
                   return Padding(
@@ -2278,6 +2295,17 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                             visualDensity: VisualDensity.compact,
                             materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                             backgroundColor: isExpired ? Colors.red[50] : Colors.orange[50],
+                          ),
+                        if (mrp != null)
+                          Chip(
+                            avatar: const Icon(Icons.sell_outlined,
+                                size: 14, color: Colors.indigo),
+                            label: Text(
+                                '${AppLocalizations.of(context)!.productMgmtMrpLabel} $mrp',
+                                style: const TextStyle(fontSize: AppFontSize.xsmall)),
+                            visualDensity: VisualDensity.compact,
+                            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            backgroundColor: Colors.indigo[50],
                           ),
                       ],
                     ),
@@ -4069,6 +4097,16 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
       customController: customController,
       onUnitChanged: onUnitChanged,
     );
+  }
+
+  /// The line's MRP (from its product metadata snapshot) for display, or
+  /// null when the MRP field is off or unset.
+  String? _lineMrp(InvoiceItem item) {
+    final mrp = item.metadata?.mrp;
+    if (mrp == null || !_columnsConfig.productMetadata || !_columnsConfig.metaMrp) {
+      return null;
+    }
+    return '$_currencySymbol${AmountFormat.money(mrp)}';
   }
 
   Widget _buildItemDetail(String label, String value, {Color? color}) {
@@ -6526,6 +6564,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                       _columnsConfig.metaStorageLocation ? meta?.storageLocation : null;
                   final hasStorage = storageLocation != null && storageLocation.isNotEmpty;
                   final sku = _columnsConfig.metaSkuCode ? meta?.skuCode?.trim() ?? '' : '';
+                  final mrp = _columnsConfig.metaMrp ? meta?.mrp : null;
 
                   return Container(
                     color: isHighlighted
@@ -6551,7 +6590,9 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                           children: [
                             TextSpan(
                                 text:
-                                    '$_currencySymbol${AmountFormat.money(product.price)}  ·  Stock: ${product.stock}'
+                                    '$_currencySymbol${AmountFormat.money(product.price)}'
+                                    '${mrp == null ? '' : '  ·  ${AppLocalizations.of(context)!.productMgmtMrpLabel} $_currencySymbol${AmountFormat.money(mrp)}'}'
+                                    '  ·  Stock: ${product.stock}'
                                     '${product.hsncode.trim().isEmpty ? '' : '  ·  HSN ${product.hsncode}'}'
                                     '${sku.isEmpty ? '' : '  ·  SKU $sku'}'),
                             if (hasStorage) ...[
@@ -6758,6 +6799,10 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                       else
                         _buildItemDetail('Price',
                             '$_currencySymbol${AmountFormat.money(item.product.price)}'),
+                      if (_lineMrp(item) != null)
+                        _buildItemDetail(
+                            AppLocalizations.of(context)!.productMgmtMrpLabel,
+                            _lineMrp(item)!),
                       if (_taxMode == TaxMode.perItem)
                         _buildItemDetail(
                             'Tax', '${AppFormatters.formatTaxRate(item.product.tax_rate)}%'),

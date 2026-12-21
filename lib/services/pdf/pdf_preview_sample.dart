@@ -93,6 +93,7 @@ class PdfPreviewSample {
           'supplier_name': 'Sample Supplier',
           'sku_code': 'SKU-001',
           'notes': 'Sample note',
+          'mrp': 999.0,
         });
 
     final sampleItems = [

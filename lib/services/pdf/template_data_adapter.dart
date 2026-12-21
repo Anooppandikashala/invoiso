@@ -393,7 +393,7 @@ Map<String, dynamic> buildTemplateData(
       'signaturePosition': s.signaturePosition, // 'left' | 'right'
       'metadataColumns': [
         for (final k in metaKeys)
-          {'key': k, 'label': pdfMetaHeaderText(k), 'width': pdfMetaColFlex(k)},
+          {'key': k, 'label': s.columnLabels[k] ?? pdfMetaHeaderText(k), 'width': pdfMetaColFlex(k)},
       ],
     },
     // Settings → Column Labels (set ones only); the engine renames item-table
