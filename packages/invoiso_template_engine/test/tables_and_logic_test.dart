@@ -246,6 +246,35 @@ void main() {
     expect(v1On.headers, v1On.pages); // old-style tables follow it too
   });
 
+  test('table heading never sits alone at a page bottom (plain + detail-row tables)', () async {
+    final data = {
+      ..._data(),
+      'items': [for (var i = 0; i < 3; i++) {'name': 'Row$i', 'qty': 1}],
+    };
+    for (final detail in [false, true]) {
+      // Push the table down point by point: at some height only the heading
+      // would fit on page 1.
+      for (var gap = 640; gap <= 820; gap += 2) {
+        final r = await _render([
+          {'type': 'spacer', 'height': 400}, // spacers stop at 400 pt
+          {'type': 'spacer', 'height': gap - 400},
+          {
+            'type': 'table',
+            'columns': [
+              {'id': 'n', 'label': 'COLHEAD', 'value': '{{row.name}}'},
+            ],
+            if (detail) 'detailRow': {'value': 'note {{row.name}}'},
+          },
+        ], data);
+        final streams = r.raw.split('endstream');
+        final withHead = streams.where((p) => p.contains('(COLHEAD)')).toList();
+        expect(withHead, hasLength(1), reason: 'gap $gap detail $detail');
+        expect(withHead.single, contains('(Row0)'),
+            reason: 'gap $gap detail $detail: heading without its first row');
+      }
+    }
+  });
+
   test('headerGroups: one label over its columns; hidden columns drop out; minRows pads', () async {
     Map<String, dynamic> table({int minRows = 0}) => {
           'type': 'table',
@@ -425,6 +454,29 @@ void main() {
     // A table that already fits keeps its widths: same output as before.
     final wide = await _render([table('16%')], data);
     expect(wide.raw, contains('[(83011090)]TJ'));
+  });
+
+  test('crowded table: smallest single-word shortfalls fixed first', () async {
+    // Item can give up to 2/3 of its 12% — enough for HSN + Expiry, never for
+    // the long Lot code. All-or-nothing used to fix none of them.
+    final table = {
+      'type': 'table',
+      'columns': [
+        {'id': 'name', 'label': 'Item', 'width': '12%', 'value': '{{row.name}}'},
+        {'id': 'hsn', 'label': 'HSN', 'width': '3%', 'value': '{{row.hsn}}'},
+        {'id': 'exp', 'label': 'Expiry', 'width': '4%', 'value': '{{row.exp}}'},
+        {'id': 'lot', 'label': 'Lot', 'width': '1%', 'value': '{{row.lot}}'},
+        {'id': 'amt', 'label': 'Amount', 'width': '80%', 'value': '{{row.amount|money}}'},
+      ],
+    };
+    final out = await _render([table], {
+      'items': [
+        {'name': 'Door lock, stainless steel, 4 inch', 'hsn': '83011090', 'exp': '31/12/2027',
+            'lot': 'LOT-2026-ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'amount': 1620},
+      ],
+    });
+    expect(out.raw, contains('[(83011090)]TJ'));
+    expect(out.raw, contains('[(31/12/2027)]TJ'));
   });
 
   test('item tables: user column labels by id, GST → Tax name when GST off, caps stay caps', () async {
