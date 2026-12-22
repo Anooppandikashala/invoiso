@@ -5619,6 +5619,43 @@ class AppLocalizationsZh extends AppLocalizations {
   String get productBatchesManagedHelper => '各批次合计——请在“批次”中修改';
 
   @override
+  String productBatchesFilterWithStock(int count) {
+    return '有库存 ($count)';
+  }
+
+  @override
+  String productBatchesFilterExpired(int count) {
+    return '已过期 ($count)';
+  }
+
+  @override
+  String productBatchesFilterAll(int count) {
+    return '全部 ($count)';
+  }
+
+  @override
+  String get productBatchesSearchHint => '搜索批号';
+
+  @override
+  String get productBatchesNoMatchMessage => '没有匹配的批次。';
+
+  @override
+  String get productBatchesTrackOffTitle => '停止为此产品按批次管理？';
+
+  @override
+  String get productBatchesTrackOffBody =>
+      '其库存将变为可在产品上编辑的单个数字。批次会保留；重新开启时差额计入 OPENING。';
+
+  @override
+  String get productBatchesTrackOffButton => '停止按批次管理';
+
+  @override
+  String get productBatchesNotTrackedMessage => '此产品不按批次管理——库存为单个数字。';
+
+  @override
+  String get productBatchesTrackOnButton => '按批次管理';
+
+  @override
   String get invoiceBatchNewButton => '新批次';
 
   @override

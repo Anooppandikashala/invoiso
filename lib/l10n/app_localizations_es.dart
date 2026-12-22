@@ -5960,6 +5960,45 @@ class AppLocalizationsEs extends AppLocalizations {
       'Total de los lotes: cámbialo en Lotes';
 
   @override
+  String productBatchesFilterWithStock(int count) {
+    return 'Con stock ($count)';
+  }
+
+  @override
+  String productBatchesFilterExpired(int count) {
+    return 'Vencidos ($count)';
+  }
+
+  @override
+  String productBatchesFilterAll(int count) {
+    return 'Todos ($count)';
+  }
+
+  @override
+  String get productBatchesSearchHint => 'Buscar número de lote';
+
+  @override
+  String get productBatchesNoMatchMessage => 'Ningún lote coincide.';
+
+  @override
+  String get productBatchesTrackOffTitle =>
+      '¿Dejar de llevar lotes para este producto?';
+
+  @override
+  String get productBatchesTrackOffBody =>
+      'Su stock pasa a ser un solo número editable en el producto. Los lotes se conservan; al volver a activarlo, la diferencia va a OPENING.';
+
+  @override
+  String get productBatchesTrackOffButton => 'Dejar de llevar lotes';
+
+  @override
+  String get productBatchesNotTrackedMessage =>
+      'Este producto no lleva lotes: su stock es un solo número.';
+
+  @override
+  String get productBatchesTrackOnButton => 'Llevar lotes';
+
+  @override
   String get invoiceBatchNewButton => 'Nuevo lote';
 
   @override

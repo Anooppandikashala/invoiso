@@ -5845,6 +5845,45 @@ class AppLocalizationsEn extends AppLocalizations {
       'Total of the batches — change it in Batches';
 
   @override
+  String productBatchesFilterWithStock(int count) {
+    return 'With stock ($count)';
+  }
+
+  @override
+  String productBatchesFilterExpired(int count) {
+    return 'Expired ($count)';
+  }
+
+  @override
+  String productBatchesFilterAll(int count) {
+    return 'All ($count)';
+  }
+
+  @override
+  String get productBatchesSearchHint => 'Search batch number';
+
+  @override
+  String get productBatchesNoMatchMessage => 'No batch matches.';
+
+  @override
+  String get productBatchesTrackOffTitle =>
+      'Stop keeping batches for this product?';
+
+  @override
+  String get productBatchesTrackOffBody =>
+      'Its stock becomes one number you can edit on the product. The batches are kept; turning this back on puts any difference into OPENING.';
+
+  @override
+  String get productBatchesTrackOffButton => 'Stop keeping batches';
+
+  @override
+  String get productBatchesNotTrackedMessage =>
+      'Batches aren\'t kept for this product — its stock is one number.';
+
+  @override
+  String get productBatchesTrackOnButton => 'Keep batches';
+
+  @override
   String get invoiceBatchNewButton => 'New batch';
 
   @override

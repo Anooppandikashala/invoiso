@@ -5974,6 +5974,45 @@ class AppLocalizationsFr extends AppLocalizations {
       'Total des lots — modifiez-le dans Lots';
 
   @override
+  String productBatchesFilterWithStock(int count) {
+    return 'En stock ($count)';
+  }
+
+  @override
+  String productBatchesFilterExpired(int count) {
+    return 'Périmés ($count)';
+  }
+
+  @override
+  String productBatchesFilterAll(int count) {
+    return 'Tous ($count)';
+  }
+
+  @override
+  String get productBatchesSearchHint => 'Rechercher un n° de lot';
+
+  @override
+  String get productBatchesNoMatchMessage => 'Aucun lot ne correspond.';
+
+  @override
+  String get productBatchesTrackOffTitle =>
+      'Ne plus suivre les lots de ce produit ?';
+
+  @override
+  String get productBatchesTrackOffBody =>
+      'Son stock devient un seul nombre modifiable sur le produit. Les lots sont conservés ; en le réactivant, l\'écart va dans OPENING.';
+
+  @override
+  String get productBatchesTrackOffButton => 'Ne plus suivre les lots';
+
+  @override
+  String get productBatchesNotTrackedMessage =>
+      'Ce produit n\'est pas suivi par lot : son stock est un seul nombre.';
+
+  @override
+  String get productBatchesTrackOnButton => 'Suivre les lots';
+
+  @override
   String get invoiceBatchNewButton => 'Nouveau lot';
 
   @override

@@ -10008,6 +10008,66 @@ abstract class AppLocalizations {
   /// **'Total of the batches — change it in Batches'**
   String get productBatchesManagedHelper;
 
+  /// No description provided for @productBatchesFilterWithStock.
+  ///
+  /// In en, this message translates to:
+  /// **'With stock ({count})'**
+  String productBatchesFilterWithStock(int count);
+
+  /// No description provided for @productBatchesFilterExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired ({count})'**
+  String productBatchesFilterExpired(int count);
+
+  /// No description provided for @productBatchesFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All ({count})'**
+  String productBatchesFilterAll(int count);
+
+  /// No description provided for @productBatchesSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search batch number'**
+  String get productBatchesSearchHint;
+
+  /// No description provided for @productBatchesNoMatchMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No batch matches.'**
+  String get productBatchesNoMatchMessage;
+
+  /// No description provided for @productBatchesTrackOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop keeping batches for this product?'**
+  String get productBatchesTrackOffTitle;
+
+  /// No description provided for @productBatchesTrackOffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Its stock becomes one number you can edit on the product. The batches are kept; turning this back on puts any difference into OPENING.'**
+  String get productBatchesTrackOffBody;
+
+  /// No description provided for @productBatchesTrackOffButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop keeping batches'**
+  String get productBatchesTrackOffButton;
+
+  /// No description provided for @productBatchesNotTrackedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Batches aren\'t kept for this product — its stock is one number.'**
+  String get productBatchesNotTrackedMessage;
+
+  /// No description provided for @productBatchesTrackOnButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep batches'**
+  String get productBatchesTrackOnButton;
+
   /// No description provided for @invoiceBatchNewButton.
   ///
   /// In en, this message translates to:

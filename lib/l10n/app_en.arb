@@ -3171,6 +3171,37 @@
   "productBatchesEmptyMessage": "No batches yet",
   "productBatchesNegativeTooltip": "Below zero: more went out than this batch received — check it or adjust its stock",
   "productBatchesManagedHelper": "Total of the batches — change it in Batches",
+  "productBatchesFilterWithStock": "With stock ({count})",
+  "@productBatchesFilterWithStock": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "productBatchesFilterExpired": "Expired ({count})",
+  "@productBatchesFilterExpired": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "productBatchesFilterAll": "All ({count})",
+  "@productBatchesFilterAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "productBatchesSearchHint": "Search batch number",
+  "productBatchesNoMatchMessage": "No batch matches.",
+  "productBatchesTrackOffTitle": "Stop keeping batches for this product?",
+  "productBatchesTrackOffBody": "Its stock becomes one number you can edit on the product. The batches are kept; turning this back on puts any difference into OPENING.",
+  "productBatchesTrackOffButton": "Stop keeping batches",
+  "productBatchesNotTrackedMessage": "Batches aren't kept for this product — its stock is one number.",
+  "productBatchesTrackOnButton": "Keep batches",
   "invoiceBatchNewButton": "New batch",
   "productMgmtExportBatchesButton": "Export batches",
   "productMgmtCsvBatchStockNote": "Stock is ignored for existing batch-tracked products (it is kept per batch); a new product's stock becomes its first batch.",

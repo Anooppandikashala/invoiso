@@ -5892,6 +5892,45 @@ class AppLocalizationsNe extends AppLocalizations {
       'ब्याचहरूको जम्मा — ब्याचमा बदल्नुहोस्';
 
   @override
+  String productBatchesFilterWithStock(int count) {
+    return 'स्टक भएका ($count)';
+  }
+
+  @override
+  String productBatchesFilterExpired(int count) {
+    return 'म्याद सकिएका ($count)';
+  }
+
+  @override
+  String productBatchesFilterAll(int count) {
+    return 'सबै ($count)';
+  }
+
+  @override
+  String get productBatchesSearchHint => 'ब्याच नम्बर खोज्नुहोस्';
+
+  @override
+  String get productBatchesNoMatchMessage => 'कुनै ब्याच मेल खाएन।';
+
+  @override
+  String get productBatchesTrackOffTitle =>
+      'यो उत्पादनको ब्याच राख्न बन्द गर्ने?';
+
+  @override
+  String get productBatchesTrackOffBody =>
+      'यसको स्टक एउटै संख्या हुन्छ जुन उत्पादनमा सम्पादन गर्न सकिन्छ। ब्याचहरू रहन्छन्; फेरि खोल्दा फरक OPENING मा जान्छ।';
+
+  @override
+  String get productBatchesTrackOffButton => 'ब्याच राख्न बन्द गर्नुहोस्';
+
+  @override
+  String get productBatchesNotTrackedMessage =>
+      'यो उत्पादनको ब्याच राखिँदैन — यसको स्टक एउटै संख्या हो।';
+
+  @override
+  String get productBatchesTrackOnButton => 'ब्याच राख्नुहोस्';
+
+  @override
   String get invoiceBatchNewButton => 'नयाँ ब्याच';
 
   @override

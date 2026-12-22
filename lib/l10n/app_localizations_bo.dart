@@ -5853,6 +5853,45 @@ class AppLocalizationsBo extends AppLocalizations {
       'ཚན་ཁག་ཡོངས་བསྡོམས། — ཚན་ཁག་ནང་བཟོ་བཅོས་བྱོས།';
 
   @override
+  String productBatchesFilterWithStock(int count) {
+    return 'ཉར་ཚགས་ཡོད་པ། ($count)';
+  }
+
+  @override
+  String productBatchesFilterExpired(int count) {
+    return 'དུས་ཚོད་རྫོགས་ཟིན། ($count)';
+  }
+
+  @override
+  String productBatchesFilterAll(int count) {
+    return 'ཡོངས་རྫོགས། ($count)';
+  }
+
+  @override
+  String get productBatchesSearchHint => 'ཚན་ཁག་ཨང་གྲངས་འཚོལ།';
+
+  @override
+  String get productBatchesNoMatchMessage => 'ཚན་ཁག་མཐུན་པ་མེད།';
+
+  @override
+  String get productBatchesTrackOffTitle =>
+      'ཐོན་རྫས་འདིའི་ཚན་ཁག་ཉར་བ་མཚམས་འཇོག་གམ།';
+
+  @override
+  String get productBatchesTrackOffBody =>
+      'དེའི་ཉར་ཚགས་ཨང་གྲངས་གཅིག་ཏུ་འགྱུར། ཚན་ཁག་ཉར་ཡོད། བསྐྱར་དུ་ཁ་ཕྱེ་ན་ཁྱད་པར་ OPENING ནང་འགྲོ།';
+
+  @override
+  String get productBatchesTrackOffButton => 'ཚན་ཁག་ཉར་བ་མཚམས་འཇོག';
+
+  @override
+  String get productBatchesNotTrackedMessage =>
+      'ཐོན་རྫས་འདིའི་ཚན་ཁག་མི་ཉར། ཉར་ཚགས་ཨང་གྲངས་གཅིག་རེད།';
+
+  @override
+  String get productBatchesTrackOnButton => 'ཚན་ཁག་ཉར།';
+
+  @override
   String get invoiceBatchNewButton => 'ཚན་ཁག་གསར་པ།';
 
   @override

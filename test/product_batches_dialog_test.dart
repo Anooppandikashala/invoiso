@@ -43,7 +43,9 @@ void main() {
     }
   }
 
-  Future<String> open(WidgetTester tester, {bool canEdit = true, bool showCost = true}) async {
+  Future<String> open(WidgetTester tester,
+      {bool canEdit = true, bool showCost = true, int soonStock = 10,
+      Future<void> Function()? more}) async {
     final id = (await tester.runAsync(() async {
       db = await databaseFactory.openDatabase(inMemoryDatabasePath,
           options: OpenDatabaseOptions(
@@ -54,7 +56,8 @@ void main() {
       await BatchService.enableMode();
       final b = await BatchService.upsertByNumber(
           productId: 'vac', batchNumber: 'SOON', expiryDate: '2027-06-30', purchaseCost: 167.42);
-      await BatchService.addStock(b.id, 10);
+      if (soonStock != 0) await BatchService.addStock(b.id, soonStock);
+      await more?.call();
       return b.id;
     }))!;
     await tester.pumpWidget(ProviderScope(
@@ -81,7 +84,7 @@ void main() {
   testWidgets('adjust from the dialog: stock set, logged with the reason', (tester) async {
     final id = await open(tester);
     expect(find.text('SOON'), findsOneWidget);
-    expect(find.textContaining('Cost/unit: ₹167.42'), findsOneWidget);
+    expect(find.text('₹167.42'), findsOneWidget); // Cost/unit column
     await tester.tap(find.byTooltip('Adjust stock'));
     await settle(tester);
     await tester.enterText(find.widgetWithText(TextField, 'New stock'), '7');
@@ -104,7 +107,7 @@ void main() {
     await tester.enterText(find.widgetWithText(TextFormField, 'Batch Number'), 'NEW-1');
     await tester.enterText(find.widgetWithText(TextFormField, 'Opening stock'), '4');
     await tester.tap(find.widgetWithText(FilledButton, 'Save'));
-    await waitFor(tester, find.widgetWithText(ListTile, 'NEW-1'));
+    await waitFor(tester, find.descendant(of: find.byType(ListView), matching: find.text('NEW-1')));
     await tester.runAsync(() async {
       expect((await BatchService.findByNumber('vac', 'NEW-1'))!.stock, 4);
       expect((await ProductService.getProductById('vac'))!.stock, 14);
@@ -117,7 +120,80 @@ void main() {
     expect(find.text('SOON'), findsOneWidget);
     expect(find.byTooltip('Adjust stock'), findsNothing);
     expect(find.text('Add batch'), findsNothing);
-    expect(find.textContaining('Cost/unit'), findsNothing);
-    expect(tester.widget<SwitchListTile>(find.byType(SwitchListTile)).onChanged, isNull);
+    expect(find.text('Cost/unit'), findsNothing);
+    expect(find.byTooltip('More actions'), findsNothing); // no Keep batches menu, no row menus
+  });
+
+  Finder inList(String text) =>
+      find.descendant(of: find.byType(ListView), matching: find.text(text));
+
+  testWidgets('sold-out batches hidden by default; search finds one', (tester) async {
+    await open(tester, more: () async {
+      await BatchService.upsertByNumber(productId: 'vac', batchNumber: 'GONE-7');
+    });
+    expect(inList('SOON'), findsOneWidget);
+    expect(inList('GONE-7'), findsNothing);
+    expect(find.text('All (2)'), findsOneWidget);
+    await tester.enterText(find.widgetWithText(TextField, 'Search batch number'), 'gone');
+    await tester.pump();
+    expect(inList('GONE-7'), findsOneWidget);
+    expect(inList('SOON'), findsNothing);
+    await tester.enterText(find.widgetWithText(TextField, 'Search batch number'), 'zzz');
+    await tester.pump();
+    expect(find.text('No batch matches.'), findsOneWidget);
+  });
+
+  testWidgets('product with no stock in any batch opens on All', (tester) async {
+    await open(tester, soonStock: 0);
+    expect(inList('SOON'), findsOneWidget);
+  });
+
+  testWidgets('a new batch with 0 opening stock is shown', (tester) async {
+    await open(tester);
+    await tester.tap(find.text('Add batch'));
+    await settle(tester);
+    await tester.enterText(find.widgetWithText(TextFormField, 'Batch Number'), 'ZERO-1');
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+    await waitFor(tester, inList('ZERO-1'));
+    expect(inList('ZERO-1'), findsOneWidget);
+  });
+
+  testWidgets('Keep batches is in the menu; turning it off asks first', (tester) async {
+    await open(tester);
+    Future<void> pickMenu() async {
+      await tester.tap(find.descendant(
+        of: find.byType(AlertDialog), matching: find.byTooltip('More actions')).first); // title menu
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400)); // menu opens
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.tap(find.byType(CheckedPopupMenuItem<bool>));
+      await settle(tester);
+    }
+    await pickMenu();
+    expect(find.text('Stop keeping batches for this product?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
+    await settle(tester);
+    expect(await tester.runAsync(() => BatchService.isTrackingOn('vac')), isTrue);
+
+    await pickMenu();
+    await tester.tap(find.widgetWithText(FilledButton, 'Stop keeping batches'));
+    await waitFor(tester, find.textContaining("Batches aren't kept"));
+    expect(await tester.runAsync(() => BatchService.isTrackingOn('vac')), isFalse);
+    await tester.tap(find.widgetWithText(FilledButton, 'Keep batches'));
+    await waitFor(tester, inList('SOON'));
+    expect(await tester.runAsync(() => BatchService.isTrackingOn('vac')), isTrue);
+  });
+
+  testWidgets('150 batches: only the visible rows are built', (tester) async {
+    await open(tester, more: () async {
+      for (var i = 0; i < 150; i++) {
+        final b = await BatchService.upsertByNumber(productId: 'vac', batchNumber: 'N-$i');
+        await BatchService.addStock(b.id, 1);
+      }
+    });
+    expect(find.text('All (151)'), findsOneWidget);
+    final rows = find.byWidgetPredicate(
+        (w) => w.key is ValueKey && '${(w.key as ValueKey).value}'.startsWith('batch-row-'));
+    expect(rows.evaluate().length, lessThan(30));
   });
 }

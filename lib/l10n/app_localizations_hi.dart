@@ -5863,6 +5863,44 @@ class AppLocalizationsHi extends AppLocalizations {
   String get productBatchesManagedHelper => 'बैचों का कुल — इसे बैच में बदलें';
 
   @override
+  String productBatchesFilterWithStock(int count) {
+    return 'स्टॉक वाले ($count)';
+  }
+
+  @override
+  String productBatchesFilterExpired(int count) {
+    return 'समाप्त ($count)';
+  }
+
+  @override
+  String productBatchesFilterAll(int count) {
+    return 'सभी ($count)';
+  }
+
+  @override
+  String get productBatchesSearchHint => 'बैच नंबर खोजें';
+
+  @override
+  String get productBatchesNoMatchMessage => 'कोई बैच मेल नहीं खाता।';
+
+  @override
+  String get productBatchesTrackOffTitle => 'इस उत्पाद के बैच रखना बंद करें?';
+
+  @override
+  String get productBatchesTrackOffBody =>
+      'इसका स्टॉक एक संख्या बन जाएगा जिसे आप उत्पाद पर बदल सकते हैं। बैच बने रहेंगे; फिर से चालू करने पर अंतर OPENING में जाएगा।';
+
+  @override
+  String get productBatchesTrackOffButton => 'बैच रखना बंद करें';
+
+  @override
+  String get productBatchesNotTrackedMessage =>
+      'इस उत्पाद के बैच नहीं रखे जाते — इसका स्टॉक एक संख्या है।';
+
+  @override
+  String get productBatchesTrackOnButton => 'बैच रखें';
+
+  @override
   String get invoiceBatchNewButton => 'नया बैच';
 
   @override
