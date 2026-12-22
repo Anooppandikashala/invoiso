@@ -3131,6 +3131,34 @@
   "purchaseBillMgmtSaleRateLabel": "Sale rate (PTR)",
   "purchaseBillMgmtBatchAutoTooltip": "Generate a batch number",
   "purchaseBillMgmtBatchRequiredMessage": "Enter a batch number",
+  "invoiceBatchPickerTitle": "Select batch",
+  "invoiceBatchExpiredConfirm": "Batch {batch} expired ({expiry}). Sell from it anyway?",
+  "@invoiceBatchExpiredConfirm": {
+    "placeholders": {
+      "batch": {
+        "type": "String"
+      },
+      "expiry": {
+        "type": "String"
+      }
+    }
+  },
+  "invoiceBatchShortMessage": "Batch {batch} has only {stock} left for {qty}. Split the rest across the next batches (earliest expiry first), or add anyway?",
+  "@invoiceBatchShortMessage": {
+    "placeholders": {
+      "batch": {
+        "type": "String"
+      },
+      "stock": {
+        "type": "int"
+      },
+      "qty": {
+        "type": "int"
+      }
+    }
+  },
+  "invoiceBatchSplitButton": "Split across batches",
+  "invoiceBatchChangeButton": "Change batch",
   "purchaseBillMgmtEnterItemNameMessage": "Enter an item name",
   "purchaseBillMgmtInvalidValueMessage": "Invalid",
   "purchaseBillMgmtEditItemTitle": "Edit Item",

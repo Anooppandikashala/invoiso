@@ -191,7 +191,13 @@ String pdfMetaCellValue(InvoiceItem item, String key, String datePattern) {
   String fmtDate(String? raw) {
     if (raw == null || raw.isEmpty) return '';
     final d = DateTime.tryParse(raw);
-    return d == null ? raw : DateFormat(datePattern).format(d);
+    if (d == null) return raw;
+    // Batch lines keep month + year as the month's last day → MMM/YYYY
+    // (BatchStockPlan.md D16); other dates print in full.
+    if (item.batchId != null && d.add(const Duration(days: 1)).day == 1) {
+      return DateFormat('MMM/yyyy').format(d).toUpperCase();
+    }
+    return DateFormat(datePattern).format(d);
   }
 
   switch (key) {

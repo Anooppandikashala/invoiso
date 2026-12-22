@@ -1,5 +1,7 @@
 import 'package:uuid/uuid.dart';
 
+import 'package:invoiso/models/product.dart';
+
 /// One batch of a product in batch-wise stock mode (BatchStockPlan.md).
 /// Dates are ISO strings like product_metadata (month + year entries are
 /// stored as the last day of the month).
@@ -34,6 +36,21 @@ class ProductBatch {
         createdAt = createdAt ?? DateTime.now();
 
   /// Expired on [today] (a batch is usable through its expiry day).
+  /// Seed batch for stock with no batch of its own (BatchStockPlan.md D2).
+  static const openingNumber = 'OPENING';
+
+  /// A sale line's printed snapshot for this batch: number, expiry, mfg,
+  /// MRP all from the batch (blank when it has none, so the product's newer
+  /// details never print on an older batch). OPENING prints no number.
+  ProductMetadata snapshotOn(ProductMetadata? current) {
+    final m = current?.copy() ?? ProductMetadata(productId: productId);
+    m.batchNumber = batchNumber == openingNumber ? null : batchNumber;
+    m.expiryDate = expiryDate;
+    m.manufactureDate = manufactureDate;
+    m.mrp = mrp;
+    return m;
+  }
+
   bool isExpired(DateTime today) {
     final d = expiryDate == null ? null : DateTime.tryParse(expiryDate!);
     if (d == null) return false;

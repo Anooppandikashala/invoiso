@@ -7,6 +7,9 @@ class SqliteBatchRepository implements BatchRepository {
   Future<List<ProductBatch>> listForProduct(String productId) =>
       BatchService.listForProduct(productId);
   @override
+  Future<List<ProductBatch>?> batchesForSale(String productId) =>
+      BatchService.batchesForSale(productId);
+  @override
   Future<bool> tracksProduct(String productId) =>
       BatchService.tracksProduct(productId);
   @override

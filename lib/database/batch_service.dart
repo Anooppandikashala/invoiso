@@ -1,7 +1,9 @@
 import 'package:sqflite/sqflite.dart';
+import 'package:uuid/uuid.dart';
 
 import 'package:invoiso/common/setting_key.dart';
 import 'package:invoiso/models/product_batch.dart';
+import 'package:invoiso/models/stock_transaction.dart';
 import 'database_helper.dart';
 
 /// Batch-wise stock (BatchStockPlan.md). Owns every write to
@@ -149,7 +151,7 @@ class BatchService {
     return count > 0;
   }
 
-  static const openingBatchNumber = 'OPENING';
+  static const openingBatchNumber = ProductBatch.openingNumber;
 
   /// Whether batch-wise stock is on for this company.
   static Future<bool> isModeOn({DatabaseExecutor? ex}) async {
@@ -176,6 +178,72 @@ class BatchService {
       (p['unlimited_stock'] as int? ?? 0) == 0 &&
       (p['batch_tracking'] as int? ?? 1) == 1 &&
       (p['type'] as String? ?? 'product') != 'service';
+
+  /// Batch a sale line takes from: its own batch if it still exists, else
+  /// the first in [fefoSort] order (in stock, earliest expiry), else
+  /// [defaultBatch].
+  static Future<ProductBatch> pickForSale(String productId,
+      {String? preferredBatchId, DatabaseExecutor? ex}) async {
+    final db = await _db(ex);
+    if (preferredBatchId != null) {
+      final b = await getById(preferredBatchId, ex: db);
+      if (b != null && b.productId == productId) return b;
+    }
+    final batches = await listForProduct(productId, ex: db);
+    if (batches.isNotEmpty) return batches.first;
+    return defaultBatch(productId, ex: db);
+  }
+
+  /// Stock coming back (sale edited / voided) to the batch it left, else
+  /// [defaultBatch] — where a pre-batch sale's stock was moved at turn-on.
+  static Future<ProductBatch> pickForReturn(String productId,
+      {String? batchId, DatabaseExecutor? ex}) async {
+    final db = await _db(ex);
+    if (batchId != null) {
+      final b = await getById(batchId, ex: db);
+      if (b != null && b.productId == productId) return b;
+    }
+    return defaultBatch(productId, ex: db);
+  }
+
+  /// Sale stock movement (BatchStockPlan.md P4, D10): [delta] into the batch
+  /// (negative = sold) and a 'sale' ledger row with the product totals.
+  static Future<void> moveForSale(String batchId, int delta,
+      {required String invoiceId, required DateTime date, String? notes,
+      DatabaseExecutor? ex}) async {
+    if (ex == null) {
+      return (await dbHelper.database).transaction((txn) => moveForSale(
+          batchId, delta, invoiceId: invoiceId, date: date, notes: notes, ex: txn));
+    }
+    final batch = await getById(batchId, ex: ex);
+    if (batch == null) return;
+    Future<double> total() async => ((await ex.query('products',
+                columns: ['stock'], where: 'id = ?', whereArgs: [batch.productId]))
+            .first['stock'] as num)
+        .toDouble();
+    final before = await total();
+    await addStock(batchId, delta, ex: ex);
+    await ex.insert('stock_transactions', StockTransaction(
+      id: const Uuid().v4(),
+      productId: batch.productId,
+      transactionType: 'sale',
+      referenceId: invoiceId,
+      quantityChange: delta.toDouble(),
+      stockBefore: before,
+      stockAfter: await total(),
+      transactionDate: date,
+      notes: notes,
+      batchId: batchId,
+    ).toMap());
+  }
+
+  /// Batches a sale can pick from (stock moved in first), in [fefoSort]
+  /// order; null when the product isn't batch-tracked.
+  static Future<List<ProductBatch>?> batchesForSale(String productId) async {
+    if (!await tracksProduct(productId)) return null;
+    await reconcileProduct(productId);
+    return listForProduct(productId);
+  }
 
   /// Batch for stock that has no batch of its own (a purchase line left
   /// blank, a line from before batch mode): OPENING if the product has one,

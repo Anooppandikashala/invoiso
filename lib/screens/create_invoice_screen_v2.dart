@@ -15,6 +15,7 @@ import 'package:invoiso/domain/invoice_totals_calculator.dart';
 import 'package:invoiso/l10n/app_localizations.dart';
 import 'package:invoiso/providers/app_config_provider.dart';
 import 'package:invoiso/providers/attachments_settings_provider.dart';
+import 'package:invoiso/providers/batch_stock_settings_provider.dart';
 import 'package:invoiso/providers/delivery_notes_settings_provider.dart';
 import 'package:invoiso/providers/repositories.dart';
 import 'package:uuid/uuid.dart';
@@ -41,6 +42,9 @@ import 'package:invoiso/common/constants.dart';
 import 'package:invoiso/common/gst_utils.dart';
 import 'package:invoiso/widgets/return_l10n.dart';
 import 'package:invoiso/widgets/product_form.dart';
+import 'package:invoiso/widgets/invoice_batch_picker.dart';
+import 'package:invoiso/widgets/purchase_batch_fields.dart' show formatMonthYear;
+import 'package:invoiso/models/product_batch.dart';
 import 'package:invoiso/widgets/long_text_expand_button.dart';
 import 'package:invoiso/models/user.dart';
 import 'package:invoiso/services/refund_receipt_service.dart';
@@ -429,6 +433,11 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
           _completeInitialLoad();
         });
       }
+      // Batch-wise stock: a conversion / delivery note keeps the batch chosen
+      // on its source; a plain clone re-picks (FEFO at save) and drops the
+      // old batch's printed details.
+      final keepBatch = widget.convertFromQuotationId != null ||
+          (widget.cloneType == 'Delivery Note' && src.type == 'Invoice');
       invoiceItems = (debitNoteFor || creditNoteFor) ? [] : src.items
           .map((i) => InvoiceItem(
                 product: i.product,
@@ -438,11 +447,17 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                 extraCost: i.extraCost,
                 unit: i.unit,
                 description: i.description,
-                metadata: i.metadata,
+                metadata: keepBatch || i.batchId == null
+                    ? i.metadata
+                    : (i.metadata?.copy()
+                      ?..batchNumber = null
+                      ..expiryDate = null
+                      ..manufactureDate = null
+                      ..mrp = null),
                 discountPerUnit: i.discountPerUnit,
                 discountIsPercent: i.discountIsPercent,
                 isProductSaved: i.isProductSaved,
-                batchId: i.batchId,
+                batchId: keepBatch ? i.batchId : null,
               ))
           .toList();
       nameController.text = src.customer.name;
@@ -973,15 +988,19 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
 
   // [newProduct]: just created in the New product dialog, where its stock
   // was in view — skip the add-time stock prompts (the save check still runs).
-  void addInvoiceProductPrompt(Product product, {bool newProduct = false})
+  void addInvoiceProductPrompt(Product product,
+      {bool newProduct = false,
+      ProductBatch? batch,
+      List<ProductBatch> batches = const []})
   {
     final quantityController = TextEditingController();
     final discountController = TextEditingController(
         text: product.defaultDiscount > 0
             ? product.defaultDiscount.toString()
             : '0');
+    // Batch-wise stock: the picked batch sells at its own sale rate.
     final unitPriceController =
-        TextEditingController(text: product.price.toString());
+        TextEditingController(text: (batch?.salePrice ?? product.price).toString());
     final extraCostController = TextEditingController();
     final unitController = TextEditingController(text: product.unit);
     // Seed from the product's own description so the user starts from it and
@@ -1012,6 +1031,78 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
           ? parsedUnitPrice
           : null;
       final extraCost = double.tryParse(extraCostController.text);
+      InvoiceItem makeItem() => InvoiceItem(
+          product: product,
+          quantity: qty,
+          discount: discount,
+          unitPrice: unitPrice,
+          extraCost: extraCost,
+          unit: dialogUnit.trim(),
+          description: descriptionController.text.trim(),
+          metadata: batch != null
+              ? batch.snapshotOn(_snapshotMetadata(product.id))
+              : _snapshotMetadata(product.id),
+          discountPerUnit: discountPerUnit,
+          discountIsPercent: discountIsPercent,
+          batchId: batch?.id);
+
+      // Batch-wise stock: check the picked batch; short → split across the
+      // next batches (earliest expiry first), or add anyway (D8).
+      if (batch != null) {
+        final used = _batchQtyUsed();
+        final free = batch.stock - (used[batch.id] ?? 0);
+        final whole = qty == qty.roundToDouble();
+        Navigator.pop(context);
+        if (qty <= free) {
+          addInvoiceProduct(makeItem(), insertAt: insertAt);
+          return;
+        }
+        final parts = whole
+            ? splitAcrossBatches(batches, qty.round(), batch, used: used)
+            : const <BatchPart>[];
+        final l10n = AppLocalizations.of(context)!;
+        final choice = await showDialog<String>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: Text(l10n.createInvoiceInsufficientStockTitle),
+            content: Text(l10n.invoiceBatchShortMessage(
+                batch.batchNumber, free < 0 ? 0 : free, qty.round())),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text(l10n.actionCancel),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, 'add'),
+                child: Text(l10n.createInvoiceAddAnywayButton),
+              ),
+              if (parts.length > 1)
+                ElevatedButton(
+                  autofocus: true,
+                  onPressed: () => Navigator.pop(ctx, 'split'),
+                  child: Text(l10n.invoiceBatchSplitButton),
+                ),
+            ],
+          ),
+        );
+        _screenFocusNode.requestFocus();
+        if (choice == 'add') {
+          addInvoiceProduct(makeItem(), insertAt: insertAt);
+        } else if (choice == 'split') {
+          // Each part at its own batch's rate, unless a price was typed.
+          final typed = parsedUnitPrice != (batch.salePrice ?? product.price);
+          final base = makeItem();
+          for (var k = 0; k < parts.length; k++) {
+            final line = _lineForBatch(base, parts[k].batch, parts[k].qty.toDouble());
+            if (!typed) {
+              final rate = parts[k].batch.salePrice ?? product.price;
+              line.unitPrice = rate == product.price ? null : rate;
+            }
+            addInvoiceProduct(line, insertAt: insertAt + k, splitPart: true);
+          }
+        }
+        return;
+      }
 
       // Check stock
       if (!newProduct &&
@@ -1044,17 +1135,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
         _screenFocusNode.requestFocus();
         if (addAnyway == true) {
           addInvoiceProduct(
-              InvoiceItem(
-                  product: product,
-                  quantity: qty,
-                  discount: discount,
-                  unitPrice: unitPrice,
-                  extraCost: extraCost,
-                  unit: dialogUnit.trim(),
-                  description: descriptionController.text.trim(),
-                  metadata: _snapshotMetadata(product.id),
-                  discountPerUnit: discountPerUnit,
-                  discountIsPercent: discountIsPercent),
+              makeItem(),
               insertAt: insertAt);
         }
       } else if (!newProduct && !product.unlimitedStock && product.stock <= 0) {
@@ -1082,33 +1163,13 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
         _screenFocusNode.requestFocus();
         if (addAnyway == true) {
           addInvoiceProduct(
-              InvoiceItem(
-                  product: product,
-                  quantity: qty,
-                  discount: discount,
-                  unitPrice: unitPrice,
-                  extraCost: extraCost,
-                  unit: dialogUnit.trim(),
-                  description: descriptionController.text.trim(),
-                  metadata: _snapshotMetadata(product.id),
-                  discountPerUnit: discountPerUnit,
-                  discountIsPercent: discountIsPercent),
+              makeItem(),
               insertAt: insertAt);
         }
       } else {
         Navigator.pop(context);
         addInvoiceProduct(
-            InvoiceItem(
-                product: product,
-                quantity: qty,
-                discount: discount,
-                unitPrice: unitPrice,
-                extraCost: extraCost,
-                unit: dialogUnit.trim(),
-                description: descriptionController.text.trim(),
-                metadata: _snapshotMetadata(product.id),
-                discountPerUnit: discountPerUnit,
-                discountIsPercent: discountIsPercent),
+            makeItem(),
             insertAt: insertAt);
       }
     }
@@ -1166,7 +1227,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                       ],
                     ),
                   )
-                else if (product.stock <= 0)
+                else if ((batch?.stock ?? product.stock) <= 0)
                   Container(
                     margin: const EdgeInsets.only(bottom: 12),
                     padding:
@@ -1203,14 +1264,17 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                         const Icon(Icons.inventory_2,
                             color: Colors.green, size: 18),
                         const SizedBox(width: 8),
-                        Text(AppLocalizations.of(context)!.createInvoiceAvailableStockLabel(product.stock),
+                        // Batch-wise stock: the picked batch's stock.
+                        Text(AppLocalizations.of(context)!.createInvoiceAvailableStockLabel(batch?.stock ?? product.stock),
                             style: const TextStyle(color: Colors.green)),
                       ],
                     ),
                   ),
                 Builder(builder: (context) {
                   if (!_columnsConfig.productMetadata) return const SizedBox.shrink();
-                  final meta = _productMetadata[product.id];
+                  final meta = batch != null
+                      ? batch.snapshotOn(_productMetadata[product.id])
+                      : _productMetadata[product.id];
                   final expiryDate = (_columnsConfig.metaExpiryDate &&
                           (meta?.expiryDate?.isNotEmpty ?? false))
                       ? DateTime.tryParse(meta!.expiryDate!)
@@ -1446,11 +1510,15 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
     ).then((_) => _screenFocusNode.requestFocus());
   }
 
-  void addInvoiceProduct(InvoiceItem invoiceItem, {int? insertAt}) {
+  void addInvoiceProduct(InvoiceItem invoiceItem,
+      {int? insertAt, bool splitPart = false}) {
     final isAdHoc = invoiceItem.product.id.startsWith('custom-');
-    final exists = !isAdHoc &&
+    // A part of a batch split may land on a batch already on the invoice.
+    final exists = !isAdHoc && !splitPart &&
         !_allowDuplicateInvoiceItems &&
-        invoiceItems.any((item) => item.product.id == invoiceItem.product.id);
+        invoiceItems.any((item) => item.product.id == invoiceItem.product.id &&
+            // Batch-wise stock: one product may sell from several batches.
+            item.batchId == invoiceItem.batchId);
 
     if (exists) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -2135,6 +2203,10 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
     final nameController = TextEditingController(text: item.product.name);
     final hsnController = TextEditingController(text: item.product.hsncode);
     String? nameError;
+    // Batch-wise stock: "Change batch" re-picks; the line then sells at the
+    // new batch's rate and prints its details.
+    ProductBatch? changedBatch;
+    final showBatch = _batchesApply(item.product);
     showDialog(
       context: context,
       builder: (context) => StatefulBuilder(
@@ -2208,6 +2280,40 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                     ],
                   ),
                 ),
+                if (showBatch) ...[
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      const Icon(Icons.inventory_2_outlined, size: 16),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          '${AppLocalizations.of(context)!.productMgmtBatchNumberLabel}: '
+                          '${changedBatch?.batchNumber ?? (item.batchId == null ? '-' : item.metadata?.batchNumber ?? ProductBatch.openingNumber)}',
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () async {
+                          final batches = await ref
+                              .read(batchRepositoryProvider)
+                              .batchesForSale(item.product.id);
+                          if (batches == null || batches.isEmpty || !context.mounted) return;
+                          final b = await showInvoiceBatchPicker(context,
+                              productName: item.product.name,
+                              batches: batches,
+                              currencySymbol: _currencySymbol);
+                          if (b == null) return;
+                          setDialogState(() {
+                            changedBatch = b;
+                            unitPriceController.text =
+                                (b.salePrice ?? item.product.price).toString();
+                          });
+                        },
+                        child: Text(AppLocalizations.of(context)!.invoiceBatchChangeButton),
+                      ),
+                    ],
+                  ),
+                ],
                 if (isAdHoc) ...[
                   const SizedBox(height: 16),
                   TextField(
@@ -2476,11 +2582,13 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                   extraCost: extraCost,
                   unit: dialogUnit.trim(),
                   description: descriptionController.text.trim(),
-                  metadata: item.metadata,
+                  metadata: changedBatch != null
+                      ? changedBatch!.snapshotOn(item.metadata)
+                      : item.metadata,
                   discountPerUnit: discountPerUnit,
                   discountIsPercent: discountIsPercent,
                   restocked: item.restocked,
-                  batchId: item.batchId,
+                  batchId: changedBatch?.id ?? item.batchId,
                 );
                 if(!mounted) return;
                 setState(() {
@@ -5494,6 +5602,110 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
   String _fmtQty(double q) =>
       q == q.roundToDouble() ? q.toInt().toString() : q.toString();
 
+  // Batch-wise stock (BatchStockPlan.md P4). Credit / debit notes pick
+  // batches in P5.
+  bool _batchesApply(Product product) =>
+      ref.read(batchStockModeProvider) &&
+      !_isReturnDoc &&
+      product.type != 'service' &&
+      !product.unlimitedStock &&
+      !product.id.startsWith('custom-');
+
+  /// Batch picker first (Enter = earliest expiry), then the add dialog.
+  Future<void> _pickBatchThenPrompt(Product product) async {
+    final batches =
+        await ref.read(batchRepositoryProvider).batchesForSale(product.id);
+    if (!mounted) return;
+    if (batches == null || batches.isEmpty) {
+      addInvoiceProductPrompt(product);
+      return;
+    }
+    final batch = await showInvoiceBatchPicker(context,
+        productName: product.name,
+        batches: batches,
+        currencySymbol: _currencySymbol);
+    if (batch == null || !mounted) return;
+    addInvoiceProductPrompt(product, batch: batch, batches: batches);
+  }
+
+  /// Qty on this form's lines per batch, less what the saved (final) sale
+  /// already took — it comes back before the edit is re-deducted.
+  Map<String, int> _batchQtyUsed() {
+    final used = <String, int>{};
+    for (final i in invoiceItems) {
+      if (i.batchId != null) {
+        used[i.batchId!] = (used[i.batchId!] ?? 0) + i.quantity.round();
+      }
+    }
+    if (_invoice != null &&
+        !_invoice!.isDraft &&
+        (invoiceType == 'Invoice' || invoiceType == 'Receipt')) {
+      for (final i in _invoice!.items) {
+        if (i.batchId != null) {
+          used[i.batchId!] = (used[i.batchId!] ?? 0) - i.quantity.round();
+        }
+      }
+    }
+    return used;
+  }
+
+  /// [i] moved to batch [b] with [qty] (a part of a split line): a flat
+  /// discount / extra cost is shared by qty; the batch snapshot prints.
+  InvoiceItem _lineForBatch(InvoiceItem i, ProductBatch b, double qty) {
+    final ratio = i.quantity == 0 ? 1.0 : qty / i.quantity;
+    return InvoiceItem(
+      product: i.product,
+      quantity: qty,
+      discount: i.discountPerUnit || i.discountIsPercent
+          ? i.discount
+          : i.discount * ratio,
+      unitPrice: i.unitPrice,
+      extraCost: i.extraCost == null ? null : i.extraCost! * ratio,
+      unit: i.unit,
+      description: i.description,
+      metadata: b.snapshotOn(i.metadata),
+      discountPerUnit: i.discountPerUnit,
+      discountIsPercent: i.discountIsPercent,
+      isProductSaved: i.isProductSaved,
+      restocked: i.restocked,
+      batchId: b.id,
+    );
+  }
+
+  /// Lines with no batch yet (a clone, a quotation / delivery note being
+  /// invoiced, a draft) take the earliest-expiry batches at save, split when
+  /// one batch can't cover the line. An already-final sale's lines without
+  /// a batch were sold before batch mode and stay as they are.
+  Future<void> _assignSaleBatches() async {
+    if (!ref.read(batchStockModeProvider)) return;
+    if (_invoice != null && !_invoice!.isDraft) return;
+    final used = _batchQtyUsed();
+    final out = <InvoiceItem>[];
+    var changed = false;
+    for (final i in invoiceItems) {
+      if (i.batchId != null || !_batchesApply(i.product)) {
+        out.add(i);
+        continue;
+      }
+      final batches =
+          await ref.read(batchRepositoryProvider).batchesForSale(i.product.id);
+      if (batches == null || batches.isEmpty) {
+        out.add(i);
+        continue;
+      }
+      final parts = i.quantity == i.quantity.roundToDouble()
+          ? splitAcrossBatches(batches, i.quantity.round(), batches.first, used: used)
+          : [(batch: batches.first, qty: i.quantity.round())];
+      for (final part in parts) {
+        used[part.batch.id] = (used[part.batch.id] ?? 0) + part.qty;
+        out.add(_lineForBatch(i, part.batch,
+            parts.length == 1 ? i.quantity : part.qty.toDouble()));
+      }
+      changed = true;
+    }
+    if (changed && mounted) setState(() => invoiceItems = out);
+  }
+
   /// Save-time stock check for Create / Update / Finalize. "Add anyway" only
   /// ran when a line was added; a draft finalized later, another sale in the
   /// meantime, or a raised qty on edit can still take stock below zero. Same
@@ -5501,6 +5713,8 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
   Future<bool> _confirmStockForSave() async {
     // Only sales take stock (quotations, notes and drafts don't).
     if (invoiceType != 'Invoice' && invoiceType != 'Receipt') return true;
+    await _assignSaleBatches();
+    if (!mounted) return false;
     final l10n = AppLocalizations.of(context)!;
     final need = <String, double>{};
     for (final i in invoiceItems) {
@@ -5511,8 +5725,39 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
         ? _invoice!.items
         : const <InvoiceItem>[];
     final shortLines = <String>[];
+    // Batch-wise stock: lines with a batch are checked per batch (D5 warn).
+    final onForm = <String, int>{}, savedQty = <String, int>{};
+    final batchProducts = <String, Product>{};
+    for (final i in invoiceItems) {
+      if (i.batchId == null) continue;
+      onForm[i.batchId!] = (onForm[i.batchId!] ?? 0) + i.quantity.round();
+      batchProducts[i.product.id] = i.product;
+    }
+    for (final i in saved) {
+      if (i.batchId != null) {
+        savedQty[i.batchId!] = (savedQty[i.batchId!] ?? 0) + i.quantity.round();
+      }
+    }
+    for (final p in batchProducts.values) {
+      for (final b in await ref.read(batchRepositoryProvider).listForProduct(p.id)) {
+        final want = onForm[b.id];
+        if (want == null) continue;
+        final available = b.stock + (savedQty[b.id] ?? 0);
+        if (want > available) {
+          final unit = p.unit.trim().isEmpty ? '' : ' ${p.unit.trim()}';
+          shortLines.add(l10n.createInvoiceStockShortLine(
+              '${p.name} (${b.batchNumber})',
+              '$available$unit', '$want$unit', '${want - available}$unit'));
+        }
+      }
+    }
     for (final e in need.entries) {
       if (e.key.startsWith('custom-')) continue;
+      // Every line of it has a batch → checked per batch above.
+      if (batchProducts.containsKey(e.key) &&
+          invoiceItems.every((i) => i.product.id != e.key || i.batchId != null)) {
+        continue;
+      }
       final product =
           await ref.read(productRepositoryProvider).getProductById(e.key);
       if (product == null || product.unlimitedStock) continue;
@@ -6513,7 +6758,11 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
   }
 
   void _selectProductFromDropdownV2(Product product) {
-    addInvoiceProductPrompt(product);
+    if (_batchesApply(product)) {
+      _pickBatchThenPrompt(product);
+    } else {
+      addInvoiceProductPrompt(product);
+    }
     searchController.clear();
     _productSearchFocusNodeV2.unfocus();
     if (!mounted) return;
@@ -6802,6 +7051,16 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                       else
                         _buildItemDetail('Price',
                             '$_currencySymbol${AmountFormat.money(item.product.price)}'),
+                      if (item.batchId != null) ...[
+                        // Batch-wise stock: tells lines of one product apart.
+                        _buildItemDetail(
+                            AppLocalizations.of(context)!.productMgmtBatchNumberLabel,
+                            item.metadata?.batchNumber ?? ProductBatch.openingNumber),
+                        if (item.metadata?.expiryDate != null)
+                          _buildItemDetail(
+                              AppLocalizations.of(context)!.productMgmtExpiryDateLabel,
+                              formatMonthYear(item.metadata!.expiryDate)),
+                      ],
                       if (_lineMrp(item) != null)
                         _buildItemDetail(
                             AppLocalizations.of(context)!.productMgmtMrpLabel,

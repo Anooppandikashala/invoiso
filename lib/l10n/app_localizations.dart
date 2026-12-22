@@ -67,8 +67,7 @@ import 'app_localizations_zh.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale)
-      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -76,8 +75,7 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations);
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate =
-      _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -89,8 +87,7 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
     delegate,
     GlobalMaterialLocalizations.delegate,
     GlobalCupertinoLocalizations.delegate,
@@ -9906,6 +9903,36 @@ abstract class AppLocalizations {
   /// **'Enter a batch number'**
   String get purchaseBillMgmtBatchRequiredMessage;
 
+  /// No description provided for @invoiceBatchPickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select batch'**
+  String get invoiceBatchPickerTitle;
+
+  /// No description provided for @invoiceBatchExpiredConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch {batch} expired ({expiry}). Sell from it anyway?'**
+  String invoiceBatchExpiredConfirm(String batch, String expiry);
+
+  /// No description provided for @invoiceBatchShortMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch {batch} has only {stock} left for {qty}. Split the rest across the next batches (earliest expiry first), or add anyway?'**
+  String invoiceBatchShortMessage(String batch, int stock, int qty);
+
+  /// No description provided for @invoiceBatchSplitButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Split across batches'**
+  String get invoiceBatchSplitButton;
+
+  /// No description provided for @invoiceBatchChangeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Change batch'**
+  String get invoiceBatchChangeButton;
+
   /// No description provided for @purchaseBillMgmtEnterItemNameMessage.
   ///
   /// In en, this message translates to:
@@ -10426,8 +10453,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'From Credit Note #{note} (against #{invoice}): {amount}'**
-  String returnCreditFromNoteAgainst(
-      String note, String invoice, String amount);
+  String returnCreditFromNoteAgainst(String note, String invoice, String amount);
 
   /// No description provided for @returnAgainstInvoiceShort.
   ///
@@ -10577,8 +10603,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{product}: in stock {available}, on invoice {needed} (short by {short})'**
-  String createInvoiceStockShortLine(
-      String product, String available, String needed, String short);
+  String createInvoiceStockShortLine(String product, String available, String needed, String short);
 
   /// No description provided for @createInvoiceStockShortFooter.
   ///
@@ -13407,8 +13432,7 @@ abstract class AppLocalizations {
   String get cloudImportUnmatchedSuppliersMessage;
 }
 
-class _AppLocalizationsDelegate
-    extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -13417,42 +13441,30 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) => <String>[
-        'bo',
-        'en',
-        'es',
-        'fr',
-        'hi',
-        'ne',
-        'zh'
-      ].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['bo', 'en', 'es', 'fr', 'hi', 'ne', 'zh'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
+
+
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'bo':
-      return AppLocalizationsBo();
-    case 'en':
-      return AppLocalizationsEn();
-    case 'es':
-      return AppLocalizationsEs();
-    case 'fr':
-      return AppLocalizationsFr();
-    case 'hi':
-      return AppLocalizationsHi();
-    case 'ne':
-      return AppLocalizationsNe();
-    case 'zh':
-      return AppLocalizationsZh();
+    case 'bo': return AppLocalizationsBo();
+    case 'en': return AppLocalizationsEn();
+    case 'es': return AppLocalizationsEs();
+    case 'fr': return AppLocalizationsFr();
+    case 'hi': return AppLocalizationsHi();
+    case 'ne': return AppLocalizationsNe();
+    case 'zh': return AppLocalizationsZh();
   }
 
   throw FlutterError(
-      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-      'an issue with the localizations generation tool. Please file an issue '
-      'on GitHub with a reproducible sample app and the gen-l10n configuration '
-      'that was used.');
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.'
+  );
 }

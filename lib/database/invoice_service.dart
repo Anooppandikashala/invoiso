@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:sqflite/sqflite.dart';
 
 import 'package:invoiso/common/common.dart';
+import 'package:invoiso/database/batch_service.dart';
 import 'package:invoiso/database/invoice_attachment_service.dart';
 import 'package:invoiso/database/invoice_item_service.dart';
 import 'package:invoiso/database/settings_service.dart';
@@ -146,10 +147,39 @@ class InvoiceService {
     for (var item in invoice.items) {
       final product = await ProductService.getProductById(item.product.id);
       if (product != null && !product.unlimitedStock) {
-        final newStock = product.stock - item.quantity.round();
-        await ProductService.updateProductStock(product.id, newStock);
+        if (await BatchService.tracksProduct(product.id)) {
+          await _takeFromBatch(invoice, item);
+        } else {
+          final newStock = product.stock - item.quantity.round();
+          await ProductService.updateProductStock(product.id, newStock);
+        }
       }
     }
+  }
+
+  // Batch-wise stock (BatchStockPlan.md P4): the sale leaves the line's
+  // batch, or the earliest-expiry batch with stock when none was picked
+  // (conversions, clones). A batch other than the line's saved one
+  // ([savedBatchId]) is stamped on the line with its printed snapshot.
+  // [preBatch]: an edited line of a sale from before batch mode, still with
+  // no batch → its default batch (where its stock went back), unstamped,
+  // so a re-save moves nothing between batches.
+  static Future<void> _takeFromBatch(Invoice invoice, InvoiceItem item,
+      {String? savedBatchId, bool preBatch = false}) async {
+    final productId = item.product.id;
+    await BatchService.reconcileProduct(productId);
+    final batch = preBatch
+        ? await BatchService.defaultBatch(productId)
+        : await BatchService.pickForSale(productId, preferredBatchId: item.batchId);
+    await BatchService.moveForSale(batch.id, -item.quantity.round(),
+        invoiceId: invoice.id, date: invoice.date);
+    if (preBatch || batch.id == savedBatchId) return;
+    item.batchId = batch.id;
+    item.metadata = batch.snapshotOn(item.metadata);
+    final db = await dbHelper.database;
+    await db.update('invoice_items',
+        {'batch_id': batch.id, 'line_metadata': jsonEncode(item.metadata!.toMap())},
+        where: 'id = ?', whereArgs: [item.id]);
   }
 
   static Future<void> updateInvoice(Invoice invoice) async {
@@ -190,7 +220,7 @@ class InvoiceService {
       final saved = await getInvoiceById(invoice.id);
       String lines(Invoice i) => (i.items
               .map((l) => '${l.product.id}|${l.quantity}|${l.effectivePrice}|'
-                  '${l.discount}|${l.discountPerUnit}|${l.discountIsPercent}')
+                  '${l.discount}|${l.discountPerUnit}|${l.discountIsPercent}|${l.batchId}')
               .toList()
             ..sort())
           .join(';');
@@ -329,8 +359,17 @@ class InvoiceService {
         if (product != null && !product.unlimitedStock) {
           final rawQty = oldItem['quantity'];
           final oldQty = rawQty is int ? rawQty : (rawQty as double).round();
-          final restoredStock = product.stock + oldQty;
-          await ProductService.updateProductStock(product.id, restoredStock);
+          if (await BatchService.tracksProduct(product.id)) {
+            await BatchService.reconcileProduct(product.id);
+            final batch = await BatchService.pickForReturn(product.id,
+                batchId: oldItem['batch_id'] as String?);
+            await BatchService.moveForSale(batch.id, oldQty,
+                invoiceId: invoice.id, date: invoice.date,
+                notes: 'invoice update reversal');
+          } else {
+            final restoredStock = product.stock + oldQty;
+            await ProductService.updateProductStock(product.id, restoredStock);
+          }
         }
       }
     }
@@ -338,11 +377,28 @@ class InvoiceService {
     // Deduct stock for new items — unless still a draft (finalizing a draft
     // is the point stock actually gets committed for the first time).
     if (!invoice.isDraft) {
+      // Saved (final) lines' batches: per item id, and products whose saved
+      // lines had no batch (sold before batch mode).
+      final savedBatch = <String, String?>{
+        if (!oldWasDraft)
+          for (final r in oldItems) r['id'] as String: r['batch_id'] as String?,
+      };
+      final preBatchProducts = {
+        if (!oldWasDraft)
+          for (final r in oldItems)
+            if (r['batch_id'] == null) r['product_id'] as String?,
+      };
       for (var item in invoice.items) {
         final product = await ProductService.getProductById(item.product.id);
         if (product != null && !product.unlimitedStock) {
-          final newStock = product.stock - item.quantity.round();
-          await ProductService.updateProductStock(product.id, newStock);
+          if (await BatchService.tracksProduct(product.id)) {
+            await _takeFromBatch(invoice, item,
+                savedBatchId: savedBatch[item.id],
+                preBatch: item.batchId == null && preBatchProducts.contains(product.id));
+          } else {
+            final newStock = product.stock - item.quantity.round();
+            await ProductService.updateProductStock(product.id, newStock);
+          }
         }
       }
     }
@@ -1105,11 +1161,20 @@ class InvoiceService {
 
       final items = restock
           ? await txn.query('invoice_items',
-              columns: ['product_id', 'quantity'],
+              columns: ['product_id', 'quantity', 'batch_id'],
               where: 'invoice_id = ?',
               whereArgs: [id])
           : const <Map<String, Object?>>[];
       for (final item in items) {
+        final productId = item['product_id'] as String?;
+        if (productId != null && await BatchService.tracksProduct(productId, ex: txn)) {
+          await BatchService.reconcileProduct(productId, ex: txn);
+          final batch = await BatchService.pickForReturn(productId,
+              batchId: item['batch_id'] as String?, ex: txn);
+          await BatchService.moveForSale(batch.id, (item['quantity'] as num).round(),
+              invoiceId: id, date: DateTime.now(), notes: 'invoice void', ex: txn);
+          continue;
+        }
         await txn.rawUpdate(
           'UPDATE products SET stock = stock + ? '
           'WHERE id = ? AND (unlimited_stock IS NULL OR unlimited_stock = 0)',

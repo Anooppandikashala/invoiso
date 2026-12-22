@@ -60,22 +60,19 @@ class AppLocalizationsBo extends AppLocalizations {
   String get onboardingStepInvoiceTitle => 'ཁྲལ་ཤོག་སྒྲིག་འགོད།';
 
   @override
-  String get onboardingStepInvoiceSubtitle =>
-      'ཁྱེད་ཀྱི་ཁྲལ་ཤོག་ཇི་ལྟར་བྱེད་མིན་སྒྲིག་རོགས།';
+  String get onboardingStepInvoiceSubtitle => 'ཁྱེད་ཀྱི་ཁྲལ་ཤོག་ཇི་ལྟར་བྱེད་མིན་སྒྲིག་རོགས།';
 
   @override
   String get onboardingStepPurchaseBillsTitle => 'ཉོ་ཐོ་དང་སྤྲོད་མཁན།';
 
   @override
-  String get onboardingStepPurchaseBillsSubtitle =>
-      'སྤྲོད་མཁན་གྱི་ཐོ་དང་ཆ་ཚང་ཉོ་སྒྲུབ་ལམ་ལུགས་བརྟག་དཔྱད་བྱེད་པ (འདེམས་ཐང་)';
+  String get onboardingStepPurchaseBillsSubtitle => 'སྤྲོད་མཁན་གྱི་ཐོ་དང་ཆ་ཚང་ཉོ་སྒྲུབ་ལམ་ལུགས་བརྟག་དཔྱད་བྱེད་པ (འདེམས་ཐང་)';
 
   @override
   String get onboardingStepAppearanceTitle => 'ཁྲལ་ཤོག་བཀོད་པ།';
 
   @override
-  String get onboardingStepAppearanceSubtitle =>
-      'ཤོག་ངོས་ཚད་དང་དཔེ་གཞི་འདེམས་རོགས།';
+  String get onboardingStepAppearanceSubtitle => 'ཤོག་ངོས་ཚད་དང་དཔེ་གཞི་འདེམས་རོགས།';
 
   @override
   String get onboardingStepDoneTitle => 'ཚང་མ་གྲུབ།';
@@ -102,19 +99,16 @@ class AppLocalizationsBo extends AppLocalizations {
   String get onboardingLeadingZerosLabel => 'སྔོན་གྱི་ཀླད་ཀོར།';
 
   @override
-  String get onboardingLeadingZerosSubtitle =>
-      'ཁྲལ་ཤོག་གྲངས་ཀ་བརྒྱད་དུ་བཀང་བ (དཔེར་ན 00000007)';
+  String get onboardingLeadingZerosSubtitle => 'ཁྲལ་ཤོག་གྲངས་ཀ་བརྒྱད་དུ་བཀང་བ (དཔེར་ན 00000007)';
 
   @override
   String get onboardingDefaultTaxRateLabel => 'སྔར་སྒྲིག་ཁྲལ་ཚད (%)';
 
   @override
-  String get onboardingEnablePurchaseBillsSuppliersLabel =>
-      'ཉོ་ཐོ་དང་སྤྲོད་མཁན་སྤྱོད་ཆོག་པར་བྱེད།';
+  String get onboardingEnablePurchaseBillsSuppliersLabel => 'ཉོ་ཐོ་དང་སྤྲོད་མཁན་སྤྱོད་ཆོག་པར་བྱེད།';
 
   @override
-  String get onboardingEnablePurchaseBillsSuppliersSubtitle =>
-      'ཌེཤ་བོརཌ་དཀར་ཆག་ནང་ཉོ་ཐོ་དང་སྤྲོད་མཁན་སྣོན་གྱི་ཡོད། ཁྱེད་ཀྱིས་ནམ་ཡང་སྒྲིག་འགོད་ནང་བསྒྱུར་བཅོས་བྱེད་ཆོག';
+  String get onboardingEnablePurchaseBillsSuppliersSubtitle => 'ཌེཤ་བོརཌ་དཀར་ཆག་ནང་ཉོ་ཐོ་དང་སྤྲོད་མཁན་སྣོན་གྱི་ཡོད། ཁྱེད་ཀྱིས་ནམ་ཡང་སྒྲིག་འགོད་ནང་བསྒྱུར་བཅོས་བྱེད་ཆོག';
 
   @override
   String get onboardingPageSizeLabel => 'ཤོག་ངོས་ཚད།';
@@ -126,8 +120,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get onboardingDoneHeadline => 'ཁྱེད་ཚང་མ་གྲུབ་སོང་།';
 
   @override
-  String get onboardingDoneBody =>
-      'ཁྱེད་ཀྱི་ཚོང་ལས་དང་ཁྲལ་ཤོག་དཔེ་གཞིའི་ཞིབ་ཕྲ་ཉར་ཚགས་བྱས་ཟིན། ཕྱིས་སུ་སྒྲིག་འགོད་ནང་བཟོ་བཅོས་བྱེད་ཆོག';
+  String get onboardingDoneBody => 'ཁྱེད་ཀྱི་ཚོང་ལས་དང་ཁྲལ་ཤོག་དཔེ་གཞིའི་ཞིབ་ཕྲ་ཉར་ཚགས་བྱས་ཟིན། ཕྱིས་སུ་སྒྲིག་འགོད་ནང་བཟོ་བཅོས་བྱེད་ཆོག';
 
   @override
   String get splashInitErrorTitle => 'འགོ་འཛུགས་འཛོལ་བ།';
@@ -144,15 +137,13 @@ class AppLocalizationsBo extends AppLocalizations {
   String get splashInitializingMessage => 'ཉེར་སྤྱོད་འགོ་འཛུགས་བཞིན་པ...';
 
   @override
-  String get testGateNoInternetTitle =>
-      'ཚོད་ལྟའི་སྒྲིག་འཇུག་ལ་དྲྭ་རྒྱའི་འབྲེལ་མཐུད་དགོས།';
+  String get testGateNoInternetTitle => 'ཚོད་ལྟའི་སྒྲིག་འཇུག་ལ་དྲྭ་རྒྱའི་འབྲེལ་མཐུད་དགོས།';
 
   @override
   String get testGateExpiredTitle => 'ཚོད་ལྟའི་པར་གཞི་འདིའི་དུས་ཚོད་ཟིན་སོང་།';
 
   @override
-  String get testGateNoInternetSubtitle =>
-      'དྲྭ་རྒྱར་འབྲེལ་མཐུད་བྱས་ནས་སླར་ཚོད་ལྟོས།';
+  String get testGateNoInternetSubtitle => 'དྲྭ་རྒྱར་འབྲེལ་མཐུད་བྱས་ནས་སླར་ཚོད་ལྟོས།';
 
   @override
   String testGateExpiredSubtitle(String email) {
@@ -160,8 +151,7 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
-  String get dashboardSessionExpiredMessage =>
-      'ལས་མི་བྱས་པའི་རྐྱེན་གྱིས་གནས་སྐབས་ཟིན་སོང་།';
+  String get dashboardSessionExpiredMessage => 'ལས་མི་བྱས་པའི་རྐྱེན་གྱིས་གནས་སྐབས་ཟིན་སོང་།';
 
   @override
   String get dashboardUnknownTabLabel => 'ཤེས་མེད་ཨིངག་ལེབ།';
@@ -249,8 +239,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get dashboardMarketplaceBannerTitle => 'གསར་པ། དཔེ་གཞིའི་ཚོང་ར།';
 
   @override
-  String get dashboardMarketplaceBannerSubtitle =>
-      'ཁྱེད་ཀྱི་ཚོང་ལས་ཆེད་ཀྱི་འགྲོ་སྤྲོད་བཀོད་པ། རིན་མེད་དང་རིན་ཡོད། འཇུག་སྒྲིག་གྲ་སྒྲིག';
+  String get dashboardMarketplaceBannerSubtitle => 'ཁྱེད་ཀྱི་ཚོང་ལས་ཆེད་ཀྱི་འགྲོ་སྤྲོད་བཀོད་པ། རིན་མེད་དང་རིན་ཡོད། འཇུག་སྒྲིག་གྲ་སྒྲིག';
 
   @override
   String get dashboardMarketplaceBannerAction => 'དཔེ་གཞི་ལྟ།';
@@ -283,15 +272,13 @@ class AppLocalizationsBo extends AppLocalizations {
   String get dashboardShortcutsBannerTitle => 'གསར་པ: མཐེབ་གཞོང་མགྱོགས་ལམ།';
 
   @override
-  String get dashboardShortcutsBannerSubtitle =>
-      'ཁྲལ་ཤོག་གསར་པར Ctrl+Q, ཉར་ཚགས་ལ Ctrl+S, སོགས།';
+  String get dashboardShortcutsBannerSubtitle => 'ཁྲལ་ཤོག་གསར་པར Ctrl+Q, ཉར་ཚགས་ལ Ctrl+S, སོགས།';
 
   @override
   String get dashboardPurchaseBannerTitle => 'གསར་པ: ཉོ་ཐོ་དང་སྤྲོད་མཁན།';
 
   @override
-  String get dashboardPurchaseBannerSubtitle =>
-      'ཉོ་ཐོ་ཉར་ཚགས་བྱེད། ཅ་དངོས་གྲངས་ཀ་རང་འགུལ་གྱིས་གསར་བསྒྱུར་བྱེད།';
+  String get dashboardPurchaseBannerSubtitle => 'ཉོ་ཐོ་ཉར་ཚགས་བྱེད། ཅ་དངོས་གྲངས་ཀ་རང་འགུལ་གྱིས་གསར་བསྒྱུར་བྱེད།';
 
   @override
   String get dashboardPurchaseBannerAction => 'སྤྱོད་ཆོག་པར་བྱེད།';
@@ -300,12 +287,10 @@ class AppLocalizationsBo extends AppLocalizations {
   String get dashboardViewAllAction => 'ཡོངས་རྫོགས་ལྟ།';
 
   @override
-  String get dashboardLayoutBannerTitle =>
-      'གསར་པ: ཚོད་ལྟའི་ངོས་ཀྱི་བཀོད་པ་མང་པོ།';
+  String get dashboardLayoutBannerTitle => 'གསར་པ: ཚོད་ལྟའི་ངོས་ཀྱི་བཀོད་པ་མང་པོ།';
 
   @override
-  String get dashboardLayoutBannerSubtitle =>
-      'སྟེང་གཡས་ཀྱི་དྲྭ་བའི་རི་མོ་བེད་སྤྱོད་ཀྱིས་སྔར་སྒྲིག, རྙིང་པའི, Bento, དང་འཕྲིན་ཕྲན་ཡང་ཡང་བར་བརྗེ།';
+  String get dashboardLayoutBannerSubtitle => 'སྟེང་གཡས་ཀྱི་དྲྭ་བའི་རི་མོ་བེད་སྤྱོད་ཀྱིས་སྔར་སྒྲིག, རྙིང་པའི, Bento, དང་འཕྲིན་ཕྲན་ཡང་ཡང་བར་བརྗེ།';
 
   @override
   String get actionGotIt => 'གོ་སོང་།';
@@ -314,8 +299,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get dashboardThemeBannerTitle => 'གསར་པ: མུན་ནག་བཀོད་པ།';
 
   @override
-  String get dashboardThemeBannerSubtitle =>
-      'ང་ཚོས་ད་དུང་ལེགས་བཅོས་བྱེད་བཞིན་ཡོད — སྒྲིག་འགོད > ཚོང་ལས་གནས་ཚུལ་ནས་ཁ་ཕྱེ་ནས་ཅི་ཞིག་མི་འགྲིག་པ་ང་ཚོར་ཤོད་རོགས།';
+  String get dashboardThemeBannerSubtitle => 'ང་ཚོས་ད་དུང་ལེགས་བཅོས་བྱེད་བཞིན་ཡོད — སྒྲིག་འགོད > ཚོང་ལས་གནས་ཚུལ་ནས་ཁ་ཕྱེ་ནས་ཅི་ཞིག་མི་འགྲིག་པ་ང་ཚོར་ཤོད་རོགས།';
 
   @override
   String dashboardSupportBannerTitle(String count) {
@@ -323,12 +307,10 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
-  String get dashboardSupportBannerReviewSubtitle =>
-      'Invoiso ལ་དགའ་བོ་ཡོད་དམ? མྱུར་བའི་བསྐྱར་ཞིབ་ཅིག་གིས་ཕན་ཐོགས་ཆེན་པོ་ཡོད།';
+  String get dashboardSupportBannerReviewSubtitle => 'Invoiso ལ་དགའ་བོ་ཡོད་དམ? མྱུར་བའི་བསྐྱར་ཞིབ་ཅིག་གིས་ཕན་ཐོགས་ཆེན་པོ་ཡོད།';
 
   @override
-  String get dashboardSupportBannerSupportSubtitle =>
-      'Invoiso ཁྱེད་ཀྱི་ལས་ཀའི་ཆ་ཤས་ཤིག་ཏུ་གྱུར་འདུག ཕན་ཐོགས་བྱུང་ན, དུས་ཚོད་འགྲིག་པའི་སྐབས་ལས་གཞི་ལ་རོགས་སྐྱོར་བསམ་བློ་གཏོང་རོགས།';
+  String get dashboardSupportBannerSupportSubtitle => 'Invoiso ཁྱེད་ཀྱི་ལས་ཀའི་ཆ་ཤས་ཤིག་ཏུ་གྱུར་འདུག ཕན་ཐོགས་བྱུང་ན, དུས་ཚོད་འགྲིག་པའི་སྐབས་ལས་གཞི་ལ་རོགས་སྐྱོར་བསམ་བློ་གཏོང་རོགས།';
 
   @override
   String get dashboardReviewAction => 'བསྐྱར་ཞིབ།';
@@ -377,8 +359,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get dashboardNoInvoicesYetTitle => 'ད་དུང་ཁྲལ་ཤོག་མེད།';
 
   @override
-  String get dashboardNoInvoicesYetSubtitle =>
-      'འདིར་མཐོང་ཆེད་ཁྱེད་ཀྱི་ཁྲལ་ཤོག་དང་པོ་བཟོས་རོགས།';
+  String get dashboardNoInvoicesYetSubtitle => 'འདིར་མཐོང་ཆེད་ཁྱེད་ཀྱི་ཁྲལ་ཤོག་དང་པོ་བཟོས་རོགས།';
 
   @override
   String get actionView => 'ལྟ་བ།';
@@ -431,28 +412,22 @@ class AppLocalizationsBo extends AppLocalizations {
   String get deliveryNoteTitleChallanLabel => 'སྐྱེལ་འདྲེན་ཆ་ལན།';
 
   @override
-  String get createInvoiceDeliveryNoteTitleLabel =>
-      'སྐྱེལ་འདྲེན་ཡིག་ཆའི་ཁ་བྱང་།';
+  String get createInvoiceDeliveryNoteTitleLabel => 'སྐྱེལ་འདྲེན་ཡིག་ཆའི་ཁ་བྱང་།';
 
   @override
-  String get invoiceSettingsDefaultDeliveryNoteTitleLabel =>
-      'སྐྱེལ་འདྲེན་ཡིག་ཆའི་སྔོན་སྒྲིག་ཁ་བྱང་།';
+  String get invoiceSettingsDefaultDeliveryNoteTitleLabel => 'སྐྱེལ་འདྲེན་ཡིག་ཆའི་སྔོན་སྒྲིག་ཁ་བྱང་།';
 
   @override
-  String get invoiceSettingsDeliveryNoteLayoutLabel =>
-      'སྐྱེལ་འདྲེན་ཡིག་ཆའི་བཀོད་པ།';
+  String get invoiceSettingsDeliveryNoteLayoutLabel => 'སྐྱེལ་འདྲེན་ཡིག་ཆའི་བཀོད་པ།';
 
   @override
-  String get deliveryNoteLayoutSameAsInvoice =>
-      'ཐོ་ཁྲ་དང་འདྲ་བ། (རིན་གོང་བཅས།)';
+  String get deliveryNoteLayoutSameAsInvoice => 'ཐོ་ཁྲ་དང་འདྲ་བ། (རིན་གོང་བཅས།)';
 
   @override
-  String get deliveryNoteLayoutSimpleChallan =>
-      'སྐྱེལ་འདྲེན་ཆ་ལན་སྟབས་བདེ། (རིན་ཐང་བཅས། GST)';
+  String get deliveryNoteLayoutSimpleChallan => 'སྐྱེལ་འདྲེན་ཆ་ལན་སྟབས་བདེ། (རིན་ཐང་བཅས། GST)';
 
   @override
-  String get deliveryNoteLayoutChallanNoPrices =>
-      'སྐྱེལ་འདྲེན་ཆ་ལན་སྟབས་བདེ། (རིན་གོང་མེད།)';
+  String get deliveryNoteLayoutChallanNoPrices => 'སྐྱེལ་འདྲེན་ཆ་ལན་སྟབས་བདེ། (རིན་གོང་མེད།)';
 
   @override
   String get navDeliveryNotes => 'སྐྱེལ་འདྲེན་ཡིག་ཆ།';
@@ -476,8 +451,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get deliveryNoteCancelAction => 'སྐྱེལ་འདྲེན་ཡིག་ཆ་མེད་པར་བཟོ།';
 
   @override
-  String get deliveryNoteHideCancelledLabel =>
-      'མེད་པར་བཟོས་པའི་སྐྱེལ་འདྲེན་ཡིག་ཆ་སྦས།';
+  String get deliveryNoteHideCancelledLabel => 'མེད་པར་བཟོས་པའི་སྐྱེལ་འདྲེན་ཡིག་ཆ་སྦས།';
 
   @override
   String deliveryNoteCancelConfirmBody(String number) {
@@ -513,8 +487,7 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
-  String get dashboardBusinessGlanceSubtitle =>
-      'འདིར་ཁྱེད་ཀྱི་ཚོང་ལས་ཀྱི་མཐོང་ཆུང་ཡོད།';
+  String get dashboardBusinessGlanceSubtitle => 'འདིར་ཁྱེད་ཀྱི་ཚོང་ལས་ཀྱི་མཐོང་ཆུང་ཡོད།';
 
   @override
   String get dashboardDueSoonTitle => 'མགྱོགས་པོར་དུས་ཚོད།';
@@ -711,8 +684,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get createInvoiceUnsavedChangesTitle => 'མ་ཉར་བའི་བཟོ་བཅོས།';
 
   @override
-  String get createInvoiceUnsavedChangesMessage =>
-      'ཁྲལ་ཤོག་འདིར་མ་ཉར་བའི་བཟོ་བཅོས་ཡོད། ཕྱིར་འཐོན་སྔོན་ལ་ཉར་ཚགས་བྱེད་དམ།';
+  String get createInvoiceUnsavedChangesMessage => 'ཁྲལ་ཤོག་འདིར་མ་ཉར་བའི་བཟོ་བཅོས་ཡོད། ཕྱིར་འཐོན་སྔོན་ལ་ཉར་ཚགས་བྱེད་དམ།';
 
   @override
   String get createInvoiceKeepEditingButton => 'བཟོ་བཅོས་མུ་མཐུད།';
@@ -768,16 +740,13 @@ class AppLocalizationsBo extends AppLocalizations {
   String get actionAdd => 'སྣོན་པ།';
 
   @override
-  String get createInvoiceProductAlreadyAddedMessage =>
-      'ཐོན་རྫས་འདི་སྔོན་ནས་སྣོན་ཟིན།';
+  String get createInvoiceProductAlreadyAddedMessage => 'ཐོན་རྫས་འདི་སྔོན་ནས་སྣོན་ཟིན།';
 
   @override
-  String get createInvoiceCustomerNameRequiredMessage =>
-      'ཉོ་མཁན་གྱི་མིང་གནང་རོགས།';
+  String get createInvoiceCustomerNameRequiredMessage => 'ཉོ་མཁན་གྱི་མིང་གནང་རོགས།';
 
   @override
-  String get createInvoiceAtLeastOneItemRequiredMessage =>
-      'ཉུང་མཐར་རྫས་གཅིག་སྣོན་རོགས།';
+  String get createInvoiceAtLeastOneItemRequiredMessage => 'ཉུང་མཐར་རྫས་གཅིག་སྣོན་རོགས།';
 
   @override
   String createInvoiceCreatedSuccessMessage(String invoiceTypeLabel) {
@@ -814,8 +783,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get fieldPriceIncludesTaxLabel => 'རིན་གོང་ནང་ཁྲལ་ཚུད།';
 
   @override
-  String get createInvoicePhoneAlreadyInUseTitle =>
-      'ཁ་པར་གྲངས་ཀ་སྔར་ནས་བེད་སྤྱོད་བྱེད་བཞིན་པ།';
+  String get createInvoicePhoneAlreadyInUseTitle => 'ཁ་པར་གྲངས་ཀ་སྔར་ནས་བེད་སྤྱོད་བྱེད་བཞིན་པ།';
 
   @override
   String createInvoicePhoneAlreadyInUseMessage(String ownerName) {
@@ -826,8 +794,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get actionOk => 'འགྲིགས།';
 
   @override
-  String get createInvoiceCustomerNameRequiredBeforeSavingMessage =>
-      'ཉར་ཚགས་སྔོན་ལ་ཉོ་མཁན་གྱི་མིང་འཇུག་རོགས།';
+  String get createInvoiceCustomerNameRequiredBeforeSavingMessage => 'ཉར་ཚགས་སྔོན་ལ་ཉོ་མཁན་གྱི་མིང་འཇུག་རོགས།';
 
   @override
   String get createInvoicePhoneChangedTitle => 'ཁ་པར་གྲངས་ཀ་བརྗེས་སོང་།';
@@ -870,12 +837,10 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
-  String get createInvoiceCustomerRecordGoneMessage =>
-      'ཉོ་མཁན་གྱི་ཐོ་གཞུང་མི་གནས།';
+  String get createInvoiceCustomerRecordGoneMessage => 'ཉོ་མཁན་གྱི་ཐོ་གཞུང་མི་གནས།';
 
   @override
-  String get createInvoiceCustomerRefreshedMessage =>
-      'ཉོ་མཁན་ཞིབ་ཕྲ་གསར་བཅོས་བྱས།';
+  String get createInvoiceCustomerRefreshedMessage => 'ཉོ་མཁན་ཞིབ་ཕྲ་གསར་བཅོས་བྱས།';
 
   @override
   String get fieldLabelLabel => 'བརྡ་མིང་།';
@@ -893,12 +858,10 @@ class AppLocalizationsBo extends AppLocalizations {
   String get fieldDiscountPerUnitLabel => 'ཆ་རེའི་ཐོ་ཆད།';
 
   @override
-  String get createInvoiceDiscountPerUnitFormulaOn =>
-      '(རིན་གོང − ཐོ་ཆད) × གྲངས་ཚད';
+  String get createInvoiceDiscountPerUnitFormulaOn => '(རིན་གོང − ཐོ་ཆད) × གྲངས་ཚད';
 
   @override
-  String get createInvoiceDiscountPerUnitFormulaOff =>
-      '(རིན་གོང × གྲངས་ཚད) − ཐོ་ཆད';
+  String get createInvoiceDiscountPerUnitFormulaOff => '(རིན་གོང × གྲངས་ཚད) − ཐོ་ཆད';
 
   @override
   String get createInvoicePrevBalanceShortLabel => 'སྔོན་ལྷག';
@@ -960,8 +923,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get createInvoicePreviewPdfLabel => 'PDF སྔོན་ལྟ།';
 
   @override
-  String get createInvoicePreviewPdfTooltip =>
-      'PDF སྔོན་ལྟ (མགྱོགས་ལམ: Ctrl+o)';
+  String get createInvoicePreviewPdfTooltip => 'PDF སྔོན་ལྟ (མགྱོགས་ལམ: Ctrl+o)';
 
   @override
   String get createInvoicePrintPdfLabel => 'PDF པར་སྐྲུན།';
@@ -973,8 +935,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get actionDismiss => 'ཁེགས་བཀོག';
 
   @override
-  String get createInvoiceCreateNewInvoiceButton =>
-      'ཁྲལ་ཤོག་གསར་པ་བཟོ (མགྱོགས་ལམ: Ctrl+q)';
+  String get createInvoiceCreateNewInvoiceButton => 'ཁྲལ་ཤོག་གསར་པ་བཟོ (མགྱོགས་ལམ: Ctrl+q)';
 
   @override
   String createInvoiceAppBarTitle(String invoiceTypeLabel) {
@@ -985,8 +946,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get commonLoadingDataMessage => 'གྲངས་སྙིགས་འདྲེན་འཛུགས་བྱེད་བཞིན...';
 
   @override
-  String get createInvoiceAddItemBeforeCreatingMessage =>
-      'ཁྲལ་ཤོག་བཟོ་བའི་སྔོན་ལ་ཉུང་མཐར་རྫས་གཅིག་སྣོན་རོགས།';
+  String get createInvoiceAddItemBeforeCreatingMessage => 'ཁྲལ་ཤོག་བཟོ་བའི་སྔོན་ལ་ཉུང་མཐར་རྫས་གཅིག་སྣོན་རོགས།';
 
   @override
   String createInvoiceCreatedTitleShort(String invoiceTypeLabel) {
@@ -1007,8 +967,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get createInvoiceNewShortLabel => 'གསར་པ།';
 
   @override
-  String get createInvoiceNewInvoiceShortcutLabel =>
-      'ཁྲལ་ཤོག་གསར་པ (མགྱོགས་ལམ: Ctrl+q)';
+  String get createInvoiceNewInvoiceShortcutLabel => 'ཁྲལ་ཤོག་གསར་པ (མགྱོགས་ལམ: Ctrl+q)';
 
   @override
   String get createInvoiceSavingEllipsisLabel => 'ཉར་ཚགས་བྱེད་བཞིན...';
@@ -1017,12 +976,10 @@ class AppLocalizationsBo extends AppLocalizations {
   String get createInvoiceSaveCustomerLabel => 'ཉོ་མཁན་ཉར་ཚགས།';
 
   @override
-  String get createInvoiceSelectExistingCustomerButton =>
-      'ཡོད་བཞིན་པ་ནས་འདེམས།';
+  String get createInvoiceSelectExistingCustomerButton => 'ཡོད་བཞིན་པ་ནས་འདེམས།';
 
   @override
-  String get createInvoiceRefreshCustomerTooltip =>
-      'ཉར་ཚགས་ཡོད་པའི་ཉོ་མཁན་ནས་གསར་བཅོས།';
+  String get createInvoiceRefreshCustomerTooltip => 'ཉར་ཚགས་ཡོད་པའི་ཉོ་མཁན་ནས་གསར་བཅོས།';
 
   @override
   String get createInvoiceClearCustomerTooltip => 'ཉོ་མཁན་འདེམས་པ་གསལ་བཤིག';
@@ -1105,8 +1062,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get gstTitleRevisedInvoiceLabel => 'བཅོས་བསྒྱུར་ཁྲལ་ཤོག';
 
   @override
-  String get createInvoiceSearchProductLabel =>
-      'ཐོན་རྫས་ཡང་ན་ཞབས་ཞུ་འཚོལ་ཞིང་སྣོན (Ctrl+F)';
+  String get createInvoiceSearchProductLabel => 'ཐོན་རྫས་ཡང་ན་ཞབས་ཞུ་འཚོལ་ཞིང་སྣོན (Ctrl+F)';
 
   @override
   String get createInvoiceCustomItemButton => 'རང་བཟོའི་རྫས (Ctrl+M)';
@@ -1125,8 +1081,7 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
-  String get createInvoiceSaveToProductListTooltip =>
-      'ཐོན་རྫས་ཐོ་གཞུང་ནང་ཉར་ཚགས།';
+  String get createInvoiceSaveToProductListTooltip => 'ཐོན་རྫས་ཐོ་གཞུང་ནང་ཉར་ཚགས།';
 
   @override
   String get tooltipEditItem => 'རྫས་བཟོ་བཅོས།';
@@ -1138,8 +1093,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get createInvoiceNoItemsAddedMessage => 'ད་བར་རྫས་སྣོན་མེད།';
 
   @override
-  String get createInvoiceSearchHintMessage =>
-      'འོག་ཏུ་འཚོལ་ཞིབ་བྱེད་ཡང་ན Ctrl+F མནན་རོགས།';
+  String get createInvoiceSearchHintMessage => 'འོག་ཏུ་འཚོལ་ཞིབ་བྱེད་ཡང་ན Ctrl+F མནན་རོགས།';
 
   @override
   String get createInvoiceDiscountFieldLabel => 'ཁྲལ་ཤོག་ཐོ་ཆད།';
@@ -1151,19 +1105,16 @@ class AppLocalizationsBo extends AppLocalizations {
   String get createInvoiceNotesOptionalLabel => 'ཟིན་བྲིས (འདེམས་ཐང་)';
 
   @override
-  String get createInvoiceNotesHint =>
-      'འཇལ་བའི་ཆ་རྐྱེན, ཐུགས་རྗེ་ཆེའི་འབྲི་ཤོག…';
+  String get createInvoiceNotesHint => 'འཇལ་བའི་ཆ་རྐྱེན, ཐུགས་རྗེ་ཆེའི་འབྲི་ཤོག…';
 
   @override
   String get createInvoiceNotesTitle => 'ཟིན་བྲིས།';
 
   @override
-  String get createInvoicePrivateNotesLabel =>
-      'Private notes (only visible to you)';
+  String get createInvoicePrivateNotesLabel => 'Private notes (only visible to you)';
 
   @override
-  String get createInvoicePrivateNotesHint =>
-      'Never printed on the invoice or receipt';
+  String get createInvoicePrivateNotesHint => 'Never printed on the invoice or receipt';
 
   @override
   String get invoiceDetailsPrivateNotesTitle => 'Private notes';
@@ -1175,15 +1126,13 @@ class AppLocalizationsBo extends AppLocalizations {
   String get invoiceCsvColumnsSelectAll => 'Select all';
 
   @override
-  String get invoiceCsvColumnsPrivateHint =>
-      'Only visible to you — leave off when sharing the file';
+  String get invoiceCsvColumnsPrivateHint => 'Only visible to you — leave off when sharing the file';
 
   @override
   String get attachmentsTitle => 'Attachments';
 
   @override
-  String get backupPhotosNote =>
-      'Database backups include invoice photos. JSON exports contain data only — photos are not included.';
+  String get backupPhotosNote => 'Database backups include invoice photos. JSON exports contain data only — photos are not included.';
 
   @override
   String get pdfSettingsAttachmentLayoutLabel => 'Attachment photos layout';
@@ -1195,8 +1144,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get pdfSettingsAttachmentLayoutList => 'List';
 
   @override
-  String get pdfSettingsAttachmentLayoutHelpText =>
-      'How customer photos print on the Attachments page. List shows one photo per row with its caption.';
+  String get pdfSettingsAttachmentLayoutHelpText => 'How customer photos print on the Attachments page. List shows one photo per row with its caption.';
 
   @override
   String attachmentsTabCustomer(int count, int limit) {
@@ -1212,8 +1160,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get attachmentsCustomerSubtitle => 'Shown on the invoice PDF';
 
   @override
-  String get attachmentsPrivateSubtitle =>
-      'Only visible to you — never on the invoice';
+  String get attachmentsPrivateSubtitle => 'Only visible to you — never on the invoice';
 
   @override
   String get attachmentsEmptyHint => 'No photos yet — tap + to add';
@@ -1271,8 +1218,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get attachmentsDiscardTitle => 'Discard attachment changes?';
 
   @override
-  String get attachmentsDiscardBody =>
-      'Photos added, removed or edited here will be lost.';
+  String get attachmentsDiscardBody => 'Photos added, removed or edited here will be lost.';
 
   @override
   String get attachmentsMissingFile => 'File missing';
@@ -1302,15 +1248,13 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
-  String get createInvoiceHideNumberInPdfLabel =>
-      'PDF ནང་ཁྲལ་ཤོག་ཨང་གྲངས་སྦེད།';
+  String get createInvoiceHideNumberInPdfLabel => 'PDF ནང་ཁྲལ་ཤོག་ཨང་གྲངས་སྦེད།';
 
   @override
   String get createInvoiceCustomNumberLabel => 'རང་བཟོའི་ཨང་གྲངས (འདེམས་ཐང་)';
 
   @override
-  String get createInvoiceCustomNumberHint =>
-      'དཔེར་ན QUO-2026-014 — དེའི་ཚབ་ཏུ PDF ནང་སྟོན།';
+  String get createInvoiceCustomNumberHint => 'དཔེར་ན QUO-2026-014 — དེའི་ཚབ་ཏུ PDF ནང་སྟོན།';
 
   @override
   String get createInvoiceEnableTaxLabel => 'ཁྲལ་ལྕོགས་ཅན་བཟོ།';
@@ -1325,8 +1269,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get createInvoiceDefaultTaxRateLabel => 'སྔར་སྒྲིག་ཁྲལ་ཚད།';
 
   @override
-  String get createInvoiceTaxRateFromProductMessage =>
-      'ཐོན་རྫས་སོ་སོའི་ཁྲལ་ཚད།';
+  String get createInvoiceTaxRateFromProductMessage => 'ཐོན་རྫས་སོ་སོའི་ཁྲལ་ཚད།';
 
   @override
   String get createInvoiceInterStateLabel => 'Interstate supply (IGST)';
@@ -1409,8 +1352,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get invoiceMgmtExportAllRecordsLabel => 'ཟིན་ཐོ་ཡོངས་རྫོགས་འདོན་སྤེལ།';
 
   @override
-  String get invoiceMgmtFilterByDateRangeLabel =>
-      'ཡང་ན་ཚེས་གྲངས་ཁྱོན་ལས་འདེམས་སྒྲུག';
+  String get invoiceMgmtFilterByDateRangeLabel => 'ཡང་ན་ཚེས་གྲངས་ཁྱོན་ལས་འདེམས་སྒྲུག';
 
   @override
   String get invoiceMgmtFromDateLabel => 'འགོ་ཚེས།';
@@ -1419,8 +1361,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get invoiceMgmtToDateLabel => 'མཐའ་ཚེས།';
 
   @override
-  String get invoiceMgmtDateRangeInvalidMessage =>
-      'མཐའ་ཚེས་འགོ་ཚེས་ལས་རྗེས་སུ་དགོས།';
+  String get invoiceMgmtDateRangeInvalidMessage => 'མཐའ་ཚེས་འགོ་ཚེས་ལས་རྗེས་སུ་དགོས།';
 
   @override
   String get actionExport => 'འདོན་སྤེལ།';
@@ -1500,8 +1441,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get invoiceMgmtSaveAsZipLabel => 'ZIP སུ་ཉར།';
 
   @override
-  String get invoiceMgmtChooseFolderDialogTitle =>
-      'PDF ཉར་ས་ཡི་ཡིག་སྣོད་འདེམས།';
+  String get invoiceMgmtChooseFolderDialogTitle => 'PDF ཉར་ས་ཡི་ཡིག་སྣོད་འདེམས།';
 
   @override
   String get invoiceMgmtSaveZipDialogTitle => 'ZIP ཡིག་ཆ་ཉར།';
@@ -1571,8 +1511,7 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
-  String get invoiceMgmtNoInvoicesForFilterMessage =>
-      'འདེམས་སྒྲུག་འདིར་ཁྲལ་ཤོག་མི་འདུག';
+  String get invoiceMgmtNoInvoicesForFilterMessage => 'འདེམས་སྒྲུག་འདིར་ཁྲལ་ཤོག་མི་འདུག';
 
   @override
   String invoiceMgmtFilterExceedsLimitMessage(int count, int limit) {
@@ -1616,8 +1555,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get invoiceMgmtSortByTitle => 'གོ་རིམ་སྒྲིག';
 
   @override
-  String get invoiceMgmtSearchHintMessage =>
-      'ཁྲལ་ཤོག་ ID འམ་མཉོགས་མཁན་གྱི་མིང་གིས་འཚོལ...';
+  String get invoiceMgmtSearchHintMessage => 'ཁྲལ་ཤོག་ ID འམ་མཉོགས་མཁན་གྱི་མིང་གིས་འཚོལ...';
 
   @override
   String get invoiceMgmtFilterLabel => 'འདེམས་སྒྲུག';
@@ -1710,12 +1648,10 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
-  String get invoiceMgmtTryAdjustingFiltersMessage =>
-      'འཚོལ་བ་འམ་འདེམས་སྒྲུག་བཟོ་བཅོས་གྱིས།';
+  String get invoiceMgmtTryAdjustingFiltersMessage => 'འཚོལ་བ་འམ་འདེམས་སྒྲུག་བཟོ་བཅོས་གྱིས།';
 
   @override
-  String get invoiceMgmtDownloadByRangeTooltip =>
-      'ཚེས་གྲངས་འམ་ཁྲལ་ཤོག་ཁྱོན་གྱིས་ PDF ཕབ་ལེན།';
+  String get invoiceMgmtDownloadByRangeTooltip => 'ཚེས་གྲངས་འམ་ཁྲལ་ཤོག་ཁྱོན་གྱིས་ PDF ཕབ་ལེན།';
 
   @override
   String get invoiceMgmtExportAllCsvTooltip => 'ཡོངས་རྫོགས་ CSV ལ་འདོན་སྤེལ།';
@@ -1782,8 +1718,7 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
-  String get invoiceMgmtDeclinedSuccessMessage =>
-      'ཁྲལ་ཤོག་ཁས་མི་ལེན་པར་བརྟགས་ཟིན་པ་དང་ཅ་དངོས་སློག་ཟིན།';
+  String get invoiceMgmtDeclinedSuccessMessage => 'ཁྲལ་ཤོག་ཁས་མི་ལེན་པར་བརྟགས་ཟིན་པ་དང་ཅ་དངོས་སློག་ཟིན།';
 
   @override
   String get invoiceStatusDeclinedBadge => 'ཁས་མི་ལེན་པ།';
@@ -1800,8 +1735,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get createInvoiceTrashQuotationAction => 'འབོར་ཚད་གནས་སྤོ།';
 
   @override
-  String get createInvoiceQuotationTrashedMessage =>
-      'འབོར་ཚད་སྙིགས་སྣོད་དུ་སྤོས་ཟིན།';
+  String get createInvoiceQuotationTrashedMessage => 'འབོར་ཚད་སྙིགས་སྣོད་དུ་སྤོས་ཟིན།';
 
   @override
   String get invoiceMgmtOverdueBadge => 'དུས་འགོར།';
@@ -1881,8 +1815,7 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
-  String get invoiceMgmtAllAlreadyPaidMessage =>
-      'འདེམས་པའི་ཁྲལ་ཤོག་ཚང་མ་སྔར་ཚང་མར་སྤྲད་ཟིན།';
+  String get invoiceMgmtAllAlreadyPaidMessage => 'འདེམས་པའི་ཁྲལ་ཤོག་ཚང་མ་སྔར་ཚང་མར་སྤྲད་ཟིན།';
 
   @override
   String invoiceMgmtMarkedAsPaidMessage(int count) {
@@ -1936,8 +1869,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get customerMgmtSaveSampleCsvDialogTitle => 'དཔེ་མཚོན་ CSV ཉར་ཚགས།';
 
   @override
-  String get customerMgmtSampleSavedMessage =>
-      'དཔེ་མཚོན་ CSV ལེགས་གྲུབ་ངང་ཉར་ཚགས་བྱུང་།';
+  String get customerMgmtSampleSavedMessage => 'དཔེ་མཚོན་ CSV ལེགས་གྲུབ་ངང་ཉར་ཚགས་བྱུང་།';
 
   @override
   String customerMgmtErrorSavingSampleMessage(String error) {
@@ -1948,8 +1880,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get customerMgmtImportCsvDialogTitle => 'CSV ནས་མཉོགས་མི་ནང་འདྲེན།';
 
   @override
-  String get customerMgmtCsvFormatInstructionMessage =>
-      'ཁྱེད་ཀྱི་ CSV ཡིག་ཆར་འོག་གི་སྟེང་མིང་དེ་དག་བེད་སྤྱོད་དགོས (ཡིག་འབྲུ་ཟུར་མི་ཆོག, གོ་རིམ་གང་རུང):';
+  String get customerMgmtCsvFormatInstructionMessage => 'ཁྱེད་ཀྱི་ CSV ཡིག་ཆར་འོག་གི་སྟེང་མིང་དེ་དག་བེད་སྤྱོད་དགོས (ཡིག་འབྲུ་ཟུར་མི་ཆོག, གོ་རིམ་གང་རུང):';
 
   @override
   String get customerMgmtCsvColColumnHeader => 'སྟེང་།';
@@ -1982,12 +1913,10 @@ class AppLocalizationsBo extends AppLocalizations {
   String get customerMgmtCsvDescBusinessName => 'ཚོང་ལས་མིང་།';
 
   @override
-  String get customerMgmtCsvDescTaxNumber =>
-      'ཁྲལ་ / ཝི་ཨེ་ཊི་ / GSTIN ཨང་གྲངས།';
+  String get customerMgmtCsvDescTaxNumber => 'ཁྲལ་ / ཝི་ཨེ་ཊི་ / GSTIN ཨང་གྲངས།';
 
   @override
-  String get customerMgmtCsvDescStateCode =>
-      'GST state code, e.g. 33 or 33-Tamil Nadu (used when there is no GSTIN)';
+  String get customerMgmtCsvDescStateCode => 'GST state code, e.g. 33 or 33-Tamil Nadu (used when there is no GSTIN)';
 
   @override
   String customerMgmtCsvMaxRowsNote(int max) {
@@ -1995,16 +1924,13 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
-  String get customerMgmtCsvDuplicatesNote =>
-      'ཟླ་འདྲ་གློག་འཕྲིན་ཡང་ན་ཁ་པར་ཐོག་ནས་རྙེད་བྱེད། རེ་རེར་ཚབ་བརྗེ་བྱེད་དམ་གོམ་པ་གྱོགས་བྱེད་དྲི་བ་བྱེད།';
+  String get customerMgmtCsvDuplicatesNote => 'ཟླ་འདྲ་གློག་འཕྲིན་ཡང་ན་ཁ་པར་ཐོག་ནས་རྙེད་བྱེད། རེ་རེར་ཚབ་བརྗེ་བྱེད་དམ་གོམ་པ་གྱོགས་བྱེད་དྲི་བ་བྱེད།';
 
   @override
-  String get customerMgmtCsvMissingNameNote =>
-      'མིང་མེད་པའི་ཐིག་ཕྲེང་གོམ་པ་གྱོགས་ཤིང་མཐའ་མར་སྙན་ཞུ་བྱེད།';
+  String get customerMgmtCsvMissingNameNote => 'མིང་མེད་པའི་ཐིག་ཕྲེང་གོམ་པ་གྱོགས་ཤིང་མཐའ་མར་སྙན་ཞུ་བྱེད།';
 
   @override
-  String get customerMgmtCsvEncodingNote =>
-      'UTF-8 ཨིན་ཀོ་ཌིང་བཀོལ་སྤྱོད་གནང་རོགས། Excel BOM རང་འགུལ་གྱིས་སྒྲིག་ཐུབ།';
+  String get customerMgmtCsvEncodingNote => 'UTF-8 ཨིན་ཀོ་ཌིང་བཀོལ་སྤྱོད་གནང་རོགས། Excel BOM རང་འགུལ་གྱིས་སྒྲིག་ཐུབ།';
 
   @override
   String get customerMgmtDownloadSampleCsvButton => 'དཔེ་མཚོན་ CSV ཕབ་ལེན།';
@@ -2019,8 +1945,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get customerMgmtCsvEmptyMessage => 'CSV ཡིག་ཆ་སྟོང་པ་རེད།';
 
   @override
-  String get customerMgmtCsvMissingNameColumnMessage =>
-      'CSV ནང་དགོས་ངེས་ཀྱི་སྟེང་ \"name\" མེད།';
+  String get customerMgmtCsvMissingNameColumnMessage => 'CSV ནང་དགོས་ངེས་ཀྱི་སྟེང་ \"name\" མེད།';
 
   @override
   String customerMgmtUnknownColumnMessage(String col, String expected) {
@@ -2098,8 +2023,7 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
-  String get customerMgmtDuplicatesMatchedLabel =>
-      'ཟླ་འདྲ་ (གློག་འཕྲིན་ཡང་ན་ཁ་པར་ཐོག་ནས་མཐུན་པ)：';
+  String get customerMgmtDuplicatesMatchedLabel => 'ཟླ་འདྲ་ (གློག་འཕྲིན་ཡང་ན་ཁ་པར་ཐོག་ནས་མཐུན་པ)：';
 
   @override
   String get customerMgmtOverwriteAllButton => 'ཚང་མ་ཚབ་བརྗེ།';
@@ -2111,8 +2035,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get customerMgmtOverwriteLabel => 'ཚབ་བརྗེ།';
 
   @override
-  String get customerMgmtSkippedRowsLabel =>
-      'གོམ་པ་གྱོགས་པའི་ཐིག་ཕྲེང་ (ནོར་འཁྲུལ)：';
+  String get customerMgmtSkippedRowsLabel => 'གོམ་པ་གྱོགས་པའི་ཐིག་ཕྲེང་ (ནོར་འཁྲུལ)：';
 
   @override
   String customerMgmtErrorBulletLabel(String error) {
@@ -2139,18 +2062,15 @@ class AppLocalizationsBo extends AppLocalizations {
   String get customerMgmtDeleteAllTitle => 'མཉོགས་མི་ཚང་མ་བསུབ།';
 
   @override
-  String get customerMgmtNoCustomersToDeleteMessage =>
-      'བསུབ་རྒྱུའི་མཉོགས་མི་མེད།';
+  String get customerMgmtNoCustomersToDeleteMessage => 'བསུབ་རྒྱུའི་མཉོགས་མི་མེད།';
 
   @override
   String customerMgmtDeleteAllBody(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          'འདིས་མཉོགས་མི་ $count གཏན་གྱིས་བསུབ་ངེས། ད་ཡོད་ཁྲལ་ཤོག་ལ་ཤུགས་རྐྱེན་མེད། འདི་ཕྱིར་ལོག་མི་ཐུབ།',
-      one:
-          'འདིས་མཉོགས་མི་ 1 གཏན་གྱིས་བསུབ་ངེས། ད་ཡོད་ཁྲལ་ཤོག་ལ་ཤུགས་རྐྱེན་མེད། འདི་ཕྱིར་ལོག་མི་ཐུབ།',
+      other: 'འདིས་མཉོགས་མི་ $count གཏན་གྱིས་བསུབ་ངེས། ད་ཡོད་ཁྲལ་ཤོག་ལ་ཤུགས་རྐྱེན་མེད། འདི་ཕྱིར་ལོག་མི་ཐུབ།',
+      one: 'འདིས་མཉོགས་མི་ 1 གཏན་གྱིས་བསུབ་ངེས། ད་ཡོད་ཁྲལ་ཤོག་ལ་ཤུགས་རྐྱེན་མེད། འདི་ཕྱིར་ལོག་མི་ཐུབ།',
     );
     return '$_temp0';
   }
@@ -2170,8 +2090,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get customerMgmtSaveCsvDialogTitle => 'མཉོགས་མིའི་ CSV ཉར་ཚགས།';
 
   @override
-  String get customerMgmtCsvExportedMessage =>
-      'CSV ལེགས་གྲུབ་ངང་ཕྱིར་འདྲེན་བྱུང་།';
+  String get customerMgmtCsvExportedMessage => 'CSV ལེགས་གྲུབ་ངང་ཕྱིར་འདྲེན་བྱུང་།';
 
   @override
   String customerMgmtCsvExportErrorMessage(String error) {
@@ -2182,8 +2101,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get customerMgmtSavePdfDialogTitle => 'མཉོགས་མིའི་ PDF ཉར་ཚགས།';
 
   @override
-  String get customerMgmtPdfExportedMessage =>
-      'PDF ལེགས་གྲུབ་ངང་ཕྱིར་འདྲེན་བྱུང་།';
+  String get customerMgmtPdfExportedMessage => 'PDF ལེགས་གྲུབ་ངང་ཕྱིར་འདྲེན་བྱུང་།';
 
   @override
   String customerMgmtPdfExportErrorMessage(String error) {
@@ -2227,8 +2145,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get customerMgmtTitle => 'མཉོགས་མི་དོ་དམ།';
 
   @override
-  String get customerMgmtSubtitle =>
-      'ཁྱེད་ཀྱི་མཉོགས་མི་དང་འབྲེལ་གནས་ཞིབ་ཕྲ་དོ་དམ།';
+  String get customerMgmtSubtitle => 'ཁྱེད་ཀྱི་མཉོགས་མི་དང་འབྲེལ་གནས་ཞིབ་ཕྲ་དོ་དམ།';
 
   @override
   String get actionImport => 'ནང་འདྲེན།';
@@ -2345,12 +2262,10 @@ class AppLocalizationsBo extends AppLocalizations {
   String get customerMgmtSaveCustomerButton => 'མཉོགས་མི་ཉར་ཚགས།';
 
   @override
-  String get customerMgmtAddFirstCustomerSubtitle =>
-      'འགོ་བཙུགས་ཆེད་མཉོགས་མི་དང་པོ་སྣོན་རོགས།';
+  String get customerMgmtAddFirstCustomerSubtitle => 'འགོ་བཙུགས་ཆེད་མཉོགས་མི་དང་པོ་སྣོན་རོགས།';
 
   @override
-  String get customerMgmtTryAdjustingSearchSubtitle =>
-      'ཁྱེད་ཀྱི་འཚོལ་བཤེར་བཟོ་བཅོས་གནང་རོགས།';
+  String get customerMgmtTryAdjustingSearchSubtitle => 'ཁྱེད་ཀྱི་འཚོལ་བཤེར་བཟོ་བཅོས་གནང་རོགས།';
 
   @override
   String customerMgmtLoadErrorMessage(String error) {
@@ -2444,8 +2359,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get fieldTaxRangeMessage => 'ཁྲལ་ནི 0-100 བར་ཡིན་དགོས།';
 
   @override
-  String get productMgmtImportProductsCsvTitle =>
-      'CSV ནས་ཐོན་ཟོག་ནང་འདྲེན་བྱེད།';
+  String get productMgmtImportProductsCsvTitle => 'CSV ནས་ཐོན་ཟོག་ནང་འདྲེན་བྱེད།';
 
   @override
   String get productMgmtCsvDescName => 'ཐོན་ཟོག་མིང་།';
@@ -2466,12 +2380,10 @@ class AppLocalizationsBo extends AppLocalizations {
   String get productMgmtCsvDescStock => 'ཉར་ཚད, སྔར་སྒྲིག 0';
 
   @override
-  String get productMgmtCsvDescType =>
-      '\"product\" ཡང་ན \"service\", སྔར་སྒྲིག product';
+  String get productMgmtCsvDescType => '\"product\" ཡང་ན \"service\", སྔར་སྒྲིག product';
 
   @override
-  String get productMgmtCsvDescDefaultDiscount =>
-      'ཐད་ཀར་ཆག་གོང (དངུལ), སྔར་སྒྲིག 0';
+  String get productMgmtCsvDescDefaultDiscount => 'ཐད་ཀར་ཆག་གོང (དངུལ), སྔར་སྒྲིག 0';
 
   @override
   String get productMgmtCsvDescPurchasePrice => 'ཉོ་གོང (ཨང་ཀི), སྔར་སྒྲིག 0';
@@ -2483,24 +2395,19 @@ class AppLocalizationsBo extends AppLocalizations {
   String get productMgmtCsvDescUnit => 'ཚད་གཞི (kg, bag, pcs), སྔར་སྒྲིག pcs';
 
   @override
-  String get productMgmtCsvDescUnlimitedStock =>
-      'ཚད་མེད་ཉར་ཚད་ལ 1/true, སྔར་སྒྲིག 0';
+  String get productMgmtCsvDescUnlimitedStock => 'ཚད་མེད་ཉར་ཚད་ལ 1/true, སྔར་སྒྲིག 0';
 
   @override
-  String get productMgmtCsvDescPriceIncludesTax =>
-      'གོང་ཚད་ནང་ཁྲལ་ཚུད་ན 1/true, སྔར་སྒྲིག 0';
+  String get productMgmtCsvDescPriceIncludesTax => 'གོང་ཚད་ནང་ཁྲལ་ཚུད་ན 1/true, སྔར་སྒྲིག 0';
 
   @override
-  String get productMgmtCsvDescLowStockLimit =>
-      'ཐོན་རྫས་འདིའི་ཚོང་ཟོག་ཉུང་བའི་ཚད། སྟོང་པ = སྔོན་སྒྲིག 10';
+  String get productMgmtCsvDescLowStockLimit => 'ཐོན་རྫས་འདིའི་ཚོང་ཟོག་ཉུང་བའི་ཚད། སྟོང་པ = སྔོན་སྒྲིག 10';
 
   @override
-  String get productMgmtCsvDescUqc =>
-      'GST unit code (UQC), e.g. PCS, KGS; NA for services';
+  String get productMgmtCsvDescUqc => 'GST unit code (UQC), e.g. PCS, KGS; NA for services';
 
   @override
-  String get productMgmtCsvDescGstCategory =>
-      '0% tax only: blank = nil-rated, exempt, or non_gst';
+  String get productMgmtCsvDescGstCategory => '0% tax only: blank = nil-rated, exempt, or non_gst';
 
   @override
   String get productMgmtCsvDescStorageLocation => 'མཛོད་ཁང་། /དབང་ཤོག་ས་ཆ།';
@@ -2533,19 +2440,16 @@ class AppLocalizationsBo extends AppLocalizations {
   String get productMgmtCsvDescMrp => 'ཚོང་གོང་མཐོ་ཤོས། (ཨང་ཀི), སྟོང་པ = མེད།';
 
   @override
-  String get productMgmtCsvDuplicateNote =>
-      'ཟུར་བཟོ་ཐོན་ཟོག་མིང (ཡིག་འབྲུ་ཆེ་ཆུང་མི་དབྱེ) ཐོག་ངོས་འཛིན་བྱེད། རེ་རེ་བཞིན་ཚབ་བཞག་གམ་གྱོགས་དགོས་མིན་དྲི་བ་བྱས་ངེས།';
+  String get productMgmtCsvDuplicateNote => 'ཟུར་བཟོ་ཐོན་ཟོག་མིང (ཡིག་འབྲུ་ཆེ་ཆུང་མི་དབྱེ) ཐོག་ངོས་འཛིན་བྱེད། རེ་རེ་བཞིན་ཚབ་བཞག་གམ་གྱོགས་དགོས་མིན་དྲི་བ་བྱས་ངེས།';
 
   @override
-  String get productMgmtCsvMissingRequiredNote =>
-      'མིང་ངམ་གོང་ཚད་མེད་པའི་ཐིག་སྒྲིག་གྱོགས་ཤིང་སྙན་ཞུ་བྱེད།';
+  String get productMgmtCsvMissingRequiredNote => 'མིང་ངམ་གོང་ཚད་མེད་པའི་ཐིག་སྒྲིག་གྱོགས་ཤིང་སྙན་ཞུ་བྱེད།';
 
   @override
   String get productMgmtSelectCsvDialogTitle => 'ཐོན་ཟོག CSV འདེམས།';
 
   @override
-  String get productMgmtCsvMissingPriceColumnMessage =>
-      'CSV ནང་དགོས་པའི་ཐིག་མེད: \"price\"';
+  String get productMgmtCsvMissingPriceColumnMessage => 'CSV ནང་དགོས་པའི་ཐིག་མེད: \"price\"';
 
   @override
   String productMgmtRowInvalidPriceMessage(int n, String price) {
@@ -2553,8 +2457,7 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
-  String productMgmtRowValueTooLargeMessage(
-      int n, String column, String value) {
+  String productMgmtRowValueTooLargeMessage(int n, String column, String value) {
     return 'ཐིག $n: $column \"$value\" ཆེ་དྲགས། (ཨང་གྲངས་ ༡༠ ལས་མང་བ་མི་ཆོག) — གྱོགས་སོང་།';
   }
 
@@ -2562,8 +2465,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get productMgmtImportingTitle => 'ཐོན་ཟོག་ནང་འདྲེན་བྱེད་བཞིན་པ།';
 
   @override
-  String get productMgmtDuplicatesMatchedByNameLabel =>
-      'ཟུར་བཟོ (མིང་གིས་མཐུན་སྒྲིག):';
+  String get productMgmtDuplicatesMatchedByNameLabel => 'ཟུར་བཟོ (མིང་གིས་མཐུན་སྒྲིག):';
 
   @override
   String productMgmtWillImportMessage(int total) {
@@ -2587,10 +2489,8 @@ class AppLocalizationsBo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          'འདིས་ཐོན་ཟོག $count ཡོངས་རྫོགས་གཏན་འཁེལ་བསུབ་ངེས། ཡོད་བཞིན་པའི་ཁྲལ་ཤོག་ལ་ཤུགས་རྐྱེན་མེད། འདི་ཕྱིར་བསྒྱུར་མི་ཐུབ།',
-      one:
-          'འདིས་ཐོན་ཟོག 1 ཡོངས་རྫོགས་གཏན་འཁེལ་བསུབ་ངེས། ཡོད་བཞིན་པའི་ཁྲལ་ཤོག་ལ་ཤུགས་རྐྱེན་མེད། འདི་ཕྱིར་བསྒྱུར་མི་ཐུབ།',
+      other: 'འདིས་ཐོན་ཟོག $count ཡོངས་རྫོགས་གཏན་འཁེལ་བསུབ་ངེས། ཡོད་བཞིན་པའི་ཁྲལ་ཤོག་ལ་ཤུགས་རྐྱེན་མེད། འདི་ཕྱིར་བསྒྱུར་མི་ཐུབ།',
+      one: 'འདིས་ཐོན་ཟོག 1 ཡོངས་རྫོགས་གཏན་འཁེལ་བསུབ་ངེས། ཡོད་བཞིན་པའི་ཁྲལ་ཤོག་ལ་ཤུགས་རྐྱེན་མེད། འདི་ཕྱིར་བསྒྱུར་མི་ཐུབ།',
     );
     return '$_temp0';
   }
@@ -2633,12 +2533,10 @@ class AppLocalizationsBo extends AppLocalizations {
   String get productMgmtNewProductButton => 'ཐོན་ཟོག་གསར་པ།';
 
   @override
-  String get productMgmtSearchHint =>
-      'མིང་། མིང་གཞན། HSN/SAC། SKU་ཐོག་ནས་ཐོན་ཟོག་འཚོལ...';
+  String get productMgmtSearchHint => 'མིང་། མིང་གཞན། HSN/SAC། SKU་ཐོག་ནས་ཐོན་ཟོག་འཚོལ...';
 
   @override
-  String get productMgmtFilterByStockStatusTooltip =>
-      'ཉར་ཚད་གནས་སྟངས་ཐོག་ནས་འཚག';
+  String get productMgmtFilterByStockStatusTooltip => 'ཉར་ཚད་གནས་སྟངས་ཐོག་ནས་འཚག';
 
   @override
   String get productMgmtAllStockLevelsLabel => 'ཉར་ཚད་རིམ་པ་ཡོངས་རྫོགས།';
@@ -2714,15 +2612,13 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
-  String get productMgmtAddFirstProductSubtitle =>
-      'འགོ་བཙུགས་པར་ཁྱེད་ཀྱི་ཐོན་ཟོག་དང་པོ་སྣོན་རོགས།';
+  String get productMgmtAddFirstProductSubtitle => 'འགོ་བཙུགས་པར་ཁྱེད་ཀྱི་ཐོན་ཟོག་དང་པོ་སྣོན་རོགས།';
 
   @override
   String get productMgmtColumnsBannerTitle => 'གསར་པ: ཐོན་ཟོག་ཆ་ཤས་སྒེར་སྒྲིག';
 
   @override
-  String get productMgmtColumnsBannerSubtitle =>
-      'ཡང་སྙིང་ཐོ་གཞུང་ཞིག་ལ་ཆ་ཤས་གང་སྟོན་དགོས་མིན་འདེམས། སྒྲིག་འགོད > ཐོན་ཟོག་ཞིབ་ཕྲ་སྒེར་སྒྲིག';
+  String get productMgmtColumnsBannerSubtitle => 'ཡང་སྙིང་ཐོ་གཞུང་ཞིག་ལ་ཆ་ཤས་གང་སྟོན་དགོས་མིན་འདེམས། སྒྲིག་འགོད > ཐོན་ཟོག་ཞིབ་ཕྲ་སྒེར་སྒྲིག';
 
   @override
   String get productMgmtConfigureAction => 'སྒྲིག་འགོད།';
@@ -2731,8 +2627,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get customerMgmtDetailsBannerTitle => 'New: Customize customer fields';
 
   @override
-  String get customerMgmtDetailsBannerSubtitle =>
-      'Add shipping address, date of birth, age, gender or your own fields. Settings > Customer Details.';
+  String get customerMgmtDetailsBannerSubtitle => 'Add shipping address, date of birth, age, gender or your own fields. Settings > Customer Details.';
 
   @override
   String productMgmtAddNewItemTitle(String type) {
@@ -2740,8 +2635,7 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
-  String get productMgmtEnterProductDetailsSubtitle =>
-      'ཐོན་ཟོག་ཞིབ་ཕྲ་འཇུག་རོགས།';
+  String get productMgmtEnterProductDetailsSubtitle => 'ཐོན་ཟོག་ཞིབ་ཕྲ་འཇུག་རོགས།';
 
   @override
   String get productMgmtSaveProductButton => 'ཐོན་ཟོག་ཉར་ཚགས།';
@@ -2750,8 +2644,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get productMgmtAliasNameLabel => 'མིང་གཞན (ཁྲལ་ཤོག PDF ལ)';
 
   @override
-  String get productMgmtAliasHelperText =>
-      'PDF ཁྲལ་ཤོག་ཁོ་ནར་བེད་སྤྱོད་བྱེད་པའི་གདམ་ཁ་ཅན་གྱི་ཐོན་ཁུངས་སྐད་ཀྱི་མིང་སྟོན།';
+  String get productMgmtAliasHelperText => 'PDF ཁྲལ་ཤོག་ཁོ་ནར་བེད་སྤྱོད་བྱེད་པའི་གདམ་ཁ་ཅན་གྱི་ཐོན་ཁུངས་སྐད་ཀྱི་མིང་སྟོན།';
 
   @override
   String get productMgmtDescriptionLabel => 'འགྲེལ་བཤད།';
@@ -2787,19 +2680,16 @@ class AppLocalizationsBo extends AppLocalizations {
   String get productMgmtUnlimitedStockLabel => 'ཚད་མེད་ཉར་ཚད།';
 
   @override
-  String get productMgmtTrackInfiniteStockSubtitle =>
-      'ཐོན་ཟོག་འདིའི་ཚད་མེད་ཉར་ཚད་རྗེས་འདེད།';
+  String get productMgmtTrackInfiniteStockSubtitle => 'ཐོན་ཟོག་འདིའི་ཚད་མེད་ཉར་ཚད་རྗེས་འདེད།';
 
   @override
   String get productMgmtLowStockLimitLabel => 'ཚོང་ཟོག་ཉུང་བའི་ཚད།';
 
   @override
-  String get productMgmtLowStockLimitHelper =>
-      'ཚོང་ཟོག་གྲངས་འདི་དང་མཉམ་པའམ་དེ་ལས་ཉུང་ན་ཚོང་ཟོག་ཉུང་བའི་ནང་མངོན། སྔོན་སྒྲིག (10) ཆེད་སྟོང་པ་བཞག';
+  String get productMgmtLowStockLimitHelper => 'ཚོང་ཟོག་གྲངས་འདི་དང་མཉམ་པའམ་དེ་ལས་ཉུང་ན་ཚོང་ཟོག་ཉུང་བའི་ནང་མངོན། སྔོན་སྒྲིག (10) ཆེད་སྟོང་པ་བཞག';
 
   @override
-  String get productMgmtTipEnableCustomFieldsMessage =>
-      'བརྡ་འཕྲིན: ཞིབ་ཕྲ་མང་སྣོན་པར་ཐིག་ནས་སྒེར་སྒྲིག་ཆ་ཤས་ལྕོགས་ཅན་བཟོ།';
+  String get productMgmtTipEnableCustomFieldsMessage => 'བརྡ་འཕྲིན: ཞིབ་ཕྲ་མང་སྣོན་པར་ཐིག་ནས་སྒེར་སྒྲིག་ཆ་ཤས་ལྕོགས་ཅན་བཟོ།';
 
   @override
   String get productMgmtEditProductTitle => 'ཐོན་ཟོག་ཞུ་དག';
@@ -2808,15 +2698,13 @@ class AppLocalizationsBo extends AppLocalizations {
   String get productMgmtViewProductTitle => 'ཐོན་ཟོག་ལྟ།';
 
   @override
-  String get productMgmtUpdateProductDetailsSubtitle =>
-      'ཐོན་ཟོག་ཞིབ་ཕྲ་གསར་སྒྱུར།';
+  String get productMgmtUpdateProductDetailsSubtitle => 'ཐོན་ཟོག་ཞིབ་ཕྲ་གསར་སྒྱུར།';
 
   @override
   String get productMgmtProductDetailsSubtitle => 'ཐོན་ཟོག་ཞིབ་ཕྲ།';
 
   @override
-  String get productMgmtUpdatedMessage =>
-      'ཐོན་ཟོག /ཞབས་ཏོག་ལེགས་པར་གསར་སྒྱུར་བྱུང་།';
+  String get productMgmtUpdatedMessage => 'ཐོན་ཟོག /ཞབས་ཏོག་ལེགས་པར་གསར་སྒྱུར་བྱུང་།';
 
   @override
   String get productMgmtDeleteProductButton => 'ཐོན་ཟོག་བསུབ།';
@@ -2920,8 +2808,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get reportsCogsColumnLabel => 'ཚོང་གྲོགས་བརྒྱུད་རིན།';
 
   @override
-  String get reportsConversionRateExplanationBody =>
-      'བསྒྱུར་མང་ཚད། = བཟོས་པའི་ཁྲལ་ཤོག ÷ སྤེལ་བའི་གོང་ཚིགས་ x ༡༠༠།\nཚད་གྲངས་༡༠༠% ལས་མཐོ་ན་དུས་ཡུན་དེའི་ནང་གོང་ཚིགས་ལས་ཁྲལ་ཤོག་མང་བ་བཟོས་པའི་དོན་དག་ཡིན།\n\nམཛོད་དོན། འདི་དུས་ཡུན་ཐོག་གི་ཚད་གྲངས་ཤིག་ཡིན་གྱི་སོ་སོའི་གོང་ཚིགས་ནས་ཁྲལ་ཤོག་བར་གྱི་རྗེས་འདེད་མིན།';
+  String get reportsConversionRateExplanationBody => 'བསྒྱུར་མང་ཚད། = བཟོས་པའི་ཁྲལ་ཤོག ÷ སྤེལ་བའི་གོང་ཚིགས་ x ༡༠༠།\nཚད་གྲངས་༡༠༠% ལས་མཐོ་ན་དུས་ཡུན་དེའི་ནང་གོང་ཚིགས་ལས་ཁྲལ་ཤོག་མང་བ་བཟོས་པའི་དོན་དག་ཡིན།\n\nམཛོད་དོན། འདི་དུས་ཡུན་ཐོག་གི་ཚད་གྲངས་ཤིག་ཡིན་གྱི་སོ་སོའི་གོང་ཚིགས་ནས་ཁྲལ་ཤོག་བར་གྱི་རྗེས་འདེད་མིན།';
 
   @override
   String get reportsConversionRateLabel => 'བསྒྱུར་མང་ཚད།';
@@ -2970,8 +2857,7 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String reportsInvoiceCountInPeriodLabel(int count, String scope) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -3004,22 +2890,18 @@ class AppLocalizationsBo extends AppLocalizations {
   String get reportsMarginColumnLabel => 'ཟོང་ཆད།';
 
   @override
-  String get reportsMaxRangeOneYearMessage =>
-      'ཁྱོན་ཚད་མང་ཤོས་ལོ་༡། མཇུག་ཚེས་ཚད་བཅད་བྱས།';
+  String get reportsMaxRangeOneYearMessage => 'ཁྱོན་ཚད་མང་ཤོས་ལོ་༡། མཇུག་ཚེས་ཚད་བཅད་བྱས།';
 
   @override
-  String get reportsMaxRangeThirtyOneDaysMessage =>
-      'ཁྱོན་ཚད་མང་ཤོས་ཉིན་༣༡། མཇུག་ཚེས་ཚད་བཅད་བྱས།';
+  String get reportsMaxRangeThirtyOneDaysMessage => 'ཁྱོན་ཚད་མང་ཤོས་ཉིན་༣༡། མཇུག་ཚེས་ཚད་བཅད་བྱས།';
 
   @override
   String reportsMissingCostBannerMessage(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          'དུས་ཡུན་འདིར་བཙོང་བའི་རས་ཟོག་$countཀྱི་ཉོ་རིན་མ་བཀོད་པས་ཉོ་རིན་མ་སྣོན་བར་ཁེ་སྐྱེད/ཟོང་ཆད་དམའ་རུ་སྟོན།',
-      one:
-          'དུས་ཡུན་འདིར་བཙོང་བའི་རས་ཟོག་༡ཀྱི་ཉོ་རིན་མ་བཀོད་པས་ཉོ་རིན་མ་སྣོན་བར་ཁེ་སྐྱེད/ཟོང་ཆད་དམའ་རུ་སྟོན།',
+      other: 'དུས་ཡུན་འདིར་བཙོང་བའི་རས་ཟོག་$countཀྱི་ཉོ་རིན་མ་བཀོད་པས་ཉོ་རིན་མ་སྣོན་བར་ཁེ་སྐྱེད/ཟོང་ཆད་དམའ་རུ་སྟོན།',
+      one: 'དུས་ཡུན་འདིར་བཙོང་བའི་རས་ཟོག་༡ཀྱི་ཉོ་རིན་མ་བཀོད་པས་ཉོ་རིན་མ་སྣོན་བར་ཁེ་སྐྱེད/ཟོང་ཆད་དམའ་རུ་སྟོན།',
     );
     return '$_temp0';
   }
@@ -3046,8 +2928,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get reportsNavWrittenOffLabel => 'Written Off';
 
   @override
-  String get reportsWrittenOffHint =>
-      'Bad debts / unrecoverable balances, by write-off date. Not counted as money received.';
+  String get reportsWrittenOffHint => 'Bad debts / unrecoverable balances, by write-off date. Not counted as money received.';
 
   @override
   String get reportsWrittenOffEmptyMessage => 'No write-offs in this period';
@@ -3062,8 +2943,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get reportsCollectionsTitle => 'Money received by day';
 
   @override
-  String get reportsCollectionsHint =>
-      'Payments count on the day they\'re received, even for older bills. Tap a day to see its payments.';
+  String get reportsCollectionsHint => 'Payments count on the day they\'re received, even for older bills. Tap a day to see its payments.';
 
   @override
   String get reportsCollectionsReceivedLabel => 'Received';
@@ -3075,8 +2955,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get reportsCollectionsNetLabel => 'Net received';
 
   @override
-  String get reportsCollectionsEmptyMessage =>
-      'No payments received in this period';
+  String get reportsCollectionsEmptyMessage => 'No payments received in this period';
 
   @override
   String reportsCollectionsBillDateLabel(String date) {
@@ -3139,10 +3018,8 @@ class AppLocalizationsBo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          '$count items are excluded from inventory value — they\'re services or have unlimited stock tracking on.',
-      one:
-          '1 item is excluded from inventory value — it\'s a service or has unlimited stock tracking on.',
+      other: '$count items are excluded from inventory value — they\'re services or have unlimited stock tracking on.',
+      one: '1 item is excluded from inventory value — it\'s a service or has unlimited stock tracking on.',
     );
     return '$_temp0';
   }
@@ -3151,12 +3028,10 @@ class AppLocalizationsBo extends AppLocalizations {
   String get reportsNoCustomerDataMessage => 'དུས་ཡུན་འདིར་ཉོ་མཁན་གནས་ཚུལ་མེད།';
 
   @override
-  String get reportsNoCustomersMatchSearchMessage =>
-      'འཚོལ་བཤེར་འདིར་མཐུན་པའི་ཉོ་མཁན་མེད།';
+  String get reportsNoCustomersMatchSearchMessage => 'འཚོལ་བཤེར་འདིར་མཐུན་པའི་ཉོ་མཁན་མེད།';
 
   @override
-  String get reportsNoCustomersWithInvoicesMessage =>
-      'ཁྲལ་ཤོག་ཡོད་པའི་ཉོ་མཁན་མེད།';
+  String get reportsNoCustomersWithInvoicesMessage => 'ཁྲལ་ཤོག་ཡོད་པའི་ཉོ་མཁན་མེད།';
 
   @override
   String get reportsNoDueDateLabel => 'དུས་ཚེས་མེད།';
@@ -3168,8 +3043,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get reportsNoInvoicesInPeriodMessage => 'དུས་ཡུན་འདིར་ཁྲལ་ཤོག་མེད།';
 
   @override
-  String get reportsNoInvoicesMatchFilterMessage =>
-      'འཚང་བཤེར་འདིར་མཐུན་པའི་ཁྲལ་ཤོག་མེད།';
+  String get reportsNoInvoicesMatchFilterMessage => 'འཚང་བཤེར་འདིར་མཐུན་པའི་ཁྲལ་ཤོག་མེད།';
 
   @override
   String get reportsNoOutstandingInvoicesMessage => 'ལྷག་བཅོལ་ཁྲལ་ཤོག་མེད།';
@@ -3181,12 +3055,10 @@ class AppLocalizationsBo extends AppLocalizations {
   String get reportsNoSalesInPeriodMessage => 'དུས་ཡུན་འདིར་ཚོང་འབྲེལ་མེད།';
 
   @override
-  String get reportsNoStatementActivityMessage =>
-      'ཉོ་མཁན་འདིའི་ཐོ་དེབ་བྱ་སྤྱོད་མེད།';
+  String get reportsNoStatementActivityMessage => 'ཉོ་མཁན་འདིའི་ཐོ་དེབ་བྱ་སྤྱོད་མེད།';
 
   @override
-  String get reportsNoTaxableItemsMessage =>
-      'དུས་ཡུན་འདིར་ཁྲལ་འབབ་ཅན་གྱི་རས་ཟོག་མེད།';
+  String get reportsNoTaxableItemsMessage => 'དུས་ཡུན་འདིར་ཁྲལ་འབབ་ཅན་གྱི་རས་ཟོག་མེད།';
 
   @override
   String get reportsNoTransactionsMessage => 'དུས་ཡུན་འདིར་ལས་འགན་མེད།';
@@ -3257,12 +3129,10 @@ class AppLocalizationsBo extends AppLocalizations {
   String get reportsSelectCustomerTitle => 'ཉོ་མཁན་འདེམས་རོགས།';
 
   @override
-  String get reportsSelectDailyRangeMaxDaysHelpText =>
-      'ཚེས་གྲངས་སམ་ཁྱོན་ཚད་འདེམས་རོགས (མང་ཤོས་ཉིན་༣༡)';
+  String get reportsSelectDailyRangeMaxDaysHelpText => 'ཚེས་གྲངས་སམ་ཁྱོན་ཚད་འདེམས་རོགས (མང་ཤོས་ཉིན་༣༡)';
 
   @override
-  String get reportsSelectDateRangeMaxYearHelpText =>
-      'ཚེས་གྲངས་ཁྱོན་ཚད་འདེམས་རོགས (མང་ཤོས་ལོ་༡)';
+  String get reportsSelectDateRangeMaxYearHelpText => 'ཚེས་གྲངས་ཁྱོན་ཚད་འདེམས་རོགས (མང་ཤོས་ལོ་༡)';
 
   @override
   String get reportsShareLabel => 'ཆ་བགོས།';
@@ -3296,8 +3166,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get reportsGrossAmountLabel => 'Gross';
 
   @override
-  String get reportsTaxAccrualNote =>
-      'Tax charged on invoices dated in this period — accrual basis, before payment.';
+  String get reportsTaxAccrualNote => 'Tax charged on invoices dated in this period — accrual basis, before payment.';
 
   @override
   String get reportsTaxRateBucketsLabel => 'ཁྲལ་ཐང་སྡེ་ཚན།';
@@ -3323,8 +3192,7 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String reportsTotalInvoicesCountLabel(int count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -3391,15 +3259,13 @@ class AppLocalizationsBo extends AppLocalizations {
   String get userMgmtNewPasswordRequiredMessage => 'གསང་ཨང་གསར་པ་དགོས།';
 
   @override
-  String get userMgmtPasswordMinLengthMessage =>
-      'གསང་ཨང་ཉུང་མཐར་ཡིག་འབྲུ་དྲུག་དགོས།';
+  String get userMgmtPasswordMinLengthMessage => 'གསང་ཨང་ཉུང་མཐར་ཡིག་འབྲུ་དྲུག་དགོས།';
 
   @override
   String get userMgmtConfirmNewPasswordLabel => 'གསང་ཨང་གསར་པ་གཏན་འཁེལ་བྱེད།';
 
   @override
-  String get userMgmtConfirmPasswordRequiredMessage =>
-      'ཁྱེད་ཀྱི་གསང་ཨང་གཏན་འཁེལ་བྱེད་རོགས།';
+  String get userMgmtConfirmPasswordRequiredMessage => 'ཁྱེད་ཀྱི་གསང་ཨང་གཏན་འཁེལ་བྱེད་རོགས།';
 
   @override
   String get userMgmtPasswordsDoNotMatchMessage => 'གསང་ཨང་མཐུན་མིན།';
@@ -3414,27 +3280,22 @@ class AppLocalizationsBo extends AppLocalizations {
   String get userMgmtDeleteUserTitle => 'སྤྱོད་མཁན་བསུབ།';
 
   @override
-  String get userMgmtDeleteUserConfirmLabel =>
-      'ཁྱེད་ཀྱིས་སྤྱོད་མཁན་འདི་བསུབ་ངེས་ཡིན་ནམ:';
+  String get userMgmtDeleteUserConfirmLabel => 'ཁྱེད་ཀྱིས་སྤྱོད་མཁན་འདི་བསུབ་ངེས་ཡིན་ནམ:';
 
   @override
-  String get userMgmtActionCannotBeUndoneMessage =>
-      'བྱ་བ་འདི་ཕྱིར་བསྒྱུར་མི་ཐུབ།';
+  String get userMgmtActionCannotBeUndoneMessage => 'བྱ་བ་འདི་ཕྱིར་བསྒྱུར་མི་ཐུབ།';
 
   @override
   String get userMgmtDeletedMessage => 'སྤྱོད་མཁན་ལེགས་གྲུབ་བསུབས་ཟིན།';
 
   @override
-  String get userMgmtCantDeleteOwnAccountMessage =>
-      'ཁྱེད་རང་གི་ཁ་ཡིག་བསུབ་མི་ཐུབ།';
+  String get userMgmtCantDeleteOwnAccountMessage => 'ཁྱེད་རང་གི་ཁ་ཡིག་བསུབ་མི་ཐུབ།';
 
   @override
-  String get userMgmtCantDemoteLastAdminMessage =>
-      'You can\'t change the role of the only admin';
+  String get userMgmtCantDemoteLastAdminMessage => 'You can\'t change the role of the only admin';
 
   @override
-  String get userMgmtCantChangeOwnRoleMessage =>
-      'You can\'t change your own role';
+  String get userMgmtCantChangeOwnRoleMessage => 'You can\'t change your own role';
 
   @override
   String get userMgmtUsernameTakenMessage => 'That username is already taken';
@@ -3447,16 +3308,14 @@ class AppLocalizationsBo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          'འདིས་སྤྱོད་མཁན $count རྟག་ཏུ་བསུབ་ངེས། བྱ་བ་འདི་ཕྱིར་བསྒྱུར་མི་ཐུབ།',
+      other: 'འདིས་སྤྱོད་མཁན $count རྟག་ཏུ་བསུབ་ངེས། བྱ་བ་འདི་ཕྱིར་བསྒྱུར་མི་ཐུབ།',
       one: 'འདིས་སྤྱོད་མཁན 1 རྟག་ཏུ་བསུབ་ངེས། བྱ་བ་འདི་ཕྱིར་བསྒྱུར་མི་ཐུབ།',
     );
     return '$_temp0';
   }
 
   @override
-  String get userMgmtOwnAccountSkippedMessage =>
-      'ཁྱེད་རང་གི་ཁ་ཡིག་འདེམས་ཚན་ནང་ཡོད་ཀྱང་གོམ་པ་གཅིག་གྱོགས་ངེས།';
+  String get userMgmtOwnAccountSkippedMessage => 'ཁྱེད་རང་གི་ཁ་ཡིག་འདེམས་ཚན་ནང་ཡོད་ཀྱང་གོམ་པ་གཅིག་གྱོགས་ངེས།';
 
   @override
   String userMgmtBulkDeletedMessage(int count) {
@@ -3478,8 +3337,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get userMgmtTitle => 'སྤྱོད་མཁན་དོ་དམ།';
 
   @override
-  String get userMgmtSubtitle =>
-      'མཉེན་ཆས་སྤྱོད་མཁན་དང་འཛུལ་ཞུགས་དབང་ཚད་དོ་དམ་བྱེད།';
+  String get userMgmtSubtitle => 'མཉེན་ཆས་སྤྱོད་མཁན་དང་འཛུལ་ཞུགས་དབང་ཚད་དོ་དམ་བྱེད།';
 
   @override
   String get userMgmtAddUserButton => 'སྤྱོད་མཁན་བསྣན།';
@@ -3543,8 +3401,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get userMgmtUsernameRequiredMessage => 'སྤྱོད་མཁན་མིང་དགོས།';
 
   @override
-  String get userMgmtUsernameMinLengthMessage =>
-      'སྤྱོད་མཁན་མིང་ཉུང་མཐར་ཡིག་འབྲུ་གསུམ་དགོས།';
+  String get userMgmtUsernameMinLengthMessage => 'སྤྱོད་མཁན་མིང་ཉུང་མཐར་ཡིག་འབྲུ་གསུམ་དགོས།';
 
   @override
   String get userMgmtPasswordRequiredLabel => 'གསང་ཨང་ *';
@@ -3574,16 +3431,13 @@ class AppLocalizationsBo extends AppLocalizations {
   String get invoiceSettingsAppBarTitle => 'ཁྲལ་ཤོག་སྒྲིག་འགོད།';
 
   @override
-  String get invoiceSettingsSavedMessage =>
-      'ཁྲལ་ཤོག་སྒྲིག་འགོད་ལེགས་པར་ཉར་ཚགས་བྱས་ཟིན།';
+  String get invoiceSettingsSavedMessage => 'ཁྲལ་ཤོག་སྒྲིག་འགོད་ལེགས་པར་ཉར་ཚགས་བྱས་ཟིན།';
 
   @override
-  String get invoiceSettingsSignatureTooLargeMessage =>
-      'མིང་རྟགས་པར་རིས་ནི 2 MB ལས་ཆུང་དགོས།';
+  String get invoiceSettingsSignatureTooLargeMessage => 'མིང་རྟགས་པར་རིས་ནི 2 MB ལས་ཆུང་དགོས།';
 
   @override
-  String get invoiceSettingsWatermarkTooLargeMessage =>
-      'ཆུ་རྟགས་པར་རིས་ནི 2 MB ལས་ཆུང་དགོས།';
+  String get invoiceSettingsWatermarkTooLargeMessage => 'ཆུ་རྟགས་པར་རིས་ནི 2 MB ལས་ཆུང་དགོས།';
 
   @override
   String get invoiceSettingsSectionGeneral => 'སྤྱིར་བཏང་།';
@@ -3604,12 +3458,10 @@ class AppLocalizationsBo extends AppLocalizations {
   String get invoiceSettingsSectionSuppliers => 'སྤྲོད་མཁན།';
 
   @override
-  String get settingsEnablePurchaseBillsSuppliersLabel =>
-      'ཉོ་ཐོ་དང་སྤྲོད་མཁན་སྤྱོད་ཆོག་པར་བྱེད།';
+  String get settingsEnablePurchaseBillsSuppliersLabel => 'ཉོ་ཐོ་དང་སྤྲོད་མཁན་སྤྱོད་ཆོག་པར་བྱེད།';
 
   @override
-  String get settingsEnablePurchaseBillsSuppliersSubtitle =>
-      'ཌེཤ་བོརཌ་དཀར་ཆག་ནང་ཉོ་ཐོ་དང་སྤྲོད་མཁན་སྟོན་གྱི་རེད།';
+  String get settingsEnablePurchaseBillsSuppliersSubtitle => 'ཌེཤ་བོརཌ་དཀར་ཆག་ནང་ཉོ་ཐོ་དང་སྤྲོད་མཁན་སྟོན་གྱི་རེད།';
 
   @override
   String get invoiceSettingsSectionCustomer => 'Customer on Invoice';
@@ -3618,36 +3470,31 @@ class AppLocalizationsBo extends AppLocalizations {
   String get invoiceSettingsSectionColumns => 'Invoice Columns';
 
   @override
-  String get invoiceSettingsColumnsSectionHint =>
-      'Choose which columns appear in the invoice PDF items table. Item Name, Price and Total are always shown.';
+  String get invoiceSettingsColumnsSectionHint => 'Choose which columns appear in the invoice PDF items table. Item Name, Price and Total are always shown.';
 
   @override
   String get invoiceSettingsShowSlNoLabel => 'Sl No column';
 
   @override
-  String get invoiceSettingsShowSlNoSubtitle =>
-      'Print the serial-number column on A4/Letter invoices';
+  String get invoiceSettingsShowSlNoSubtitle => 'Print the serial-number column on A4/Letter invoices';
 
   @override
   String get invoiceSettingsColumnHsnLabel => 'HSN/SAC column';
 
   @override
-  String get invoiceSettingsColumnHsnSubtitle =>
-      'Print the HSN/SAC code column (HS Code outside India). Hidden when no item on the invoice has a code';
+  String get invoiceSettingsColumnHsnSubtitle => 'Print the HSN/SAC code column (HS Code outside India). Hidden when no item on the invoice has a code';
 
   @override
   String get invoiceSettingsColumnTaxLabel => 'Show tax column';
 
   @override
-  String get invoiceSettingsColumnTaxSubtitle =>
-      'Show the tax % and amount for each item, for global and per-item tax';
+  String get invoiceSettingsColumnTaxSubtitle => 'Show the tax % and amount for each item, for global and per-item tax';
 
   @override
   String get invoiceSettingsSplitCgstSgstLabel => 'Split CGST / SGST';
 
   @override
-  String get invoiceSettingsSplitCgstSgstSubtitle =>
-      'Split the tax into CGST/SGST, or IGST for interstate (India GST)';
+  String get invoiceSettingsSplitCgstSgstSubtitle => 'Split the tax into CGST/SGST, or IGST for interstate (India GST)';
 
   @override
   String get invoiceSettingsColumnRequiredSubtitle => 'Always shown';
@@ -3662,87 +3509,73 @@ class AppLocalizationsBo extends AppLocalizations {
   String get invoiceSettingsColumnTotalLabel => 'Total column';
 
   @override
-  String get invoiceSettingsCustomerSectionHint =>
-      'Choose which customer details print on invoice PDFs and thermal receipts. A field only shows when it\'s enabled and the customer has a value for it. Customer name is always shown.';
+  String get invoiceSettingsCustomerSectionHint => 'Choose which customer details print on invoice PDFs and thermal receipts. A field only shows when it\'s enabled and the customer has a value for it. Customer name is always shown.';
 
   @override
-  String get invoiceSettingsShowCustomerBusinessNameLabel =>
-      'Show Business Name';
+  String get invoiceSettingsShowCustomerBusinessNameLabel => 'Show Business Name';
 
   @override
-  String get invoiceSettingsShowCustomerBusinessNameSubtitle =>
-      'Print the customer\'s business name under their name';
+  String get invoiceSettingsShowCustomerBusinessNameSubtitle => 'Print the customer\'s business name under their name';
 
   @override
   String get invoiceSettingsShowCustomerAddressLabel => 'Show Address';
 
   @override
-  String get invoiceSettingsShowCustomerAddressSubtitle =>
-      'Print the customer\'s address in the Bill To block';
+  String get invoiceSettingsShowCustomerAddressSubtitle => 'Print the customer\'s address in the Bill To block';
 
   @override
   String get invoiceSettingsShowCustomerPhoneLabel => 'Show Phone';
 
   @override
-  String get invoiceSettingsShowCustomerPhoneSubtitle =>
-      'Print the customer\'s phone number';
+  String get invoiceSettingsShowCustomerPhoneSubtitle => 'Print the customer\'s phone number';
 
   @override
   String get invoiceSettingsShowCustomerEmailLabel => 'Show Email';
 
   @override
-  String get invoiceSettingsShowCustomerEmailSubtitle =>
-      'Print the customer\'s email address (not shown on thermal receipts)';
+  String get invoiceSettingsShowCustomerEmailSubtitle => 'Print the customer\'s email address (not shown on thermal receipts)';
 
   @override
   String get invoiceSettingsShowCustomerGstinLabel => 'Show GSTIN / Tax ID';
 
   @override
-  String get invoiceSettingsShowCustomerGstinSubtitle =>
-      'Print the customer\'s GSTIN / VAT No when your own tax ID is shown on the PDF (Company Info)';
+  String get invoiceSettingsShowCustomerGstinSubtitle => 'Print the customer\'s GSTIN / VAT No when your own tax ID is shown on the PDF (Company Info)';
 
   @override
   String get invoiceSettingsCustomerFieldsHeader => 'མཉོགས་མིའི་ཡིག་སྒྲོམ།';
 
   @override
-  String get invoiceSettingsCustomerFieldsHint =>
-      'མཉོགས་མི་དང་ཚོང་ཐོ་ཐོག་ཐོ་འགོད་བྱེད་ཆོག་པའི་ཞིབ་ཕྲ་གཞན། རེ་རེ་ཁ་ཕྱེ་ཡོད་དུས་ཁོ་ནར་མཉོགས་མི་དང་ཚོང་ཐོའི་རེའུ་མིག་ནང་མངོན་ཞིང་ PDF ཐོག་པར་དུ་འཁོད།';
+  String get invoiceSettingsCustomerFieldsHint => 'མཉོགས་མི་དང་ཚོང་ཐོ་ཐོག་ཐོ་འགོད་བྱེད་ཆོག་པའི་ཞིབ་ཕྲ་གཞན། རེ་རེ་ཁ་ཕྱེ་ཡོད་དུས་ཁོ་ནར་མཉོགས་མི་དང་ཚོང་ཐོའི་རེའུ་མིག་ནང་མངོན་ཞིང་ PDF ཐོག་པར་དུ་འཁོད།';
 
   @override
   String get invoiceSettingsShippingAddressLabel => 'སྐྱེལ་སའི་གནས་ཡུལ་སོ་སོ།';
 
   @override
-  String get invoiceSettingsShippingAddressSubtitle =>
-      'སྐྱེལ་ཡུལ་གྱི་མིང་དང་། ཁ་པར། གནས་ཡུལ་སྣོན། རིན་ཐོའི་གནས་ཡུལ་དང་གཅིག་མཚུངས་ཡིན་ན་སྡེ་ཚན་གཅིག་ཁོ་ན་པར་དུ་འཁོད།';
+  String get invoiceSettingsShippingAddressSubtitle => 'སྐྱེལ་ཡུལ་གྱི་མིང་དང་། ཁ་པར། གནས་ཡུལ་སྣོན། རིན་ཐོའི་གནས་ཡུལ་དང་གཅིག་མཚུངས་ཡིན་ན་སྡེ་ཚན་གཅིག་ཁོ་ན་པར་དུ་འཁོད།';
 
   @override
   String get invoiceSettingsCustomerDobLabel => 'སྐྱེས་ཚེས།';
 
   @override
-  String get invoiceSettingsCustomerDobSubtitle =>
-      'མཉོགས་མིའི་སྐྱེས་ཚེས་ཐོ་འགོད། བཀོད་ཡོད་ན་ལོ་ཚད་དེ་ལས་རྩིས་རྒྱུ།';
+  String get invoiceSettingsCustomerDobSubtitle => 'མཉོགས་མིའི་སྐྱེས་ཚེས་ཐོ་འགོད། བཀོད་ཡོད་ན་ལོ་ཚད་དེ་ལས་རྩིས་རྒྱུ།';
 
   @override
   String get invoiceSettingsCustomerAgeLabel => 'ལོ་ཚད།';
 
   @override
-  String get invoiceSettingsCustomerAgeSubtitle =>
-      'མཉོགས་མིའི་ལོ་ཚད་ཐོ་འགོད། སྐྱེས་ཚེས་མེད་དུས་ཁོ་ནར་བེད་སྤྱོད།';
+  String get invoiceSettingsCustomerAgeSubtitle => 'མཉོགས་མིའི་ལོ་ཚད་ཐོ་འགོད། སྐྱེས་ཚེས་མེད་དུས་ཁོ་ནར་བེད་སྤྱོད།';
 
   @override
   String get invoiceSettingsCustomerGenderLabel => 'ཕོ་མོ།';
 
   @override
-  String get invoiceSettingsCustomerGenderSubtitle =>
-      'མཉོགས་མིའི་ཕོ་མོ་ཐོ་འགོད། (ཕོ། / མོ། / གཞན།)';
+  String get invoiceSettingsCustomerGenderSubtitle => 'མཉོགས་མིའི་ཕོ་མོ་ཐོ་འགོད། (ཕོ། / མོ། / གཞན།)';
 
   @override
-  String get invoiceSettingsCustomerCustomFieldsLabel =>
-      'མཉོགས་མིའི་རང་བཟོས་ཡིག་སྒྲོམ།';
+  String get invoiceSettingsCustomerCustomFieldsLabel => 'མཉོགས་མིའི་རང་བཟོས་ཡིག་སྒྲོམ།';
 
   @override
-  String get invoiceSettingsCustomerCustomFieldsSubtitle =>
-      'རང་ཉིད་ཀྱི་མཉོགས་མིའི་ཡིག་སྒྲོམ་བཟོས་ཏེ་ (དཔེར་ན། ནད་པའི་ ID དང་ཁྲག་རིགས།) མཉོགས་མི་རེ་རེར་སྐོང་།';
+  String get invoiceSettingsCustomerCustomFieldsSubtitle => 'རང་ཉིད་ཀྱི་མཉོགས་མིའི་ཡིག་སྒྲོམ་བཟོས་ཏེ་ (དཔེར་ན། ནད་པའི་ ID དང་ཁྲག་རིགས།) མཉོགས་མི་རེ་རེར་སྐོང་།';
 
   @override
   String get invoiceSettingsCustomerCustomFieldHint => 'དཔེར་ན། ནད་པའི་ ID';
@@ -3751,16 +3584,13 @@ class AppLocalizationsBo extends AppLocalizations {
   String get invoiceSettingsPrintOnPdfLabel => 'PDF ཐོག་པར་དུ་འཁོད།';
 
   @override
-  String get invoiceSettingsPrintOnPdfSubtitle =>
-      'ཡིག་སྒྲོམ་འདི་ཚོང་ཐོའི་ PDF དང་ཚ་ཤུགས་ཤོག་བྱང་ཐོག་མངོན།';
+  String get invoiceSettingsPrintOnPdfSubtitle => 'ཡིག་སྒྲོམ་འདི་ཚོང་ཐོའི་ PDF དང་ཚ་ཤུགས་ཤོག་བྱང་ཐོག་མངོན།';
 
   @override
-  String get customFieldPrintedOnPdfTooltip =>
-      'PDF ཐོག་པར་དུ་འཁོད་ཡོད། — སྦེད་པར་མནན།';
+  String get customFieldPrintedOnPdfTooltip => 'PDF ཐོག་པར་དུ་འཁོད་ཡོད། — སྦེད་པར་མནན།';
 
   @override
-  String get customFieldNotPrintedOnPdfTooltip =>
-      'PDF ཐོག་པར་དུ་མི་འཁོད། — པར་དུ་འགོད་པར་མནན།';
+  String get customFieldNotPrintedOnPdfTooltip => 'PDF ཐོག་པར་དུ་མི་འཁོད། — པར་དུ་འགོད་པར་མནན།';
 
   @override
   String customFieldMaxReachedHint(int max) {
@@ -3798,12 +3628,10 @@ class AppLocalizationsBo extends AppLocalizations {
   String get customerFieldGenderOther => 'གཞན།';
 
   @override
-  String get customerFieldShippingSameAsBillingLabel =>
-      'སྐྱེལ་སའི་གནས་ཡུལ་རིན་ཐོའི་གནས་ཡུལ་དང་གཅིག་མཚུངས།';
+  String get customerFieldShippingSameAsBillingLabel => 'སྐྱེལ་སའི་གནས་ཡུལ་རིན་ཐོའི་གནས་ཡུལ་དང་གཅིག་མཚུངས།';
 
   @override
-  String get customerFieldShipToNotPrintedHint =>
-      'འདི་འདེམས་ཡོད་རིང་ PDF ཐོག་རིན་ཐོའི་གནས་ཡུལ་ཁོ་ན་པར་དུ་འཁོད།';
+  String get customerFieldShipToNotPrintedHint => 'འདི་འདེམས་ཡོད་རིང་ PDF ཐོག་རིན་ཐོའི་གནས་ཡུལ་ཁོ་ན་པར་དུ་འཁོད།';
 
   @override
   String get customerFieldShipToHeader => 'སྐྱེལ་ཡུལ།';
@@ -3830,8 +3658,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get customerFieldShippingAddressLabel => 'སྐྱེལ་སའི་གནས་ཡུལ།';
 
   @override
-  String get customerFieldShippingAddressRequiredMessage =>
-      'སྐྱེལ་སའི་གནས་ཡུལ་འཇུག་པའམ། \"རིན་ཐོ་དང་གཅིག་མཚུངས།\" འདེམས།';
+  String get customerFieldShippingAddressRequiredMessage => 'སྐྱེལ་སའི་གནས་ཡུལ་འཇུག་པའམ། \"རིན་ཐོ་དང་གཅིག་མཚུངས།\" འདེམས།';
 
   @override
   String get customerMgmtCsvDescShippingName => 'སྐྱེལ་ཡུལ་ལེན་མཁན་གྱི་མིང་།';
@@ -3840,12 +3667,10 @@ class AppLocalizationsBo extends AppLocalizations {
   String get customerMgmtCsvDescShippingPhone => 'སྐྱེལ་ཡུལ་ལེན་མཁན་གྱི་ཁ་པར།';
 
   @override
-  String get customerMgmtCsvDescShippingAddress =>
-      'སྐྱེལ་སའི་གནས་ཡུལ། སྟོང་པ་ = རིན་ཐོ་དང་གཅིག་མཚུངས།';
+  String get customerMgmtCsvDescShippingAddress => 'སྐྱེལ་སའི་གནས་ཡུལ། སྟོང་པ་ = རིན་ཐོ་དང་གཅིག་མཚུངས།';
 
   @override
-  String get customerMgmtCsvDescDob =>
-      'སྐྱེས་ཚེས། yyyy-MM-dd (དཔེར་ན། 1990-06-15)';
+  String get customerMgmtCsvDescDob => 'སྐྱེས་ཚེས། yyyy-MM-dd (དཔེར་ན། 1990-06-15)';
 
   @override
   String get customerMgmtCsvDescAge => 'ལོ་གྲངས། (dob སྟོང་པ་ཡིན་དུས་ཁོ་ན།)';
@@ -3854,15 +3679,13 @@ class AppLocalizationsBo extends AppLocalizations {
   String get customerMgmtCsvDescGender => 'male, female ཡང་ན་ other';
 
   @override
-  String get customerMgmtCsvDescCustomField =>
-      'མཉོགས་མིའི་རང་བཟོས་ཡིག་སྒྲོམ་རེ་རེར་སྟར་པ་གཅིག ཁ་བྱང་ custom:<ཡིག་སྒྲོམ་གྱི་མིང་> (དཔེར་ན། custom:Patient ID)';
+  String get customerMgmtCsvDescCustomField => 'མཉོགས་མིའི་རང་བཟོས་ཡིག་སྒྲོམ་རེ་རེར་སྟར་པ་གཅིག ཁ་བྱང་ custom:<ཡིག་སྒྲོམ་གྱི་མིང་> (དཔེར་ན། custom:Patient ID)';
 
   @override
   String get invoiceSettingsShowTimeInPdfLabel => 'Show Time on PDF';
 
   @override
-  String get invoiceSettingsShowTimeInPdfSubtitle =>
-      'Append the invoice creation time next to the date on PDFs and thermal receipts';
+  String get invoiceSettingsShowTimeInPdfSubtitle => 'Append the invoice creation time next to the date on PDFs and thermal receipts';
 
   @override
   String get invoiceSettingsTimeFormatLabel => 'Time Format';
@@ -3877,12 +3700,10 @@ class AppLocalizationsBo extends AppLocalizations {
   String get invoiceSettingsPrefixLabel => 'ཁྲལ་ཤོག་སྔོན་སྐྱོན།';
 
   @override
-  String get invoiceSettingsStartingNumberHelper =>
-      'ཁྲལ་ཤོག་དང་པོ་འདི་ནས་འགོ་ཚུགས།';
+  String get invoiceSettingsStartingNumberHelper => 'ཁྲལ་ཤོག་དང་པོ་འདི་ནས་འགོ་ཚུགས།';
 
   @override
-  String get invoiceSettingsStartingNumberLockedMessage =>
-      'ཁྲལ་ཤོག་ཡོད་བཞིན་དུ་འགོ་ཙམ་གྲངས་བརྗེ་མི་ཐུབ། ཁྲལ་ཤོག/ཚོང་གྲངས་ཆ་ཚང་ (ཧྲོག་མ་ཚུད) རྟག་ཏུ་བསུབ་ནས་ཡང་བསྐྱར་ཐབས་ཤེས་གནང་རོགས།';
+  String get invoiceSettingsStartingNumberLockedMessage => 'ཁྲལ་ཤོག་ཡོད་བཞིན་དུ་འགོ་ཙམ་གྲངས་བརྗེ་མི་ཐུབ། ཁྲལ་ཤོག/ཚོང་གྲངས་ཆ་ཚང་ (ཧྲོག་མ་ཚུད) རྟག་ཏུ་བསུབ་ནས་ཡང་བསྐྱར་ཐབས་ཤེས་གནང་རོགས།';
 
   @override
   String get invoiceSettingsQuantityColumnLabel => 'གྲངས་ཀ་སྟེང་མིང་།';
@@ -3894,12 +3715,10 @@ class AppLocalizationsBo extends AppLocalizations {
   String get invoiceSettingsThankYouNoteLabel => 'ཐུགས་རྗེ་ཆེའི་ཟུར་བཤད།';
 
   @override
-  String get invoiceSettingsHideInvoiceNumberLabel =>
-      'སྔར་སྒྲིག་གིས་ཁྲལ་ཤོག་གྲངས་སྦས་པ།';
+  String get invoiceSettingsHideInvoiceNumberLabel => 'སྔར་སྒྲིག་གིས་ཁྲལ་ཤོག་གྲངས་སྦས་པ།';
 
   @override
-  String get invoiceSettingsHideInvoiceNumberSubtitle =>
-      'ཁྲལ་ཤོག་གསར་བཟོའི་སྐབས་ \"PDF ནང་ཁྲལ་ཤོག་གྲངས་སྦས་པ\" སྔར་སྒྲིག་ཏུ་སྒྲིག་རོགས།';
+  String get invoiceSettingsHideInvoiceNumberSubtitle => 'ཁྲལ་ཤོག་གསར་བཟོའི་སྐབས་ \"PDF ནང་ཁྲལ་ཤོག་གྲངས་སྦས་པ\" སྔར་སྒྲིག་ཏུ་སྒྲིག་རོགས།';
 
   @override
   String get invoiceSettingsTaxRateHint => 'དཔེར་ན 18';
@@ -3911,15 +3730,13 @@ class AppLocalizationsBo extends AppLocalizations {
   String get invoiceSettingsTaxEnabledLabel => 'སྔར་སྒྲིག་གིས་ཁྲལ་སྒོ་ཕྱེ་བ།';
 
   @override
-  String get invoiceSettingsTaxEnabledSubtitle =>
-      'ཁྲལ་ཤོག་གསར་བཟོའི་སྐབས་སྔར་སྒྲིག་གིས་ཁྲལ་མཚོན་བྱེད་སྒོ་ཕྱེ་རོགས།';
+  String get invoiceSettingsTaxEnabledSubtitle => 'ཁྲལ་ཤོག་གསར་བཟོའི་སྐབས་སྔར་སྒྲིག་གིས་ཁྲལ་མཚོན་བྱེད་སྒོ་ཕྱེ་རོགས།';
 
   @override
   String get invoiceSettingsTaxModeLabel => 'སྔར་སྒྲིག་ཁྲལ་ཚད་ཐབས་ལམ།';
 
   @override
-  String get invoiceSettingsAppliesNewInvoicesOnly =>
-      'ཁྲལ་ཤོག་གསར་པར་མ་གཏོགས་མི་ཁྱབ།';
+  String get invoiceSettingsAppliesNewInvoicesOnly => 'ཁྲལ་ཤོག་གསར་པར་མ་གཏོགས་མི་ཁྱབ།';
 
   @override
   String get invoiceSettingsTaxModeGlobal => 'ཡོངས་ཁྱབ།';
@@ -3931,31 +3748,25 @@ class AppLocalizationsBo extends AppLocalizations {
   String get invoiceSettingsShowGstFieldsLabel => 'GST ཐིག་ཁྲམ་སྟོན་པ།';
 
   @override
-  String get invoiceSettingsShowGstFieldsSubtitle =>
-      'ཁྲལ་ཤོག PDF དང CSV ཕྱིར་འདྲེན་ནང GSTIN ཐིག་ཁྲམ (HSN/SAC) སྟོན་རོགས།';
+  String get invoiceSettingsShowGstFieldsSubtitle => 'ཁྲལ་ཤོག PDF དང CSV ཕྱིར་འདྲེན་ནང GSTIN ཐིག་ཁྲམ (HSN/SAC) སྟོན་རོགས།';
 
   @override
   String get invoiceSettingsShowCgstSgstLabel => 'CGST/SGST སྟོན་པ།';
 
   @override
-  String get invoiceSettingsShowCgstSgstSubtitle =>
-      'ཁྲལ་ཤོག་ནང་ཁྲལ་ལ CGST + SGST ལ་དབྱེ་བ (རྒྱ་གར་ཁོ་ནར)།';
+  String get invoiceSettingsShowCgstSgstSubtitle => 'ཁྲལ་ཤོག་ནང་ཁྲལ་ལ CGST + SGST ལ་དབྱེ་བ (རྒྱ་གར་ཁོ་ནར)།';
 
   @override
-  String get invoiceSettingsDefaultGstTitleLabel =>
-      'སྔར་སྒྲིག GST ཁྲལ་ཤོག་མགོ་མིང་།';
+  String get invoiceSettingsDefaultGstTitleLabel => 'སྔར་སྒྲིག GST ཁྲལ་ཤོག་མགོ་མིང་།';
 
   @override
-  String get invoiceSettingsDefaultTaxTitleLabel =>
-      'སྔར་སྒྲིག་ཁྲལ་ཤོག་མགོ་མིང་།';
+  String get invoiceSettingsDefaultTaxTitleLabel => 'སྔར་སྒྲིག་ཁྲལ་ཤོག་མགོ་མིང་།';
 
   @override
-  String get invoiceSettingsGstTitleHelperGst =>
-      'ཁྲལ་ཤོག་གསར་པར་སྔོན་འདེམས་ — དཔེར་ན GST Composition Scheme ཚོང་པ་ཚོར \"Bill of Supply\"';
+  String get invoiceSettingsGstTitleHelperGst => 'ཁྲལ་ཤོག་གསར་པར་སྔོན་འདེམས་ — དཔེར་ན GST Composition Scheme ཚོང་པ་ཚོར \"Bill of Supply\"';
 
   @override
-  String get invoiceSettingsGstTitleHelperGeneric =>
-      'ཁྲལ་ཤོག་གསར་པར་སྔོན་འདེམས།';
+  String get invoiceSettingsGstTitleHelperGeneric => 'ཁྲལ་ཤོག་གསར་པར་སྔོན་འདེམས།';
 
   @override
   String get quotationTitleEstimateLabel => 'ཚོད་དཔག';
@@ -3967,93 +3778,76 @@ class AppLocalizationsBo extends AppLocalizations {
   String get createInvoiceQuotationTitleLabel => 'ཡིག་ཆའི་མགོ་མིང་།';
 
   @override
-  String get invoiceSettingsDefaultQuotationTitleLabel =>
-      'སྔོན་སྒྲིག་རིན་གྲངས་མགོ་མིང་།';
+  String get invoiceSettingsDefaultQuotationTitleLabel => 'སྔོན་སྒྲིག་རིན་གྲངས་མགོ་མིང་།';
 
   @override
-  String get invoiceSettingsQuotationTitleHelper =>
-      'རིན་གྲངས་གསར་པར་སྔོན་འདེམས།';
+  String get invoiceSettingsQuotationTitleHelper => 'རིན་གྲངས་གསར་པར་སྔོན་འདེམས།';
 
   @override
   String get invoiceSettingsShowRoundOffLabel => 'ཟླུམ་བསྒྱུར་སྟོན་པ།';
 
   @override
-  String get invoiceSettingsComputerGeneratedNoteLabel =>
-      'གློག་ཀླད་ཀྱིས་བཟོས་པའི་ཡི་གེ་ཕྲེང་།';
+  String get invoiceSettingsComputerGeneratedNoteLabel => 'གློག་ཀླད་ཀྱིས་བཟོས་པའི་ཡི་གེ་ཕྲེང་།';
 
   @override
-  String get invoiceSettingsComputerGeneratedNoteSubtitle =>
-      'PDF དང་འཛིན་ཤོག་རེ་རེའི་མཇུག་ཏུ་ \"This is a computer-generated invoice.\" (ཡིག་ཆའི་ཁ་བྱང་དང་བཅས་) པར་འདེབས་བྱེད། མ་དཔེ་ཚང་མར།';
+  String get invoiceSettingsComputerGeneratedNoteSubtitle => 'PDF དང་འཛིན་ཤོག་རེ་རེའི་མཇུག་ཏུ་ \"This is a computer-generated invoice.\" (ཡིག་ཆའི་ཁ་བྱང་དང་བཅས་) པར་འདེབས་བྱེད། མ་དཔེ་ཚང་མར།';
 
   @override
-  String get invoiceSettingsShowRoundOffSubtitle =>
-      'ཁྲལ་ཤོག PDF ནང་ཟླུམ་བསྒྱུར་ཐིག་དང་དངུལ་གྲངས་ཡོངས་སུ (ཉེ་འདབས་སུ) དང་ཡི་གེར་བཀོད་པའི་དངུལ་གྲངས་སྟོན་རོགས།';
+  String get invoiceSettingsShowRoundOffSubtitle => 'ཁྲལ་ཤོག PDF ནང་ཟླུམ་བསྒྱུར་ཐིག་དང་དངུལ་གྲངས་ཡོངས་སུ (ཉེ་འདབས་སུ) དང་ཡི་གེར་བཀོད་པའི་དངུལ་གྲངས་སྟོན་རོགས།';
 
   @override
   String get invoiceSettingsShowAliasNameLabel => 'PDF ནང་མིང་གཞན་སྟོན་པ།';
 
   @override
-  String get invoiceSettingsShowAliasNameSubtitle =>
-      'ཐོན་རྫས་ཀྱི་ངོ་མའི་མིང་ཚབ་ PDF ནང་ས་གནས་སྐད་ཡིག་གི་མིང་གཞན (སྒྲིག་ཡོད་ན) པར་སྐྲུན་རོགས།';
+  String get invoiceSettingsShowAliasNameSubtitle => 'ཐོན་རྫས་ཀྱི་ངོ་མའི་མིང་ཚབ་ PDF ནང་ས་གནས་སྐད་ཡིག་གི་མིང་གཞན (སྒྲིག་ཡོད་ན) པར་སྐྲུན་རོགས།';
 
   @override
-  String get invoiceSettingsShowDescriptionLabel =>
-      'ཐོན་རྫས་ཀྱི་འགྲེལ་བཤད་སྟོན་པ།';
+  String get invoiceSettingsShowDescriptionLabel => 'ཐོན་རྫས་ཀྱི་འགྲེལ་བཤད་སྟོན་པ།';
 
   @override
-  String get invoiceSettingsShowDescriptionSubtitle =>
-      'A4 PDF ནང་ཅ་དངོས་རེ་རེའི་འགྲེལ་བཤད་དེའི་འོག་ཏུ་གྲལ་ཐིག་གཅིག་ཏུ་པར་སྐྲུན་བྱེད་པ (ཚ་དྲོད་ཟིན་ཐོ་ནང་མིན)';
+  String get invoiceSettingsShowDescriptionSubtitle => 'A4 PDF ནང་ཅ་དངོས་རེ་རེའི་འགྲེལ་བཤད་དེའི་འོག་ཏུ་གྲལ་ཐིག་གཅིག་ཏུ་པར་སྐྲུན་བྱེད་པ (ཚ་དྲོད་ཟིན་ཐོ་ནང་མིན)';
 
   @override
-  String get invoiceSettingsDescriptionNewLineLabel =>
-      'Description on a New Line';
+  String get invoiceSettingsDescriptionNewLineLabel => 'Description on a New Line';
 
   @override
-  String get invoiceSettingsDescriptionNewLineSubtitle =>
-      'Print the description as a full-width row below the item instead of a line under its name';
+  String get invoiceSettingsDescriptionNewLineSubtitle => 'Print the description as a full-width row below the item instead of a line under its name';
 
   @override
   String get invoiceSettingsAllowFractionalQtyLabel => 'ཆ་ཤས་གྲངས་ཀ་ཆོག་པ།';
 
   @override
-  String get invoiceSettingsAllowFractionalQtySubtitle =>
-      'ཆ་ཤས་གྲངས་ཀ་སྒོ་ཕྱེ་བ (དཔེར་ན 1.5 ཆུ་ཚོད, 0.5 ཀི་ལོ)';
+  String get invoiceSettingsAllowFractionalQtySubtitle => 'ཆ་ཤས་གྲངས་ཀ་སྒོ་ཕྱེ་བ (དཔེར་ན 1.5 ཆུ་ཚོད, 0.5 ཀི་ལོ)';
 
   @override
   String get invoiceSettingsShowQuantityLabel => 'གྲངས་ཀ་ཐིག་སྟོན་པ།';
 
   @override
-  String get invoiceSettingsShowQuantitySubtitle =>
-      'ཞབས་ཞུའི་ཁྲལ་ཤོག་ལ་གྲངས་ཀ་སྦས་པ; རིན་གོང་ཐིག་ \"དར་ཚད\" ལ་བསྒྱུར།';
+  String get invoiceSettingsShowQuantitySubtitle => 'ཞབས་ཞུའི་ཁྲལ་ཤོག་ལ་གྲངས་ཀ་སྦས་པ; རིན་གོང་ཐིག་ \"དར་ཚད\" ལ་བསྒྱུར།';
 
   @override
   String get invoiceSettingsShowDiscountLabel => 'ཐོ་ཕབས་ཐིག་སྟོན་པ།';
 
   @override
-  String get invoiceSettingsShowDiscountSubtitle =>
-      'རས་ཆས་ཐོག་གི་ཐོ་ཕབས་མི་བེད་སྤྱོད་པའི་སྤྱི་སྤྱོད་པར་ཐོ་ཕབས་ཐིག་སྦས་པ།';
+  String get invoiceSettingsShowDiscountSubtitle => 'རས་ཆས་ཐོག་གི་ཐོ་ཕབས་མི་བེད་སྤྱོད་པའི་སྤྱི་སྤྱོད་པར་ཐོ་ཕབས་ཐིག་སྦས་པ།';
 
   @override
   String get invoiceSettingsShowTypeTagLabel => 'ཐོན་རྫས/ཞབས་ཞུའི་ཏོག་སྟོན་པ།';
 
   @override
-  String get invoiceSettingsShowTypeTagSubtitle =>
-      'ཁྲལ་ཤོག་རས་ཆས་རེ་རེར་ཐོན་རྫས/ཞབས་ཞུའི་ཏོག་སྟོན་པའམ་སྦས་པ།';
+  String get invoiceSettingsShowTypeTagSubtitle => 'ཁྲལ་ཤོག་རས་ཆས་རེ་རེར་ཐོན་རྫས/ཞབས་ཞུའི་ཏོག་སྟོན་པའམ་སྦས་པ།';
 
   @override
-  String get invoiceSettingsAllowDuplicateItemsLabel =>
-      'ཁྲལ་ཤོག་རས་ཆས་ལར་སྣང་ཆོག་པ།';
+  String get invoiceSettingsAllowDuplicateItemsLabel => 'ཁྲལ་ཤོག་རས་ཆས་ལར་སྣང་ཆོག་པ།';
 
   @override
-  String get invoiceSettingsAllowDuplicateItemsSubtitle =>
-      'ཐོན་རྫས་གཅིག་ཁྲལ་ཤོག་ཐོག་ལན་གཅིག་ལས་མང་བར་སྣོན་ཆོག་པ།';
+  String get invoiceSettingsAllowDuplicateItemsSubtitle => 'ཐོན་རྫས་གཅིག་ཁྲལ་ཤོག་ཐོག་ལན་གཅིག་ལས་མང་བར་སྣོན་ཆོག་པ།';
 
   @override
   String get invoiceSettingsShowPrevBalanceLabel => 'སྔོན་གྱི་ལྷག་དངུལ་སྟོན་པ།';
 
   @override
-  String get invoiceSettingsShowPrevBalanceSubtitle =>
-      'ཁྲལ་ཤོག PDF ནང་བརྩིས་བྱས་པའི་སྔོན་གྱི་ལྷག་དངུལ་སྟོན་རོགས།';
+  String get invoiceSettingsShowPrevBalanceSubtitle => 'ཁྲལ་ཤོག PDF ནང་བརྩིས་བྱས་པའི་སྔོན་གྱི་ལྷག་དངུལ་སྟོན་རོགས།';
 
   @override
   String get invoiceSettingsLogoPositionLabel => 'ཚོང་ལས་མཚོན་རྟགས་གནས་ས།';
@@ -4071,8 +3865,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get invoiceSettingsSignatureImageLabel => 'མིང་རྟགས་པར་རིས།';
 
   @override
-  String get invoiceSettingsSignatureImageSubtitle =>
-      'ཁྲལ་ཤོག་ཐོག་དབང་ཚད་མིང་རྟགས་སུ་པར་སྐྲུན།';
+  String get invoiceSettingsSignatureImageSubtitle => 'ཁྲལ་ཤོག་ཐོག་དབང་ཚད་མིང་རྟགས་སུ་པར་སྐྲུན།';
 
   @override
   String get invoiceSettingsImageFormatHint => 'PNG, JPG འམ JPEG — མང་མཐར 2 MB';
@@ -4093,8 +3886,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get invoiceSettingsWatermarkImageLabel => 'ཆུ་རྟགས་པར་རིས།';
 
   @override
-  String get invoiceSettingsWatermarkImageSubtitle =>
-      'ཁྲལ་ཤོག PDF ཐོག་སྟོན (མེ་འཁོར་ལག་དེབ་ཐོག་མི་འཁོད)';
+  String get invoiceSettingsWatermarkImageSubtitle => 'ཁྲལ་ཤོག PDF ཐོག་སྟོན (མེ་འཁོར་ལག་དེབ་ཐོག་མི་འཁོད)';
 
   @override
   String get invoiceSettingsChangeWatermarkButton => 'ཆུ་རྟགས་བརྗེ་བ།';
@@ -4122,12 +3914,10 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
-  String get invoiceSettingsPromoTitle =>
-      'ཁྱེད་ཀྱི་ཁྲལ་ཤོག་ཐོག་ཐིག་ཁྲམ་མང་བ་དགོས་སམ།';
+  String get invoiceSettingsPromoTitle => 'ཁྱེད་ཀྱི་ཁྲལ་ཤོག་ཐོག་ཐིག་ཁྲམ་མང་བ་དགོས་སམ།';
 
   @override
-  String get invoiceSettingsPromoBody =>
-      'PO གྲངས, ལས་གཞིའི་ཨང་རྟགས, ལས་ཁུངས, འམ་ཐིག་ཁྲམ་གཞན་དང་ག་ར་སྣོན་རོགས།';
+  String get invoiceSettingsPromoBody => 'PO གྲངས, ལས་གཞིའི་ཨང་རྟགས, ལས་ཁུངས, འམ་ཐིག་ཁྲམ་གཞན་དང་ག་ར་སྣོན་རོགས།';
 
   @override
   String get invoiceSettingsPromoButton => 'གདམ་ག་ལྟ་བ།';
@@ -4136,8 +3926,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get pdfSettingsTitle => 'PDF སྒྲིག་འགོད།';
 
   @override
-  String get pdfSettingsSubtitle =>
-      'ཁྲལ་ཤོག་དང་། ཁྲལ་གོང་། ཁྲལ་འབུལ་ཤོག་གི་ PDF དཔེ་གཞི་སྒྲིག་འགོད་བྱེད་རོགས།';
+  String get pdfSettingsSubtitle => 'ཁྲལ་ཤོག་དང་། ཁྲལ་གོང་། ཁྲལ་འབུལ་ཤོག་གི་ PDF དཔེ་གཞི་སྒྲིག་འགོད་བྱེད་རོགས།';
 
   @override
   String get pdfSettingsResetToDefaultButton => 'སྔར་སྒྲིག་ལ་ལོག';
@@ -4166,8 +3955,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get pdfSettingsDisplayOptionsLabel => 'མངོན་པའི་གདམ་ཁ།';
 
   @override
-  String get pdfSettingsShowTotalQtyRowLabel =>
-      'ཡོངས་བསྡོམས་གྲངས་ཀའི་གྲལ་བ་སྟོན།';
+  String get pdfSettingsShowTotalQtyRowLabel => 'ཡོངས་བསྡོམས་གྲངས་ཀའི་གྲལ་བ་སྟོན།';
 
   @override
   String get pdfSettingsOrientationLabel => 'Orientation';
@@ -4182,12 +3970,10 @@ class AppLocalizationsBo extends AppLocalizations {
   String get pdfSettingsMetadataColumnsLabel => 'Product metadata columns';
 
   @override
-  String get pdfSettingsMetadataColumnsHint =>
-      'Print product metadata as extra columns in the items table.';
+  String get pdfSettingsMetadataColumnsHint => 'Print product metadata as extra columns in the items table.';
 
   @override
-  String get pdfSettingsMetadataColumnsWarning =>
-      'Metadata columns print on any A4 template (not A5/A6 or thermal receipts). Each one narrows the others — if the table looks cramped, turn a few off, or switch to Landscape in PDF Settings → Orientation. Values are captured when an item is added; editing the product later won\'t change past invoices.';
+  String get pdfSettingsMetadataColumnsWarning => 'Metadata columns print on any A4 template (not A5/A6 or thermal receipts). Each one narrows the others — if the table looks cramped, turn a few off, or switch to Landscape in PDF Settings → Orientation. Values are captured when an item is added; editing the product later won\'t change past invoices.';
 
   @override
   String get pdfSettingsItemLayoutLabel => 'རྣམ་གྲངས་བཀོད་པ།';
@@ -4199,8 +3985,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get pdfSettingsItemLayoutDetailedLabel => 'ཞིབ་ཕྲ།';
 
   @override
-  String get pdfSettingsItemLayoutHelpText =>
-      'རེའུ་མིག: རྣམ་གྲངས་རེར་གྲལ་བ་གཅིག (Sl/མིང་/གྲངས་ཀ/གོང་ཚད/བསྡོམས). ཞིབ་ཕྲ: མིང་རང་གི་གྲལ་བར་, དེ་ནས་གྲངས་ཀ/གོང་ཚད/བསྡོམས་འོག་ཏུ།';
+  String get pdfSettingsItemLayoutHelpText => 'རེའུ་མིག: རྣམ་གྲངས་རེར་གྲལ་བ་གཅིག (Sl/མིང་/གྲངས་ཀ/གོང་ཚད/བསྡོམས). ཞིབ་ཕྲ: མིང་རང་གི་གྲལ་བར་, དེ་ནས་གྲངས་ཀ/གོང་ཚད/བསྡོམས་འོག་ཏུ།';
 
   @override
   String get pdfSettingsCompanyNameSizeLabel => 'ཚོང་ལས་མིང་གི་ཚད།';
@@ -4262,15 +4047,13 @@ class AppLocalizationsBo extends AppLocalizations {
   String get pdfSettingsPickThemeColorDialogTitle => 'བཀོད་པའི་ཚོན་མདོག་འདེམས།';
 
   @override
-  String get pdfSettingsPreviewDisclaimer =>
-      'མཐའ་མའི་ PDF ནང་མངོན་པ་དེ་ཅུང་ཟད་མི་འདྲ་སྲིད།';
+  String get pdfSettingsPreviewDisclaimer => 'མཐའ་མའི་ PDF ནང་མངོན་པ་དེ་ཅུང་ཟད་མི་འདྲ་སྲིད།';
 
   @override
   String get pdfSettingsCustomTemplatePromoTitle => 'རང་སྒྲིག་དཔེ་གཞི་འདོད་དམ?';
 
   @override
-  String get pdfSettingsCustomTemplatePromoBody =>
-      'ཁྱེད་ཀྱི་བརྣད་དང་མཐུན་པའི་བཀོད་པ་ཐོབ་པ — ཚོན་མདོག་, ཡིག་གཟུགས་, བཀོད་པ་བཅས།';
+  String get pdfSettingsCustomTemplatePromoBody => 'ཁྱེད་ཀྱི་བརྣད་དང་མཐུན་པའི་བཀོད་པ་ཐོབ་པ — ཚོན་མདོག་, ཡིག་གཟུགས་, བཀོད་པ་བཅས།';
 
   @override
   String get pdfSettingsCustomizationOptionsButton => 'རང་སྒྲིག་གདམ་ཁ།';
@@ -4279,15 +4062,13 @@ class AppLocalizationsBo extends AppLocalizations {
   String get pdfTemplateClassicName => 'ཁྲིམས་སྲོལ།';
 
   @override
-  String get pdfTemplateClassicDescription =>
-      'བཀོད་པ་གསལ་པོ་ཡོད་པའི་སྲོལ་རྒྱུན་བཀོད་པ།';
+  String get pdfTemplateClassicDescription => 'བཀོད་པ་གསལ་པོ་ཡོད་པའི་སྲོལ་རྒྱུན་བཀོད་པ།';
 
   @override
   String get pdfTemplateModernName => 'དེང་རབས།';
 
   @override
-  String get pdfTemplateModernDescription =>
-      'དེང་རབས་བཀོད་སྟངས་ཅན་གྱི་མགོ་ཡིག་ལྕགས་རིང་།';
+  String get pdfTemplateModernDescription => 'དེང་རབས་བཀོད་སྟངས་ཅན་གྱི་མགོ་ཡིག་ལྕགས་རིང་།';
 
   @override
   String get pdfTemplateMinimalName => 'ཉུང་ཤོས།';
@@ -4299,29 +4080,25 @@ class AppLocalizationsBo extends AppLocalizations {
   String get pdfTemplateExecutiveName => 'འགོ་ཁྲིད།';
 
   @override
-  String get pdfTemplateExecutiveDescription =>
-      'ཁྲལ་བརྒྱབ་རིམ་པ་ལེགས་པོའི་ཚོང་ལས་ཆེན་པོའི་བཀོད་པ།';
+  String get pdfTemplateExecutiveDescription => 'ཁྲལ་བརྒྱབ་རིམ་པ་ལེགས་པོའི་ཚོང་ལས་ཆེན་པོའི་བཀོད་པ།';
 
   @override
   String get pdfTemplateCompactName => 'ཉུང་བསྡུས།';
 
   @override
-  String get pdfTemplateCompactDescription =>
-      'A6 པར་སྐྲུན་ལ་འོས་པའི་ཐོན་ཁུངས་ཉུང་བའི་ཁྲལ་འབུལ་ཤོག་བཀོད་པ།';
+  String get pdfTemplateCompactDescription => 'A6 པར་སྐྲུན་ལ་འོས་པའི་ཐོན་ཁུངས་ཉུང་བའི་ཁྲལ་འབུལ་ཤོག་བཀོད་པ།';
 
   @override
   String get pdfTemplateThermalName => 'དྲོད་ཤུགས།';
 
   @override
-  String get pdfTemplateThermalDescription =>
-      '80mm དང་ 58mm དྲོད་ཤུགས་པར་འཕྲུལ་ལ་འོས་པའི་ཕྲ་མོའི་ཁྲལ་འབུལ་ཤོག་བཀོད་པ།';
+  String get pdfTemplateThermalDescription => '80mm དང་ 58mm དྲོད་ཤུགས་པར་འཕྲུལ་ལ་འོས་པའི་ཕྲ་མོའི་ཁྲལ་འབུལ་ཤོག་བཀོད་པ།';
 
   @override
   String get pdfTemplateGridClassicName => 'རེའུ་མིག་སྲོལ་རྒྱུན།';
 
   @override
-  String get pdfTemplateGridClassicDescription =>
-      'A4, A5 དང་ A6 ལ་འོས་པའི་རྙིང་གནས་མཚམས་ཐིག་ཅན་གྱི་ཐིག་ཁྲམ་ཁྲལ་ཤོག';
+  String get pdfTemplateGridClassicDescription => 'A4, A5 དང་ A6 ལ་འོས་པའི་རྙིང་གནས་མཚམས་ཐིག་ཅན་གྱི་ཐིག་ཁྲམ་ཁྲལ་ཤོག';
 
   @override
   String get companyInfoAppBarTitle => 'ཚོང་ལས་ཆ་འཕྲིན།';
@@ -4339,8 +4116,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get companyInfoShowOnPdfLabel => 'PDF ནང་སྟོན།';
 
   @override
-  String get companyInfoLogoRequirementsHint =>
-      'མཐོ་ཚད 1080×1080 px · 2 MB\nPNG ཡང་ན JPG རྐྱང་པ།';
+  String get companyInfoLogoRequirementsHint => 'མཐོ་ཚད 1080×1080 px · 2 MB\nPNG ཡང་ན JPG རྐྱང་པ།';
 
   @override
   String get companyInfoLogoSectionLabel => 'ཚོང་ལས་མཚོན་རྟགས།';
@@ -4382,8 +4158,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get companyInfoRegistrationsSectionLabel => 'ཐོ་འགོད་གཞན།';
 
   @override
-  String get companyInfoRegistrationsHint =>
-      'ཁྲལ་ཨང་གི་འོག་ཏུ་པར་འདེབས་བྱེད་པའི་ཆོག་མཆན་ནམ་ཐོ་འགོད་ཨང་རྟགས། དཔེར་ན། CIN, Udyam No., སྨན་ཆོག་མཆན་ཨང་། མང་མཐའ་ ༤།';
+  String get companyInfoRegistrationsHint => 'ཁྲལ་ཨང་གི་འོག་ཏུ་པར་འདེབས་བྱེད་པའི་ཆོག་མཆན་ནམ་ཐོ་འགོད་ཨང་རྟགས། དཔེར་ན། CIN, Udyam No., སྨན་ཆོག་མཆན་ཨང་། མང་མཐའ་ ༤།';
 
   @override
   String get companyInfoRegistrationNumberLabel => 'ཨང་རྟགས།';
@@ -4392,8 +4167,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get companyInfoAddRegistrationButton => 'ཐོ་འགོད་ཁ་སྣོན།';
 
   @override
-  String get companyInfoPhoneHelperText =>
-      'ཨང་གྲངས་མང་པོ: ཚེག་ཤད་ཀྱིས་དབྱེ་རོགས།';
+  String get companyInfoPhoneHelperText => 'ཨང་གྲངས་མང་པོ: ཚེག་ཤད་ཀྱིས་དབྱེ་རོགས།';
 
   @override
   String get fieldWebsiteLabel => 'དྲྭ་ཚིགས།';
@@ -4402,8 +4176,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get companyInfoBusinessTypeTitle => 'ཚོང་ལས་རིགས།';
 
   @override
-  String get companyInfoBusinessTypeSubtitle =>
-      'ཐོན་རྫས་ཐོ་དང་ཁྲལ་ཤོག་ནང་གི་རིགས་གདམ་ཁ་ཚོད་འཛིན་བྱེད།';
+  String get companyInfoBusinessTypeSubtitle => 'ཐོན་རྫས་ཐོ་དང་ཁྲལ་ཤོག་ནང་གི་རིགས་གདམ་ཁ་ཚོད་འཛིན་བྱེད།';
 
   @override
   String get labelBoth => 'གཉིས་ཀ།';
@@ -4424,12 +4197,10 @@ class AppLocalizationsBo extends AppLocalizations {
   String get paymentQrSourceImage => 'QR པར་རིས་ཡར་འཇུག';
 
   @override
-  String get paymentQrSourceHelp =>
-      'UPI QR ཡི་ཚབ་ཏུ་རང་གི་ QR (PayPal, Wise, དངུལ་ཁང་ QR...) བེད་སྤྱོད་གཏོང་། ཐོ་ཡིག་རེ་རེར་གཅིག་འདེམས།';
+  String get paymentQrSourceHelp => 'UPI QR ཡི་ཚབ་ཏུ་རང་གི་ QR (PayPal, Wise, དངུལ་ཁང་ QR...) བེད་སྤྱོད་གཏོང་། ཐོ་ཡིག་རེ་རེར་གཅིག་འདེམས།';
 
   @override
-  String get paymentQrSourceUpiHelp =>
-      'ཁྱེད་ཀྱི་ UPI ID ནས་ཐོ་ཡིག་གི་དངུལ་གྲངས་བཀང་བའི་ UPI QR བཟོ། ཐོ་ཡིག་རེ་རེར་གཅིག་འདེམས།';
+  String get paymentQrSourceUpiHelp => 'ཁྱེད་ཀྱི་ UPI ID ནས་ཐོ་ཡིག་གི་དངུལ་གྲངས་བཀང་བའི་ UPI QR བཟོ། ཐོ་ཡིག་རེ་རེར་གཅིག་འདེམས།';
 
   @override
   String get companyInfoPaymentQrSectionLabel => 'དངུལ་སྤྲོད་ QR པར་རིས།';
@@ -4438,8 +4209,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get companyInfoAddPaymentQrButton => 'QR པར་རིས་སྣོན།';
 
   @override
-  String get companyInfoPaymentQrLabelHint =>
-      'དཔེར་ན། PayPal བརྒྱུད་དངུལ་སྤྲོད།';
+  String get companyInfoPaymentQrLabelHint => 'དཔེར་ན། PayPal བརྒྱུད་དངུལ་སྤྲོད།';
 
   @override
   String get createInvoicePaymentQrLabel => 'དངུལ་སྤྲོད་ QR';
@@ -4451,16 +4221,13 @@ class AppLocalizationsBo extends AppLocalizations {
   String get companyInfoShowQrToggleTitle => 'ཁྲལ་ཤོག་ནང་ QR ཨང་རྟགས་སྟོན།';
 
   @override
-  String get companyInfoShowQrToggleSubtitle =>
-      'བཟོས་པའི་ PDF ནང་འཇལ་བའི QR ཨང་རྟགས་སྣོན།';
+  String get companyInfoShowQrToggleSubtitle => 'བཟོས་པའི་ PDF ནང་འཇལ་བའི QR ཨང་རྟགས་སྣོན།';
 
   @override
-  String get companyInfoShowBankDetailsToggleTitle =>
-      'ཁྲལ་ཤོག་ནང་དངུལ་ཁང་ཞིབ་ཕྲ་སྟོན།';
+  String get companyInfoShowBankDetailsToggleTitle => 'ཁྲལ་ཤོག་ནང་དངུལ་ཁང་ཞིབ་ཕྲ་སྟོན།';
 
   @override
-  String get companyInfoShowBankDetailsToggleSubtitle =>
-      'བཟོས་པའི PDF ནང་དངུལ་ཁང་རྩིས་ཁྲའི་ཞིབ་ཕྲ་དཔར་སྐྲུན།';
+  String get companyInfoShowBankDetailsToggleSubtitle => 'བཟོས་པའི PDF ནང་དངུལ་ཁང་རྩིས་ཁྲའི་ཞིབ་ཕྲ་དཔར་སྐྲུན།';
 
   @override
   String get fieldBankNameLabel => 'དངུལ་ཁང་མིང་།';
@@ -4487,23 +4254,19 @@ class AppLocalizationsBo extends AppLocalizations {
   String get tooltipShowOnInvoicePdf => 'ཁྲལ་ཤོག PDF ནང་སྟོན།';
 
   @override
-  String get companyInfoSavedSuccessMessage =>
-      'ཚོང་ལས་ཆ་འཕྲིན་ལེགས་པར་ཉར་ཚགས་བྱུང་།';
+  String get companyInfoSavedSuccessMessage => 'ཚོང་ལས་ཆ་འཕྲིན་ལེགས་པར་ཉར་ཚགས་བྱུང་།';
 
   @override
-  String get companyInfoImageTooLargeMessage =>
-      'པར་རིས་ཡིག་ཆ་ 2 MB ལས་ཉུང་དགོས།';
+  String get companyInfoImageTooLargeMessage => 'པར་རིས་ཡིག་ཆ་ 2 MB ལས་ཉུང་དགོས།';
 
   @override
   String get companyInfoInvalidImageMessage => 'ནུས་མེད་པའི་པར་རིས་ཡིག་ཆ།';
 
   @override
-  String get companyInfoCmykImageMessage =>
-      'པར་འདི་ CMYK ཚོན་མདོག་ཡིན་པས་རྒྱབ་སྐྱོར་མེད། PNG ལ་ཉར་ནས་ཡང་བསྐྱར་སྐྱེལ་འཇུག་གནང་རོགས།';
+  String get companyInfoCmykImageMessage => 'པར་འདི་ CMYK ཚོན་མདོག་ཡིན་པས་རྒྱབ་སྐྱོར་མེད། PNG ལ་ཉར་ནས་ཡང་བསྐྱར་སྐྱེལ་འཇུག་གནང་རོགས།';
 
   @override
-  String get companyInfoImageDimensionsMessage =>
-      'པར་རིས་མཐོ་ཚད་ 1080x1080 པིག་སེལ་ལས་མི་བརྒལ་བ་དགོས།';
+  String get companyInfoImageDimensionsMessage => 'པར་རིས་མཐོ་ཚད་ 1080x1080 པིག་སེལ་ལས་མི་བརྒལ་བ་དགོས།';
 
   @override
   String get companyInfoHintExampleBankName => 'དཔེར་ན HDFC དངུལ་ཁང་།';
@@ -4612,8 +4375,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get backupRestoreConfirmTitle => 'ཉར་ཚགས་སོར་ཆུད།';
 
   @override
-  String get backupRestoreConfirmBody =>
-      'འདིས་ད་ལྟའི་གྲངས་འཛིན་ཚང་མ་ཉར་ཚགས་ཀྱིས་ཚབ་བརྗེ་བྱེད། ངེས་པར་དུ་འདོད་དམ།';
+  String get backupRestoreConfirmBody => 'འདིས་ད་ལྟའི་གྲངས་འཛིན་ཚང་མ་ཉར་ཚགས་ཀྱིས་ཚབ་བརྗེ་བྱེད། ངེས་པར་དུ་འདོད་དམ།';
 
   @override
   String backupRestoreErrorMessage(String error) {
@@ -4624,8 +4386,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get backupDeleteConfirmTitle => 'ཉར་ཚགས་བསུབ།';
 
   @override
-  String get backupDeleteConfirmBody =>
-      'ཁྱེད་ཀྱིས་ཉར་ཚགས་འདི་བསུབ་འདོད་ངེས་སམ།';
+  String get backupDeleteConfirmBody => 'ཁྱེད་ཀྱིས་ཉར་ཚགས་འདི་བསུབ་འདོད་ངེས་སམ།';
 
   @override
   String get backupDeletedSuccessMessage => 'ཉར་ཚགས་ལེགས་པར་བསུབས་སོང་།';
@@ -4639,8 +4400,7 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
-  String get backupSavedToDownloadsMessage =>
-      'ཉར་ཚགས་འདེད་འཐེན་ཡིག་སྣོད་དུ་ཉར་ཚགས་བྱས།';
+  String get backupSavedToDownloadsMessage => 'ཉར་ཚགས་འདེད་འཐེན་ཡིག་སྣོད་དུ་ཉར་ཚགས་བྱས།';
 
   @override
   String backupDownloadErrorMessage(String error) {
@@ -4661,8 +4421,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get backupRestoreSuccessTitle => 'སོར་ཆུད་ལེགས་གྲུབ།';
 
   @override
-  String get backupRestoreSuccessBody =>
-      'གནད་སྡུད་མཛོད་ལེགས་པར་སོར་ཆུད་བྱས་ཟིན། \n\nབཟོ་བཅོས་དག་སྤྱོད་པར་ཆེད་ལས་བསྐྱར་འགོ་བཙུགས་དགོས། ཆེད་ལས་ཁ་བརྒྱབ་སྟེ་བསྐྱར་དུ་ཕྱེ་རོགས།';
+  String get backupRestoreSuccessBody => 'གནད་སྡུད་མཛོད་ལེགས་པར་སོར་ཆུད་བྱས་ཟིན། \n\nབཟོ་བཅོས་དག་སྤྱོད་པར་ཆེད་ལས་བསྐྱར་འགོ་བཙུགས་དགོས། ཆེད་ལས་ཁ་བརྒྱབ་སྟེ་བསྐྱར་དུ་ཕྱེ་རོགས།';
 
   @override
   String get backupCloseLaterButton => 'རྗེས་སུ་ཁ་རྒྱག';
@@ -4683,8 +4442,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get productColumnsSavedMessage => 'ཐོན་རིགས་ཐིག་རྟགས་ཉར་ཚགས་བྱས།';
 
   @override
-  String get productColumnsIntroText =>
-      'ཐོན་རིགས་སྣོན་/ཞུ་དག་ཐིག་ཁྲམ་དང་། ཐོན་རིགས་ཐོ་གཞུང་། ཁྲལ་ཤོག་གྲངས་རྐྱང་ནང་མཚོན་པའི་ཡིག་ཆ་གང་མངོན་མིན་འདེམས་རོགས། མིང་དང་གོང་ཚད་ནི་རྟག་ཏུ་དགོས་མཁོ་ཡིན།';
+  String get productColumnsIntroText => 'ཐོན་རིགས་སྣོན་/ཞུ་དག་ཐིག་ཁྲམ་དང་། ཐོན་རིགས་ཐོ་གཞུང་། ཁྲལ་ཤོག་གྲངས་རྐྱང་ནང་མཚོན་པའི་ཡིག་ཆ་གང་མངོན་མིན་འདེམས་རོགས། མིང་དང་གོང་ཚད་ནི་རྟག་ཏུ་དགོས་མཁོ་ཡིན།';
 
   @override
   String get productColumnsNameLabel => 'མིང་།';
@@ -4699,8 +4457,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get productColumnsStockLabel => 'ཉར་ཚགས་ཆ་ཚན།';
 
   @override
-  String get productColumnsStockSubtitle =>
-      'ཁྱེད་ཀྱིས་ནམ་ཡང་ཆ་ཚན་རྗེས་འདེད་མི་བྱེད་ན་བཀག་རོགས། — ཐོན་རིགས་ཚད་མེད་ཆ་ཚན་སྔར་སྒྲིག་ཡིན།';
+  String get productColumnsStockSubtitle => 'ཁྱེད་ཀྱིས་ནམ་ཡང་ཆ་ཚན་རྗེས་འདེད་མི་བྱེད་ན་བཀག་རོགས། — ཐོན་རིགས་ཚད་མེད་ཆ་ཚན་སྔར་སྒྲིག་ཡིན།';
 
   @override
   String get productColumnsProductFieldsSectionTitle => 'ཐོན་རིགས་ཡིག་ཆ།';
@@ -4709,8 +4466,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get productColumnsAliasNameLabel => 'མིང་གཞན།';
 
   @override
-  String get productColumnsAliasNameSubtitle =>
-      'PDF/པར་སྐྲུན་ལ་ས་གནས་སྐད་ཡིག་མངོན་མིང་།';
+  String get productColumnsAliasNameSubtitle => 'PDF/པར་སྐྲུན་ལ་ས་གནས་སྐད་ཡིག་མངོན་མིང་།';
 
   @override
   String get productColumnsTaxRateLabel => 'ཁྲལ་ཚད།';
@@ -4728,38 +4484,31 @@ class AppLocalizationsBo extends AppLocalizations {
   String get productColumnsDescriptionLabel => 'འགྲེལ་བཤད།';
 
   @override
-  String get productColumnsDescriptionSubtitle =>
-      'ཐོན་རིགས་རང་དབང་ཡི་གེའི་འགྲེལ་བཤད།';
+  String get productColumnsDescriptionSubtitle => 'ཐོན་རིགས་རང་དབང་ཡི་གེའི་འགྲེལ་བཤད།';
 
   @override
   String get productColumnsPurchasePriceLabel => 'ཉོ་གོང་།';
 
   @override
-  String get productColumnsPurchasePriceSubtitle =>
-      'ཁེ་འབབ་རྗེས་འདེད་ཆེད་གོང་རྐང་།';
+  String get productColumnsPurchasePriceSubtitle => 'ཁེ་འབབ་རྗེས་འདེད་ཆེད་གོང་རྐང་།';
 
   @override
-  String get productColumnsPurchasePriceAdminOnlyLabel =>
-      'ཉོ་གོང་། དོ་དམ་པ་ཁོ་ན།';
+  String get productColumnsPurchasePriceAdminOnlyLabel => 'ཉོ་གོང་། དོ་དམ་པ་ཁོ་ན།';
 
   @override
-  String get productColumnsPurchasePriceAdminOnlySubtitle =>
-      'དོ་དམ་པ་མ་ཡིན་པའི་སྤྱོད་མཁན་ལ་ཉོ་གོང་དང་ཁེ་འབབ། ཚོང་ཟོག་གི་རིན་ཐང་སྦས།';
+  String get productColumnsPurchasePriceAdminOnlySubtitle => 'དོ་དམ་པ་མ་ཡིན་པའི་སྤྱོད་མཁན་ལ་ཉོ་གོང་དང་ཁེ་འབབ། ཚོང་ཟོག་གི་རིན་ཐང་སྦས།';
 
   @override
-  String get productColumnsStockEditAdminOnlyLabel =>
-      'ཚོང་ཟོག་བཟོ་བཅོས། དོ་དམ་པ་ཁོ་ན།';
+  String get productColumnsStockEditAdminOnlyLabel => 'ཚོང་ཟོག་བཟོ་བཅོས། དོ་དམ་པ་ཁོ་ན།';
 
   @override
-  String get productColumnsStockEditAdminOnlySubtitle =>
-      'དོ་དམ་པ་མ་ཡིན་པའི་སྤྱོད་མཁན་གྱིས་ཚོང་ཟོག་གི་གྲངས་འབོར་གཏན་འཁེལ་དང་བསྒྱུར་བཅོས། CSV ནས་ཐོན་རྫས་ནང་འདྲེན་བྱེད་མི་ཆོག';
+  String get productColumnsStockEditAdminOnlySubtitle => 'དོ་དམ་པ་མ་ཡིན་པའི་སྤྱོད་མཁན་གྱིས་ཚོང་ཟོག་གི་གྲངས་འབོར་གཏན་འཁེལ་དང་བསྒྱུར་བཅོས། CSV ནས་ཐོན་རྫས་ནང་འདྲེན་བྱེད་མི་ཆོག';
 
   @override
   String get productColumnsDefaultDiscountLabel => 'སྔར་སྒྲིག་ཐོ་ཆད།';
 
   @override
-  String get productColumnsDefaultDiscountSubtitle =>
-      'ཐོན་རིགས་འདི་ཁྲལ་ཤོག་ལ་སྣོན་སྐབས་སྔོན་བཀང་ཐོ་ཆད།';
+  String get productColumnsDefaultDiscountSubtitle => 'ཐོན་རིགས་འདི་ཁྲལ་ཤོག་ལ་སྣོན་སྐབས་སྔོན་བཀང་ཐོ་ཆད།';
 
   @override
   String get productColumnsUnitLabel => 'ཆ་ཚད།';
@@ -4771,15 +4520,13 @@ class AppLocalizationsBo extends AppLocalizations {
   String get productColumnsProductServiceTypeLabel => 'ཐོན་རིགས/ཞབས་ཞུའི་རིགས།';
 
   @override
-  String get productColumnsProductServiceTypeSubtitle =>
-      'ཐོན་རིགས་དང་ཞབས་ཞུ་འདེམས་བྱེད།';
+  String get productColumnsProductServiceTypeSubtitle => 'ཐོན་རིགས་དང་ཞབས་ཞུ་འདེམས་བྱེད།';
 
   @override
   String get productColumnsMetadataLabel => 'ཐོན་རིགས་གནས་ཚུལ།';
 
   @override
-  String get productColumnsMetadataSubtitle =>
-      'ཉར་ཚགས་ས་ཆ། སྣོད་/ཚན་པའི་ཨང་། དུས་ཚད། བཟོ་བསྐྲུན་ཚེས། སྤྲོད་མཁན། SKU། མཆན།';
+  String get productColumnsMetadataSubtitle => 'ཉར་ཚགས་ས་ཆ། སྣོད་/ཚན་པའི་ཨང་། དུས་ཚད། བཟོ་བསྐྲུན་ཚེས། སྤྲོད་མཁན། SKU། མཆན།';
 
   @override
   String get productColumnsMetaStorageLocationLabel => 'ཉར་ཚགས་ས་ཆ།';
@@ -4815,12 +4562,10 @@ class AppLocalizationsBo extends AppLocalizations {
   String get productColumnsExtraCostLabel => 'འཕར་མའི་གོང་རྐང་།';
 
   @override
-  String get productColumnsExtraCostSubtitle =>
-      'ཁྲལ་ཤོག་གྲངས་རྐྱང་སྟེང་གདམ་གསེས་འཕར་མའི་གོང་རྐང་།';
+  String get productColumnsExtraCostSubtitle => 'ཁྲལ་ཤོག་གྲངས་རྐྱང་སྟེང་གདམ་གསེས་འཕར་མའི་གོང་རྐང་།';
 
   @override
-  String get settingsOptionsComingSoonMessage =>
-      'གདམ་ག་མང་པོ་མགྱོགས་པོར་འོང་གི་རེད།...';
+  String get settingsOptionsComingSoonMessage => 'གདམ་ག་མང་པོ་མགྱོགས་པོར་འོང་གི་རེད།...';
 
   @override
   String get settingsNavCompanyInfoLabel => 'ཚོང་ལས་ཆ་འཕྲིན།';
@@ -4896,8 +4641,7 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
-  String get companyMgmtDeleteConfirmBody =>
-      'འདིས་ཚོང་ལས་འདིའི་ཆ་འཕྲིན་ཡོངས་རྫོགས་གཏན་གྱིས་བསུབ་གྱི་རེད། ངེས་གཏན་བྱེད་ཆེད་ཚོང་ལས་མིང་འཇུག་རོགས།';
+  String get companyMgmtDeleteConfirmBody => 'འདིས་ཚོང་ལས་འདིའི་ཆ་འཕྲིན་ཡོངས་རྫོགས་གཏན་གྱིས་བསུབ་གྱི་རེད། ངེས་གཏན་བྱེད་ཆེད་ཚོང་ལས་མིང་འཇུག་རོགས།';
 
   @override
   String get companyMgmtRenameTooltip => 'མིང་བསྒྱུར།';
@@ -4917,15 +4661,13 @@ class AppLocalizationsBo extends AppLocalizations {
   String get companyMgmtSwitchRestartTitle => 'ཚོང་ལས་བརྗེས་ཟིན།';
 
   @override
-  String get companyMgmtSwitchRestartBody =>
-      'ཚོང་ལས་བརྗེ་བ་མཇུག་སྐྱོང་ཆེད་ Invoiso ཡང་བསྐྱར་འགོ་འཛུགས་དགོས། ཐུགས་རྗེས་ཉར་ཚགས་ཁ་བརྒྱབ་ནས་ཡང་བསྐྱར་ཕྱེ་རོགས།';
+  String get companyMgmtSwitchRestartBody => 'ཚོང་ལས་བརྗེ་བ་མཇུག་སྐྱོང་ཆེད་ Invoiso ཡང་བསྐྱར་འགོ་འཛུགས་དགོས། ཐུགས་རྗེས་ཉར་ཚགས་ཁ་བརྒྱབ་ནས་ཡང་བསྐྱར་ཕྱེ་རོགས།';
 
   @override
   String get companyMgmtCreateRestartTitle => 'ཚོང་ལས་གསར་བཟོས་ཟིན།';
 
   @override
-  String get companyMgmtCreateRestartBody =>
-      'ཁྱེད་ཀྱི་ཚོང་ལས་གསར་པ་གྲ་སྒྲིག་ཟིན། མུ་མཐུད་ཆེད་ཐུགས་རྗེས་ཉར་ཚགས་ཁ་བརྒྱབ་ནས་ཡང་བསྐྱར་ཕྱེ་རོགས།';
+  String get companyMgmtCreateRestartBody => 'ཁྱེད་ཀྱི་ཚོང་ལས་གསར་པ་གྲ་སྒྲིག་ཟིན། མུ་མཐུད་ཆེད་ཐུགས་རྗེས་ཉར་ཚགས་ཁ་བརྒྱབ་ནས་ཡང་བསྐྱར་ཕྱེ་རོགས།';
 
   @override
   String get companyMgmtDeletedMessage => 'ཚོང་ལས་བསུབས་ཟིན།';
@@ -4934,26 +4676,22 @@ class AppLocalizationsBo extends AppLocalizations {
   String get companyMgmtDeleteRestartTitle => 'ཚོང་ལས་བསུབས་ཟིན།';
 
   @override
-  String get companyMgmtDeleteRestartBody =>
-      'ཚོང་ལས་བསུབས་ཤིང་ Invoiso ཚོང་ལས་གཞན་ཞིག་ལ་བརྗེས་སོང་། མུ་མཐུད་ཆེད་ཐུགས་རྗེས་ཉར་ཚགས་ཁ་བརྒྱབ་ནས་ཡང་བསྐྱར་ཕྱེ་རོགས།';
+  String get companyMgmtDeleteRestartBody => 'ཚོང་ལས་བསུབས་ཤིང་ Invoiso ཚོང་ལས་གཞན་ཞིག་ལ་བརྗེས་སོང་། མུ་མཐུད་ཆེད་ཐུགས་རྗེས་ཉར་ཚགས་ཁ་བརྒྱབ་ནས་ཡང་བསྐྱར་ཕྱེ་རོགས།';
 
   @override
-  String get companyMgmtOnlyCompanyTooltip =>
-      'འདི་བསུབ་གོང་ཁྱེད་ལ་ཚོང་ལས་གཞན་ཞིག་དགོས།';
+  String get companyMgmtOnlyCompanyTooltip => 'འདི་བསུབ་གོང་ཁྱེད་ལ་ཚོང་ལས་གཞན་ཞིག་དགོས།';
 
   @override
   String get companyMgmtHeading => 'ཚོང་ཁང་།';
 
   @override
-  String get companyMgmtSubtitle =>
-      'ཚོང་ཁང་རེ་རེས་རང་གི་འཛིན་ཤོག་དང་། ཉོ་མཁན། ཉར་ཚགས། སྒྲིག་འགོད་བཅས་སོ་སོར་ཉར་གྱི་ཡོད།';
+  String get companyMgmtSubtitle => 'ཚོང་ཁང་རེ་རེས་རང་གི་འཛིན་ཤོག་དང་། ཉོ་མཁན། ཉར་ཚགས། སྒྲིག་འགོད་བཅས་སོ་སོར་ཉར་གྱི་ཡོད།';
 
   @override
   String get companyMgmtPickTitle => 'ཚོང་ཁང་གདམ་པ།';
 
   @override
-  String get companyMgmtPickSubtitle =>
-      'ནང་འཛུལ་བྱེད་པའི་ཚོང་ཁང་གདམ་རོགས། ཚོང་ཁང་རེ་རེར་རང་གི་སྤྱོད་མཁན་དང་གཞི་གྲངས་ཡོད།';
+  String get companyMgmtPickSubtitle => 'ནང་འཛུལ་བྱེད་པའི་ཚོང་ཁང་གདམ་རོགས། ཚོང་ཁང་རེ་རེར་རང་གི་སྤྱོད་མཁན་དང་གཞི་གྲངས་ཡོད།';
 
   @override
   String get companyMgmtSignedInTo => 'ནང་འཛུལ་བྱས་ཡོད།';
@@ -4970,8 +4708,7 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
-  String get companyMgmtSwitchSignsOutNote =>
-      'ཚོང་ཁང་བརྗེ་བའམ་གསར་བཟོ་བྱས་ན་ཕྱིར་ཐོན་ནས་ནང་འཛུལ་ངོས་སུ་ལོག་ཡོང་།';
+  String get companyMgmtSwitchSignsOutNote => 'ཚོང་ཁང་བརྗེ་བའམ་གསར་བཟོ་བྱས་ན་ཕྱིར་ཐོན་ནས་ནང་འཛུལ་ངོས་སུ་ལོག་ཡོང་།';
 
   @override
   String get companyMgmtSelected => 'གདམ་ཟིན།';
@@ -4985,8 +4722,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get companyMgmtContinueToSignIn => 'ནང་འཛུལ་མུ་མཐུད།';
 
   @override
-  String get companyMgmtRenameDeleteHint =>
-      'མིང་བསྒྱུར་བའམ་བསུབ་པར་ཚོང་ཁང་གི་དོ་དམ་པའི་ཐོག་ནས་ནང་འཛུལ་གྱིས།';
+  String get companyMgmtRenameDeleteHint => 'མིང་བསྒྱུར་བའམ་བསུབ་པར་ཚོང་ཁང་གི་དོ་དམ་པའི་ཐོག་ནས་ནང་འཛུལ་གྱིས།';
 
   @override
   String get loginCompanyGearTooltip => 'ཚོང་ལས་དོ་དམ།';
@@ -5001,8 +4737,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get customizationHeadline => 'ཁྱེད་ཀྱི་ཚོང་ལས་ལ་སྒེར་སྒྲིག་བྱས་པ།';
 
   @override
-  String get customizationSubtitle =>
-      'ཁྱེད་ལ་དགོས་པ་འདེམས་ནས་ཞུ་ཡིག་སྐུར་རོགས། ང་ཚོས་ཆུ་ཚོད ༢༤ ནང་ལན་འདེབས་བྱེད་ངེས།';
+  String get customizationSubtitle => 'ཁྱེད་ལ་དགོས་པ་འདེམས་ནས་ཞུ་ཡིག་སྐུར་རོགས། ང་ཚོས་ཆུ་ཚོད ༢༤ ནང་ལན་འདེབས་བྱེད་ངེས།';
 
   @override
   String get customizationRecommendedBadge => 'འོས་སྦྱོར།';
@@ -5016,19 +4751,16 @@ class AppLocalizationsBo extends AppLocalizations {
   String get customizationRequestButton => 'ཞུ་བ།';
 
   @override
-  String get customizationFormOpenErrorMessage =>
-      'ཐོ་འགོད་ཤོག་ངོས་ཁ་ཕྱེ་མ་ཐུབ། ཁྱེད་ཀྱི་བརའུ་ཟར་ནང་ forms.gle/LyX6Z2kBNR2BpwVu7 ལ་ལྟ་རོགས།';
+  String get customizationFormOpenErrorMessage => 'ཐོ་འགོད་ཤོག་ངོས་ཁ་ཕྱེ་མ་ཐུབ། ཁྱེད་ཀྱི་བརའུ་ཟར་ནང་ forms.gle/LyX6Z2kBNR2BpwVu7 ལ་ལྟ་རོགས།';
 
   @override
-  String get customizationDisclaimerMessage =>
-      'རིན་གོང་ནི་དཔེ་མཚོན་ཙམ་ཡིན། འདི་ནི་དཀའ་ཚེགས་ཀྱི་ཆེ་ཆུང་ལ་བརྟེན་ནས་འགྱུར་བ་འགྲོ་སྲིད། ཁྱབ་ཁོངས་མོས་མཐུན་བྱས་རྗེས་དངུལ་བསྡུ་བ་ཡིན།';
+  String get customizationDisclaimerMessage => 'རིན་གོང་ནི་དཔེ་མཚོན་ཙམ་ཡིན། འདི་ནི་དཀའ་ཚེགས་ཀྱི་ཆེ་ཆུང་ལ་བརྟེན་ནས་འགྱུར་བ་འགྲོ་སྲིད། ཁྱབ་ཁོངས་མོས་མཐུན་བྱས་རྗེས་དངུལ་བསྡུ་བ་ཡིན།';
 
   @override
   String get customizationPdfTemplateTitle => 'སྒེར་སྒྲིག PDF དཔེ་གཞི།';
 
   @override
-  String get customizationPdfTemplateDescription =>
-      'ཁྱེད་ཀྱི་མཚན་བརྗོད་དང་མཐུན་པའི་ཁྲལ་ཤོག་དཔེ་གཞི་ལེན་རོགས། — ཁྱེད་ཀྱི་ཚོན་མདོག ཡིག་གཟུགས མཚོན་རྟགས་གནས་ས་དང་བཀོད་པ།';
+  String get customizationPdfTemplateDescription => 'ཁྱེད་ཀྱི་མཚན་བརྗོད་དང་མཐུན་པའི་ཁྲལ་ཤོག་དཔེ་གཞི་ལེན་རོགས། — ཁྱེད་ཀྱི་ཚོན་མདོག ཡིག་གཟུགས མཚོན་རྟགས་གནས་ས་དང་བཀོད་པ།';
 
   @override
   String get customizationPdfTemplateDelivery => 'ཉིན་ ༢–༥';
@@ -5037,8 +4769,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get customizationCustomFieldsTitle => 'སྒེར་སྒྲིག་ཡིག་ཆ།';
 
   @override
-  String get customizationCustomFieldsDescription =>
-      'ཁྱེད་ཀྱི་ཁྲལ་ཤོག་ལ་ཡིག་ཆ་གཞན་དགོས་སམ? (ཉོ་སྒྲིག་ཨང་གྲངས་ལས་གཞིའི་ཨང་གྲངས་ལས་ཁུངས་སོགས) ང་ཚོས་ཁྱེད་ལ་སྣོན་འཇུག་བྱེད་ངེས།';
+  String get customizationCustomFieldsDescription => 'ཁྱེད་ཀྱི་ཁྲལ་ཤོག་ལ་ཡིག་ཆ་གཞན་དགོས་སམ? (ཉོ་སྒྲིག་ཨང་གྲངས་ལས་གཞིའི་ཨང་གྲངས་ལས་ཁུངས་སོགས) ང་ཚོས་ཁྱེད་ལ་སྣོན་འཇུག་བྱེད་ངེས།';
 
   @override
   String get customizationCustomFieldsDelivery => 'ཉིན་ ༡–༣';
@@ -5047,8 +4778,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get customizationWhiteLabelTitle => 'དཀར་ཅག / མཚན་བརྗོད་བསུབ་པ།';
 
   @override
-  String get customizationWhiteLabelDescription =>
-      'མཉེན་ཆས་དང PDF ནང་གི Invoiso མཚན་བརྗོད་ཡོངས་རྫོགས་བསུབ་ནས་ཁྱེད་རང་གི་ཚོང་ལས་ངོ་བོས་ཚབ་བྱེད།';
+  String get customizationWhiteLabelDescription => 'མཉེན་ཆས་དང PDF ནང་གི Invoiso མཚན་བརྗོད་ཡོངས་རྫོགས་བསུབ་ནས་ཁྱེད་རང་གི་ཚོང་ལས་ངོ་བོས་ཚབ་བྱེད།';
 
   @override
   String get customizationWhiteLabelDelivery => 'ཉིན་ ༣–༦';
@@ -5057,15 +4787,13 @@ class AppLocalizationsBo extends AppLocalizations {
   String get customizationIndustryBuildTitle => 'ལས་སྡེའི་སྒེར་སྒྲིག';
 
   @override
-  String get customizationIndustryBuildDescription =>
-      'ཁྱེད་ཀྱི་ལས་སྡེ་ལ་སྒེར་སྒྲིག་བྱས་པའི་པར་གཞི་དགོས་སམ? (བརྒྱབ་སྐྲུན་བསམ་འཆར་ཚོང་ལས་སོགས) ང་ཚོས་ཁྱེད་ཀྱི་དགོས་མཁོ་ལྟར་ལས་འགུལ་སྒེར་སྒྲིག་བྱེད་ངེས།';
+  String get customizationIndustryBuildDescription => 'ཁྱེད་ཀྱི་ལས་སྡེ་ལ་སྒེར་སྒྲིག་བྱས་པའི་པར་གཞི་དགོས་སམ? (བརྒྱབ་སྐྲུན་བསམ་འཆར་ཚོང་ལས་སོགས) ང་ཚོས་ཁྱེད་ཀྱི་དགོས་མཁོ་ལྟར་ལས་འགུལ་སྒེར་སྒྲིག་བྱེད་ངེས།';
 
   @override
   String get customizationIndustryBuildDelivery => 'ཉིན་ ༥–༡༠';
 
   @override
-  String get accessibilityCreateInvoiceLayoutSectionTitle =>
-      'ཁྲལ་ཤོག་གསར་བཟོའི་ཤོག་ངོས་བཀོད་པ་གསར་པ།';
+  String get accessibilityCreateInvoiceLayoutSectionTitle => 'ཁྲལ་ཤོག་གསར་བཟོའི་ཤོག་ངོས་བཀོད་པ་གསར་པ།';
 
   @override
   String get accessibilityClassicLayoutLabel => 'བཀོད་པ་རྙིང་པ།';
@@ -5074,12 +4802,10 @@ class AppLocalizationsBo extends AppLocalizations {
   String get accessibilityNewLayoutLabel => 'བཀོད་པ་གསར་པ།';
 
   @override
-  String get accessibilityLayoutDescription =>
-      '\"ཁྲལ་ཤོག་གསར་པ\" བརྙན་ཤོག་བཟོ་བཀོད་གང་བེད་སྤྱོད་བྱེད་མིན་འདེམས་རོགས།';
+  String get accessibilityLayoutDescription => '\"ཁྲལ་ཤོག་གསར་པ\" བརྙན་ཤོག་བཟོ་བཀོད་གང་བེད་སྤྱོད་བྱེད་མིན་འདེམས་རོགས།';
 
   @override
-  String get accessibilityShortcutsSubtitle =>
-      'མཱའུསི་མ་བརྡབས་པར་ཁྲལ་ཤོག་གསར་བཟོ་མགྱོགས་སུ་གཏོང་རོགས།';
+  String get accessibilityShortcutsSubtitle => 'མཱའུསི་མ་བརྡབས་པར་ཁྲལ་ཤོག་གསར་བཟོ་མགྱོགས་སུ་གཏོང་རོགས།';
 
   @override
   String paymentDialogInvoiceRefLabel(String number, String customer) {
@@ -5167,8 +4893,7 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
-  String get paymentDialogInvalidAmountError =>
-      'ནུས་པ་ཡོད་པའི་གྲངས་འབོར་འཇུག་རོགས།';
+  String get paymentDialogInvalidAmountError => 'ནུས་པ་ཡོད་པའི་གྲངས་འབོར་འཇུག་རོགས།';
 
   @override
   String get paymentDialogExceedsOutstandingError => 'ཐེབས་ཆག་ལས་མང་བ།';
@@ -5231,30 +4956,25 @@ class AppLocalizationsBo extends AppLocalizations {
   String get accessibilityCashExchangeLabel => 'དངུལ་ལག / UPI བརྗེ་རེས་ཞབས་ཞུ།';
 
   @override
-  String get accessibilityCashExchangeSubtitle =>
-      'ཐོ་ཡིག་གསར་པའི་རྗེས་སུ་དངུལ་ལག་བརྗེ་རེས་ཞབས་ཞུའི་འདེམས་ཐོ་སྣོན་ནས། UPI ↔ དངུལ་ལག་བརྗེ་རེས་དང་ཞབས་ཞུའི་གླ་ཆ། དངུལ་ལག་འགྲོ་སོང་བཅས་ཐོ་འགོད་བྱེད། དངུལ་ལག་དང་ UPI/དངུལ་ཁང་གི་ལྷག་བསགས་དང་མཉམ་དུ།';
+  String get accessibilityCashExchangeSubtitle => 'ཐོ་ཡིག་གསར་པའི་རྗེས་སུ་དངུལ་ལག་བརྗེ་རེས་ཞབས་ཞུའི་འདེམས་ཐོ་སྣོན་ནས། UPI ↔ དངུལ་ལག་བརྗེ་རེས་དང་ཞབས་ཞུའི་གླ་ཆ། དངུལ་ལག་འགྲོ་སོང་བཅས་ཐོ་འགོད་བྱེད། དངུལ་ལག་དང་ UPI/དངུལ་ཁང་གི་ལྷག་བསགས་དང་མཉམ་དུ།';
 
   @override
   String get accessibilityReportsAdminOnlyLabel => 'སྙན་ཐོ། དོ་དམ་པ་ཁོ་ན།';
 
   @override
-  String get accessibilityReportsAdminOnlySubtitle =>
-      'དོ་དམ་པ་མ་ཡིན་པའི་སྤྱོད་མཁན་ལ་སྙན་ཐོའི་འདེམས་ཐོ་སྦས།';
+  String get accessibilityReportsAdminOnlySubtitle => 'དོ་དམ་པ་མ་ཡིན་པའི་སྤྱོད་མཁན་ལ་སྙན་ཐོའི་འདེམས་ཐོ་སྦས།';
 
   @override
   String get accessibilityAttachmentsLabel => 'ཐོ་ཡིག་གི་ཟུར་སྦྱར།';
 
   @override
-  String get accessibilityAttachmentsSubtitle =>
-      'ཐོ་ཡིག་ལ་པར་རིས་སྣོན་པར་ཐོ་ཡིག་གི་རེའུ་མིག་དང་ཐོ་ཡིག་ཐོ་གཞུང་ནང་ཟུར་སྦྱར་གྱི་འདེམས་ཁ་སྟོན།';
+  String get accessibilityAttachmentsSubtitle => 'ཐོ་ཡིག་ལ་པར་རིས་སྣོན་པར་ཐོ་ཡིག་གི་རེའུ་མིག་དང་ཐོ་ཡིག་ཐོ་གཞུང་ནང་ཟུར་སྦྱར་གྱི་འདེམས་ཁ་སྟོན།';
 
   @override
-  String get accessibilityPurchaseBillsAdminOnlyLabel =>
-      'Purchase Bills & Suppliers: Admins Only';
+  String get accessibilityPurchaseBillsAdminOnlyLabel => 'Purchase Bills & Suppliers: Admins Only';
 
   @override
-  String get accessibilityPurchaseBillsAdminOnlySubtitle =>
-      'Hides the Purchase Bills and Suppliers menus from non-admin users.';
+  String get accessibilityPurchaseBillsAdminOnlySubtitle => 'Hides the Purchase Bills and Suppliers menus from non-admin users.';
 
   @override
   String get cashExchangeCashLabel => 'དངུལ་ལག';
@@ -5296,12 +5016,10 @@ class AppLocalizationsBo extends AppLocalizations {
   String get cashExchangeSetupTitle => 'འགོ་འཛུགས་ལྷག་བསགས་གཏན་འཁེལ།';
 
   @override
-  String get cashExchangeSetupMessage =>
-      'ཚེས་གྲངས་འདིར་ཁྱེད་ལ་ཡོད་པའི་དངུལ་ལག་དང་ UPI/དངུལ་ཁང་གི་དངུལ་འབོར་འཇུག་རོགས། ཚེས་གྲངས་འདི་ནས་བཟུང་ཐོ་ཡིག་གི་དངུལ་སྤྲོད་ལྷག་བསགས་ནང་སྣོན་གྱི་ཡོད།';
+  String get cashExchangeSetupMessage => 'ཚེས་གྲངས་འདིར་ཁྱེད་ལ་ཡོད་པའི་དངུལ་ལག་དང་ UPI/དངུལ་ཁང་གི་དངུལ་འབོར་འཇུག་རོགས། ཚེས་གྲངས་འདི་ནས་བཟུང་ཐོ་ཡིག་གི་དངུལ་སྤྲོད་ལྷག་བསགས་ནང་སྣོན་གྱི་ཡོད།';
 
   @override
-  String get cashExchangeSetupAdminOnlyMessage =>
-      'འགོ་འཛུགས་ལྷག་བསགས་གཏན་འཁེལ་བྱེད་པར་དོ་དམ་པར་ཞུ་རོགས།';
+  String get cashExchangeSetupAdminOnlyMessage => 'འགོ་འཛུགས་ལྷག་བསགས་གཏན་འཁེལ་བྱེད་པར་དོ་དམ་པར་ཞུ་རོགས།';
 
   @override
   String get cashExchangeUpiToCash => 'UPI → དངུལ་ལག';
@@ -5367,8 +5085,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get cashExchangeDeleteTitle => 'ཐོ་འགོད་སུབ་པ།';
 
   @override
-  String get cashExchangeDeleteMessage =>
-      'ཐོ་འགོད་འདི་སུབ་བམ། ལྷག་བསགས་བསྐྱར་རྩིས་བྱེད་ངེས།';
+  String get cashExchangeDeleteMessage => 'ཐོ་འགོད་འདི་སུབ་བམ། ལྷག་བསགས་བསྐྱར་རྩིས་བྱེད་ངེས།';
 
   @override
   String get cashExchangeEditTitle => 'ཐོ་འགོད་བཟོ་བཅོས།';
@@ -5402,8 +5119,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get cashExchangeNoChanges => 'བཟོ་བཅོས་ཐོ་འགོད་མེད།';
 
   @override
-  String get cashExchangeChangeFailed =>
-      'ཐོ་འགོད་འདི་ད་ནས་བཟོ་བཅོས་བྱེད་མི་ཐུབ། སུབ་ཟིན་པའམ། ཡང་ན་ཆུ་ཚོད་ ༢༤ ཡི་བཟོ་བཅོས་དུས་ཚོད་འདས་ཟིན།';
+  String get cashExchangeChangeFailed => 'ཐོ་འགོད་འདི་ད་ནས་བཟོ་བཅོས་བྱེད་མི་ཐུབ། སུབ་ཟིན་པའམ། ཡང་ན་ཆུ་ཚོད་ ༢༤ ཡི་བཟོ་བཅོས་དུས་ཚོད་འདས་ཟིན།';
 
   @override
   String get cashExchangeEmpty => 'དུས་ཡུན་འདིར་ཐོ་འགོད་མེད།';
@@ -5439,14 +5155,12 @@ class AppLocalizationsBo extends AppLocalizations {
   String get cashExchangeAllTypes => 'རིགས་ཡོངས།';
 
   @override
-  String cashExchangeSummaryUpiToCash(
-      String amount, String fee, String method) {
+  String cashExchangeSummaryUpiToCash(String amount, String fee, String method) {
     return 'ཚོང་པས་ UPI/དངུལ་ཁང་ནས་ $amount གཏོང་། • ཁྱེད་ཀྱིས་དངུལ་ལག་ $amount སྤྲོད། • གླ་ཆ་ $fee $method ནས།';
   }
 
   @override
-  String cashExchangeSummaryCashToUpi(
-      String amount, String fee, String method) {
+  String cashExchangeSummaryCashToUpi(String amount, String fee, String method) {
     return 'ཚོང་པས་དངུལ་ལག་ $amount སྤྲོད། • ཁྱེད་ཀྱིས་ UPI/དངུལ་ཁང་ནས་ $amount གཏོང་། • གླ་ཆ་ $fee $method ནས།';
   }
 
@@ -5465,8 +5179,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get updateDialogTitle => 'གསར་བཅོས་ཐོན་ཡོད།';
 
   @override
-  String get updateDialogBodyMessage =>
-      'invoiso གི་པར་གཞི་གསར་པ་ཐོན་ཡོད། གསར་ཤོས་བླང་ཆེད་ཕབ་ལེན་ཤོག་ངོས་སུ་གཟིགས་རོགས།';
+  String get updateDialogBodyMessage => 'invoiso གི་པར་གཞི་གསར་པ་ཐོན་ཡོད། གསར་ཤོས་བླང་ཆེད་ཕབ་ལེན་ཤོག་ངོས་སུ་གཟིགས་རོགས།';
 
   @override
   String get pageSizeA4Label => 'སྤྱི་ཚད་ A4';
@@ -5511,8 +5224,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get sizeXLargeLabel => 'ཧ་ཅང་ཆེན་པོ།';
 
   @override
-  String get shortcutNewInvoiceDescription =>
-      'ཁྲལ་ཤོག་གསར་པ (ཌེཤ་བོརྡ་ནས) / ཡིག་ཆ་སླར་སྒྲིག (ཁྲལ་ཤོག་བཟོ་བའི་ནང་)';
+  String get shortcutNewInvoiceDescription => 'ཁྲལ་ཤོག་གསར་པ (ཌེཤ་བོརྡ་ནས) / ཡིག་ཆ་སླར་སྒྲིག (ཁྲལ་ཤོག་བཟོ་བའི་ནང་)';
 
   @override
   String get shortcutSaveInvoiceDescription => 'ཁྲལ་ཤོག་ཉར་ཚགས/བཟོ་བ།';
@@ -5538,8 +5250,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get supplierMgmtAddedMessage => 'སྤྲོད་མཁན་ལེགས་གྲུབ་ངང་སྣོན་སོང་།';
 
   @override
-  String get supplierMgmtUpdatedMessage =>
-      'སྤྲོད་མཁན་གསར་བཅོས་ལེགས་གྲུབ་བྱུང་།';
+  String get supplierMgmtUpdatedMessage => 'སྤྲོད་མཁན་གསར་བཅོས་ལེགས་གྲུབ་བྱུང་།';
 
   @override
   String supplierMgmtSaveErrorMessage(String error) {
@@ -5557,8 +5268,7 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
-  String get supplierMgmtMovedToTrashMessage =>
-      'སྤྲོད་མཁན་ཕྱགས་སྣོད་དུ་སྤོས་སོང་།';
+  String get supplierMgmtMovedToTrashMessage => 'སྤྲོད་མཁན་ཕྱགས་སྣོད་དུ་སྤོས་སོང་།';
 
   @override
   String get supplierMgmtRestoredMessage => 'སྤྲོད་མཁན་སླར་གསོ་བྱས་སོང་།';
@@ -5570,12 +5280,10 @@ class AppLocalizationsBo extends AppLocalizations {
   String get supplierMgmtTitle => 'སྤྲོད་མཁན།';
 
   @override
-  String get supplierMgmtSubtitle =>
-      'ཁྱེད་ཀྱིས་ཆ་ཚང་ཉོ་སའི་སྤྲོད་མཁན་རྣམས་དོ་དམ་བྱེད།';
+  String get supplierMgmtSubtitle => 'ཁྱེད་ཀྱིས་ཆ་ཚང་ཉོ་སའི་སྤྲོད་མཁན་རྣམས་དོ་དམ་བྱེད།';
 
   @override
-  String get supplierMgmtSearchHint =>
-      'མིང་, ཁ་པར་, ཡང་ན GSTIN ཐོག་ནས་སྤྲོད་མཁན་འཚོལ...';
+  String get supplierMgmtSearchHint => 'མིང་, ཁ་པར་, ཡང་ན GSTIN ཐོག་ནས་སྤྲོད་མཁན་འཚོལ...';
 
   @override
   String get supplierMgmtColSupplier => 'སྤྲོད་མཁན།';
@@ -5592,8 +5300,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get supplierMgmtNoSuppliersYetMessage => 'དེང་སང་སྤྲོད་མཁན་མེད།';
 
   @override
-  String get supplierMgmtNoSuppliersMatchMessage =>
-      'ཁྱེད་ཀྱི་འཚོལ་བར་མཐུན་པའི་སྤྲོད་མཁན་མི་འདུག';
+  String get supplierMgmtNoSuppliersMatchMessage => 'ཁྱེད་ཀྱི་འཚོལ་བར་མཐུན་པའི་སྤྲོད་མཁན་མི་འདུག';
 
   @override
   String get supplierMgmtAddNewTitle => 'སྤྲོད་མཁན་གསར་པ་སྣོན་པ།';
@@ -5613,8 +5320,7 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
-  String get purchaseBillMgmtAlreadyFullyPaidMessage =>
-      'ཐོ་འདི་སྔོན་ནས་ཆ་ཚང་འཇལ་ཟིན།';
+  String get purchaseBillMgmtAlreadyFullyPaidMessage => 'ཐོ་འདི་སྔོན་ནས་ཆ་ཚང་འཇལ་ཟིན།';
 
   @override
   String purchaseBillMgmtMoveToTrashBody(String billNumber) {
@@ -5622,8 +5328,7 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
-  String get purchaseBillMgmtMovedToTrashMessage =>
-      'ཉོ་ཐོ་ཕྱགས་སྣོད་དུ་སྤོས་སོང་།';
+  String get purchaseBillMgmtMovedToTrashMessage => 'ཉོ་ཐོ་ཕྱགས་སྣོད་དུ་སྤོས་སོང་།';
 
   @override
   String get purchaseBillMgmtRestoredMessage => 'ཉོ་ཐོ་སླར་གསོ་བྱས་སོང་།';
@@ -5676,12 +5381,10 @@ class AppLocalizationsBo extends AppLocalizations {
   String get purchaseBillMgmtNoBillsFoundTitle => 'ཉོ་ཐོ་མ་རྙེད།';
 
   @override
-  String get purchaseBillMgmtCreateFirstMessage =>
-      'འགོ་འཛུགས་ཆེད་ཁྱེད་ཀྱི་ཉོ་ཐོ་དང་པོ་བཟོས།';
+  String get purchaseBillMgmtCreateFirstMessage => 'འགོ་འཛུགས་ཆེད་ཁྱེད་ཀྱི་ཉོ་ཐོ་དང་པོ་བཟོས།';
 
   @override
-  String get purchaseBillMgmtTryAdjustingMessage =>
-      'འཚོལ་བ་ཡང་ན་འདེམས་སྒྲུག་བསྒྱུར་བཅོས་གྱིས།';
+  String get purchaseBillMgmtTryAdjustingMessage => 'འཚོལ་བ་ཡང་ན་འདེམས་སྒྲུག་བསྒྱུར་བཅོས་གྱིས།';
 
   @override
   String get purchaseBillMgmtTitle => 'ཉོ་ཐོ།';
@@ -5735,27 +5438,22 @@ class AppLocalizationsBo extends AppLocalizations {
   String get purchaseBillMgmtBrowseTooltip => 'བལྟ་ཞིབ';
 
   @override
-  String get purchaseBillMgmtSelectSupplierMessage =>
-      'སྤྲོད་མཁན་ཞིག་འདེམས་རོགས་ཡང་ན་འགྲོ་འོང་སྤྲོད་མཁན་ལ་བརྗེ་རོགས།';
+  String get purchaseBillMgmtSelectSupplierMessage => 'སྤྲོད་མཁན་ཞིག་འདེམས་རོགས་ཡང་ན་འགྲོ་འོང་སྤྲོད་མཁན་ལ་བརྗེ་རོགས།';
 
   @override
-  String get purchaseBillMgmtEnterSupplierNameMessage =>
-      'སྤྲོད་མཁན་གྱི་མིང་འཇུག་རོགས།';
+  String get purchaseBillMgmtEnterSupplierNameMessage => 'སྤྲོད་མཁན་གྱི་མིང་འཇུག་རོགས།';
 
   @override
-  String get purchaseBillMgmtAddAtLeastOneItemMessage =>
-      'རས་ཆས་གཅིག་ཙམ་ཡང་སྣོན་རོགས།';
+  String get purchaseBillMgmtAddAtLeastOneItemMessage => 'རས་ཆས་གཅིག་ཙམ་ཡང་སྣོན་རོགས།';
 
   @override
-  String get purchaseBillMgmtUpdatedMessage =>
-      'ཉོ་ཐོ་གསར་བཅོས་ལེགས་གྲུབ་བྱུང་།';
+  String get purchaseBillMgmtUpdatedMessage => 'ཉོ་ཐོ་གསར་བཅོས་ལེགས་གྲུབ་བྱུང་།';
 
   @override
   String get purchaseBillMgmtCreatedMessage => 'ཉོ་ཐོ་ལེགས་གྲུབ་ངང་བཟོས་སོང་།';
 
   @override
-  String get purchaseBillMgmtDraftSavedMessage =>
-      'ཟིན་བྲིས་ཉར་ཚགས་བྱས་སོང་། — ཚོང་ཟོག་གསར་བཅོས་མ་བྱས།';
+  String get purchaseBillMgmtDraftSavedMessage => 'ཟིན་བྲིས་ཉར་ཚགས་བྱས་སོང་། — ཚོང་ཟོག་གསར་བཅོས་མ་བྱས།';
 
   @override
   String purchaseBillMgmtSaveErrorMessage(String error) {
@@ -5769,8 +5467,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get purchaseBillMgmtAddCustomItemTitle => 'རང་བཟོའི་རས་ཆས་སྣོན་པ།';
 
   @override
-  String get purchaseBillMgmtDescriptionOptionalLabel =>
-      'འགྲེལ་བཤད། (འདེམས་ཐང་)';
+  String get purchaseBillMgmtDescriptionOptionalLabel => 'འགྲེལ་བཤད། (འདེམས་ཐང་)';
 
   @override
   String get purchaseBillMgmtQuantityLabel => 'གྲངས་ཀ།';
@@ -5779,8 +5476,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get purchaseBillMgmtCostPerUnitLabel => 'ཆ་རེའི་གོང་ཚད།';
 
   @override
-  String get purchaseBillMgmtCostIncludesTaxLabel =>
-      'ཆ་རེའི་གོང་ཚད་ནང་ཁྲལ་ཚུད་ཡོད།';
+  String get purchaseBillMgmtCostIncludesTaxLabel => 'ཆ་རེའི་གོང་ཚད་ནང་ཁྲལ་ཚུད་ཡོད།';
 
   @override
   String get purchaseBillMgmtDiscountPercentLabel => 'ཆག་ཡང་ %';
@@ -5793,6 +5489,25 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String get purchaseBillMgmtBatchRequiredMessage => 'ཚན་ཁག་ཨང་གྲངས་འགོད་རོགས།';
+
+  @override
+  String get invoiceBatchPickerTitle => 'ཚན་ཁག་འདེམས།';
+
+  @override
+  String invoiceBatchExpiredConfirm(String batch, String expiry) {
+    return 'ཚན་ཁག $batch དུས་ཚོད་རྫོགས་ཟིན། ($expiry)། ད་དུང་འཚོང་ངམ།';
+  }
+
+  @override
+  String invoiceBatchShortMessage(String batch, int stock, int qty) {
+    return 'ཚན་ཁག $batch ནང་ $qty ཡི་ཆེད་དུ་ $stock ཁོ་ན་ལྷག་ཡོད། ལྷག་མ་ཚན་ཁག་རྗེས་མར་བགོ་བའམ། ཡང་ན་ཇི་ལྟར་ཡང་སྣོན་ནམ།';
+  }
+
+  @override
+  String get invoiceBatchSplitButton => 'ཚན་ཁག་ཁག་ཏུ་བགོ';
+
+  @override
+  String get invoiceBatchChangeButton => 'ཚན་ཁག་བརྗེ';
 
   @override
   String get purchaseBillMgmtEnterItemNameMessage => 'རས་ཆས་ཀྱི་མིང་འཇུག་རོགས།';
@@ -5844,8 +5559,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get purchaseBillMgmtUpdateSubtitle => 'ཉོ་ཐོ་འདི་གསར་བཅོས་གྱིས།';
 
   @override
-  String get purchaseBillMgmtCreateSubtitle =>
-      'ཁྱེད་ཀྱི་སྤྲོད་མཁན་ཆེད་ཉོ་ཐོ་གསར་པ་བཟོས།';
+  String get purchaseBillMgmtCreateSubtitle => 'ཁྱེད་ཀྱི་སྤྲོད་མཁན་ཆེད་ཉོ་ཐོ་གསར་པ་བཟོས།';
 
   @override
   String get purchaseBillMgmtSaveDraftButton => 'ཟིན་བྲིས་ཉར་ཚགས།';
@@ -5854,8 +5568,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get purchaseBillMgmtSavePurchaseBillButton => 'ཉོ་ཐོ་ཉར་ཚགས།';
 
   @override
-  String get purchaseBillMgmtSelectSupplierFromListMessage =>
-      'ཐོ་གནས་ནས་སྤྲོད་མཁན་ཞིག་འདེམས།';
+  String get purchaseBillMgmtSelectSupplierFromListMessage => 'ཐོ་གནས་ནས་སྤྲོད་མཁན་ཞིག་འདེམས།';
 
   @override
   String get purchaseBillMgmtSearchSupplierHint => 'སྤྲོད་མཁན་འཚོལ';
@@ -5870,16 +5583,13 @@ class AppLocalizationsBo extends AppLocalizations {
   String get purchaseBillMgmtColTaxPercent => 'ཁྲལ། %';
 
   @override
-  String get purchaseBillMgmtPaymentRecordedMessage =>
-      'འཇལ་བ་ཐོ་འགོད་བྱས་སོང་།';
+  String get purchaseBillMgmtPaymentRecordedMessage => 'འཇལ་བ་ཐོ་འགོད་བྱས་སོང་།';
 
   @override
-  String get invoiceSettingsMetadataColumnsGridClassicNote =>
-      'Note: Metadata columns print on A4 PDF templates only (not A5/A6 or thermal receipts).';
+  String get invoiceSettingsMetadataColumnsGridClassicNote => 'Note: Metadata columns print on A4 PDF templates only (not A5/A6 or thermal receipts).';
 
   @override
-  String get invoiceSettingsCustomFieldsPageSupportNote =>
-      'Custom fields print on every PDF template except thermal receipts.';
+  String get invoiceSettingsCustomFieldsPageSupportNote => 'Custom fields print on every PDF template except thermal receipts.';
 
   @override
   String get docTypeCreditNote => 'Credit Note';
@@ -6048,8 +5758,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get returnsBannerTitle => 'New: Product returns';
 
   @override
-  String get returnsBannerSubtitle =>
-      'Use “Return Items” in an invoice\'s menu to take goods back, refund the customer or keep it as credit. Advanced Credit / Debit Notes can be turned on in Settings → Accessibility.';
+  String get returnsBannerSubtitle => 'Use “Return Items” in an invoice\'s menu to take goods back, refund the customer or keep it as credit. Advanced Credit / Debit Notes can be turned on in Settings → Accessibility.';
 
   @override
   String get returnNotePdfTooltip => 'Note PDF';
@@ -6058,8 +5767,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get actionPrintRefundVoucher => 'Refund vouchers';
 
   @override
-  String get returnNoRefundsMessage =>
-      'No refunds recorded for this credit note';
+  String get returnNoRefundsMessage => 'No refunds recorded for this credit note';
 
   @override
   String get returnPickRefundTitle => 'Refund vouchers';
@@ -6090,8 +5798,7 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
-  String returnCreditFromNoteAgainst(
-      String note, String invoice, String amount) {
+  String returnCreditFromNoteAgainst(String note, String invoice, String amount) {
     return 'From Credit Note #$note (against #$invoice): $amount';
   }
 
@@ -6167,12 +5874,10 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
-  String get productMgmtCsvDuplicateSkuLabel =>
-      'Duplicate SKU codes (will still be imported)';
+  String get productMgmtCsvDuplicateSkuLabel => 'Duplicate SKU codes (will still be imported)';
 
   @override
-  String productMgmtCsvDuplicateSkuLine(
-      String name, String sku, String others) {
+  String productMgmtCsvDuplicateSkuLine(String name, String sku, String others) {
     return '$name: SKU \"$sku\" also used by $others';
   }
 
@@ -6180,8 +5885,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get productFormNewProductButton => 'New product';
 
   @override
-  String get productFormPurchaseStockHelper =>
-      'Opening stock. Finalizing this purchase bill adds the purchased quantity on top.';
+  String get productFormPurchaseStockHelper => 'Opening stock. Finalizing this purchase bill adds the purchased quantity on top.';
 
   @override
   String get invoiceDraftBadge => 'DRAFT';
@@ -6190,18 +5894,15 @@ class AppLocalizationsBo extends AppLocalizations {
   String get createInvoiceStockShortTitle => 'Not enough stock';
 
   @override
-  String get createInvoiceStockShortMessage =>
-      'Some items have less stock than this invoice needs:';
+  String get createInvoiceStockShortMessage => 'Some items have less stock than this invoice needs:';
 
   @override
-  String createInvoiceStockShortLine(
-      String product, String available, String needed, String short) {
+  String createInvoiceStockShortLine(String product, String available, String needed, String short) {
     return '$product: in stock $available, on invoice $needed (short by $short)';
   }
 
   @override
-  String get createInvoiceStockShortFooter =>
-      'If you save, stock will go below zero.';
+  String get createInvoiceStockShortFooter => 'If you save, stock will go below zero.';
 
   @override
   String get createInvoiceGoBackButton => 'Go back';
@@ -6226,12 +5927,10 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
-  String get createInvoiceDraftPrintTooltip =>
-      'Finalize the draft to get an invoice number before printing';
+  String get createInvoiceDraftPrintTooltip => 'Finalize the draft to get an invoice number before printing';
 
   @override
-  String get createInvoiceLockedByCreditNotes =>
-      'This invoice has credit notes, so customer, items, extra costs, discount and tax are locked. Void the credit notes to change them.';
+  String get createInvoiceLockedByCreditNotes => 'This invoice has credit notes, so customer, items, extra costs, discount and tax are locked. Void the credit notes to change them.';
 
   @override
   String returnNothingLeft(String number) {
@@ -6275,8 +5974,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get createInvoiceFinalizeUseTodayButton => 'Use today';
 
   @override
-  String get returnGstAgainstInvoiceWarning =>
-      'GST: a note for a registered customer should reference the original invoice';
+  String get returnGstAgainstInvoiceWarning => 'GST: a note for a registered customer should reference the original invoice';
 
   @override
   String returnAgainstInvoiceFull(String number) {
@@ -6328,8 +6026,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get returnSettledReduceInvoice => 'Reduced this invoice\'s balance';
 
   @override
-  String get returnApplyCreditToInvoiceLabel =>
-      'Apply customer credit to this invoice';
+  String get returnApplyCreditToInvoiceLabel => 'Apply customer credit to this invoice';
 
   @override
   String returnCreditAvailableLabel(String amount) {
@@ -6340,8 +6037,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get returnApplyCustomerCreditAction => 'Apply customer credit';
 
   @override
-  String get returnNoCustomerCreditMessage =>
-      'This customer has no credit available.';
+  String get returnNoCustomerCreditMessage => 'This customer has no credit available.';
 
   @override
   String returnApplyCreditConfirmBody(String amount, String number) {
@@ -6394,8 +6090,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get returnsSettingTitle => 'Credit / Debit Notes (advanced)';
 
   @override
-  String get returnsSettingSubtitle =>
-      'Adds Credit Notes and Debit Notes screens, debit notes, standalone notes and number prefixes. Returns are always available from the invoice menu.';
+  String get returnsSettingSubtitle => 'Adds Credit Notes and Debit Notes screens, debit notes, standalone notes and number prefixes. Returns are always available from the invoice menu.';
 
   @override
   String get creditNotePrefixLabel => 'Credit note prefix';
@@ -6407,23 +6102,19 @@ class AppLocalizationsBo extends AppLocalizations {
   String get deliveryNotesSettingTitle => 'སྐྱེལ་འདྲེན་ཡིག་ཆ།';
 
   @override
-  String get deliveryNotesSettingSubtitle =>
-      'ཚོང་ཉོ་མཁན་ལ་བསྐུར་བའི་ཅ་ལག་ཐོ་འགོད་བྱེད་པར་སྐྱེལ་འདྲེན་ཡིག་ཆའི་ཐོ་གཞུང་སྣོན། ཁྲལ་ཤོག་ལ་བསྒྱུར་ཆོག';
+  String get deliveryNotesSettingSubtitle => 'ཚོང་ཉོ་མཁན་ལ་བསྐུར་བའི་ཅ་ལག་ཐོ་འགོད་བྱེད་པར་སྐྱེལ་འདྲེན་ཡིག་ཆའི་ཐོ་གཞུང་སྣོན། ཁྲལ་ཤོག་ལ་བསྒྱུར་ཆོག';
 
   @override
   String get accessibilityBatchStockLabel => 'ཚན་ཁག་ལྟར་གྱི་ཅ་ལག་མཛོད།';
 
   @override
-  String get accessibilityBatchStockSubtitle =>
-      'ཚན་ཁག་རེ་རེའི་ཅ་ལག་དེ་རང་གི་དུས་ཚོད་རྫོགས་ཚེས་དང་ MRP བཅས་ཉར་ཚགས་བྱེད། ཉོ་སྒྲུབ་ནང་ཚན་ཁག་འགོད་པ་དང་། ཁྲལ་ཤོག་འབྲི་སྐབས་ཚན་ཁག་འདེམས། (དུས་ཚོད་སྔ་ཤོས་རྫོགས་རྒྱུ་དེ་སྔོན་ལ།)';
+  String get accessibilityBatchStockSubtitle => 'ཚན་ཁག་རེ་རེའི་ཅ་ལག་དེ་རང་གི་དུས་ཚོད་རྫོགས་ཚེས་དང་ MRP བཅས་ཉར་ཚགས་བྱེད། ཉོ་སྒྲུབ་ནང་ཚན་ཁག་འགོད་པ་དང་། ཁྲལ་ཤོག་འབྲི་སྐབས་ཚན་ཁག་འདེམས། (དུས་ཚོད་སྔ་ཤོས་རྫོགས་རྒྱུ་དེ་སྔོན་ལ།)';
 
   @override
-  String get batchStockEnableDialogTitle =>
-      'ཚན་ཁག་ལྟར་གྱི་ཅ་ལག་མཛོད་འགོ་འཛུགས་སམ།';
+  String get batchStockEnableDialogTitle => 'ཚན་ཁག་ལྟར་གྱི་ཅ་ལག་མཛོད་འགོ་འཛུགས་སམ།';
 
   @override
-  String get batchStockEnableDialogMessage =>
-      'ཐོན་རྫས་རེ་རེའི་ད་ལྟའི་ཅ་ལག་དེ་ཚན་ཁག་དང་པོ་ཆགས་ཡོང་། (དེའི་ཚན་ཁག་ཨང་། ཡང་ན་ OPENING) ཞབས་ཞུ་དང་ཚད་མེད་ཅ་ལག་ཐོན་རྫས་ལ་ཤུགས་རྐྱེན་མེད། རྗེས་སུ་སྒོ་རྒྱག་ཆོག ཚན་ཁག་ཉར་ཚགས་བྱེད།';
+  String get batchStockEnableDialogMessage => 'ཐོན་རྫས་རེ་རེའི་ད་ལྟའི་ཅ་ལག་དེ་ཚན་ཁག་དང་པོ་ཆགས་ཡོང་། (དེའི་ཚན་ཁག་ཨང་། ཡང་ན་ OPENING) ཞབས་ཞུ་དང་ཚད་མེད་ཅ་ལག་ཐོན་རྫས་ལ་ཤུགས་རྐྱེན་མེད། རྗེས་སུ་སྒོ་རྒྱག་ཆོག ཚན་ཁག་ཉར་ཚགས་བྱེད།';
 
   @override
   String get batchStockEnableButton => 'འགོ་འཛུགས།';
@@ -6443,8 +6134,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get receiptPrefixLabel => 'Receipt prefix';
 
   @override
-  String get prefixSameAsInvoiceHelper =>
-      'Leave empty to use the invoice prefix';
+  String get prefixSameAsInvoiceHelper => 'Leave empty to use the invoice prefix';
 
   @override
   String get actionReturnItems => 'Return Items';
@@ -6453,8 +6143,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get actionCreateDebitNote => 'Create Debit Note';
 
   @override
-  String get actionCreateCreditNoteSalesReturn =>
-      'Create Credit Note (Sales Return)';
+  String get actionCreateCreditNoteSalesReturn => 'Create Credit Note (Sales Return)';
 
   @override
   String get actionRefund => 'Refund';
@@ -6488,16 +6177,13 @@ class AppLocalizationsBo extends AppLocalizations {
   String get invoiceMgmtDeclineReturnStockLabel => 'Return all items to stock';
 
   @override
-  String get invoiceMgmtDeclineReturnStockHint =>
-      'Untick if the goods didn\'t come back (damaged, used or kept).';
+  String get invoiceMgmtDeclineReturnStockHint => 'Untick if the goods didn\'t come back (damaged, used or kept).';
 
   @override
-  String get invoiceMgmtDeclinedNoStockMessage =>
-      'Sale cancelled (void). Stock unchanged.';
+  String get invoiceMgmtDeclinedNoStockMessage => 'Sale cancelled (void). Stock unchanged.';
 
   @override
-  String get invoiceMgmtTrashNoStockHint =>
-      'Trash doesn\'t return stock. To cancel a sale, use Cancel / Void.';
+  String get invoiceMgmtTrashNoStockHint => 'Trash doesn\'t return stock. To cancel a sale, use Cancel / Void.';
 
   @override
   String get amountSeparatorLabel => 'Number format';
@@ -6506,15 +6192,13 @@ class AppLocalizationsBo extends AppLocalizations {
   String get amountSeparatorNoneLabel => 'No separator  (1234567.89)';
 
   @override
-  String get amountSeparatorInternationalLabel =>
-      'International  (1,234,567.89)';
+  String get amountSeparatorInternationalLabel => 'International  (1,234,567.89)';
 
   @override
   String get amountSeparatorIndianLabel => 'Indian  (12,34,567.89)';
 
   @override
-  String get gstPrefixTooLongWarning =>
-      'GST: prefix + 8-digit number must be 16 characters or less (max 7 prefix characters)';
+  String get gstPrefixTooLongWarning => 'GST: prefix + 8-digit number must be 16 characters or less (max 7 prefix characters)';
 
   @override
   String get gstHsnFormatWarning => 'GST: HSN/SAC should be 4, 6 or 8 digits';
@@ -6532,8 +6216,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get createInvoicePlaceOfSupplyLabel => 'Place of Supply';
 
   @override
-  String get createInvoiceReverseChargeLabel =>
-      'Reverse charge (tax paid by buyer)';
+  String get createInvoiceReverseChargeLabel => 'Reverse charge (tax paid by buyer)';
 
   @override
   String get productUqcLabel => 'GST unit (UQC)';
@@ -6562,12 +6245,10 @@ class AppLocalizationsBo extends AppLocalizations {
   String get chargeInclTaxSuffix => 'incl. tax';
 
   @override
-  String get invoiceSettingsChargesTaxLabel =>
-      'Taxable charges (freight, packing…)';
+  String get invoiceSettingsChargesTaxLabel => 'Taxable charges (freight, packing…)';
 
   @override
-  String get invoiceSettingsChargesTaxSubtitle =>
-      'Whether the amount typed for a taxable charge already includes tax. Applies to charges added from now on — saved invoices don\'t change.';
+  String get invoiceSettingsChargesTaxSubtitle => 'Whether the amount typed for a taxable charge already includes tax. Applies to charges added from now on — saved invoices don\'t change.';
 
   @override
   String get invoiceSettingsChargesTaxExtra => 'Tax extra';
@@ -6576,8 +6257,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get invoiceSettingsChargesTaxIncluded => 'Tax included';
 
   @override
-  String get chargeTaxableTooltip =>
-      'Tax is added on this charge (freight, packing…). Turn off for pure-agent reimbursements paid on the buyer\'s behalf at actual cost.';
+  String get chargeTaxableTooltip => 'Tax is added on this charge (freight, packing…). Turn off for pure-agent reimbursements paid on the buyer\'s behalf at actual cost.';
 
   @override
   String gstInvalidB2bGstinWarning(String customers) {
@@ -6585,8 +6265,7 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
-  String get gstMissingB2bHsnWarning =>
-      'Some B2B invoice items or taxable charges have no HSN/SAC (shown as —). HSN is mandatory for B2B in GSTR-1 — add it to those invoices, their products and charges before filing.';
+  String get gstMissingB2bHsnWarning => 'Some B2B invoice items or taxable charges have no HSN/SAC (shown as —). HSN is mandatory for B2B in GSTR-1 — add it to those invoices, their products and charges before filing.';
 
   @override
   String get reportsCgstSgstLabel => 'CGST + SGST';
@@ -6598,8 +6277,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get reportsHsnSummaryTitle => 'HSN summary (GSTR-1 Table 12)';
 
   @override
-  String get reportsDocumentsIssuedTitle =>
-      'Documents issued (GSTR-1 Table 13)';
+  String get reportsDocumentsIssuedTitle => 'Documents issued (GSTR-1 Table 13)';
 
   @override
   String get reportsHsnSummaryTab => 'HSN summary';
@@ -6626,8 +6304,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get reportsGstr1Title => 'GSTR-1 export';
 
   @override
-  String get reportsGstr1Subtitle =>
-      'Excel in the GST Offline Tool format — import it in the Offline Tool to create the GSTR-1 JSON, or share it with your CA.';
+  String get reportsGstr1Subtitle => 'Excel in the GST Offline Tool format — import it in the Offline Tool to create the GSTR-1 JSON, or share it with your CA.';
 
   @override
   String get gstr1Monthly => 'Monthly';
@@ -6636,8 +6313,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get gstr1Quarterly => 'Quarterly';
 
   @override
-  String get gstr1CompanyGstinMissing =>
-      'Add a valid company GSTIN in Settings → Company Info to export GSTR-1.';
+  String get gstr1CompanyGstinMissing => 'Add a valid company GSTIN in Settings → Company Info to export GSTR-1.';
 
   @override
   String get gstr1SectionLabel => 'Section';
@@ -6673,8 +6349,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get gstr1IssueNonInr => 'Not in INR — exports aren\'t supported';
 
   @override
-  String get gstr1IssueMissingPos =>
-      'No place of supply — set it on the invoice';
+  String get gstr1IssueMissingPos => 'No place of supply — set it on the invoice';
 
   @override
   String get gstr1IssueInvalidGstin => 'Customer GSTIN format is invalid';
@@ -6688,8 +6363,7 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
-  String get gstr1IssueInvoiceDiscount =>
-      'Invoice discount — taxable value is reported before the discount, as printed';
+  String get gstr1IssueInvoiceDiscount => 'Invoice discount — taxable value is reported before the discount, as printed';
 
   @override
   String gstr1IssueNegativeB2cs(String pos, String rate) {
@@ -6697,8 +6371,7 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
-  String get gstr1IncludeRegister =>
-      'Include an Invoices sheet (list of documents, for your CA)';
+  String get gstr1IncludeRegister => 'Include an Invoices sheet (list of documents, for your CA)';
 
   @override
   String get gstr1ExportExcel => 'Export Excel';
@@ -6710,8 +6383,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get purchaseBillReverseChargeLabel => 'Reverse charge';
 
   @override
-  String get purchaseBillRcmTaxLabel =>
-      'Tax (reverse charge — you pay, not in total)';
+  String get purchaseBillRcmTaxLabel => 'Tax (reverse charge — you pay, not in total)';
 
   @override
   String get reportsNavPurchasesLabel => 'Purchases';
@@ -6723,37 +6395,31 @@ class AppLocalizationsBo extends AppLocalizations {
   String get gstr3bTitle => 'GSTR-3B summary';
 
   @override
-  String get gstr3bSubtitle =>
-      'Figures to enter on the GST portal (GSTR-3B has no upload file). Sales match the GSTR-1 tab; input tax credit comes from purchase bills.';
+  String get gstr3bSubtitle => 'Figures to enter on the GST portal (GSTR-3B has no upload file). Sales match the GSTR-1 tab; input tax credit comes from purchase bills.';
 
   @override
   String get gstr3bNature => 'Nature of supplies';
 
   @override
-  String get gstr3b31Title =>
-      '3.1 Outward supplies and inward supplies liable to reverse charge';
+  String get gstr3b31Title => '3.1 Outward supplies and inward supplies liable to reverse charge';
 
   @override
-  String get gstr3bOutwardTaxable =>
-      '(a) Outward taxable supplies (other than zero rated, nil rated and exempted)';
+  String get gstr3bOutwardTaxable => '(a) Outward taxable supplies (other than zero rated, nil rated and exempted)';
 
   @override
   String get gstr3bZeroRated => '(b) Outward taxable supplies (zero rated)';
 
   @override
-  String get gstr3bNilExempt =>
-      '(c) Other outward supplies (nil rated, exempted)';
+  String get gstr3bNilExempt => '(c) Other outward supplies (nil rated, exempted)';
 
   @override
-  String get gstr3bInwardRcm =>
-      '(d) Inward supplies (liable to reverse charge)';
+  String get gstr3bInwardRcm => '(d) Inward supplies (liable to reverse charge)';
 
   @override
   String get gstr3bNonGst => '(e) Non-GST outward supplies';
 
   @override
-  String get gstr3b32Title =>
-      '3.2 Inter-state supplies to unregistered persons';
+  String get gstr3b32Title => '3.2 Inter-state supplies to unregistered persons';
 
   @override
   String get gstr3bPlaceOfSupply => 'Place of supply';
@@ -6771,12 +6437,10 @@ class AppLocalizationsBo extends AppLocalizations {
   String get gstr3bItcNet => 'C Net ITC available';
 
   @override
-  String get gstr3bNotClaimable =>
-      'Not claimable — purchases without a valid supplier GSTIN (for information)';
+  String get gstr3bNotClaimable => 'Not claimable — purchases without a valid supplier GSTIN (for information)';
 
   @override
-  String get gstr3bBlockedNote =>
-      'ITC assumes every bill from a registered supplier is eligible — check blocked credits (Sec 17(5)) before claiming.';
+  String get gstr3bBlockedNote => 'ITC assumes every bill from a registered supplier is eligible — check blocked credits (Sec 17(5)) before claiming.';
 
   @override
   String get gstr3b5Title => '5 Exempt, nil rated and non-GST inward supplies';
@@ -6855,12 +6519,10 @@ class AppLocalizationsBo extends AppLocalizations {
   String get purchaseBilledLabel => 'Billed';
 
   @override
-  String get gstr3bPurchasesOffNote =>
-      'Purchase Bills are turned off, so input tax credit (tables 4, 5, 3.1(d)) is not included — enable them in Settings → Accessibility, or take ITC from GSTR-2B.';
+  String get gstr3bPurchasesOffNote => 'Purchase Bills are turned off, so input tax credit (tables 4, 5, 3.1(d)) is not included — enable them in Settings → Accessibility, or take ITC from GSTR-2B.';
 
   @override
-  String get purchaseApAgingSummaryTitle =>
-      'Payables aging by supplier (as of today)';
+  String get purchaseApAgingSummaryTitle => 'Payables aging by supplier (as of today)';
 
   @override
   String purchaseAgedBillsTitle(int count) {
@@ -6877,24 +6539,19 @@ class AppLocalizationsBo extends AppLocalizations {
   String get purchaseFilterUnregistered => 'Unregistered';
 
   @override
-  String get purchaseIssueInvalidGstin =>
-      'Supplier GSTIN format is invalid — no ITC';
+  String get purchaseIssueInvalidGstin => 'Supplier GSTIN format is invalid — no ITC';
 
   @override
-  String get purchaseIssueTaxWithoutGstin =>
-      'Tax on a bill without a valid supplier GSTIN — not claimable';
+  String get purchaseIssueTaxWithoutGstin => 'Tax on a bill without a valid supplier GSTIN — not claimable';
 
   @override
-  String get purchaseBillReverseChargeHint =>
-      'You pay the GST on this purchase (e.g. goods transport, legal fees) — the supplier charged none.';
+  String get purchaseBillReverseChargeHint => 'You pay the GST on this purchase (e.g. goods transport, legal fees) — the supplier charged none.';
 
   @override
-  String get reportsGstr1PanelNote =>
-      'GSTR-1 and GSTR-3B use their own return period (picked in the tab) and INR invoices only.';
+  String get reportsGstr1PanelNote => 'GSTR-1 and GSTR-3B use their own return period (picked in the tab) and INR invoices only.';
 
   @override
-  String get reportsNoDocumentsIssuedMessage =>
-      'No invoices, credit notes or debit notes in this period';
+  String get reportsNoDocumentsIssuedMessage => 'No invoices, credit notes or debit notes in this period';
 
   @override
   String get reportsGstSupplyTypeLabel => 'Type';
@@ -6930,8 +6587,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get gstDocNatureDebitNote => 'Debit Note';
 
   @override
-  String get pdfLayoutPreviewGenerating =>
-      'སྔོན་ལྟ་བཟོ་བཞིན་ཡོད། ཅུང་ཙམ་སྒུག་རོགས།';
+  String get pdfLayoutPreviewGenerating => 'སྔོན་ལྟ་བཟོ་བཞིན་ཡོད། ཅུང་ཙམ་སྒུག་རོགས།';
 
   @override
   String pdfLayoutPrintError(String error) {
@@ -6955,37 +6611,31 @@ class AppLocalizationsBo extends AppLocalizations {
   String get pdfLayoutAddTitle => 'དཔེ་གཞི་སྣོན་པ།';
 
   @override
-  String get pdfLayoutAddSubtitle =>
-      'བཀོད་པ་ནང་འདྲེན་ནམ་གསར་བཟོ་བྱེད་པ། Invoiso Template འཇུག་པ། ཡང་ན་ཆོག་མཆན་ལྡེ་མིག་འཇུག་པ།';
+  String get pdfLayoutAddSubtitle => 'བཀོད་པ་ནང་འདྲེན་ནམ་གསར་བཟོ་བྱེད་པ། Invoiso Template འཇུག་པ། ཡང་ན་ཆོག་མཆན་ལྡེ་མིག་འཇུག་པ།';
 
   @override
   String get pdfLayoutCreateEditJsonTitle => 'JSON བཟོ་བ། / བཅོས་སྒྲིག';
 
   @override
-  String get pdfLayoutCreateEditJsonSubtitle =>
-      'བཀོད་པའི་སྒྲིག་འགོད་སྦྱར་བའམ་བཅོས་སྒྲིག་བྱེད། ཐད་ཀར་ཞིབ་བཤེར་བཅས།';
+  String get pdfLayoutCreateEditJsonSubtitle => 'བཀོད་པའི་སྒྲིག་འགོད་སྦྱར་བའམ་བཅོས་སྒྲིག་བྱེད། ཐད་ཀར་ཞིབ་བཤེར་བཅས།';
 
   @override
   String get pdfLayoutImportFileTitle => 'JSON ཡིག་ཆ་ནས་ནང་འདྲེན།';
 
   @override
-  String get pdfLayoutImportFileSubtitle =>
-      'ཁྱེད་ཀྱི་སྒྲིག་ཆས་ནས་ .json ཡིག་ཆ་འདེམས།';
+  String get pdfLayoutImportFileSubtitle => 'ཁྱེད་ཀྱི་སྒྲིག་ཆས་ནས་ .json ཡིག་ཆ་འདེམས།';
 
   @override
-  String get pdfLayoutSaveCurrentTitle =>
-      'ད་ལྟའི་སྒྲིག་འགོད་བཀོད་པ་ལྟར་ཉར་ཚགས།';
+  String get pdfLayoutSaveCurrentTitle => 'ད་ལྟའི་སྒྲིག་འགོད་བཀོད་པ་ལྟར་ཉར་ཚགས།';
 
   @override
-  String get pdfLayoutSaveCurrentSubtitle =>
-      'ད་ལྟའི་གདམ་ག་ནས་ཡང་བསྐྱར་བཀོལ་རུང་བའི་དཔེ་གཞི་བཟོ།';
+  String get pdfLayoutSaveCurrentSubtitle => 'ད་ལྟའི་གདམ་ག་ནས་ཡང་བསྐྱར་བཀོལ་རུང་བའི་དཔེ་གཞི་བཟོ།';
 
   @override
   String get pdfLayoutDefaultName => 'ངའི་རང་སྒྲིག་བཀོད་པ།';
 
   @override
-  String get pdfLayoutDefaultDescription =>
-      'སྒེར་གྱི་བཟོ་ལྟ་ཅན་གྱི་རང་སྒྲིག་དཔེ་གཞི།';
+  String get pdfLayoutDefaultDescription => 'སྒེར་གྱི་བཟོ་ལྟ་ཅན་གྱི་རང་སྒྲིག་དཔེ་གཞི།';
 
   @override
   String get pdfLayoutTooLarge => 'བཀོད་པ་ཆེ་དྲགས་འདུག (མང་ཤོས་ 512 KB)།';
@@ -6997,8 +6647,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get pdfLayoutEditJsonTitle => 'བཀོད་པའི་ JSON བཅོས་སྒྲིག';
 
   @override
-  String get pdfLayoutEditJsonHelp =>
-      'JSON སྒྲིག་འགོད་བཅོས་སྒྲིག་བྱེད། ནོར་བའི་ JSON དང་ལེན་མི་བྱེད་ལ། ཉར་ཚགས་བྱས་པའི་བཀོད་པ་ཚབ་མི་བྱེད།';
+  String get pdfLayoutEditJsonHelp => 'JSON སྒྲིག་འགོད་བཅོས་སྒྲིག་བྱེད། ནོར་བའི་ JSON དང་ལེན་མི་བྱེད་ལ། ཉར་ཚགས་བྱས་པའི་བཀོད་པ་ཚབ་མི་བྱེད།';
 
   @override
   String get pdfLayoutPreviewButton => 'སྔོན་ལྟ།';
@@ -7007,8 +6656,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get pdfLayoutSaveApplyButton => 'ཉར་ཚགས་དང་ལག་བསྟར།';
 
   @override
-  String get pdfLayoutAppliedToPreview =>
-      'བཀོད་པ་སྔོན་ལྟར་ལག་བསྟར་བྱས་ཟིན། སྤྱོད་པར་སྒྲིག་འགོད་ཉར་ཚགས་བྱེད་རོགས།';
+  String get pdfLayoutAppliedToPreview => 'བཀོད་པ་སྔོན་ལྟར་ལག་བསྟར་བྱས་ཟིན། སྤྱོད་པར་སྒྲིག་འགོད་ཉར་ཚགས་བྱེད་རོགས།';
 
   @override
   String pdfLayoutCouldNotSave(String error) {
@@ -7062,8 +6710,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get pdfLayoutPreviewModeMock => 'དཔེ་རིས།';
 
   @override
-  String get pdfLayoutGeneratingPreview =>
-      'པར་སྐྲུན་སྔོན་ལྟ་ཏག་ཏག་བཟོ་བཞིན་ཡོད།...';
+  String get pdfLayoutGeneratingPreview => 'པར་སྐྲུན་སྔོན་ལྟ་ཏག་ཏག་བཟོ་བཞིན་ཡོད།...';
 
   @override
   String get pdfLayoutEditTooltip => 'བཀོད་པའི་ JSON བཅོས་སྒྲིག';
@@ -7075,12 +6722,10 @@ class AppLocalizationsBo extends AppLocalizations {
   String get pdfLayoutInsertedBadge => 'བསྣན་ཟིན།';
 
   @override
-  String get pdfLayoutPaperSizeLocked =>
-      'ཤོག་བུའི་ཆེ་ཆུང་ནི་འདེམས་པའི་རང་སྒྲིག་དཔེ་གཞི་ནས་ཡོང་།';
+  String get pdfLayoutPaperSizeLocked => 'ཤོག་བུའི་ཆེ་ཆུང་ནི་འདེམས་པའི་རང་སྒྲིག་དཔེ་གཞི་ནས་ཡོང་།';
 
   @override
-  String get pdfSettingsRepeatTableHeaderLabel =>
-      'ཤོག་ངོས་རེ་རེར་རེའུ་མིག་གི་མགོ་ཡང་བསྐྱར་སྟོན།';
+  String get pdfSettingsRepeatTableHeaderLabel => 'ཤོག་ངོས་རེ་རེར་རེའུ་མིག་གི་མགོ་ཡང་བསྐྱར་སྟོན།';
 
   @override
   String get licencesTitle => 'ཆོག་མཆན།';
@@ -7092,8 +6737,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get licencesActivationCodeLabel => 'སྤྱོད་འགོ་ཚབ་རྟགས།';
 
   @override
-  String get licencesActivationCodeHelp =>
-      'དཔེ་གཞི་ཉོ་སྐབས་ཚབ་རྟགས་འདི་མཉམ་དུ་གཏོང་རོགས། ཆོག་མཆན་གཅིག་གློག་ཀླད་འདིའི་ཚོང་ཁང་ཡོངས་ལ་སྤྱོད་ཆོག';
+  String get licencesActivationCodeHelp => 'དཔེ་གཞི་ཉོ་སྐབས་ཚབ་རྟགས་འདི་མཉམ་དུ་གཏོང་རོགས། ཆོག་མཆན་གཅིག་གློག་ཀླད་འདིའི་ཚོང་ཁང་ཡོངས་ལ་སྤྱོད་ཆོག';
 
   @override
   String get licencesCopy => 'འདྲ་བཤུས།';
@@ -7108,16 +6752,13 @@ class AppLocalizationsBo extends AppLocalizations {
   String get licencesEmpty => 'གློག་ཀླད་འདིར་ད་དུང་དཔེ་གཞིའི་ཆོག་མཆན་མེད།';
 
   @override
-  String get licencesOverdueBanner =>
-      'ཉིན་ ༣༠ རིང་ཁྱེད་ཀྱི་དཔེ་གཞིའི་ཆོག་མཆན་བདེན་དཔང་བྱེད་ཐུབ་མེད། དྲ་བར་མཐུད་ནས་ད་ལྟ་ཞིབ་བཤེར་བྱོས། ཡང་ན་དྲ་མེད་གསར་བཅོས་བྱོས།';
+  String get licencesOverdueBanner => 'ཉིན་ ༣༠ རིང་ཁྱེད་ཀྱི་དཔེ་གཞིའི་ཆོག་མཆན་བདེན་དཔང་བྱེད་ཐུབ་མེད། དྲ་བར་མཐུད་ནས་ད་ལྟ་ཞིབ་བཤེར་བྱོས། ཡང་ན་དྲ་མེད་གསར་བཅོས་བྱོས།';
 
   @override
-  String get licencesPendingBanner =>
-      'ཆོག་མཆན་བདེན་དཔང་སྒུག་བཞིན་པ། ཞིབ་བཤེར་ལེགས་འགྲུབ་མ་བྱུང་བར་དུ་རིན་ཅན་དཔེ་གཞི་ཆུ་རྟགས་དང་བཅས་པར་སྐྲུན་ངེས།';
+  String get licencesPendingBanner => 'ཆོག་མཆན་བདེན་དཔང་སྒུག་བཞིན་པ། ཞིབ་བཤེར་ལེགས་འགྲུབ་མ་བྱུང་བར་དུ་རིན་ཅན་དཔེ་གཞི་ཆུ་རྟགས་དང་བཅས་པར་སྐྲུན་ངེས།';
 
   @override
-  String get licencesTemplatesAll =>
-      'Invoiso Templates ཡོངས་རྫོགས། (Template Pass)';
+  String get licencesTemplatesAll => 'Invoiso Templates ཡོངས་རྫོགས། (Template Pass)';
 
   @override
   String licencesLastCheck(String date) {
@@ -7142,8 +6783,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get licencesRemove => 'སུབ་པ།';
 
   @override
-  String get licencesDeactivateConfirm =>
-      'ཆོག་མཆན་འདི་གློག་ཀླད་འདི་ནས་སུབ་བམ། དེ་རྗེས་ལྡེ་མིག་གློག་ཀླད་གཞན་ཞིག་ཏུ་སྤྱོད་འགོ་འཛུགས་ཆོག';
+  String get licencesDeactivateConfirm => 'ཆོག་མཆན་འདི་གློག་ཀླད་འདི་ནས་སུབ་བམ། དེ་རྗེས་ལྡེ་མིག་གློག་ཀླད་གཞན་ཞིག་ཏུ་སྤྱོད་འགོ་འཛུགས་ཆོག';
 
   @override
   String get licencesDeactivated => 'ཆོག་མཆན་གློག་ཀླད་འདི་ནས་སུབ་ཟིན།';
@@ -7176,15 +6816,13 @@ class AppLocalizationsBo extends AppLocalizations {
   String get licencesKeyLabel => 'ཆོག་མཆན་ལྡེ་མིག';
 
   @override
-  String get licencesEmailLabel =>
-      'ཉོ་སྐབས་བེད་སྤྱོད་བྱས་པའི་གློག་འཕྲིན་ཁ་བྱང་།';
+  String get licencesEmailLabel => 'ཉོ་སྐབས་བེད་སྤྱོད་བྱས་པའི་གློག་འཕྲིན་ཁ་བྱང་།';
 
   @override
   String get licencesEmailHelp => 'ཆོག་མཆན་བསྐུར་ས་ཡི་གློག་འཕྲིན་ཁ་བྱང་།';
 
   @override
-  String get licencesKeyHelp =>
-      'ཉོས་རྗེས་ཐོབ་པའི་ལྡེ་མིག་སྦྱར་ནས་ཉོ་སྐབས་བེད་སྤྱོད་བྱས་པའི་གློག་འཕྲིན་ཁ་བྱང་འཇུག་རོགས། དེས་གློག་ཀླད་འདི་སྤྱོད་འགོ་འཛུགས།';
+  String get licencesKeyHelp => 'ཉོས་རྗེས་ཐོབ་པའི་ལྡེ་མིག་སྦྱར་ནས་ཉོ་སྐབས་བེད་སྤྱོད་བྱས་པའི་གློག་འཕྲིན་ཁ་བྱང་འཇུག་རོགས། དེས་གློག་ཀླད་འདི་སྤྱོད་འགོ་འཛུགས།';
 
   @override
   String get licencesActivate => 'སྤྱོད་འགོ་འཛུགས།';
@@ -7199,8 +6837,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get licencesRenewTitle => 'དྲ་མེད་གསར་བཅོས།';
 
   @override
-  String get licencesRenewStep1 =>
-      '༡. རེ་ཞུའི་ཚབ་རྟགས་འདི་ང་ཚོར་གློག་འཕྲིན་ཐོག་གཏོང་རོགས།';
+  String get licencesRenewStep1 => '༡. རེ་ཞུའི་ཚབ་རྟགས་འདི་ང་ཚོར་གློག་འཕྲིན་ཐོག་གཏོང་རོགས།';
 
   @override
   String get licencesRenewStep2 => '༢. ཐོབ་པའི་གསར་བཅོས་ཚབ་རྟགས་སྦྱར་རོགས།';
@@ -7212,35 +6849,28 @@ class AppLocalizationsBo extends AppLocalizations {
   String get licencesRenewed => 'ཆོག་མཆན་གསར་བཅོས་ཟིན།';
 
   @override
-  String get licencesStartupReminder =>
-      'ཉིན་ ༣༠ རིང་ཁྱེད་ཀྱི་དཔེ་གཞིའི་ཆོག་མཆན་བདེན་དཔང་བྱེད་ཐུབ་མེད། སྒྲིག་འགོད། → ཆོག་མཆན་ཁ་ཕྱེ་ནས་ཞིབ་བཤེར་རམ་དྲ་མེད་གསར་བཅོས་བྱོས།';
+  String get licencesStartupReminder => 'ཉིན་ ༣༠ རིང་ཁྱེད་ཀྱི་དཔེ་གཞིའི་ཆོག་མཆན་བདེན་དཔང་བྱེད་ཐུབ་མེད། སྒྲིག་འགོད། → ཆོག་མཆན་ཁ་ཕྱེ་ནས་ཞིབ་བཤེར་རམ་དྲ་མེད་གསར་བཅོས་བྱོས།';
 
   @override
-  String get licenceErrInvalidKey =>
-      'ཆོག་མཆན་ལྡེ་མིག་གམ་གློག་འཕྲིན་ཁ་བྱང་ནོར་འདུག གཉིས་ཀ་ཞིབ་བཤེར་བྱས་ནས་ཡང་བསྐྱར་ཚོད་ལྟ་བྱོས།';
+  String get licenceErrInvalidKey => 'ཆོག་མཆན་ལྡེ་མིག་གམ་གློག་འཕྲིན་ཁ་བྱང་ནོར་འདུག གཉིས་ཀ་ཞིབ་བཤེར་བྱས་ནས་ཡང་བསྐྱར་ཚོད་ལྟ་བྱོས།';
 
   @override
-  String get licenceErrActiveElsewhere =>
-      'ལྡེ་མིག་འདི་གློག་ཀླད་གཞན་ཞིག་ཏུ་སྤྱོད་བཞིན་འདུག སྔོན་ལ་དེར་རམ་ཁྱེད་ཀྱི་རྩིས་ཐོའི་ཤོག་ངོས་སུ་ནུས་མེད་གཏོང་རོགས།';
+  String get licenceErrActiveElsewhere => 'ལྡེ་མིག་འདི་གློག་ཀླད་གཞན་ཞིག་ཏུ་སྤྱོད་བཞིན་འདུག སྔོན་ལ་དེར་རམ་ཁྱེད་ཀྱི་རྩིས་ཐོའི་ཤོག་ངོས་སུ་ནུས་མེད་གཏོང་རོགས།';
 
   @override
-  String get licenceErrBadGstin =>
-      'ཚོང་ཁང་གི་ཆ་འཕྲིན་ནང་གི་ GSTIN ནུས་མེད་རེད། བཅོས་ནས་ཡང་བསྐྱར་ཚོད་ལྟ་བྱོས།';
+  String get licenceErrBadGstin => 'ཚོང་ཁང་གི་ཆ་འཕྲིན་ནང་གི་ GSTIN ནུས་མེད་རེད། བཅོས་ནས་ཡང་བསྐྱར་ཚོད་ལྟ་བྱོས།';
 
   @override
-  String get licenceErrBadActivationCode =>
-      'གློག་ཀླད་འདིའི་སྤྱོད་འགོ་ཚབ་རྟགས་ངོས་ལེན་མ་བྱུང་། ང་ཚོར་འབྲེལ་བ་གནང་རོགས།';
+  String get licenceErrBadActivationCode => 'གློག་ཀླད་འདིའི་སྤྱོད་འགོ་ཚབ་རྟགས་ངོས་ལེན་མ་བྱུང་། ང་ཚོར་འབྲེལ་བ་གནང་རོགས།';
 
   @override
-  String get licenceErrTooManyMoves =>
-      'ལྡེ་མིག་འདི་གློག་ཀླད་བར་ཐེངས་མང་དྲགས་པར་སྤོས་འདུག ང་ཚོར་འབྲེལ་བ་གནང་རོགས།';
+  String get licenceErrTooManyMoves => 'ལྡེ་མིག་འདི་གློག་ཀླད་བར་ཐེངས་མང་དྲགས་པར་སྤོས་འདུག ང་ཚོར་འབྲེལ་བ་གནང་རོགས།';
 
   @override
   String get licenceErrRevoked => 'ཆོག་མཆན་འདི་ཕྱིར་བསྡུས་ཟིན།';
 
   @override
-  String get licenceErrInvalidLicence =>
-      'ཆོག་མཆན་འདི་བདེན་དཔང་བྱེད་ཐུབ་མ་སོང་། ང་ཚོར་འབྲེལ་བ་གནང་རོགས།';
+  String get licenceErrInvalidLicence => 'ཆོག་མཆན་འདི་བདེན་དཔང་བྱེད་ཐུབ་མ་སོང་། ང་ཚོར་འབྲེལ་བ་གནང་རོགས།';
 
   @override
   String get licenceErrRefunded => 'ཆོག་མཆན་འདིའི་དངུལ་ཕྱིར་སློག་ཟིན།';
@@ -7249,23 +6879,19 @@ class AppLocalizationsBo extends AppLocalizations {
   String get licenceErrExpired => 'ཆོག་མཆན་འདིའི་དུས་ཚོད་རྫོགས་ཟིན།';
 
   @override
-  String get licenceErrMoved =>
-      'ཆོག་མཆན་འདི་ད་ལྟ་གློག་ཀླད་གཞན་ཞིག་ཏུ་ནུས་ལྡན་ཡིན།';
+  String get licenceErrMoved => 'ཆོག་མཆན་འདི་ད་ལྟ་གློག་ཀླད་གཞན་ཞིག་ཏུ་ནུས་ལྡན་ཡིན།';
 
   @override
-  String get licenceErrRateLimited =>
-      'ཚོད་ལྟ་མང་དྲགས་སོང་། སྐར་མ་ཁ་ཤས་སྒུག་ནས་ཡང་བསྐྱར་ཚོད་ལྟ་བྱོས།';
+  String get licenceErrRateLimited => 'ཚོད་ལྟ་མང་དྲགས་སོང་། སྐར་མ་ཁ་ཤས་སྒུག་ནས་ཡང་བསྐྱར་ཚོད་ལྟ་བྱོས།';
 
   @override
-  String get licenceErrNetwork =>
-      'ཆོག་མཆན་ཞབས་ཞུ་འཕྲུལ་ཆས་ལ་སླེབས་ཐུབ་མ་སོང་། དྲ་བའི་མཐུད་ལམ་ཞིབ་བཤེར་བྱས་ནས་ཡང་བསྐྱར་ཚོད་ལྟ་བྱོས།';
+  String get licenceErrNetwork => 'ཆོག་མཆན་ཞབས་ཞུ་འཕྲུལ་ཆས་ལ་སླེབས་ཐུབ་མ་སོང་། དྲ་བའི་མཐུད་ལམ་ཞིབ་བཤེར་བྱས་ནས་ཡང་བསྐྱར་ཚོད་ལྟ་བྱོས།';
 
   @override
   String get licenceErrInvalidRenewal => 'གསར་བཅོས་ཚབ་རྟགས་འདི་ནུས་མེད་རེད།';
 
   @override
-  String get licenceErrWrongLicence =>
-      'གསར་བཅོས་ཚབ་རྟགས་འདི་ཆོག་མཆན་ནམ་གློག་ཀླད་གཞན་ཞིག་གི་ཡིན།';
+  String get licenceErrWrongLicence => 'གསར་བཅོས་ཚབ་རྟགས་འདི་ཆོག་མཆན་ནམ་གློག་ཀླད་གཞན་ཞིག་གི་ཡིན།';
 
   @override
   String licenceErrUnknown(String code) {
@@ -7282,20 +6908,16 @@ class AppLocalizationsBo extends AppLocalizations {
   String get storeDownload => 'ཕབ་ལེན།';
 
   @override
-  String get storeSubtitle =>
-      'གྲ་སྒྲིག་ཟིན་པའི་ཚོང་ཐོ་བཀོད་པ། རིན་མེད། དཔེ་གཞིའི་ཤོག་ངོས་ནས་ཕབ་ལེན་བྱས་རྗེས། འདི་ནས་ དཔེ་གཞི་སྣོན་པ། → དཔེ་གཞི་འཇུག་པ… འདེམས། རིན་ཡོད། དཔེ་གཞིའི་ཤོག་ངོས་སུ་རེ་ཞུ་གཏོང་། ང་ཚོས་དངུལ་སྤྲོད་ཆ་འཕྲིན་དང་ཆོག་མཆན་ལྡེ་མིག་ལན་དུ་གཏོང་།';
+  String get storeSubtitle => 'གྲ་སྒྲིག་ཟིན་པའི་ཚོང་ཐོ་བཀོད་པ། རིན་མེད། དཔེ་གཞིའི་ཤོག་ངོས་ནས་ཕབ་ལེན་བྱས་རྗེས། འདི་ནས་ དཔེ་གཞི་སྣོན་པ། → དཔེ་གཞི་འཇུག་པ… འདེམས། རིན་ཡོད། དཔེ་གཞིའི་ཤོག་ངོས་སུ་རེ་ཞུ་གཏོང་། ང་ཚོས་དངུལ་སྤྲོད་ཆ་འཕྲིན་དང་ཆོག་མཆན་ལྡེ་མིག་ལན་དུ་གཏོང་།';
 
   @override
-  String get storeOffline =>
-      'དཔེ་གཞིའི་ཐོ་གཞུང་འཇུག་ཐུབ་མ་སོང་། དྲ་བའི་མཐུད་ལམ་ཞིབ་བཤེར་བྱོས།';
+  String get storeOffline => 'དཔེ་གཞིའི་ཐོ་གཞུང་འཇུག་ཐུབ་མ་སོང་། དྲ་བའི་མཐུད་ལམ་ཞིབ་བཤེར་བྱོས།';
 
   @override
-  String get storeOfflineCached =>
-      'ཁྱེད་དྲ་ཐོག་མ་ཡིན། — མཐའ་མའི་ཉར་ཚགས་བྱས་པའི་ཐོ་གཞུང་སྟོན་བཞིན་ཡོད།';
+  String get storeOfflineCached => 'ཁྱེད་དྲ་ཐོག་མ་ཡིན། — མཐའ་མའི་ཉར་ཚགས་བྱས་པའི་ཐོ་གཞུང་སྟོན་བཞིན་ཡོད།';
 
   @override
-  String get marketplaceSubtitle =>
-      'ཁྱེད་ཀྱི་ཚོང་ལས་ཆེད་ཀྱི་ཆེད་ལས་འགྲོ་སྤྲོད་དཔེ་གཞི།';
+  String get marketplaceSubtitle => 'ཁྱེད་ཀྱི་ཚོང་ལས་ཆེད་ཀྱི་ཆེད་ལས་འགྲོ་སྤྲོད་དཔེ་གཞི།';
 
   @override
   String get marketplaceTabMine => 'ངའི་དཔེ་གཞི།';
@@ -7319,8 +6941,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get storeNoMatches => 'ཁྱེད་ཀྱི་འཚོལ་བ་དང་མཐུན་པའི་དཔེ་གཞི་མེད།';
 
   @override
-  String get storeMineEmpty =>
-      'ཁྱེད་ཀྱིས་ཉོས་པའམ་འཇུག་སྒྲིག་བྱས་པའི་དཔེ་གཞི་འདིར་མངོན།';
+  String get storeMineEmpty => 'ཁྱེད་ཀྱིས་ཉོས་པའམ་འཇུག་སྒྲིག་བྱས་པའི་དཔེ་གཞི་འདིར་མངོན།';
 
   @override
   String get storeSamplePdf => 'དཔེ་མཚོན་ PDF';
@@ -7375,8 +6996,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get pdfLayoutGetMoreTitle => 'དཔེ་གཞི་མང་བ་ལེན་པ…';
 
   @override
-  String get pdfLayoutGetMoreSubtitle =>
-      'Invoiso Templates ལ་ལྟ་ཞིང་བཀོད་པ་ཞིག་ཉོ་བ།';
+  String get pdfLayoutGetMoreSubtitle => 'Invoiso Templates ལ་ལྟ་ཞིང་བཀོད་པ་ཞིག་ཉོ་བ།';
 
   @override
   String get pdfStoreCardTitle => 'དཔེ་གཞི་མང་བ་ལེན།';
@@ -7396,15 +7016,13 @@ class AppLocalizationsBo extends AppLocalizations {
   String get pdfLayoutEnterKeyTitle => 'ཆོག་མཆན་ལྡེ་མིག་འཇུག་པ…';
 
   @override
-  String get pdfLayoutEnterKeySubtitle =>
-      'ཉོས་ཟིན་པའི་དཔེ་གཞི་སྤྱོད་འགོ་འཛུགས།';
+  String get pdfLayoutEnterKeySubtitle => 'ཉོས་ཟིན་པའི་དཔེ་གཞི་སྤྱོད་འགོ་འཛུགས།';
 
   @override
   String get pdfPackInstallTitle => 'དཔེ་གཞི་འཇུག་པ…';
 
   @override
-  String get pdfPackInstallSubtitle =>
-      'Invoiso Template ཡིག་ཆ (.invoiso) སྣོན་པ།';
+  String get pdfPackInstallSubtitle => 'Invoiso Template ཡིག་ཆ (.invoiso) སྣོན་པ།';
 
   @override
   String get pdfPackStatusFree => 'རིན་མེད།';
@@ -7424,8 +7042,7 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
-  String get pdfFixedSignatureNote =>
-      'དཔེ་གཞི་འདིའི་མིང་རྟགས་གནས་ས་གཏན་འཁེལ་ཡིན། མིང་རྟགས་གནས་ས་སྒྲིག་འགོད་མི་འཇུག';
+  String get pdfFixedSignatureNote => 'དཔེ་གཞི་འདིའི་མིང་རྟགས་གནས་ས་གཏན་འཁེལ་ཡིན། མིང་རྟགས་གནས་ས་སྒྲིག་འགོད་མི་འཇུག';
 
   @override
   String pdfPackUpdated(String name, int version) {
@@ -7443,15 +7060,13 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
-  String get pdfPackNotSupported =>
-      'Invoiso ཡི་པར་གཞི་འདིས་ Invoiso Templates ཁ་ཕྱེ་མི་ཐུབ། invoiso.co.in ནས་གཞུང་འབྲེལ་མཉེན་ཆས་ཕབ་ལེན་བྱོས།';
+  String get pdfPackNotSupported => 'Invoiso ཡི་པར་གཞི་འདིས་ Invoiso Templates ཁ་ཕྱེ་མི་ཐུབ། invoiso.co.in ནས་གཞུང་འབྲེལ་མཉེན་ཆས་ཕབ་ལེན་བྱོས།';
 
   @override
   String get pdfPackNotGenuine => 'འདི་ Invoiso ཡི་དཔེ་གཞི་ཡིག་ཆ་ངོ་མ་མ་རེད།';
 
   @override
-  String get pdfPackNeedsAppUpdate =>
-      'དཔེ་གཞི་འདི་ལ་ Invoiso ཡི་པར་གཞི་གསར་བ་དགོས། མཉེན་ཆས་གསར་བསྒྱུར་བྱོས།';
+  String get pdfPackNeedsAppUpdate => 'དཔེ་གཞི་འདི་ལ་ Invoiso ཡི་པར་གཞི་གསར་བ་དགོས། མཉེན་ཆས་གསར་བསྒྱུར་བྱོས།';
 
   @override
   String pdfPackLicenceNeeded(String name) {
@@ -7489,8 +7104,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get storeInstalled => 'བཙུགས་ཟིན།';
 
   @override
-  String get pdfPackNoJsonCopy =>
-      'Invoiso Template འདེམས་ཡོད་སྐབས་སྤྱོད་མི་ཐུབ།';
+  String get pdfPackNoJsonCopy => 'Invoiso Template འདེམས་ཡོད་སྐབས་སྤྱོད་མི་ཐུབ།';
 
   @override
   String get storeDownloadFromAccount => 'རྩིས་ཐོའི་ཤོག་ངོས་ནས་ཕབ་ལེན།';
@@ -7526,24 +7140,19 @@ class AppLocalizationsBo extends AppLocalizations {
   String get columnLabelsScreenTitle => 'ཀ་ཐིག་གི་མིང་རང་སྒྲིག';
 
   @override
-  String get columnLabelsIntro =>
-      'ཐོ་ཁྲ་དང་། གོང་ཚད་ཐོ། འཛིན་ཤོག ཁེ་ཕན/བུ་ལོན་ཐོ་ཡིག་ནང་གི་རྒྱུ་ཆའི་རེའུ་མིག་གི་ཀ་ཐིག་ཁ་བྱང་བསྒྱུར། སྔར་སྒྲིག་མིང་ཉར་བར་སྟོང་པར་བཞག';
+  String get columnLabelsIntro => 'ཐོ་ཁྲ་དང་། གོང་ཚད་ཐོ། འཛིན་ཤོག ཁེ་ཕན/བུ་ལོན་ཐོ་ཡིག་ནང་གི་རྒྱུ་ཆའི་རེའུ་མིག་གི་ཀ་ཐིག་ཁ་བྱང་བསྒྱུར། སྔར་སྒྲིག་མིང་ཉར་བར་སྟོང་པར་བཞག';
 
   @override
-  String get columnLabelsWarning =>
-      'མིང་ཐུང་ངུ་བཞག (ཡི་གེ་ ༢༠ ལས་མི་མང་།)། མིང་རིང་པོ་ཀ་ཐིག་ནང་མི་ཤོང་བར་ཐོ་ཁྲའི་བཀོད་པ་འཐོར་སྲིད། ལྷག་པར་ A5 དང་ A6 དྲོད་ཤུགས་འཛིན་ཤོག་ཐོག';
+  String get columnLabelsWarning => 'མིང་ཐུང་ངུ་བཞག (ཡི་གེ་ ༢༠ ལས་མི་མང་།)། མིང་རིང་པོ་ཀ་ཐིག་ནང་མི་ཤོང་བར་ཐོ་ཁྲའི་བཀོད་པ་འཐོར་སྲིད། ལྷག་པར་ A5 དང་ A6 དྲོད་ཤུགས་འཛིན་ཤོག་ཐོག';
 
   @override
-  String get columnLabelsScopeNote =>
-      'དཔེ་གཞི་ཡོངས་ (ཚོང་ར་དཔེ་གཞི་ཚུད་) དང་དྲོད་ཤུགས་འཛིན་ཤོག་ལ་འཇུག སྟོང་པར་བཞག་པའི་ས་ཁོངས་ལ་དཔེ་གཞིས་རང་གི་ཁ་བྱང་ཉར།';
+  String get columnLabelsScopeNote => 'དཔེ་གཞི་ཡོངས་ (ཚོང་ར་དཔེ་གཞི་ཚུད་) དང་དྲོད་ཤུགས་འཛིན་ཤོག་ལ་འཇུག སྟོང་པར་བཞག་པའི་ས་ཁོངས་ལ་དཔེ་གཞིས་རང་གི་ཁ་བྱང་ཉར།';
 
   @override
-  String get columnLabelsMetadataNote =>
-      'ཚོང་ཁྲའི་སྒྲིག་འགོད → ཐོན་རྫས་ཀྱི་གནས་ཚུལ་སྟར་པའི་ནང་ཁ་ཕྱེ་བའི་ཐོན་རྫས་སྟར་པ་ཁ་སྣོན། A4 དཔེ་གཞི་ཁོ་ནར་པར་འདེབས།';
+  String get columnLabelsMetadataNote => 'ཚོང་ཁྲའི་སྒྲིག་འགོད → ཐོན་རྫས་ཀྱི་གནས་ཚུལ་སྟར་པའི་ནང་ཁ་ཕྱེ་བའི་ཐོན་རྫས་སྟར་པ་ཁ་སྣོན། A4 དཔེ་གཞི་ཁོ་ནར་པར་འདེབས།';
 
   @override
-  String get columnLabelsQtyNote =>
-      'གྲངས་འབོར་གྱི་མིང་ཐོ་ཁྲ་གསར་པ་རེ་རེར་ཉར། མིང་གཞན་དག་ PDF ཡོངས་ལ་འཇུག ཐོ་ཁྲ་རྙིང་པ་ཡང་ཚུད།';
+  String get columnLabelsQtyNote => 'གྲངས་འབོར་གྱི་མིང་ཐོ་ཁྲ་གསར་པ་རེ་རེར་ཉར། མིང་གཞན་དག་ PDF ཡོངས་ལ་འཇུག ཐོ་ཁྲ་རྙིང་པ་ཡང་ཚུད།';
 
   @override
   String get columnLabelsSavedMessage => 'ཀ་ཐིག་གི་མིང་ཉར་ཟིན།';
@@ -7578,15 +7187,13 @@ class AppLocalizationsBo extends AppLocalizations {
   String get columnLabelsTotalLabel => 'བསྡོམས་ཀ་ཐིག';
 
   @override
-  String get authInstallationIdCopied =>
-      'སྒྲིག་འཇུག་ ID སྦྱར་སྡེར་དུ་འདྲ་བཤུས་བྱས་ཟིན།';
+  String get authInstallationIdCopied => 'སྒྲིག་འཇུག་ ID སྦྱར་སྡེར་དུ་འདྲ་བཤུས་བྱས་ཟིན།';
 
   @override
   String get authCopyInstallationIdTooltip => 'སྒྲིག་འཇུག་ ID འདྲ་བཤུས།';
 
   @override
-  String get authShareInstallationId =>
-      'ལན་གྱི་ཨང་རྟགས་ཐོབ་ཆེད་འོག་གི་སྒྲིག་འཇུག་ ID རོགས་རམ་ཚོགས་པར་སྐུར།';
+  String get authShareInstallationId => 'ལན་གྱི་ཨང་རྟགས་ཐོབ་ཆེད་འོག་གི་སྒྲིག་འཇུག་ ID རོགས་རམ་ཚོགས་པར་སྐུར།';
 
   @override
   String get authInvalidOrExpiredCode => 'ཨང་རྟགས་ནོར་འདུག་གམ་དུས་ཚོད་འདས་ཟིན།';
@@ -7621,8 +7228,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get authPasswordTooShort => 'གསང་ཚིག་གསར་པར་ཉུང་མཐར་ཡིག་འབྲུ་ 8 དགོས།';
 
   @override
-  String get authPasswordSameAsUsername =>
-      'གསང་ཚིག་དེ་བེད་སྤྱོད་པའི་མིང་དང་གཅིག་མཚུངས་ཡིན་མི་ཆོག';
+  String get authPasswordSameAsUsername => 'གསང་ཚིག་དེ་བེད་སྤྱོད་པའི་མིང་དང་གཅིག་མཚུངས་ཡིན་མི་ཆོག';
 
   @override
   String get authPasswordsDoNotMatch => 'གསང་ཚིག་མཐུན་མི་འདུག';
@@ -7651,8 +7257,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get forgotUsernameTitle => 'ཁྱེད་ཀྱི་བེད་སྤྱོད་པའི་མིང་འཚོལ།';
 
   @override
-  String get forgotUsernameIntro =>
-      'ཁྱེད་རང་གིས་བཀང་བའི་ཆ་འཕྲིན་གཅིག་འབྲི་རོགས། ཚོང་ལས་ཆ་འཕྲིན་ནང་གི་ཚོང་ལས་གློག་འཕྲིན་ནམ་ཁ་པར། ཡང་ན་ཁྱེད་ཀྱི་གསང་ཚིག';
+  String get forgotUsernameIntro => 'ཁྱེད་རང་གིས་བཀང་བའི་ཆ་འཕྲིན་གཅིག་འབྲི་རོགས། ཚོང་ལས་ཆ་འཕྲིན་ནང་གི་ཚོང་ལས་གློག་འཕྲིན་ནམ་ཁ་པར། ཡང་ན་ཁྱེད་ཀྱི་གསང་ཚིག';
 
   @override
   String get forgotUsernameEmailTab => 'གློག་འཕྲིན།';
@@ -7676,8 +7281,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get forgotUsernameFillField => 'ས་སྟོང་འདི་ཁ་སྐོང་རོགས།';
 
   @override
-  String get forgotUsernameNoMatch =>
-      'ཚོང་ལས་འདིའི་ནང་མཐུན་པ་མ་རྙེད། ནང་འཛུལ་ངོས་སུ་འདེམས་པའི་ཚོང་ལས་ལ་ཞིབ་བཤེར་གནང་།';
+  String get forgotUsernameNoMatch => 'ཚོང་ལས་འདིའི་ནང་མཐུན་པ་མ་རྙེད། ནང་འཛུལ་ངོས་སུ་འདེམས་པའི་ཚོང་ལས་ལ་ཞིབ་བཤེར་གནང་།';
 
   @override
   String get forgotUsernameFoundOne => 'ཁྱེད་ཀྱི་བེད་སྤྱོད་པའི་མིང་ནི།';
@@ -7692,12 +7296,10 @@ class AppLocalizationsBo extends AppLocalizations {
   String get forgotUsernameFindButton => 'བེད་སྤྱོད་པའི་མིང་འཚོལ།';
 
   @override
-  String get forgotUsernameAskSupportLink =>
-      'འདི་དག་གང་ཡང་དྲན་གྱི་མི་འདུག་གམ། རོགས་རམ་ཚོགས་པ་ནས་ཨང་རྟགས་ལེན།';
+  String get forgotUsernameAskSupportLink => 'འདི་དག་གང་ཡང་དྲན་གྱི་མི་འདུག་གམ། རོགས་རམ་ཚོགས་པ་ནས་ཨང་རྟགས་ལེན།';
 
   @override
-  String get forgotUsernameUseOtherLink =>
-      'གློག་འཕྲིན་དང་ཁ་པར། ཡང་ན་གསང་ཚིག་བེད་སྤྱོད།';
+  String get forgotUsernameUseOtherLink => 'གློག་འཕྲིན་དང་ཁ་པར། ཡང་ན་གསང་ཚིག་བེད་སྤྱོད།';
 
   @override
   String get forgotPasswordTitle => 'གསང་ཚིག་བསྐྱར་སྒྲིག';
@@ -7709,28 +7311,22 @@ class AppLocalizationsBo extends AppLocalizations {
   String get forgotPasswordSupportTab => 'རོགས་རམ་ཞུ།';
 
   @override
-  String get forgotPasswordRecoveryIntro =>
-      'ཁྱེད་ཀྱི་བེད་སྤྱོད་པའི་མིང་དང་ཉར་བའི་སླར་གསོའི་ཨང་རྟགས་འབྲི། ཨང་རྟགས་མེད་ན། \"རོགས་རམ་ཞུ།\" འདེམས།';
+  String get forgotPasswordRecoveryIntro => 'ཁྱེད་ཀྱི་བེད་སྤྱོད་པའི་མིང་དང་ཉར་བའི་སླར་གསོའི་ཨང་རྟགས་འབྲི། ཨང་རྟགས་མེད་ན། \"རོགས་རམ་ཞུ།\" འདེམས།';
 
   @override
-  String get forgotPasswordEnterUsernameAndResponse =>
-      'བེད་སྤྱོད་པའི་མིང་དང་ལན་གྱི་ཨང་རྟགས་འབྲི་རོགས།';
+  String get forgotPasswordEnterUsernameAndResponse => 'བེད་སྤྱོད་པའི་མིང་དང་ལན་གྱི་ཨང་རྟགས་འབྲི་རོགས།';
 
   @override
-  String get forgotPasswordEnterUsernameAndRecovery =>
-      'བེད་སྤྱོད་པའི་མིང་དང་སླར་གསོའི་ཨང་རྟགས་འབྲི་རོགས།';
+  String get forgotPasswordEnterUsernameAndRecovery => 'བེད་སྤྱོད་པའི་མིང་དང་སླར་གསོའི་ཨང་རྟགས་འབྲི་རོགས།';
 
   @override
-  String get forgotPasswordStillLoading =>
-      'སྒུག་རོགས། སྒྲིག་འཇུག་ཆ་འཕྲིན་ནང་འཇུག་བྱེད་བཞིན་ཡོད།';
+  String get forgotPasswordStillLoading => 'སྒུག་རོགས། སྒྲིག་འཇུག་ཆ་འཕྲིན་ནང་འཇུག་བྱེད་བཞིན་ཡོད།';
 
   @override
-  String get forgotPasswordWrongRecovery =>
-      'བེད་སྤྱོད་པའི་མིང་ངམ་སླར་གསོའི་ཨང་རྟགས་ནོར་འདུག';
+  String get forgotPasswordWrongRecovery => 'བེད་སྤྱོད་པའི་མིང་ངམ་སླར་གསོའི་ཨང་རྟགས་ནོར་འདུག';
 
   @override
-  String get forgotPasswordVerified =>
-      'ར་སྤྲོད་ལེགས་གྲུབ། གསང་ཚིག་གསར་པ་འབྲི་རོགས།';
+  String get forgotPasswordVerified => 'ར་སྤྲོད་ལེགས་གྲུབ། གསང་ཚིག་གསར་པ་འབྲི་རོགས།';
 
   @override
   String forgotPasswordResettingFor(String name) {
@@ -7744,19 +7340,16 @@ class AppLocalizationsBo extends AppLocalizations {
   String get forgotPasswordSetNew => 'གསང་ཚིག་གསར་པ་སྒྲིག';
 
   @override
-  String get forgotPasswordResetDone =>
-      'གསང་ཚིག་བསྐྱར་སྒྲིག་ལེགས་གྲུབ། ནང་འཛུལ་གནང་རོགས།';
+  String get forgotPasswordResetDone => 'གསང་ཚིག་བསྐྱར་སྒྲིག་ལེགས་གྲུབ། ནང་འཛུལ་གནང་རོགས།';
 
   @override
-  String get forgotPasswordResetFailed =>
-      'གསང་ཚིག་བསྐྱར་སྒྲིག་མ་ཐུབ། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།';
+  String get forgotPasswordResetFailed => 'གསང་ཚིག་བསྐྱར་སྒྲིག་མ་ཐུབ། ཡང་བསྐྱར་ཚོད་ལྟ་གནང་།';
 
   @override
   String get recoveryCodePromptTitle => 'ཁྱེད་ཀྱི་སླར་གསོའི་ཨང་རྟགས་བཟོ།';
 
   @override
-  String get recoveryCodePromptBody =>
-      'གལ་ཏེ་གསང་ཚིག་བརྗེད་ན། སླར་གསོའི་ཨང་རྟགས་ཀྱིས་རོགས་རམ་ཚོགས་པར་འབྲེལ་བ་མི་དགོས་པར་རང་ཉིད་ཀྱིས་བསྐྱར་སྒྲིག་བྱེད་ཐུབ། སྐར་མ་གཅིག་ཙམ་ལས་མི་དགོས།';
+  String get recoveryCodePromptBody => 'གལ་ཏེ་གསང་ཚིག་བརྗེད་ན། སླར་གསོའི་ཨང་རྟགས་ཀྱིས་རོགས་རམ་ཚོགས་པར་འབྲེལ་བ་མི་དགོས་པར་རང་ཉིད་ཀྱིས་བསྐྱར་སྒྲིག་བྱེད་ཐུབ། སྐར་མ་གཅིག་ཙམ་ལས་མི་དགོས།';
 
   @override
   String get recoveryCodeLater => 'རྗེས་སུ།';
@@ -7776,8 +7369,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get recoveryCodeCopy => 'ཨང་རྟགས་འདྲ་བཤུས།';
 
   @override
-  String get recoveryCodeCopied =>
-      'སླར་གསོའི་ཨང་རྟགས་སྦྱར་སྡེར་དུ་འདྲ་བཤུས་བྱས་ཟིན།';
+  String get recoveryCodeCopied => 'སླར་གསོའི་ཨང་རྟགས་སྦྱར་སྡེར་དུ་འདྲ་བཤུས་བྱས་ཟིན།';
 
   @override
   String get recoveryCodeSaveTxt => '.txt ལ་ཉར།';
@@ -7799,8 +7391,7 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
-  String get recoveryCodeWarning =>
-      'གསང་བར་ཉར་རོགས། ཨང་རྟགས་འདི་ཡོད་མཁན་སུས་ཀྱང་གསང་ཚིག་འདི་བསྐྱར་སྒྲིག་བྱེད་ཐུབ། ཨང་རྟགས་གསར་པ་བཟོས་ན་འདི་ནུས་མེད་དུ་འགྱུར།';
+  String get recoveryCodeWarning => 'གསང་བར་ཉར་རོགས། ཨང་རྟགས་འདི་ཡོད་མཁན་སུས་ཀྱང་གསང་ཚིག་འདི་བསྐྱར་སྒྲིག་བྱེད་ཐུབ། ཨང་རྟགས་གསར་པ་བཟོས་ན་འདི་ནུས་མེད་དུ་འགྱུར།';
 
   @override
   String get recoveryCodeSavedCheckbox => 'ངས་ཨང་རྟགས་འདི་ཉར་ཟིན།';
@@ -7827,12 +7418,10 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
-  String get recoveryCodeFileHowTo =>
-      'གསང་ཚིག་བརྗེད་སོང་ངམ། ནང་འཛུལ་ངོས་སུ་\"གསང་ཚིག་བརྗེད་སོང་ངམ།\" ལ་མནན་ནས་ཨང་རྟགས་འདི་བེད་སྤྱོད།';
+  String get recoveryCodeFileHowTo => 'གསང་ཚིག་བརྗེད་སོང་ངམ། ནང་འཛུལ་ངོས་སུ་\"གསང་ཚིག་བརྗེད་སོང་ངམ།\" ལ་མནན་ནས་ཨང་རྟགས་འདི་བེད་སྤྱོད།';
 
   @override
-  String get recoveryCodeFilePrivate =>
-      'གསང་བར་ཉར་རོགས། ཨང་རྟགས་འདི་ཡོད་མཁན་སུས་ཀྱང་གསང་ཚིག་འདི་བསྐྱར་སྒྲིག་བྱེད་ཐུབ།';
+  String get recoveryCodeFilePrivate => 'གསང་བར་ཉར་རོགས། ཨང་རྟགས་འདི་ཡོད་མཁན་སུས་ཀྱང་གསང་ཚིག་འདི་བསྐྱར་སྒྲིག་བྱེད་ཐུབ།';
 
   @override
   String get userMgmtRecoveryCodeButton => 'སླར་གསོའི་ཨང་རྟགས།';
@@ -7841,8 +7430,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get userMgmtNewRecoveryCodeTitle => 'སླར་གསོའི་ཨང་རྟགས་གསར་པ་བཟོ་འམ།';
 
   @override
-  String get userMgmtNewRecoveryCodeBody =>
-      'ཁྱེད་ལ་སླར་གསོའི་ཨང་རྟགས་ཡོད་ཟིན། གསར་པ་བཟོས་ན་རྙིང་པ་ནུས་མེད་དུ་འགྱུར།';
+  String get userMgmtNewRecoveryCodeBody => 'ཁྱེད་ལ་སླར་གསོའི་ཨང་རྟགས་ཡོད་ཟིན། གསར་པ་བཟོས་ན་རྙིང་པ་ནུས་མེད་དུ་འགྱུར།';
 
   @override
   String get userMgmtNewRecoveryCodeConfirm => 'ཨང་རྟགས་གསར་པ་བཟོ།';
@@ -7858,16 +7446,13 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
-  String get cloudOfflineBanner =>
-      'དྲ་རྒྱའི་འབྲེལ་མཐུད་མེད། ད་ལྟ་བཟོ་བཅོས་ཉར་ཚགས་བྱེད་མི་ཐུབ།';
+  String get cloudOfflineBanner => 'དྲ་རྒྱའི་འབྲེལ་མཐུད་མེད། ད་ལྟ་བཟོ་བཅོས་ཉར་ཚགས་བྱེད་མི་ཐུབ།';
 
   @override
-  String get cloudNotSentMessage =>
-      'དྲ་རྒྱའི་འབྲེལ་མཐུད་མེད། ཅི་ཡང་བསྐུར་མེད། དྲ་ཐོག་ཏུ་ཡོང་རྗེས་ཡང་བསྐྱར་ཚོད་ལྟ་བྱོས།';
+  String get cloudNotSentMessage => 'དྲ་རྒྱའི་འབྲེལ་མཐུད་མེད། ཅི་ཡང་བསྐུར་མེད། དྲ་ཐོག་ཏུ་ཡོང་རྗེས་ཡང་བསྐྱར་ཚོད་ལྟ་བྱོས།';
 
   @override
-  String get cloudUnknownOutcomeMessage =>
-      'ཞབས་ཞུ་འཕྲུལ་ཆས་ཀྱི་ལན་མ་ཐོབ་གོང་འབྲེལ་མཐུད་ཆད། ཁྱེད་ཀྱིས་ཅི་ཞིག་ཉར་ཚགས་བྱེད་བཞིན་ཡོད་ན། ཡང་བསྐྱར་ཚོད་ལྟ་མ་བྱས་གོང་དེ་ཉར་ཚགས་བྱས་མིན་ཞིབ་བཤེར་བྱོས།';
+  String get cloudUnknownOutcomeMessage => 'ཞབས་ཞུ་འཕྲུལ་ཆས་ཀྱི་ལན་མ་ཐོབ་གོང་འབྲེལ་མཐུད་ཆད། ཁྱེད་ཀྱིས་ཅི་ཞིག་ཉར་ཚགས་བྱེད་བཞིན་ཡོད་ན། ཡང་བསྐྱར་ཚོད་ལྟ་མ་བྱས་གོང་དེ་ཉར་ཚགས་བྱས་མིན་ཞིབ་བཤེར་བྱོས།';
 
   @override
   String cloudImportStoppedMessage(int done, int total) {
@@ -7880,14 +7465,11 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
-  String get cloudImportAgainMessage =>
-      'དྲ་ཐོག་ཏུ་ཡོང་རྗེས་ཡིག་ཆ་དེ་ཉིད་ཡང་བསྐྱར་ནང་འདྲེན་བྱོས། སྔར་ནང་འདྲེན་བྱས་པའི་ཕྲེང་རྣམས་བསྐྱར་ཟློས་སུ་མངོན། དེ་དག་གི་ཞིབ་ཕྲ་ཆ་ཚང་ཉར་ཚགས་ཡོང་ཆེད་ «ཚབ་བརྗེ།» འདེམས་རོགས།';
+  String get cloudImportAgainMessage => 'དྲ་ཐོག་ཏུ་ཡོང་རྗེས་ཡིག་ཆ་དེ་ཉིད་ཡང་བསྐྱར་ནང་འདྲེན་བྱོས། སྔར་ནང་འདྲེན་བྱས་པའི་ཕྲེང་རྣམས་བསྐྱར་ཟློས་སུ་མངོན། དེ་དག་གི་ཞིབ་ཕྲ་ཆ་ཚང་ཉར་ཚགས་ཡོང་ཆེད་ «ཚབ་བརྗེ།» འདེམས་རོགས།';
 
   @override
-  String get cloudImportUnmatchedCustomersMessage =>
-      'གློག་འཕྲིན་ནམ་ཁ་པར་མེད་པའི་ཚོང་ཉོ་བ་རྣམས་མཐུན་སྒྲིག་བྱེད་མི་ཐུབ། དེས་ན་སྔོན་ལ་ཐོ་གཞུང་ཞིབ་བཤེར་བྱོས།';
+  String get cloudImportUnmatchedCustomersMessage => 'གློག་འཕྲིན་ནམ་ཁ་པར་མེད་པའི་ཚོང་ཉོ་བ་རྣམས་མཐུན་སྒྲིག་བྱེད་མི་ཐུབ། དེས་ན་སྔོན་ལ་ཐོ་གཞུང་ཞིབ་བཤེར་བྱོས།';
 
   @override
-  String get cloudImportUnmatchedSuppliersMessage =>
-      'GSTIN དང་ཁ་པར། གློག་འཕྲིན་མེད་པའི་མཁོ་སྤྲོད་པ་རྣམས་མཐུན་སྒྲིག་བྱེད་མི་ཐུབ། དེས་ན་སྔོན་ལ་ཐོ་གཞུང་ཞིབ་བཤེར་བྱོས།';
+  String get cloudImportUnmatchedSuppliersMessage => 'GSTIN དང་ཁ་པར། གློག་འཕྲིན་མེད་པའི་མཁོ་སྤྲོད་པ་རྣམས་མཐུན་སྒྲིག་བྱེད་མི་ཐུབ། དེས་ན་སྔོན་ལ་ཐོ་གཞུང་ཞིབ་བཤེར་བྱོས།';
 }
