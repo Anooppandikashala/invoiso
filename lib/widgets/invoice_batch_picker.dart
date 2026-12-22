@@ -41,16 +41,21 @@ List<BatchPart> splitAcrossBatches(
 }
 
 /// Picks the batch a sale line takes from. [batches] in earliest-expiry
-/// order; the first row has focus, so Enter takes it (arrows move). An expired batch asks first. Null when
-/// cancelled.
+/// order; the first row has focus, so Enter takes it (arrows move). An
+/// expired batch asks first unless [confirmExpired] is false (a return of
+/// expired goods is normal). Null when cancelled.
 Future<ProductBatch?> showInvoiceBatchPicker(BuildContext context,
     {required String productName,
     required List<ProductBatch> batches,
-    required String currencySymbol}) {
+    required String currencySymbol,
+    bool confirmExpired = true}) {
   return showDialog<ProductBatch>(
     context: context,
     builder: (ctx) => _BatchPickerDialog(
-        productName: productName, batches: batches, currencySymbol: currencySymbol),
+        productName: productName,
+        batches: batches,
+        currencySymbol: currencySymbol,
+        confirmExpired: confirmExpired),
   );
 }
 
@@ -58,13 +63,17 @@ class _BatchPickerDialog extends StatelessWidget {
   final String productName;
   final List<ProductBatch> batches;
   final String currencySymbol;
+  final bool confirmExpired;
 
   const _BatchPickerDialog(
-      {required this.productName, required this.batches, required this.currencySymbol});
+      {required this.productName,
+      required this.batches,
+      required this.currencySymbol,
+      required this.confirmExpired});
 
   Future<void> _pick(BuildContext context, ProductBatch b) async {
     final l10n = AppLocalizations.of(context)!;
-    if (b.isExpired(DateTime.now())) {
+    if (confirmExpired && b.isExpired(DateTime.now())) {
       final ok = await showDialog<bool>(
         context: context,
         builder: (c) => AlertDialog(

@@ -60,19 +60,23 @@ class AppLocalizationsFr extends AppLocalizations {
   String get onboardingStepInvoiceTitle => 'Paramètres de facturation';
 
   @override
-  String get onboardingStepInvoiceSubtitle => 'Configurez le fonctionnement de vos factures';
+  String get onboardingStepInvoiceSubtitle =>
+      'Configurez le fonctionnement de vos factures';
 
   @override
-  String get onboardingStepPurchaseBillsTitle => 'Factures d\'achat et fournisseurs';
+  String get onboardingStepPurchaseBillsTitle =>
+      'Factures d\'achat et fournisseurs';
 
   @override
-  String get onboardingStepPurchaseBillsSubtitle => 'Suivez les factures fournisseurs et les achats de stock (facultatif)';
+  String get onboardingStepPurchaseBillsSubtitle =>
+      'Suivez les factures fournisseurs et les achats de stock (facultatif)';
 
   @override
   String get onboardingStepAppearanceTitle => 'Apparence de la facture';
 
   @override
-  String get onboardingStepAppearanceSubtitle => 'Choisissez un format de page et un modèle';
+  String get onboardingStepAppearanceSubtitle =>
+      'Choisissez un format de page et un modèle';
 
   @override
   String get onboardingStepDoneTitle => 'Tout est prêt';
@@ -93,22 +97,26 @@ class AppLocalizationsFr extends AppLocalizations {
   String get onboardingDateFormatLabel => 'Format de date';
 
   @override
-  String get onboardingInvoiceStartingNumberLabel => 'Numéro de départ des factures';
+  String get onboardingInvoiceStartingNumberLabel =>
+      'Numéro de départ des factures';
 
   @override
   String get onboardingLeadingZerosLabel => 'Zéros initiaux';
 
   @override
-  String get onboardingLeadingZerosSubtitle => 'Compléter les numéros de facture sur 8 chiffres (ex. 00000007)';
+  String get onboardingLeadingZerosSubtitle =>
+      'Compléter les numéros de facture sur 8 chiffres (ex. 00000007)';
 
   @override
   String get onboardingDefaultTaxRateLabel => 'Taux de taxe par défaut (%)';
 
   @override
-  String get onboardingEnablePurchaseBillsSuppliersLabel => 'Activer Factures d\'achat et Fournisseurs';
+  String get onboardingEnablePurchaseBillsSuppliersLabel =>
+      'Activer Factures d\'achat et Fournisseurs';
 
   @override
-  String get onboardingEnablePurchaseBillsSuppliersSubtitle => 'Ajoute Factures d\'achat et Fournisseurs au menu du tableau de bord. Vous pouvez modifier cela à tout moment dans les Paramètres.';
+  String get onboardingEnablePurchaseBillsSuppliersSubtitle =>
+      'Ajoute Factures d\'achat et Fournisseurs au menu du tableau de bord. Vous pouvez modifier cela à tout moment dans les Paramètres.';
 
   @override
   String get onboardingPageSizeLabel => 'Format de page';
@@ -120,7 +128,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get onboardingDoneHeadline => 'Tout est prêt !';
 
   @override
-  String get onboardingDoneBody => 'Les informations de votre entreprise, de vos factures et du modèle sont enregistrées. Vous pouvez les modifier à tout moment depuis les Paramètres.';
+  String get onboardingDoneBody =>
+      'Les informations de votre entreprise, de vos factures et du modèle sont enregistrées. Vous pouvez les modifier à tout moment depuis les Paramètres.';
 
   @override
   String get splashInitErrorTitle => 'Erreur d\'initialisation';
@@ -137,13 +146,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get splashInitializingMessage => 'Initialisation de l\'application...';
 
   @override
-  String get testGateNoInternetTitle => 'Le programme d\'installation de test nécessite un accès internet pour vérifier.';
+  String get testGateNoInternetTitle =>
+      'Le programme d\'installation de test nécessite un accès internet pour vérifier.';
 
   @override
   String get testGateExpiredTitle => 'Cette version de test a expiré.';
 
   @override
-  String get testGateNoInternetSubtitle => 'Connectez-vous à internet et réessayez.';
+  String get testGateNoInternetSubtitle =>
+      'Connectez-vous à internet et réessayez.';
 
   @override
   String testGateExpiredSubtitle(String email) {
@@ -151,7 +162,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get dashboardSessionExpiredMessage => 'Session expirée en raison d\'inactivité.';
+  String get dashboardSessionExpiredMessage =>
+      'Session expirée en raison d\'inactivité.';
 
   @override
   String get dashboardUnknownTabLabel => 'Onglet inconnu';
@@ -236,10 +248,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get navNewBadge => 'NOUVEAU';
 
   @override
-  String get dashboardMarketplaceBannerTitle => 'Nouveau : la boutique de modèles';
+  String get dashboardMarketplaceBannerTitle =>
+      'Nouveau : la boutique de modèles';
 
   @override
-  String get dashboardMarketplaceBannerSubtitle => 'Des modèles de facture professionnels pour votre entreprise, gratuits et premium, prêts à installer.';
+  String get dashboardMarketplaceBannerSubtitle =>
+      'Des modèles de facture professionnels pour votre entreprise, gratuits et premium, prêts à installer.';
 
   @override
   String get dashboardMarketplaceBannerAction => 'Voir les modèles';
@@ -272,13 +286,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dashboardShortcutsBannerTitle => 'Nouveau : raccourcis clavier';
 
   @override
-  String get dashboardShortcutsBannerSubtitle => 'Ctrl+Q pour une nouvelle facture, Ctrl+S pour enregistrer, et plus encore.';
+  String get dashboardShortcutsBannerSubtitle =>
+      'Ctrl+Q pour une nouvelle facture, Ctrl+S pour enregistrer, et plus encore.';
 
   @override
-  String get dashboardPurchaseBannerTitle => 'Nouveau : Factures d\'achat et Fournisseurs';
+  String get dashboardPurchaseBannerTitle =>
+      'Nouveau : Factures d\'achat et Fournisseurs';
 
   @override
-  String get dashboardPurchaseBannerSubtitle => 'Enregistrez les factures fournisseurs, mettez à jour le stock automatiquement et suivez ce que vous devez à chaque fournisseur.';
+  String get dashboardPurchaseBannerSubtitle =>
+      'Enregistrez les factures fournisseurs, mettez à jour le stock automatiquement et suivez ce que vous devez à chaque fournisseur.';
 
   @override
   String get dashboardPurchaseBannerAction => 'Activer';
@@ -287,10 +304,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dashboardViewAllAction => 'Tout voir';
 
   @override
-  String get dashboardLayoutBannerTitle => 'Nouveau : plusieurs mises en page du tableau de bord';
+  String get dashboardLayoutBannerTitle =>
+      'Nouveau : plusieurs mises en page du tableau de bord';
 
   @override
-  String get dashboardLayoutBannerSubtitle => 'Basculez entre Par défaut, Classique, Bento et Flux simple avec l\'icône de grille en haut à droite.';
+  String get dashboardLayoutBannerSubtitle =>
+      'Basculez entre Par défaut, Classique, Bento et Flux simple avec l\'icône de grille en haut à droite.';
 
   @override
   String get actionGotIt => 'Compris';
@@ -299,7 +318,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dashboardThemeBannerTitle => 'Nouveau : mode sombre';
 
   @override
-  String get dashboardThemeBannerSubtitle => 'Nous continuons à l\'améliorer — activez-le depuis Paramètres > Infos entreprise et dites-nous ce qui semble à revoir.';
+  String get dashboardThemeBannerSubtitle =>
+      'Nous continuons à l\'améliorer — activez-le depuis Paramètres > Infos entreprise et dites-nous ce qui semble à revoir.';
 
   @override
   String dashboardSupportBannerTitle(String count) {
@@ -307,10 +327,12 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get dashboardSupportBannerReviewSubtitle => 'Vous appréciez Invoiso ? Un avis rapide aide beaucoup.';
+  String get dashboardSupportBannerReviewSubtitle =>
+      'Vous appréciez Invoiso ? Un avis rapide aide beaucoup.';
 
   @override
-  String get dashboardSupportBannerSupportSubtitle => 'Il semble qu\'Invoiso fasse partie de votre quotidien. Si l\'application vous a été utile, envisagez de soutenir le projet — quand vous le souhaitez.';
+  String get dashboardSupportBannerSupportSubtitle =>
+      'Il semble qu\'Invoiso fasse partie de votre quotidien. Si l\'application vous a été utile, envisagez de soutenir le projet — quand vous le souhaitez.';
 
   @override
   String get dashboardReviewAction => 'Avis';
@@ -359,7 +381,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dashboardNoInvoicesYetTitle => 'Aucune facture pour l\'instant';
 
   @override
-  String get dashboardNoInvoicesYetSubtitle => 'Créez votre première facture pour la voir ici';
+  String get dashboardNoInvoicesYetSubtitle =>
+      'Créez votre première facture pour la voir ici';
 
   @override
   String get actionView => 'Voir';
@@ -415,19 +438,23 @@ class AppLocalizationsFr extends AppLocalizations {
   String get createInvoiceDeliveryNoteTitleLabel => 'Titre du bon de livraison';
 
   @override
-  String get invoiceSettingsDefaultDeliveryNoteTitleLabel => 'Titre par défaut du bon de livraison';
+  String get invoiceSettingsDefaultDeliveryNoteTitleLabel =>
+      'Titre par défaut du bon de livraison';
 
   @override
-  String get invoiceSettingsDeliveryNoteLayoutLabel => 'Mise en page du bon de livraison';
+  String get invoiceSettingsDeliveryNoteLayoutLabel =>
+      'Mise en page du bon de livraison';
 
   @override
   String get deliveryNoteLayoutSameAsInvoice => 'Comme la facture (avec prix)';
 
   @override
-  String get deliveryNoteLayoutSimpleChallan => 'Bon de livraison simple (avec valeurs, GST)';
+  String get deliveryNoteLayoutSimpleChallan =>
+      'Bon de livraison simple (avec valeurs, GST)';
 
   @override
-  String get deliveryNoteLayoutChallanNoPrices => 'Bon de livraison simple (sans prix)';
+  String get deliveryNoteLayoutChallanNoPrices =>
+      'Bon de livraison simple (sans prix)';
 
   @override
   String get navDeliveryNotes => 'Bons de livraison';
@@ -451,7 +478,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get deliveryNoteCancelAction => 'Annuler le bon de livraison';
 
   @override
-  String get deliveryNoteHideCancelledLabel => 'Masquer les bons de livraison annulés';
+  String get deliveryNoteHideCancelledLabel =>
+      'Masquer les bons de livraison annulés';
 
   @override
   String deliveryNoteCancelConfirmBody(String number) {
@@ -487,7 +515,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get dashboardBusinessGlanceSubtitle => 'Voici un aperçu de votre activité';
+  String get dashboardBusinessGlanceSubtitle =>
+      'Voici un aperçu de votre activité';
 
   @override
   String get dashboardDueSoonTitle => 'Échéance proche';
@@ -590,7 +619,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dashboardLayoutBentoTitle => 'Bento';
 
   @override
-  String get dashboardLayoutBentoSubtitle => 'Graphique principal + grille de cartes';
+  String get dashboardLayoutBentoSubtitle =>
+      'Graphique principal + grille de cartes';
 
   @override
   String get dashboardLayoutSimpleTitle => 'Flux simple';
@@ -605,7 +635,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dashboardRevenueLast6MonthsTitle => 'Revenus — 6 derniers mois';
 
   @override
-  String get dashboardNoPaymentDataYetLabel => 'Aucune donnée de paiement pour l\'instant';
+  String get dashboardNoPaymentDataYetLabel =>
+      'Aucune donnée de paiement pour l\'instant';
 
   @override
   String get dashboardFinancialOverviewTitle => 'Aperçu financier';
@@ -685,10 +716,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dashboardTapToRestockLabel => 'Appuyez pour réapprovisionner';
 
   @override
-  String get createInvoiceUnsavedChangesTitle => 'Modifications non enregistrées';
+  String get createInvoiceUnsavedChangesTitle =>
+      'Modifications non enregistrées';
 
   @override
-  String get createInvoiceUnsavedChangesMessage => 'Vous avez des modifications non enregistrées dans cette facture. Les enregistrer avant de quitter ?';
+  String get createInvoiceUnsavedChangesMessage =>
+      'Vous avez des modifications non enregistrées dans cette facture. Les enregistrer avant de quitter ?';
 
   @override
   String get createInvoiceKeepEditingButton => 'Continuer la modification';
@@ -744,13 +777,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get actionAdd => 'Ajouter';
 
   @override
-  String get createInvoiceProductAlreadyAddedMessage => 'Ce produit a déjà été ajouté';
+  String get createInvoiceProductAlreadyAddedMessage =>
+      'Ce produit a déjà été ajouté';
 
   @override
-  String get createInvoiceCustomerNameRequiredMessage => 'Veuillez indiquer le nom du client';
+  String get createInvoiceCustomerNameRequiredMessage =>
+      'Veuillez indiquer le nom du client';
 
   @override
-  String get createInvoiceAtLeastOneItemRequiredMessage => 'Veuillez ajouter au moins un article';
+  String get createInvoiceAtLeastOneItemRequiredMessage =>
+      'Veuillez ajouter au moins un article';
 
   @override
   String createInvoiceCreatedSuccessMessage(String invoiceTypeLabel) {
@@ -787,7 +823,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get fieldPriceIncludesTaxLabel => 'Le prix inclut la taxe';
 
   @override
-  String get createInvoicePhoneAlreadyInUseTitle => 'Numéro de téléphone déjà utilisé';
+  String get createInvoicePhoneAlreadyInUseTitle =>
+      'Numéro de téléphone déjà utilisé';
 
   @override
   String createInvoicePhoneAlreadyInUseMessage(String ownerName) {
@@ -798,7 +835,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get actionOk => 'OK';
 
   @override
-  String get createInvoiceCustomerNameRequiredBeforeSavingMessage => 'Veuillez saisir un nom de client avant d\'enregistrer';
+  String get createInvoiceCustomerNameRequiredBeforeSavingMessage =>
+      'Veuillez saisir un nom de client avant d\'enregistrer';
 
   @override
   String get createInvoicePhoneChangedTitle => 'Numéro de téléphone modifié';
@@ -841,10 +879,12 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get createInvoiceCustomerRecordGoneMessage => 'La fiche client n\'existe plus';
+  String get createInvoiceCustomerRecordGoneMessage =>
+      'La fiche client n\'existe plus';
 
   @override
-  String get createInvoiceCustomerRefreshedMessage => 'Informations du client actualisées';
+  String get createInvoiceCustomerRefreshedMessage =>
+      'Informations du client actualisées';
 
   @override
   String get fieldLabelLabel => 'Libellé';
@@ -927,19 +967,22 @@ class AppLocalizationsFr extends AppLocalizations {
   String get createInvoicePreviewPdfLabel => 'Aperçu du PDF';
 
   @override
-  String get createInvoicePreviewPdfTooltip => 'Aperçu du PDF (Raccourci : Ctrl+o)';
+  String get createInvoicePreviewPdfTooltip =>
+      'Aperçu du PDF (Raccourci : Ctrl+o)';
 
   @override
   String get createInvoicePrintPdfLabel => 'Imprimer le PDF';
 
   @override
-  String get createInvoicePrintPdfTooltip => 'Imprimer le PDF (Raccourci : Ctrl+p)';
+  String get createInvoicePrintPdfTooltip =>
+      'Imprimer le PDF (Raccourci : Ctrl+p)';
 
   @override
   String get actionDismiss => 'Fermer';
 
   @override
-  String get createInvoiceCreateNewInvoiceButton => 'Créer une nouvelle facture (Raccourci : Ctrl+q)';
+  String get createInvoiceCreateNewInvoiceButton =>
+      'Créer une nouvelle facture (Raccourci : Ctrl+q)';
 
   @override
   String createInvoiceAppBarTitle(String invoiceTypeLabel) {
@@ -950,7 +993,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get commonLoadingDataMessage => 'Chargement des données…';
 
   @override
-  String get createInvoiceAddItemBeforeCreatingMessage => 'Ajoutez au moins un article avant de créer la facture.';
+  String get createInvoiceAddItemBeforeCreatingMessage =>
+      'Ajoutez au moins un article avant de créer la facture.';
 
   @override
   String createInvoiceCreatedTitleShort(String invoiceTypeLabel) {
@@ -971,7 +1015,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get createInvoiceNewShortLabel => 'Nouveau';
 
   @override
-  String get createInvoiceNewInvoiceShortcutLabel => 'Nouvelle facture (Raccourci : Ctrl+q)';
+  String get createInvoiceNewInvoiceShortcutLabel =>
+      'Nouvelle facture (Raccourci : Ctrl+q)';
 
   @override
   String get createInvoiceSavingEllipsisLabel => 'Enregistrement…';
@@ -980,13 +1025,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get createInvoiceSaveCustomerLabel => 'Enregistrer le client';
 
   @override
-  String get createInvoiceSelectExistingCustomerButton => 'Sélectionner parmi les existants';
+  String get createInvoiceSelectExistingCustomerButton =>
+      'Sélectionner parmi les existants';
 
   @override
-  String get createInvoiceRefreshCustomerTooltip => 'Actualiser depuis le client enregistré';
+  String get createInvoiceRefreshCustomerTooltip =>
+      'Actualiser depuis le client enregistré';
 
   @override
-  String get createInvoiceClearCustomerTooltip => 'Effacer la sélection du client';
+  String get createInvoiceClearCustomerTooltip =>
+      'Effacer la sélection du client';
 
   @override
   String get fieldCustomerNameRequiredLabel => 'Nom du client *';
@@ -1027,7 +1075,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get createInvoiceTypeFieldLabel => 'Type de facture';
 
   @override
-  String get createInvoiceTypeLockedHelperText => 'Le type ne peut pas être modifié après création';
+  String get createInvoiceTypeLockedHelperText =>
+      'Le type ne peut pas être modifié après création';
 
   @override
   String get createInvoiceOrderDateLabel => 'Date de commande';
@@ -1066,7 +1115,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get gstTitleRevisedInvoiceLabel => 'Facture révisée';
 
   @override
-  String get createInvoiceSearchProductLabel => 'Rechercher et ajouter un produit ou service (Ctrl+F)';
+  String get createInvoiceSearchProductLabel =>
+      'Rechercher et ajouter un produit ou service (Ctrl+F)';
 
   @override
   String get createInvoiceCustomItemButton => 'Article personnalisé (Ctrl+M)';
@@ -1085,7 +1135,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get createInvoiceSaveToProductListTooltip => 'Enregistrer dans la liste des produits';
+  String get createInvoiceSaveToProductListTooltip =>
+      'Enregistrer dans la liste des produits';
 
   @override
   String get tooltipEditItem => 'Modifier l\'article';
@@ -1094,10 +1145,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tooltipRemoveItem => 'Supprimer l\'article';
 
   @override
-  String get createInvoiceNoItemsAddedMessage => 'Aucun article ajouté pour le moment';
+  String get createInvoiceNoItemsAddedMessage =>
+      'Aucun article ajouté pour le moment';
 
   @override
-  String get createInvoiceSearchHintMessage => 'Recherchez ci-dessous ou appuyez sur Ctrl+F';
+  String get createInvoiceSearchHintMessage =>
+      'Recherchez ci-dessous ou appuyez sur Ctrl+F';
 
   @override
   String get createInvoiceDiscountFieldLabel => 'Remise sur la facture';
@@ -1109,16 +1162,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get createInvoiceNotesOptionalLabel => 'Notes (facultatif)';
 
   @override
-  String get createInvoiceNotesHint => 'Conditions de paiement, mot de remerciement…';
+  String get createInvoiceNotesHint =>
+      'Conditions de paiement, mot de remerciement…';
 
   @override
   String get createInvoiceNotesTitle => 'Notes';
 
   @override
-  String get createInvoicePrivateNotesLabel => 'Notes privées (visibles uniquement par vous)';
+  String get createInvoicePrivateNotesLabel =>
+      'Notes privées (visibles uniquement par vous)';
 
   @override
-  String get createInvoicePrivateNotesHint => 'Jamais imprimées sur la facture ou le reçu';
+  String get createInvoicePrivateNotesHint =>
+      'Jamais imprimées sur la facture ou le reçu';
 
   @override
   String get invoiceDetailsPrivateNotesTitle => 'Notes privées';
@@ -1130,16 +1186,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get invoiceCsvColumnsSelectAll => 'Tout sélectionner';
 
   @override
-  String get invoiceCsvColumnsPrivateHint => 'Visibles uniquement par vous — décochez-les avant de partager le fichier';
+  String get invoiceCsvColumnsPrivateHint =>
+      'Visibles uniquement par vous — décochez-les avant de partager le fichier';
 
   @override
   String get attachmentsTitle => 'Pièces jointes';
 
   @override
-  String get backupPhotosNote => 'Les sauvegardes de la base de données incluent les photos des factures. Les exports JSON ne contiennent que les données — pas de photos.';
+  String get backupPhotosNote =>
+      'Les sauvegardes de la base de données incluent les photos des factures. Les exports JSON ne contiennent que les données — pas de photos.';
 
   @override
-  String get pdfSettingsAttachmentLayoutLabel => 'Mise en page des photos jointes';
+  String get pdfSettingsAttachmentLayoutLabel =>
+      'Mise en page des photos jointes';
 
   @override
   String get pdfSettingsAttachmentLayoutGrid => 'Grille';
@@ -1148,7 +1207,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pdfSettingsAttachmentLayoutList => 'Liste';
 
   @override
-  String get pdfSettingsAttachmentLayoutHelpText => 'Comment les photos client s\'impriment dans la section Pièces jointes. Liste affiche une photo par ligne avec sa légende.';
+  String get pdfSettingsAttachmentLayoutHelpText =>
+      'Comment les photos client s\'impriment dans la section Pièces jointes. Liste affiche une photo par ligne avec sa légende.';
 
   @override
   String attachmentsTabCustomer(int count, int limit) {
@@ -1161,13 +1221,16 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get attachmentsCustomerSubtitle => 'Affichées sur le PDF de la facture';
+  String get attachmentsCustomerSubtitle =>
+      'Affichées sur le PDF de la facture';
 
   @override
-  String get attachmentsPrivateSubtitle => 'Visibles uniquement par vous — jamais sur la facture';
+  String get attachmentsPrivateSubtitle =>
+      'Visibles uniquement par vous — jamais sur la facture';
 
   @override
-  String get attachmentsEmptyHint => 'Aucune photo — appuyez sur + pour en ajouter';
+  String get attachmentsEmptyHint =>
+      'Aucune photo — appuyez sur + pour en ajouter';
 
   @override
   String get attachmentsAddTitle => 'Ajouter des photos';
@@ -1219,10 +1282,12 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get attachmentsDiscardTitle => 'Abandonner les modifications des pièces jointes ?';
+  String get attachmentsDiscardTitle =>
+      'Abandonner les modifications des pièces jointes ?';
 
   @override
-  String get attachmentsDiscardBody => 'Les photos ajoutées, supprimées ou modifiées ici seront perdues.';
+  String get attachmentsDiscardBody =>
+      'Les photos ajoutées, supprimées ou modifiées ici seront perdues.';
 
   @override
   String get attachmentsMissingFile => 'Fichier introuvable';
@@ -1252,13 +1317,16 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get createInvoiceHideNumberInPdfLabel => 'Masquer le numéro de facture dans le PDF';
+  String get createInvoiceHideNumberInPdfLabel =>
+      'Masquer le numéro de facture dans le PDF';
 
   @override
-  String get createInvoiceCustomNumberLabel => 'Numéro personnalisé (facultatif)';
+  String get createInvoiceCustomNumberLabel =>
+      'Numéro personnalisé (facultatif)';
 
   @override
-  String get createInvoiceCustomNumberHint => 'ex. QUO-2026-014 — affiché dans le PDF à la place';
+  String get createInvoiceCustomNumberHint =>
+      'ex. QUO-2026-014 — affiché dans le PDF à la place';
 
   @override
   String get createInvoiceEnableTaxLabel => 'Activer la taxe';
@@ -1273,7 +1341,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get createInvoiceDefaultTaxRateLabel => 'Taux de taxe par défaut';
 
   @override
-  String get createInvoiceTaxRateFromProductMessage => 'Taux de taxe de chaque produit';
+  String get createInvoiceTaxRateFromProductMessage =>
+      'Taux de taxe de chaque produit';
 
   @override
   String get createInvoiceInterStateLabel => 'Interstate supply (IGST)';
@@ -1305,7 +1374,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get createInvoiceInvoiceDiscountColonLabel => 'Remise sur la facture :';
+  String get createInvoiceInvoiceDiscountColonLabel =>
+      'Remise sur la facture :';
 
   @override
   String get fieldTotalLabel => 'Total';
@@ -1340,7 +1410,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get invoiceMgmtMovedToTrashMessage => 'Facture déplacée vers la corbeille.';
+  String get invoiceMgmtMovedToTrashMessage =>
+      'Facture déplacée vers la corbeille.';
 
   @override
   String invoiceMgmtFailedToLoadMessage(String error) {
@@ -1353,10 +1424,12 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get invoiceMgmtExportAllRecordsLabel => 'Exporter tous les enregistrements';
+  String get invoiceMgmtExportAllRecordsLabel =>
+      'Exporter tous les enregistrements';
 
   @override
-  String get invoiceMgmtFilterByDateRangeLabel => 'Ou filtrer par plage de dates :';
+  String get invoiceMgmtFilterByDateRangeLabel =>
+      'Ou filtrer par plage de dates :';
 
   @override
   String get invoiceMgmtFromDateLabel => 'Date de début';
@@ -1365,7 +1438,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get invoiceMgmtToDateLabel => 'Date de fin';
 
   @override
-  String get invoiceMgmtDateRangeInvalidMessage => 'La date de fin doit être postérieure à la date de début.';
+  String get invoiceMgmtDateRangeInvalidMessage =>
+      'La date de fin doit être postérieure à la date de début.';
 
   @override
   String get actionExport => 'Exporter';
@@ -1450,7 +1524,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get invoiceMgmtSaveAsZipLabel => 'Enregistrer en ZIP';
 
   @override
-  String get invoiceMgmtChooseFolderDialogTitle => 'Choisir le dossier pour enregistrer les PDF';
+  String get invoiceMgmtChooseFolderDialogTitle =>
+      'Choisir le dossier pour enregistrer les PDF';
 
   @override
   String get invoiceMgmtSaveZipDialogTitle => 'Enregistrer le fichier ZIP';
@@ -1483,7 +1558,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get invoiceMgmtDownloadByFilterTitle => 'Télécharger les PDF par filtre';
+  String get invoiceMgmtDownloadByFilterTitle =>
+      'Télécharger les PDF par filtre';
 
   @override
   String get invoiceMgmtByDateLabel => 'Par date';
@@ -1522,7 +1598,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get invoiceMgmtNoInvoicesForFilterMessage => 'Aucune facture trouvée pour le filtre sélectionné.';
+  String get invoiceMgmtNoInvoicesForFilterMessage =>
+      'Aucune facture trouvée pour le filtre sélectionné.';
 
   @override
   String invoiceMgmtFilterExceedsLimitMessage(int count, int limit) {
@@ -1533,7 +1610,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get invoiceMgmtFilterInvoicesTitle => 'Filtrer les factures';
 
   @override
-  String get invoiceMgmtHideFullyPaidLabel => 'Masquer les factures entièrement payées';
+  String get invoiceMgmtHideFullyPaidLabel =>
+      'Masquer les factures entièrement payées';
 
   @override
   String get invoiceMgmtHideDeclinedLabel => 'Masquer les factures refusées';
@@ -1548,7 +1626,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get invoiceMgmtInvoiceDateRangeLabel => 'Plage de dates de facture';
 
   @override
-  String get invoiceMgmtInvoiceNumberRangeLabel => 'Plage de numéros de facture';
+  String get invoiceMgmtInvoiceNumberRangeLabel =>
+      'Plage de numéros de facture';
 
   @override
   String get invoiceMgmtFromHashLabel => 'De n°';
@@ -1566,7 +1645,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get invoiceMgmtSortByTitle => 'Trier par';
 
   @override
-  String get invoiceMgmtSearchHintMessage => 'Rechercher par n° de facture ou nom du client…';
+  String get invoiceMgmtSearchHintMessage =>
+      'Rechercher par n° de facture ou nom du client…';
 
   @override
   String get invoiceMgmtFilterLabel => 'Filtrer';
@@ -1659,16 +1739,19 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get invoiceMgmtTryAdjustingFiltersMessage => 'Essayez d\'ajuster votre recherche ou vos filtres';
+  String get invoiceMgmtTryAdjustingFiltersMessage =>
+      'Essayez d\'ajuster votre recherche ou vos filtres';
 
   @override
-  String get invoiceMgmtDownloadByRangeTooltip => 'Télécharger les PDF par date ou plage de factures';
+  String get invoiceMgmtDownloadByRangeTooltip =>
+      'Télécharger les PDF par date ou plage de factures';
 
   @override
   String get invoiceMgmtExportAllCsvTooltip => 'Tout exporter en CSV';
 
   @override
-  String get invoiceMgmtDownloadByRangeMenuLabel => 'Télécharger les PDF par plage';
+  String get invoiceMgmtDownloadByRangeMenuLabel =>
+      'Télécharger les PDF par plage';
 
   @override
   String invoiceMgmtManagementTitle(String type) {
@@ -1716,7 +1799,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get quotationStatusConverted => 'Convertie';
 
   @override
-  String get invoiceMgmtDeclineInvoiceTitle => 'Annuler / invalider cette vente ?';
+  String get invoiceMgmtDeclineInvoiceTitle =>
+      'Annuler / invalider cette vente ?';
 
   @override
   String invoiceMgmtDeclineInvoiceBody(String number) {
@@ -1729,7 +1813,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get invoiceMgmtDeclinedSuccessMessage => 'Vente annulée, stock restauré.';
+  String get invoiceMgmtDeclinedSuccessMessage =>
+      'Vente annulée, stock restauré.';
 
   @override
   String get invoiceStatusDeclinedBadge => 'Refusée';
@@ -1746,7 +1831,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get createInvoiceTrashQuotationAction => 'Corbeille';
 
   @override
-  String get createInvoiceQuotationTrashedMessage => 'Devis déplacé vers la corbeille';
+  String get createInvoiceQuotationTrashedMessage =>
+      'Devis déplacé vers la corbeille';
 
   @override
   String get invoiceMgmtOverdueBadge => 'En retard';
@@ -1796,10 +1882,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get invoiceMgmtSortOldestAdded => 'Ajouté le plus anciennement';
 
   @override
-  String get invoiceMgmtSortDateNewest => 'Date de facture (plus récent d\'abord)';
+  String get invoiceMgmtSortDateNewest =>
+      'Date de facture (plus récent d\'abord)';
 
   @override
-  String get invoiceMgmtSortDateOldest => 'Date de facture (plus ancien d\'abord)';
+  String get invoiceMgmtSortDateOldest =>
+      'Date de facture (plus ancien d\'abord)';
 
   @override
   String get invoiceMgmtSortCustomerAZ => 'Nom du client (A–Z)';
@@ -1827,7 +1915,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get invoiceMgmtAllAlreadyPaidMessage => 'Toutes les factures sélectionnées sont déjà entièrement payées.';
+  String get invoiceMgmtAllAlreadyPaidMessage =>
+      'Toutes les factures sélectionnées sont déjà entièrement payées.';
 
   @override
   String invoiceMgmtMarkedAsPaidMessage(int count) {
@@ -1879,10 +1968,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get customerMgmtDeletedMessage => 'Client supprimé avec succès !';
 
   @override
-  String get customerMgmtSaveSampleCsvDialogTitle => 'Enregistrer l\'exemple CSV';
+  String get customerMgmtSaveSampleCsvDialogTitle =>
+      'Enregistrer l\'exemple CSV';
 
   @override
-  String get customerMgmtSampleSavedMessage => 'Exemple CSV enregistré avec succès !';
+  String get customerMgmtSampleSavedMessage =>
+      'Exemple CSV enregistré avec succès !';
 
   @override
   String customerMgmtErrorSavingSampleMessage(String error) {
@@ -1890,10 +1981,12 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get customerMgmtImportCsvDialogTitle => 'Importer des clients depuis un CSV';
+  String get customerMgmtImportCsvDialogTitle =>
+      'Importer des clients depuis un CSV';
 
   @override
-  String get customerMgmtCsvFormatInstructionMessage => 'Votre fichier CSV doit utiliser les en-têtes de colonne suivants (orthographe exacte, ordre indifférent) :';
+  String get customerMgmtCsvFormatInstructionMessage =>
+      'Votre fichier CSV doit utiliser les en-têtes de colonne suivants (orthographe exacte, ordre indifférent) :';
 
   @override
   String get customerMgmtCsvColColumnHeader => 'Colonne';
@@ -1929,7 +2022,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get customerMgmtCsvDescTaxNumber => 'Numéro de taxe / TVA / GSTIN';
 
   @override
-  String get customerMgmtCsvDescStateCode => 'GST state code, e.g. 33 or 33-Tamil Nadu (used when there is no GSTIN)';
+  String get customerMgmtCsvDescStateCode =>
+      'GST state code, e.g. 33 or 33-Tamil Nadu (used when there is no GSTIN)';
 
   @override
   String customerMgmtCsvMaxRowsNote(int max) {
@@ -1937,28 +2031,34 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get customerMgmtCsvDuplicatesNote => 'Les doublons sont détectés par e-mail ou téléphone. Il vous sera demandé d\'écraser ou d\'ignorer chacun d\'eux.';
+  String get customerMgmtCsvDuplicatesNote =>
+      'Les doublons sont détectés par e-mail ou téléphone. Il vous sera demandé d\'écraser ou d\'ignorer chacun d\'eux.';
 
   @override
-  String get customerMgmtCsvMissingNameNote => 'Les lignes sans nom sont ignorées et signalées à la fin.';
+  String get customerMgmtCsvMissingNameNote =>
+      'Les lignes sans nom sont ignorées et signalées à la fin.';
 
   @override
-  String get customerMgmtCsvEncodingNote => 'Encodage UTF-8 recommandé. Le BOM Excel est géré automatiquement.';
+  String get customerMgmtCsvEncodingNote =>
+      'Encodage UTF-8 recommandé. Le BOM Excel est géré automatiquement.';
 
   @override
-  String get customerMgmtDownloadSampleCsvButton => 'Télécharger l\'exemple CSV';
+  String get customerMgmtDownloadSampleCsvButton =>
+      'Télécharger l\'exemple CSV';
 
   @override
   String get customerMgmtChooseFileButton => 'Choisir un fichier';
 
   @override
-  String get customerMgmtSelectCsvDialogTitle => 'Sélectionner le CSV des clients';
+  String get customerMgmtSelectCsvDialogTitle =>
+      'Sélectionner le CSV des clients';
 
   @override
   String get customerMgmtCsvEmptyMessage => 'Le fichier CSV est vide.';
 
   @override
-  String get customerMgmtCsvMissingNameColumnMessage => 'Colonne requise manquante dans le CSV : \"name\"';
+  String get customerMgmtCsvMissingNameColumnMessage =>
+      'Colonne requise manquante dans le CSV : \"name\"';
 
   @override
   String customerMgmtUnknownColumnMessage(String col, String expected) {
@@ -2036,7 +2136,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get customerMgmtDuplicatesMatchedLabel => 'Doublons (identifiés par e-mail ou téléphone) :';
+  String get customerMgmtDuplicatesMatchedLabel =>
+      'Doublons (identifiés par e-mail ou téléphone) :';
 
   @override
   String get customerMgmtOverwriteAllButton => 'Tout écraser';
@@ -2075,15 +2176,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get customerMgmtDeleteAllTitle => 'Supprimer tous les clients';
 
   @override
-  String get customerMgmtNoCustomersToDeleteMessage => 'Aucun client à supprimer.';
+  String get customerMgmtNoCustomersToDeleteMessage =>
+      'Aucun client à supprimer.';
 
   @override
   String customerMgmtDeleteAllBody(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Cela supprimera définitivement les $count clients. Les factures existantes ne sont pas affectées. Cette action est irréversible.',
-      one: 'Cela supprimera définitivement le 1 client. Les factures existantes ne sont pas affectées. Cette action est irréversible.',
+      other:
+          'Cela supprimera définitivement les $count clients. Les factures existantes ne sont pas affectées. Cette action est irréversible.',
+      one:
+          'Cela supprimera définitivement le 1 client. Les factures existantes ne sont pas affectées. Cette action est irréversible.',
     );
     return '$_temp0';
   }
@@ -2092,7 +2196,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get customerMgmtDeleteAllButton => 'Tout supprimer';
 
   @override
-  String get customerMgmtAllDeletedMessage => 'Tous les clients ont été supprimés.';
+  String get customerMgmtAllDeletedMessage =>
+      'Tous les clients ont été supprimés.';
 
   @override
   String customerMgmtDeleteAllErrorMessage(String error) {
@@ -2131,7 +2236,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get customerMgmtBusinessesLabel => 'Entreprises';
 
   @override
-  String get customerMgmtRegisteredBusinessesSubtitle => 'Entreprises enregistrées';
+  String get customerMgmtRegisteredBusinessesSubtitle =>
+      'Entreprises enregistrées';
 
   @override
   String get customerMgmtIndividualsLabel => 'Particuliers';
@@ -2253,7 +2359,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get customerMgmtColActions => 'ACTIONS';
 
   @override
-  String get customerMgmtViewStatementTooltip => 'Voir le relevé (dans Rapports)';
+  String get customerMgmtViewStatementTooltip =>
+      'Voir le relevé (dans Rapports)';
 
   @override
   String customerMgmtShowingRangeLabel(int from, int to, int total) {
@@ -2269,16 +2376,19 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get customerMgmtAddAnotherLabel => 'Ajouter un autre après l\'enregistrement';
+  String get customerMgmtAddAnotherLabel =>
+      'Ajouter un autre après l\'enregistrement';
 
   @override
   String get customerMgmtSaveCustomerButton => 'Enregistrer le client';
 
   @override
-  String get customerMgmtAddFirstCustomerSubtitle => 'Ajoutez votre premier client pour commencer';
+  String get customerMgmtAddFirstCustomerSubtitle =>
+      'Ajoutez votre premier client pour commencer';
 
   @override
-  String get customerMgmtTryAdjustingSearchSubtitle => 'Essayez d\'ajuster votre recherche';
+  String get customerMgmtTryAdjustingSearchSubtitle =>
+      'Essayez d\'ajuster votre recherche';
 
   @override
   String customerMgmtLoadErrorMessage(String error) {
@@ -2369,10 +2479,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get fieldEnterValidStockMessage => 'Saisissez un stock valide';
 
   @override
-  String get fieldTaxRangeMessage => 'La taxe doit être comprise entre 0 et 100';
+  String get fieldTaxRangeMessage =>
+      'La taxe doit être comprise entre 0 et 100';
 
   @override
-  String get productMgmtImportProductsCsvTitle => 'Importer des produits depuis un CSV';
+  String get productMgmtImportProductsCsvTitle =>
+      'Importer des produits depuis un CSV';
 
   @override
   String get productMgmtCsvDescName => 'Nom du produit';
@@ -2393,37 +2505,48 @@ class AppLocalizationsFr extends AppLocalizations {
   String get productMgmtCsvDescStock => 'Quantité en stock, par défaut 0';
 
   @override
-  String get productMgmtCsvDescType => '« product » ou « service », par défaut product';
+  String get productMgmtCsvDescType =>
+      '« product » ou « service », par défaut product';
 
   @override
-  String get productMgmtCsvDescDefaultDiscount => 'Montant de la remise fixe (devise), par défaut 0';
+  String get productMgmtCsvDescDefaultDiscount =>
+      'Montant de la remise fixe (devise), par défaut 0';
 
   @override
-  String get productMgmtCsvDescPurchasePrice => 'Prix de revient (numérique), par défaut 0';
+  String get productMgmtCsvDescPurchasePrice =>
+      'Prix de revient (numérique), par défaut 0';
 
   @override
-  String get productMgmtCsvDescAliasName => 'Nom d\'affichage en langue locale pour les PDF';
+  String get productMgmtCsvDescAliasName =>
+      'Nom d\'affichage en langue locale pour les PDF';
 
   @override
-  String get productMgmtCsvDescUnit => 'Unité de mesure (ex. kg, sac, pcs), par défaut pcs';
+  String get productMgmtCsvDescUnit =>
+      'Unité de mesure (ex. kg, sac, pcs), par défaut pcs';
 
   @override
-  String get productMgmtCsvDescUnlimitedStock => '1/true pour un stock illimité, par défaut 0';
+  String get productMgmtCsvDescUnlimitedStock =>
+      '1/true pour un stock illimité, par défaut 0';
 
   @override
-  String get productMgmtCsvDescPriceIncludesTax => '1/true si le prix inclut déjà la taxe, par défaut 0';
+  String get productMgmtCsvDescPriceIncludesTax =>
+      '1/true si le prix inclut déjà la taxe, par défaut 0';
 
   @override
-  String get productMgmtCsvDescLowStockLimit => 'Seuil de stock bas du produit, vide = 10 par défaut';
+  String get productMgmtCsvDescLowStockLimit =>
+      'Seuil de stock bas du produit, vide = 10 par défaut';
 
   @override
-  String get productMgmtCsvDescUqc => 'GST unit code (UQC), e.g. PCS, KGS; NA for services';
+  String get productMgmtCsvDescUqc =>
+      'GST unit code (UQC), e.g. PCS, KGS; NA for services';
 
   @override
-  String get productMgmtCsvDescGstCategory => '0% tax only: blank = nil-rated, exempt, or non_gst';
+  String get productMgmtCsvDescGstCategory =>
+      '0% tax only: blank = nil-rated, exempt, or non_gst';
 
   @override
-  String get productMgmtCsvDescStorageLocation => 'Emplacement d\'entrepôt/étagère';
+  String get productMgmtCsvDescStorageLocation =>
+      'Emplacement d\'entrepôt/étagère';
 
   @override
   String get productMgmtCsvDescContainerNumber => 'Numéro de conteneur/boîte';
@@ -2450,19 +2573,24 @@ class AppLocalizationsFr extends AppLocalizations {
   String get productMgmtCsvDescNotes => 'Notes en texte libre';
 
   @override
-  String get productMgmtCsvDescMrp => 'Prix de vente maximum conseillé (numérique), vide = aucun';
+  String get productMgmtCsvDescMrp =>
+      'Prix de vente maximum conseillé (numérique), vide = aucun';
 
   @override
-  String get productMgmtCsvDuplicateNote => 'Les doublons sont détectés par nom de produit (insensible à la casse). Vous serez invité à écraser ou ignorer chacun.';
+  String get productMgmtCsvDuplicateNote =>
+      'Les doublons sont détectés par nom de produit (insensible à la casse). Vous serez invité à écraser ou ignorer chacun.';
 
   @override
-  String get productMgmtCsvMissingRequiredNote => 'Les lignes sans nom ou prix sont ignorées et signalées.';
+  String get productMgmtCsvMissingRequiredNote =>
+      'Les lignes sans nom ou prix sont ignorées et signalées.';
 
   @override
-  String get productMgmtSelectCsvDialogTitle => 'Sélectionner le CSV des produits';
+  String get productMgmtSelectCsvDialogTitle =>
+      'Sélectionner le CSV des produits';
 
   @override
-  String get productMgmtCsvMissingPriceColumnMessage => 'Colonne requise manquante dans le CSV : « price »';
+  String get productMgmtCsvMissingPriceColumnMessage =>
+      'Colonne requise manquante dans le CSV : « price »';
 
   @override
   String productMgmtRowInvalidPriceMessage(int n, String price) {
@@ -2470,7 +2598,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String productMgmtRowValueTooLargeMessage(int n, String column, String value) {
+  String productMgmtRowValueTooLargeMessage(
+      int n, String column, String value) {
     return 'Ligne $n : $column « $value » trop grand (10 chiffres max.) — ignorée';
   }
 
@@ -2478,7 +2607,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get productMgmtImportingTitle => 'Importation des produits';
 
   @override
-  String get productMgmtDuplicatesMatchedByNameLabel => 'Doublons (correspondant par nom) :';
+  String get productMgmtDuplicatesMatchedByNameLabel =>
+      'Doublons (correspondant par nom) :';
 
   @override
   String productMgmtWillImportMessage(int total) {
@@ -2492,7 +2622,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get productMgmtNoProductsToDeleteMessage => 'Aucun produit à supprimer.';
+  String get productMgmtNoProductsToDeleteMessage =>
+      'Aucun produit à supprimer.';
 
   @override
   String get productMgmtDeleteAllTitle => 'Supprimer tous les produits';
@@ -2502,14 +2633,17 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Cela supprimera définitivement les $count produits. Les factures existantes ne sont pas affectées. Cette action est irréversible.',
-      one: 'Cela supprimera définitivement le seul produit. Les factures existantes ne sont pas affectées. Cette action est irréversible.',
+      other:
+          'Cela supprimera définitivement les $count produits. Les factures existantes ne sont pas affectées. Cette action est irréversible.',
+      one:
+          'Cela supprimera définitivement le seul produit. Les factures existantes ne sont pas affectées. Cette action est irréversible.',
     );
     return '$_temp0';
   }
 
   @override
-  String get productMgmtAllDeletedMessage => 'Tous les produits ont été supprimés.';
+  String get productMgmtAllDeletedMessage =>
+      'Tous les produits ont été supprimés.';
 
   @override
   String productMgmtDeleteAllErrorMessage(String error) {
@@ -2517,7 +2651,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get productMgmtSaveProductsCsvDialogTitle => 'Enregistrer le CSV des produits';
+  String get productMgmtSaveProductsCsvDialogTitle =>
+      'Enregistrer le CSV des produits';
 
   @override
   String get productMgmtExportToPdfTitle => 'Exporter en PDF';
@@ -2534,7 +2669,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get productMgmtAllProductsLabel => 'Tous les produits';
 
   @override
-  String get productMgmtSaveProductsPdfDialogTitle => 'Enregistrer le PDF des produits';
+  String get productMgmtSaveProductsPdfDialogTitle =>
+      'Enregistrer le PDF des produits';
 
   @override
   String get productMgmtTitle => 'Gestion des produits';
@@ -2546,10 +2682,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get productMgmtNewProductButton => 'Nouveau produit';
 
   @override
-  String get productMgmtSearchHint => 'Rechercher des produits par nom, alias, HSN/SAC, SKU…';
+  String get productMgmtSearchHint =>
+      'Rechercher des produits par nom, alias, HSN/SAC, SKU…';
 
   @override
-  String get productMgmtFilterByStockStatusTooltip => 'Filtrer par statut de stock';
+  String get productMgmtFilterByStockStatusTooltip =>
+      'Filtrer par statut de stock';
 
   @override
   String get productMgmtAllStockLevelsLabel => 'Tous les niveaux de stock';
@@ -2625,13 +2763,16 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get productMgmtAddFirstProductSubtitle => 'Ajoutez votre premier produit pour commencer';
+  String get productMgmtAddFirstProductSubtitle =>
+      'Ajoutez votre premier produit pour commencer';
 
   @override
-  String get productMgmtColumnsBannerTitle => 'Nouveau : personnalisez les champs produit';
+  String get productMgmtColumnsBannerTitle =>
+      'Nouveau : personnalisez les champs produit';
 
   @override
-  String get productMgmtColumnsBannerSubtitle => 'Choisissez les champs à afficher pour un catalogue plus simple. Paramètres > Personnaliser les détails du produit.';
+  String get productMgmtColumnsBannerSubtitle =>
+      'Choisissez les champs à afficher pour un catalogue plus simple. Paramètres > Personnaliser les détails du produit.';
 
   @override
   String get productMgmtConfigureAction => 'Configurer';
@@ -2640,7 +2781,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get customerMgmtDetailsBannerTitle => 'New: Customize customer fields';
 
   @override
-  String get customerMgmtDetailsBannerSubtitle => 'Add shipping address, date of birth, age, gender or your own fields. Settings > Customer Details.';
+  String get customerMgmtDetailsBannerSubtitle =>
+      'Add shipping address, date of birth, age, gender or your own fields. Settings > Customer Details.';
 
   @override
   String productMgmtAddNewItemTitle(String type) {
@@ -2648,16 +2790,19 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get productMgmtEnterProductDetailsSubtitle => 'Saisissez les détails du produit';
+  String get productMgmtEnterProductDetailsSubtitle =>
+      'Saisissez les détails du produit';
 
   @override
   String get productMgmtSaveProductButton => 'Enregistrer le produit';
 
   @override
-  String get productMgmtAliasNameLabel => 'Nom d\'alias (pour le PDF de la facture)';
+  String get productMgmtAliasNameLabel =>
+      'Nom d\'alias (pour le PDF de la facture)';
 
   @override
-  String get productMgmtAliasHelperText => 'Nom d\'affichage optionnel en langue locale utilisé uniquement sur les factures PDF.';
+  String get productMgmtAliasHelperText =>
+      'Nom d\'affichage optionnel en langue locale utilisé uniquement sur les factures PDF.';
 
   @override
   String get productMgmtDescriptionLabel => 'Description';
@@ -2678,7 +2823,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get productMgmtTaxPercentLabel => 'Taxe (%)';
 
   @override
-  String get productMgmtPerItemTaxModeOnlyLabel => 'Mode taxe par article uniquement';
+  String get productMgmtPerItemTaxModeOnlyLabel =>
+      'Mode taxe par article uniquement';
 
   @override
   String get productMgmtSectionGeneral => 'Général';
@@ -2693,16 +2839,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get productMgmtUnlimitedStockLabel => 'Stock illimité';
 
   @override
-  String get productMgmtTrackInfiniteStockSubtitle => 'Suivre un stock infini pour ce produit';
+  String get productMgmtTrackInfiniteStockSubtitle =>
+      'Suivre un stock infini pour ce produit';
 
   @override
   String get productMgmtLowStockLimitLabel => 'Seuil de stock bas';
 
   @override
-  String get productMgmtLowStockLimitHelper => 'Apparaît dans Stock bas lorsque le stock est inférieur ou égal à ce nombre. Laissez vide pour la valeur par défaut (10).';
+  String get productMgmtLowStockLimitHelper =>
+      'Apparaît dans Stock bas lorsque le stock est inférieur ou égal à ce nombre. Laissez vide pour la valeur par défaut (10).';
 
   @override
-  String get productMgmtTipEnableCustomFieldsMessage => 'Astuce : activez des champs personnalisés depuis Colonnes pour ajouter plus de détails.';
+  String get productMgmtTipEnableCustomFieldsMessage =>
+      'Astuce : activez des champs personnalisés depuis Colonnes pour ajouter plus de détails.';
 
   @override
   String get productMgmtEditProductTitle => 'Modifier le produit';
@@ -2711,13 +2860,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get productMgmtViewProductTitle => 'Voir le produit';
 
   @override
-  String get productMgmtUpdateProductDetailsSubtitle => 'Mettre à jour les détails du produit';
+  String get productMgmtUpdateProductDetailsSubtitle =>
+      'Mettre à jour les détails du produit';
 
   @override
   String get productMgmtProductDetailsSubtitle => 'Détails du produit';
 
   @override
-  String get productMgmtUpdatedMessage => 'Produit/Service mis à jour avec succès !';
+  String get productMgmtUpdatedMessage =>
+      'Produit/Service mis à jour avec succès !';
 
   @override
   String get productMgmtDeleteProductButton => 'Supprimer le produit';
@@ -2777,7 +2928,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get actionClear => 'Effacer';
 
   @override
-  String get reportsAboutConversionRateTitle => 'À propos du taux de conversion';
+  String get reportsAboutConversionRateTitle =>
+      'À propos du taux de conversion';
 
   @override
   String reportsAgedReceivablesTitle(int count) {
@@ -2821,7 +2973,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get reportsCogsColumnLabel => 'COGS';
 
   @override
-  String get reportsConversionRateExplanationBody => 'Taux de conversion = Factures créées ÷ Devis émis × 100.\nUn taux supérieur à 100 % signifie que plus de factures que de devis ont été émis pendant la période sélectionnée (courant lorsque les factures sont créées directement sans devis préalable).\n\nRemarque : il s\'agit d\'un ratio au niveau de la période, pas d\'un suivi individuel devis-vers-facture.';
+  String get reportsConversionRateExplanationBody =>
+      'Taux de conversion = Factures créées ÷ Devis émis × 100.\nUn taux supérieur à 100 % signifie que plus de factures que de devis ont été émis pendant la période sélectionnée (courant lorsque les factures sont créées directement sans devis préalable).\n\nRemarque : il s\'agit d\'un ratio au niveau de la période, pas d\'un suivi individuel devis-vers-facture.';
 
   @override
   String get reportsConversionRateLabel => 'Taux de conversion';
@@ -2870,7 +3023,8 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String reportsInvoiceCountInPeriodLabel(int count, String scope) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -2903,18 +3057,22 @@ class AppLocalizationsFr extends AppLocalizations {
   String get reportsMarginColumnLabel => 'Marge';
 
   @override
-  String get reportsMaxRangeOneYearMessage => 'La plage maximale est de 1 an. La date de fin a été limitée.';
+  String get reportsMaxRangeOneYearMessage =>
+      'La plage maximale est de 1 an. La date de fin a été limitée.';
 
   @override
-  String get reportsMaxRangeThirtyOneDaysMessage => 'La plage maximale est de 31 jours. La date de fin a été limitée.';
+  String get reportsMaxRangeThirtyOneDaysMessage =>
+      'La plage maximale est de 31 jours. La date de fin a été limitée.';
 
   @override
   String reportsMissingCostBannerMessage(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count articles vendus durant cette période n\'ont pas de prix d\'achat défini — le profit/la marge est sous-évalué pour ces articles jusqu\'à l\'ajout d\'un prix d\'achat au produit.',
-      one: '1 article vendu durant cette période n\'a pas de prix d\'achat défini — le profit/la marge est sous-évalué pour cet article jusqu\'à l\'ajout d\'un prix d\'achat au produit.',
+      other:
+          '$count articles vendus durant cette période n\'ont pas de prix d\'achat défini — le profit/la marge est sous-évalué pour ces articles jusqu\'à l\'ajout d\'un prix d\'achat au produit.',
+      one:
+          '1 article vendu durant cette période n\'a pas de prix d\'achat défini — le profit/la marge est sous-évalué pour cet article jusqu\'à l\'ajout d\'un prix d\'achat au produit.',
     );
     return '$_temp0';
   }
@@ -2941,7 +3099,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get reportsNavWrittenOffLabel => 'Pertes';
 
   @override
-  String get reportsWrittenOffHint => 'Créances irrécouvrables / soldes perdus, par date de passage en perte. Non comptés comme encaissés.';
+  String get reportsWrittenOffHint =>
+      'Créances irrécouvrables / soldes perdus, par date de passage en perte. Non comptés comme encaissés.';
 
   @override
   String get reportsWrittenOffEmptyMessage => 'Aucune perte sur cette période';
@@ -2956,7 +3115,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get reportsCollectionsTitle => 'Argent reçu par jour';
 
   @override
-  String get reportsCollectionsHint => 'Les paiements comptent le jour où ils sont reçus, même pour des factures plus anciennes. Touchez un jour pour voir ses paiements.';
+  String get reportsCollectionsHint =>
+      'Les paiements comptent le jour où ils sont reçus, même pour des factures plus anciennes. Touchez un jour pour voir ses paiements.';
 
   @override
   String get reportsCollectionsReceivedLabel => 'Reçu';
@@ -2968,7 +3128,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get reportsCollectionsNetLabel => 'Net reçu';
 
   @override
-  String get reportsCollectionsEmptyMessage => 'Aucun paiement reçu sur cette période';
+  String get reportsCollectionsEmptyMessage =>
+      'Aucun paiement reçu sur cette période';
 
   @override
   String reportsCollectionsBillDateLabel(String date) {
@@ -3031,50 +3192,62 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items are excluded from inventory value — they\'re services or have unlimited stock tracking on.',
-      one: '1 item is excluded from inventory value — it\'s a service or has unlimited stock tracking on.',
+      other:
+          '$count items are excluded from inventory value — they\'re services or have unlimited stock tracking on.',
+      one:
+          '1 item is excluded from inventory value — it\'s a service or has unlimited stock tracking on.',
     );
     return '$_temp0';
   }
 
   @override
-  String get reportsNoCustomerDataMessage => 'Aucune donnée client pour cette période';
+  String get reportsNoCustomerDataMessage =>
+      'Aucune donnée client pour cette période';
 
   @override
-  String get reportsNoCustomersMatchSearchMessage => 'Aucun client ne correspond à cette recherche';
+  String get reportsNoCustomersMatchSearchMessage =>
+      'Aucun client ne correspond à cette recherche';
 
   @override
-  String get reportsNoCustomersWithInvoicesMessage => 'Aucun client avec des factures';
+  String get reportsNoCustomersWithInvoicesMessage =>
+      'Aucun client avec des factures';
 
   @override
   String get reportsNoDueDateLabel => 'Aucune échéance';
 
   @override
-  String get reportsNoInvoiceDataMessage => 'Aucune donnée de facture pour cette période';
+  String get reportsNoInvoiceDataMessage =>
+      'Aucune donnée de facture pour cette période';
 
   @override
-  String get reportsNoInvoicesInPeriodMessage => 'Aucune facture pour cette période';
+  String get reportsNoInvoicesInPeriodMessage =>
+      'Aucune facture pour cette période';
 
   @override
-  String get reportsNoInvoicesMatchFilterMessage => 'Aucune facture ne correspond à ce filtre';
+  String get reportsNoInvoicesMatchFilterMessage =>
+      'Aucune facture ne correspond à ce filtre';
 
   @override
   String get reportsNoOutstandingInvoicesMessage => 'Aucune facture en attente';
 
   @override
-  String get reportsNoProductDataMessage => 'Aucune donnée produit pour cette période';
+  String get reportsNoProductDataMessage =>
+      'Aucune donnée produit pour cette période';
 
   @override
   String get reportsNoSalesInPeriodMessage => 'Aucune vente pour cette période';
 
   @override
-  String get reportsNoStatementActivityMessage => 'Aucune activité de relevé pour ce client';
+  String get reportsNoStatementActivityMessage =>
+      'Aucune activité de relevé pour ce client';
 
   @override
-  String get reportsNoTaxableItemsMessage => 'Aucun article taxable pour cette période';
+  String get reportsNoTaxableItemsMessage =>
+      'Aucun article taxable pour cette période';
 
   @override
-  String get reportsNoTransactionsMessage => 'Aucune transaction pour cette période';
+  String get reportsNoTransactionsMessage =>
+      'Aucune transaction pour cette période';
 
   @override
   String get reportsOpeningLabel => 'Solde d\'ouverture';
@@ -3083,7 +3256,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get reportsOverviewLabel => 'Aperçu';
 
   @override
-  String get reportsPaymentStatusBreakdownTitle => 'Répartition du statut de paiement';
+  String get reportsPaymentStatusBreakdownTitle =>
+      'Répartition du statut de paiement';
 
   @override
   String get reportsPeriodSectionLabel => 'PÉRIODE';
@@ -3142,10 +3316,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get reportsSelectCustomerTitle => 'Sélectionner un client';
 
   @override
-  String get reportsSelectDailyRangeMaxDaysHelpText => 'Sélectionnez une date ou une plage de dates (max 31 jours)';
+  String get reportsSelectDailyRangeMaxDaysHelpText =>
+      'Sélectionnez une date ou une plage de dates (max 31 jours)';
 
   @override
-  String get reportsSelectDateRangeMaxYearHelpText => 'Sélectionnez une plage de dates (max 1 an)';
+  String get reportsSelectDateRangeMaxYearHelpText =>
+      'Sélectionnez une plage de dates (max 1 an)';
 
   @override
   String get reportsShareLabel => 'Part';
@@ -3179,7 +3355,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get reportsGrossAmountLabel => 'Brut';
 
   @override
-  String get reportsTaxAccrualNote => 'Taxe facturée sur les factures datées de cette période — comptabilité d\'engagement, avant paiement.';
+  String get reportsTaxAccrualNote =>
+      'Taxe facturée sur les factures datées de cette période — comptabilité d\'engagement, avant paiement.';
 
   @override
   String get reportsTaxRateBucketsLabel => 'Tranches de taux de taxe';
@@ -3205,7 +3382,8 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String reportsTotalInvoicesCountLabel(int count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -3263,72 +3441,90 @@ class AppLocalizationsFr extends AppLocalizations {
   String get userMgmtCurrentPasswordLabel => 'Mot de passe actuel';
 
   @override
-  String get userMgmtCurrentPasswordRequiredMessage => 'Le mot de passe actuel est requis';
+  String get userMgmtCurrentPasswordRequiredMessage =>
+      'Le mot de passe actuel est requis';
 
   @override
   String get userMgmtNewPasswordLabel => 'Nouveau mot de passe';
 
   @override
-  String get userMgmtNewPasswordRequiredMessage => 'Le nouveau mot de passe est requis';
+  String get userMgmtNewPasswordRequiredMessage =>
+      'Le nouveau mot de passe est requis';
 
   @override
-  String get userMgmtPasswordMinLengthMessage => 'Le mot de passe doit contenir au moins 6 caractères';
+  String get userMgmtPasswordMinLengthMessage =>
+      'Le mot de passe doit contenir au moins 6 caractères';
 
   @override
-  String get userMgmtConfirmNewPasswordLabel => 'Confirmer le nouveau mot de passe';
+  String get userMgmtConfirmNewPasswordLabel =>
+      'Confirmer le nouveau mot de passe';
 
   @override
-  String get userMgmtConfirmPasswordRequiredMessage => 'Veuillez confirmer votre mot de passe';
+  String get userMgmtConfirmPasswordRequiredMessage =>
+      'Veuillez confirmer votre mot de passe';
 
   @override
-  String get userMgmtPasswordsDoNotMatchMessage => 'Les mots de passe ne correspondent pas';
+  String get userMgmtPasswordsDoNotMatchMessage =>
+      'Les mots de passe ne correspondent pas';
 
   @override
-  String get userMgmtPasswordChangedMessage => 'Mot de passe changé avec succès';
+  String get userMgmtPasswordChangedMessage =>
+      'Mot de passe changé avec succès';
 
   @override
-  String get userMgmtCurrentPasswordIncorrectMessage => 'Le mot de passe actuel est incorrect';
+  String get userMgmtCurrentPasswordIncorrectMessage =>
+      'Le mot de passe actuel est incorrect';
 
   @override
   String get userMgmtDeleteUserTitle => 'Supprimer l\'utilisateur';
 
   @override
-  String get userMgmtDeleteUserConfirmLabel => 'Êtes-vous sûr de vouloir supprimer l\'utilisateur :';
+  String get userMgmtDeleteUserConfirmLabel =>
+      'Êtes-vous sûr de vouloir supprimer l\'utilisateur :';
 
   @override
-  String get userMgmtActionCannotBeUndoneMessage => 'Cette action est irréversible.';
+  String get userMgmtActionCannotBeUndoneMessage =>
+      'Cette action est irréversible.';
 
   @override
   String get userMgmtDeletedMessage => 'Utilisateur supprimé avec succès';
 
   @override
-  String get userMgmtCantDeleteOwnAccountMessage => 'Vous ne pouvez pas supprimer votre propre compte';
+  String get userMgmtCantDeleteOwnAccountMessage =>
+      'Vous ne pouvez pas supprimer votre propre compte';
 
   @override
-  String get userMgmtCantDemoteLastAdminMessage => 'Vous ne pouvez pas modifier le rôle du seul administrateur';
+  String get userMgmtCantDemoteLastAdminMessage =>
+      'Vous ne pouvez pas modifier le rôle du seul administrateur';
 
   @override
-  String get userMgmtCantChangeOwnRoleMessage => 'Vous ne pouvez pas modifier votre propre rôle';
+  String get userMgmtCantChangeOwnRoleMessage =>
+      'Vous ne pouvez pas modifier votre propre rôle';
 
   @override
-  String get userMgmtUsernameTakenMessage => 'Ce nom d\'utilisateur est déjà pris';
+  String get userMgmtUsernameTakenMessage =>
+      'Ce nom d\'utilisateur est déjà pris';
 
   @override
-  String get userMgmtDeleteSelectedTitle => 'Supprimer les utilisateurs sélectionnés ?';
+  String get userMgmtDeleteSelectedTitle =>
+      'Supprimer les utilisateurs sélectionnés ?';
 
   @override
   String userMgmtBulkDeleteBody(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Cela supprimera définitivement $count utilisateurs. Cette action est irréversible.',
-      one: 'Cela supprimera définitivement 1 utilisateur. Cette action est irréversible.',
+      other:
+          'Cela supprimera définitivement $count utilisateurs. Cette action est irréversible.',
+      one:
+          'Cela supprimera définitivement 1 utilisateur. Cette action est irréversible.',
     );
     return '$_temp0';
   }
 
   @override
-  String get userMgmtOwnAccountSkippedMessage => 'Votre propre compte faisait partie de la sélection mais sera ignoré.';
+  String get userMgmtOwnAccountSkippedMessage =>
+      'Votre propre compte faisait partie de la sélection mais sera ignoré.';
 
   @override
   String userMgmtBulkDeletedMessage(int count) {
@@ -3350,13 +3546,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get userMgmtTitle => 'Gestion des utilisateurs';
 
   @override
-  String get userMgmtSubtitle => 'Gérer les utilisateurs de l\'application et les autorisations d\'accès';
+  String get userMgmtSubtitle =>
+      'Gérer les utilisateurs de l\'application et les autorisations d\'accès';
 
   @override
   String get userMgmtAddUserButton => 'Ajouter un utilisateur';
 
   @override
-  String get userMgmtSearchHint => 'Rechercher des utilisateurs par nom ou rôle…';
+  String get userMgmtSearchHint =>
+      'Rechercher des utilisateurs par nom ou rôle…';
 
   @override
   String get userMgmtFilterByRoleTooltip => 'Filtrer par rôle';
@@ -3411,10 +3609,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get userMgmtEnterUsernameHint => 'Entrez le nom d\'utilisateur';
 
   @override
-  String get userMgmtUsernameRequiredMessage => 'Le nom d\'utilisateur est requis';
+  String get userMgmtUsernameRequiredMessage =>
+      'Le nom d\'utilisateur est requis';
 
   @override
-  String get userMgmtUsernameMinLengthMessage => 'Le nom d\'utilisateur doit contenir au moins 3 caractères';
+  String get userMgmtUsernameMinLengthMessage =>
+      'Le nom d\'utilisateur doit contenir au moins 3 caractères';
 
   @override
   String get userMgmtPasswordRequiredLabel => 'Mot de passe *';
@@ -3444,13 +3644,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get invoiceSettingsAppBarTitle => 'Paramètres de facturation';
 
   @override
-  String get invoiceSettingsSavedMessage => 'Paramètres de facturation enregistrés avec succès !';
+  String get invoiceSettingsSavedMessage =>
+      'Paramètres de facturation enregistrés avec succès !';
 
   @override
-  String get invoiceSettingsSignatureTooLargeMessage => 'L\'image de signature doit faire moins de 2 Mo.';
+  String get invoiceSettingsSignatureTooLargeMessage =>
+      'L\'image de signature doit faire moins de 2 Mo.';
 
   @override
-  String get invoiceSettingsWatermarkTooLargeMessage => 'L\'image du filigrane doit faire moins de 2 Mo.';
+  String get invoiceSettingsWatermarkTooLargeMessage =>
+      'L\'image du filigrane doit faire moins de 2 Mo.';
 
   @override
   String get invoiceSettingsSectionGeneral => 'Général';
@@ -3471,10 +3674,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get invoiceSettingsSectionSuppliers => 'Fournisseurs';
 
   @override
-  String get settingsEnablePurchaseBillsSuppliersLabel => 'Activer Factures d\'achat et Fournisseurs';
+  String get settingsEnablePurchaseBillsSuppliersLabel =>
+      'Activer Factures d\'achat et Fournisseurs';
 
   @override
-  String get settingsEnablePurchaseBillsSuppliersSubtitle => 'Affiche Factures d\'achat et Fournisseurs dans le menu du tableau de bord';
+  String get settingsEnablePurchaseBillsSuppliersSubtitle =>
+      'Affiche Factures d\'achat et Fournisseurs dans le menu du tableau de bord';
 
   @override
   String get invoiceSettingsSectionCustomer => 'Customer on Invoice';
@@ -3483,31 +3688,36 @@ class AppLocalizationsFr extends AppLocalizations {
   String get invoiceSettingsSectionColumns => 'Invoice Columns';
 
   @override
-  String get invoiceSettingsColumnsSectionHint => 'Choose which columns appear in the invoice PDF items table. Item Name, Price and Total are always shown.';
+  String get invoiceSettingsColumnsSectionHint =>
+      'Choose which columns appear in the invoice PDF items table. Item Name, Price and Total are always shown.';
 
   @override
   String get invoiceSettingsShowSlNoLabel => 'Sl No column';
 
   @override
-  String get invoiceSettingsShowSlNoSubtitle => 'Print the serial-number column on A4/Letter invoices';
+  String get invoiceSettingsShowSlNoSubtitle =>
+      'Print the serial-number column on A4/Letter invoices';
 
   @override
   String get invoiceSettingsColumnHsnLabel => 'HSN/SAC column';
 
   @override
-  String get invoiceSettingsColumnHsnSubtitle => 'Print the HSN/SAC code column (HS Code outside India). Hidden when no item on the invoice has a code';
+  String get invoiceSettingsColumnHsnSubtitle =>
+      'Print the HSN/SAC code column (HS Code outside India). Hidden when no item on the invoice has a code';
 
   @override
   String get invoiceSettingsColumnTaxLabel => 'Show tax column';
 
   @override
-  String get invoiceSettingsColumnTaxSubtitle => 'Show the tax % and amount for each item, for global and per-item tax';
+  String get invoiceSettingsColumnTaxSubtitle =>
+      'Show the tax % and amount for each item, for global and per-item tax';
 
   @override
   String get invoiceSettingsSplitCgstSgstLabel => 'Split CGST / SGST';
 
   @override
-  String get invoiceSettingsSplitCgstSgstSubtitle => 'Split the tax into CGST/SGST, or IGST for interstate (India GST)';
+  String get invoiceSettingsSplitCgstSgstSubtitle =>
+      'Split the tax into CGST/SGST, or IGST for interstate (India GST)';
 
   @override
   String get invoiceSettingsColumnRequiredSubtitle => 'Always shown';
@@ -3522,73 +3732,88 @@ class AppLocalizationsFr extends AppLocalizations {
   String get invoiceSettingsColumnTotalLabel => 'Total column';
 
   @override
-  String get invoiceSettingsCustomerSectionHint => 'Choose which customer details print on invoice PDFs and thermal receipts. A field only shows when it\'s enabled and the customer has a value for it. Customer name is always shown.';
+  String get invoiceSettingsCustomerSectionHint =>
+      'Choose which customer details print on invoice PDFs and thermal receipts. A field only shows when it\'s enabled and the customer has a value for it. Customer name is always shown.';
 
   @override
-  String get invoiceSettingsShowCustomerBusinessNameLabel => 'Show Business Name';
+  String get invoiceSettingsShowCustomerBusinessNameLabel =>
+      'Show Business Name';
 
   @override
-  String get invoiceSettingsShowCustomerBusinessNameSubtitle => 'Print the customer\'s business name under their name';
+  String get invoiceSettingsShowCustomerBusinessNameSubtitle =>
+      'Print the customer\'s business name under their name';
 
   @override
   String get invoiceSettingsShowCustomerAddressLabel => 'Show Address';
 
   @override
-  String get invoiceSettingsShowCustomerAddressSubtitle => 'Print the customer\'s address in the Bill To block';
+  String get invoiceSettingsShowCustomerAddressSubtitle =>
+      'Print the customer\'s address in the Bill To block';
 
   @override
   String get invoiceSettingsShowCustomerPhoneLabel => 'Show Phone';
 
   @override
-  String get invoiceSettingsShowCustomerPhoneSubtitle => 'Print the customer\'s phone number';
+  String get invoiceSettingsShowCustomerPhoneSubtitle =>
+      'Print the customer\'s phone number';
 
   @override
   String get invoiceSettingsShowCustomerEmailLabel => 'Show Email';
 
   @override
-  String get invoiceSettingsShowCustomerEmailSubtitle => 'Print the customer\'s email address (not shown on thermal receipts)';
+  String get invoiceSettingsShowCustomerEmailSubtitle =>
+      'Print the customer\'s email address (not shown on thermal receipts)';
 
   @override
   String get invoiceSettingsShowCustomerGstinLabel => 'Show GSTIN / Tax ID';
 
   @override
-  String get invoiceSettingsShowCustomerGstinSubtitle => 'Print the customer\'s GSTIN / VAT No when your own tax ID is shown on the PDF (Company Info)';
+  String get invoiceSettingsShowCustomerGstinSubtitle =>
+      'Print the customer\'s GSTIN / VAT No when your own tax ID is shown on the PDF (Company Info)';
 
   @override
   String get invoiceSettingsCustomerFieldsHeader => 'Champs client';
 
   @override
-  String get invoiceSettingsCustomerFieldsHint => 'Informations supplémentaires à enregistrer sur les clients et les factures. Chacune apparaît dans les formulaires client et facture, et s\'imprime sur les PDF, uniquement si elle est activée.';
+  String get invoiceSettingsCustomerFieldsHint =>
+      'Informations supplémentaires à enregistrer sur les clients et les factures. Chacune apparaît dans les formulaires client et facture, et s\'imprime sur les PDF, uniquement si elle est activée.';
 
   @override
-  String get invoiceSettingsShippingAddressLabel => 'Adresse de livraison distincte';
+  String get invoiceSettingsShippingAddressLabel =>
+      'Adresse de livraison distincte';
 
   @override
-  String get invoiceSettingsShippingAddressSubtitle => 'Ajoute un nom, un téléphone et une adresse de livraison. Si elle est identique à la facturation, un seul bloc est imprimé';
+  String get invoiceSettingsShippingAddressSubtitle =>
+      'Ajoute un nom, un téléphone et une adresse de livraison. Si elle est identique à la facturation, un seul bloc est imprimé';
 
   @override
   String get invoiceSettingsCustomerDobLabel => 'Date de naissance';
 
   @override
-  String get invoiceSettingsCustomerDobSubtitle => 'Enregistre la date de naissance du client. Si elle est renseignée, l\'âge est calculé à partir de celle-ci';
+  String get invoiceSettingsCustomerDobSubtitle =>
+      'Enregistre la date de naissance du client. Si elle est renseignée, l\'âge est calculé à partir de celle-ci';
 
   @override
   String get invoiceSettingsCustomerAgeLabel => 'Âge';
 
   @override
-  String get invoiceSettingsCustomerAgeSubtitle => 'Enregistre l\'âge du client. Utilisé uniquement sans date de naissance';
+  String get invoiceSettingsCustomerAgeSubtitle =>
+      'Enregistre l\'âge du client. Utilisé uniquement sans date de naissance';
 
   @override
   String get invoiceSettingsCustomerGenderLabel => 'Sexe';
 
   @override
-  String get invoiceSettingsCustomerGenderSubtitle => 'Enregistre le sexe du client (Homme / Femme / Autre)';
+  String get invoiceSettingsCustomerGenderSubtitle =>
+      'Enregistre le sexe du client (Homme / Femme / Autre)';
 
   @override
-  String get invoiceSettingsCustomerCustomFieldsLabel => 'Champs personnalisés client';
+  String get invoiceSettingsCustomerCustomFieldsLabel =>
+      'Champs personnalisés client';
 
   @override
-  String get invoiceSettingsCustomerCustomFieldsSubtitle => 'Définissez vos propres champs client (ex. ID patient, groupe sanguin) et remplissez-les pour chaque client';
+  String get invoiceSettingsCustomerCustomFieldsSubtitle =>
+      'Définissez vos propres champs client (ex. ID patient, groupe sanguin) et remplissez-les pour chaque client';
 
   @override
   String get invoiceSettingsCustomerCustomFieldHint => 'ex. ID patient';
@@ -3597,13 +3822,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get invoiceSettingsPrintOnPdfLabel => 'Imprimer sur le PDF';
 
   @override
-  String get invoiceSettingsPrintOnPdfSubtitle => 'Afficher ce champ sur les PDF de facture et les tickets thermiques';
+  String get invoiceSettingsPrintOnPdfSubtitle =>
+      'Afficher ce champ sur les PDF de facture et les tickets thermiques';
 
   @override
-  String get customFieldPrintedOnPdfTooltip => 'Imprimé sur le PDF — cliquez pour masquer';
+  String get customFieldPrintedOnPdfTooltip =>
+      'Imprimé sur le PDF — cliquez pour masquer';
 
   @override
-  String get customFieldNotPrintedOnPdfTooltip => 'Non imprimé sur le PDF — cliquez pour imprimer';
+  String get customFieldNotPrintedOnPdfTooltip =>
+      'Non imprimé sur le PDF — cliquez pour imprimer';
 
   @override
   String customFieldMaxReachedHint(int max) {
@@ -3620,10 +3848,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get customerFieldAgeLabel => 'Âge';
 
   @override
-  String get customerFieldAgeFromDobHelper => 'Calculé à partir de la date de naissance';
+  String get customerFieldAgeFromDobHelper =>
+      'Calculé à partir de la date de naissance';
 
   @override
-  String get customerFieldAgeInvalidMessage => 'Saisissez un âge entre 0 et 150';
+  String get customerFieldAgeInvalidMessage =>
+      'Saisissez un âge entre 0 et 150';
 
   @override
   String get customerFieldGenderLabel => 'Sexe';
@@ -3641,25 +3871,30 @@ class AppLocalizationsFr extends AppLocalizations {
   String get customerFieldGenderOther => 'Autre';
 
   @override
-  String get customerFieldShippingSameAsBillingLabel => 'Adresse de livraison identique à la facturation';
+  String get customerFieldShippingSameAsBillingLabel =>
+      'Adresse de livraison identique à la facturation';
 
   @override
-  String get customerFieldShipToNotPrintedHint => 'Tant que cette case est cochée, seule l\'adresse de facturation est imprimée sur le PDF.';
+  String get customerFieldShipToNotPrintedHint =>
+      'Tant que cette case est cochée, seule l\'adresse de facturation est imprimée sur le PDF.';
 
   @override
   String get customerFieldShipToHeader => 'Livrer à';
 
   @override
-  String get createInvoiceCustomerDetailsDialogTitle => 'Informations du client';
+  String get createInvoiceCustomerDetailsDialogTitle =>
+      'Informations du client';
 
   @override
   String get customerFieldPersonalDetailsHeader => 'Informations personnelles';
 
   @override
-  String get customerFieldAdditionalDetailsHeader => 'Informations supplémentaires';
+  String get customerFieldAdditionalDetailsHeader =>
+      'Informations supplémentaires';
 
   @override
-  String get customerFieldCopyFromBillingButton => 'Copier depuis la facturation';
+  String get customerFieldCopyFromBillingButton =>
+      'Copier depuis la facturation';
 
   @override
   String get customerFieldRecipientNameLabel => 'Nom du destinataire';
@@ -3671,34 +3906,42 @@ class AppLocalizationsFr extends AppLocalizations {
   String get customerFieldShippingAddressLabel => 'Adresse de livraison';
 
   @override
-  String get customerFieldShippingAddressRequiredMessage => 'Saisissez une adresse de livraison ou cochez « identique à la facturation »';
+  String get customerFieldShippingAddressRequiredMessage =>
+      'Saisissez une adresse de livraison ou cochez « identique à la facturation »';
 
   @override
-  String get customerMgmtCsvDescShippingName => 'Nom du destinataire de la livraison';
+  String get customerMgmtCsvDescShippingName =>
+      'Nom du destinataire de la livraison';
 
   @override
-  String get customerMgmtCsvDescShippingPhone => 'Téléphone du destinataire de la livraison';
+  String get customerMgmtCsvDescShippingPhone =>
+      'Téléphone du destinataire de la livraison';
 
   @override
-  String get customerMgmtCsvDescShippingAddress => 'Adresse de livraison. Vide = identique à la facturation';
+  String get customerMgmtCsvDescShippingAddress =>
+      'Adresse de livraison. Vide = identique à la facturation';
 
   @override
-  String get customerMgmtCsvDescDob => 'Date de naissance, yyyy-MM-dd (ex. 1990-06-15)';
+  String get customerMgmtCsvDescDob =>
+      'Date de naissance, yyyy-MM-dd (ex. 1990-06-15)';
 
   @override
-  String get customerMgmtCsvDescAge => 'Âge en années (utilisé uniquement si dob est vide)';
+  String get customerMgmtCsvDescAge =>
+      'Âge en années (utilisé uniquement si dob est vide)';
 
   @override
   String get customerMgmtCsvDescGender => 'male, female ou other';
 
   @override
-  String get customerMgmtCsvDescCustomField => 'Une colonne par champ personnalisé client, en-tête custom:<nom du champ> (ex. custom:Patient ID)';
+  String get customerMgmtCsvDescCustomField =>
+      'Une colonne par champ personnalisé client, en-tête custom:<nom du champ> (ex. custom:Patient ID)';
 
   @override
   String get invoiceSettingsShowTimeInPdfLabel => 'Show Time on PDF';
 
   @override
-  String get invoiceSettingsShowTimeInPdfSubtitle => 'Append the invoice creation time next to the date on PDFs and thermal receipts';
+  String get invoiceSettingsShowTimeInPdfSubtitle =>
+      'Append the invoice creation time next to the date on PDFs and thermal receipts';
 
   @override
   String get invoiceSettingsTimeFormatLabel => 'Time Format';
@@ -3713,25 +3956,31 @@ class AppLocalizationsFr extends AppLocalizations {
   String get invoiceSettingsPrefixLabel => 'Préfixe de facture';
 
   @override
-  String get invoiceSettingsStartingNumberHelper => 'La première facture commencera à ce numéro';
+  String get invoiceSettingsStartingNumberHelper =>
+      'La première facture commencera à ce numéro';
 
   @override
-  String get invoiceSettingsStartingNumberLockedMessage => 'Le numéro de départ des factures ne peut pas être modifié tant que des factures existent. Veuillez supprimer définitivement toutes les factures/devis (y compris la corbeille) et réessayer.';
+  String get invoiceSettingsStartingNumberLockedMessage =>
+      'Le numéro de départ des factures ne peut pas être modifié tant que des factures existent. Veuillez supprimer définitivement toutes les factures/devis (y compris la corbeille) et réessayer.';
 
   @override
-  String get invoiceSettingsQuantityColumnLabel => 'Libellé de la colonne Quantité';
+  String get invoiceSettingsQuantityColumnLabel =>
+      'Libellé de la colonne Quantité';
 
   @override
-  String get invoiceSettingsAdditionalInfoLabel => 'Informations complémentaires';
+  String get invoiceSettingsAdditionalInfoLabel =>
+      'Informations complémentaires';
 
   @override
   String get invoiceSettingsThankYouNoteLabel => 'Mot de remerciement';
 
   @override
-  String get invoiceSettingsHideInvoiceNumberLabel => 'Masquer le numéro de facture par défaut';
+  String get invoiceSettingsHideInvoiceNumberLabel =>
+      'Masquer le numéro de facture par défaut';
 
   @override
-  String get invoiceSettingsHideInvoiceNumberSubtitle => 'Activer \"Masquer le numéro de facture dans le PDF\" par défaut lors de la création de nouvelles factures.';
+  String get invoiceSettingsHideInvoiceNumberSubtitle =>
+      'Activer \"Masquer le numéro de facture dans le PDF\" par défaut lors de la création de nouvelles factures.';
 
   @override
   String get invoiceSettingsTaxRateHint => 'ex. 18';
@@ -3743,13 +3992,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get invoiceSettingsTaxEnabledLabel => 'Taxe activée par défaut';
 
   @override
-  String get invoiceSettingsTaxEnabledSubtitle => 'Activer le bouton Taxe par défaut lors de la création de nouvelles factures.';
+  String get invoiceSettingsTaxEnabledSubtitle =>
+      'Activer le bouton Taxe par défaut lors de la création de nouvelles factures.';
 
   @override
   String get invoiceSettingsTaxModeLabel => 'Mode de taux de taxe par défaut';
 
   @override
-  String get invoiceSettingsAppliesNewInvoicesOnly => 'S\'applique uniquement aux nouvelles factures';
+  String get invoiceSettingsAppliesNewInvoicesOnly =>
+      'S\'applique uniquement aux nouvelles factures';
 
   @override
   String get invoiceSettingsTaxModeGlobal => 'Global';
@@ -3761,25 +4012,31 @@ class AppLocalizationsFr extends AppLocalizations {
   String get invoiceSettingsShowGstFieldsLabel => 'Activer la TPS';
 
   @override
-  String get invoiceSettingsShowGstFieldsSubtitle => 'Pour les entreprises inscrites à la GST en Inde : État, lieu de fourniture, autoliquidation, CGST/SGST, unité GST et rapports GST';
+  String get invoiceSettingsShowGstFieldsSubtitle =>
+      'Pour les entreprises inscrites à la GST en Inde : État, lieu de fourniture, autoliquidation, CGST/SGST, unité GST et rapports GST';
 
   @override
   String get invoiceSettingsShowCgstSgstLabel => 'Afficher CGST/SGST';
 
   @override
-  String get invoiceSettingsShowCgstSgstSubtitle => 'Diviser la taxe en CGST + SGST sur les factures (Inde uniquement).';
+  String get invoiceSettingsShowCgstSgstSubtitle =>
+      'Diviser la taxe en CGST + SGST sur les factures (Inde uniquement).';
 
   @override
-  String get invoiceSettingsDefaultGstTitleLabel => 'Titre de facture GST par défaut';
+  String get invoiceSettingsDefaultGstTitleLabel =>
+      'Titre de facture GST par défaut';
 
   @override
-  String get invoiceSettingsDefaultTaxTitleLabel => 'Titre de facture Taxe par défaut';
+  String get invoiceSettingsDefaultTaxTitleLabel =>
+      'Titre de facture Taxe par défaut';
 
   @override
-  String get invoiceSettingsGstTitleHelperGst => 'Présélectionné sur les nouvelles factures — ex. \"Bill of Supply\" pour les commerçants sous régime de composition GST';
+  String get invoiceSettingsGstTitleHelperGst =>
+      'Présélectionné sur les nouvelles factures — ex. \"Bill of Supply\" pour les commerçants sous régime de composition GST';
 
   @override
-  String get invoiceSettingsGstTitleHelperGeneric => 'Présélectionné sur les nouvelles factures';
+  String get invoiceSettingsGstTitleHelperGeneric =>
+      'Présélectionné sur les nouvelles factures';
 
   @override
   String get quotationTitleEstimateLabel => 'Estimation';
@@ -3791,79 +4048,101 @@ class AppLocalizationsFr extends AppLocalizations {
   String get createInvoiceQuotationTitleLabel => 'Titre du document';
 
   @override
-  String get invoiceSettingsDefaultQuotationTitleLabel => 'Titre de devis par défaut';
+  String get invoiceSettingsDefaultQuotationTitleLabel =>
+      'Titre de devis par défaut';
 
   @override
-  String get invoiceSettingsQuotationTitleHelper => 'Présélectionné sur les nouveaux devis';
+  String get invoiceSettingsQuotationTitleHelper =>
+      'Présélectionné sur les nouveaux devis';
 
   @override
   String get invoiceSettingsShowRoundOffLabel => 'Afficher l\'arrondi';
 
   @override
-  String get invoiceSettingsComputerGeneratedNoteLabel => 'Ligne « généré par ordinateur »';
+  String get invoiceSettingsComputerGeneratedNoteLabel =>
+      'Ligne « généré par ordinateur »';
 
   @override
-  String get invoiceSettingsComputerGeneratedNoteSubtitle => 'Imprime « This is a computer-generated invoice. » (avec le titre du document) à la fin de chaque PDF et reçu, dans tous les modèles.';
+  String get invoiceSettingsComputerGeneratedNoteSubtitle =>
+      'Imprime « This is a computer-generated invoice. » (avec le titre du document) à la fin de chaque PDF et reçu, dans tous les modèles.';
 
   @override
-  String get invoiceSettingsShowRoundOffSubtitle => 'Afficher une ligne d\'arrondi + le montant net (arrondi au plus proche) et le montant en lettres sur les PDF de facture.';
+  String get invoiceSettingsShowRoundOffSubtitle =>
+      'Afficher une ligne d\'arrondi + le montant net (arrondi au plus proche) et le montant en lettres sur les PDF de facture.';
 
   @override
-  String get invoiceSettingsShowAliasNameLabel => 'Afficher le nom d\'alias dans le PDF';
+  String get invoiceSettingsShowAliasNameLabel =>
+      'Afficher le nom d\'alias dans le PDF';
 
   @override
-  String get invoiceSettingsShowAliasNameSubtitle => 'Imprimer l\'alias en langue locale d\'un produit (s\'il est défini) au lieu de son nom réel sur les PDF';
+  String get invoiceSettingsShowAliasNameSubtitle =>
+      'Imprimer l\'alias en langue locale d\'un produit (s\'il est défini) au lieu de son nom réel sur les PDF';
 
   @override
-  String get invoiceSettingsShowDescriptionLabel => 'Afficher la description du produit';
+  String get invoiceSettingsShowDescriptionLabel =>
+      'Afficher la description du produit';
 
   @override
-  String get invoiceSettingsShowDescriptionSubtitle => 'Imprimer la description de chaque article sur une ligne en dessous dans les PDF A4 (pas sur les reçus thermiques)';
+  String get invoiceSettingsShowDescriptionSubtitle =>
+      'Imprimer la description de chaque article sur une ligne en dessous dans les PDF A4 (pas sur les reçus thermiques)';
 
   @override
-  String get invoiceSettingsDescriptionNewLineLabel => 'Description sur une nouvelle ligne';
+  String get invoiceSettingsDescriptionNewLineLabel =>
+      'Description sur une nouvelle ligne';
 
   @override
-  String get invoiceSettingsDescriptionNewLineSubtitle => 'Imprimer la description sur une ligne pleine largeur sous l\'article au lieu d\'une ligne sous son nom';
+  String get invoiceSettingsDescriptionNewLineSubtitle =>
+      'Imprimer la description sur une ligne pleine largeur sous l\'article au lieu d\'une ligne sous son nom';
 
   @override
-  String get invoiceSettingsAllowFractionalQtyLabel => 'Autoriser les quantités décimales';
+  String get invoiceSettingsAllowFractionalQtyLabel =>
+      'Autoriser les quantités décimales';
 
   @override
-  String get invoiceSettingsAllowFractionalQtySubtitle => 'Activer les quantités décimales (ex. 1,5 h, 0,5 kg)';
+  String get invoiceSettingsAllowFractionalQtySubtitle =>
+      'Activer les quantités décimales (ex. 1,5 h, 0,5 kg)';
 
   @override
   String get invoiceSettingsShowQuantityLabel => 'Afficher le champ Quantité';
 
   @override
-  String get invoiceSettingsShowQuantitySubtitle => 'Masquer la quantité pour la facturation de services ; la colonne prix devient \"Taux\"';
+  String get invoiceSettingsShowQuantitySubtitle =>
+      'Masquer la quantité pour la facturation de services ; la colonne prix devient \"Taux\"';
 
   @override
   String get invoiceSettingsShowDiscountLabel => 'Afficher la colonne Remise';
 
   @override
-  String get invoiceSettingsShowDiscountSubtitle => 'Masquer la colonne remise pour les clients qui n\'utilisent pas de remises par article';
+  String get invoiceSettingsShowDiscountSubtitle =>
+      'Masquer la colonne remise pour les clients qui n\'utilisent pas de remises par article';
 
   @override
-  String get invoiceSettingsShowTypeTagLabel => 'Afficher l\'étiquette Produit/Service';
+  String get invoiceSettingsShowTypeTagLabel =>
+      'Afficher l\'étiquette Produit/Service';
 
   @override
-  String get invoiceSettingsShowTypeTagSubtitle => 'Afficher ou masquer l\'étiquette Produit/Service sur chaque article de facture';
+  String get invoiceSettingsShowTypeTagSubtitle =>
+      'Afficher ou masquer l\'étiquette Produit/Service sur chaque article de facture';
 
   @override
-  String get invoiceSettingsAllowDuplicateItemsLabel => 'Autoriser les articles de facture en double';
+  String get invoiceSettingsAllowDuplicateItemsLabel =>
+      'Autoriser les articles de facture en double';
 
   @override
-  String get invoiceSettingsAllowDuplicateItemsSubtitle => 'Autoriser l\'ajout du même produit plusieurs fois à une facture';
+  String get invoiceSettingsAllowDuplicateItemsSubtitle =>
+      'Autoriser l\'ajout du même produit plusieurs fois à une facture';
 
   @override
-  String get invoiceSettingsShowPrevBalanceLabel => 'Afficher le solde précédent dû';
+  String get invoiceSettingsShowPrevBalanceLabel =>
+      'Afficher le solde précédent dû';
 
   @override
-  String get invoiceSettingsShowPrevBalanceSubtitle => 'Afficher le solde impayé antérieur calculé sur les PDF de facture';
+  String get invoiceSettingsShowPrevBalanceSubtitle =>
+      'Afficher le solde impayé antérieur calculé sur les PDF de facture';
 
   @override
-  String get invoiceSettingsLogoPositionLabel => 'Position du logo de l\'entreprise';
+  String get invoiceSettingsLogoPositionLabel =>
+      'Position du logo de l\'entreprise';
 
   @override
   String get invoiceSettingsLogoSizeLabel => 'Taille du logo de l\'entreprise';
@@ -3878,7 +4157,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get invoiceSettingsSignatureImageLabel => 'Image de signature';
 
   @override
-  String get invoiceSettingsSignatureImageSubtitle => 'Imprimée sur les factures comme Signature autorisée';
+  String get invoiceSettingsSignatureImageSubtitle =>
+      'Imprimée sur les factures comme Signature autorisée';
 
   @override
   String get invoiceSettingsImageFormatHint => 'PNG, JPG ou JPEG — max 2 Mo';
@@ -3893,13 +4173,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get invoiceSettingsSignatureSizeLabel => 'Taille de la signature';
 
   @override
-  String get invoiceSettingsSignaturePositionLabel => 'Position de la signature';
+  String get invoiceSettingsSignaturePositionLabel =>
+      'Position de la signature';
 
   @override
   String get invoiceSettingsWatermarkImageLabel => 'Image du filigrane';
 
   @override
-  String get invoiceSettingsWatermarkImageSubtitle => 'Affiché sur les PDF de facture (non imprimé sur les reçus thermiques)';
+  String get invoiceSettingsWatermarkImageSubtitle =>
+      'Affiché sur les PDF de facture (non imprimé sur les reçus thermiques)';
 
   @override
   String get invoiceSettingsChangeWatermarkButton => 'Changer le filigrane';
@@ -3908,10 +4190,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get invoiceSettingsUploadWatermarkButton => 'Téléverser un filigrane';
 
   @override
-  String get invoiceSettingsWatermarkPlacementLabel => 'Emplacement du filigrane';
+  String get invoiceSettingsWatermarkPlacementLabel =>
+      'Emplacement du filigrane';
 
   @override
-  String get invoiceSettingsWatermarkPlacementItemsTable => 'Tableau des articles';
+  String get invoiceSettingsWatermarkPlacementItemsTable =>
+      'Tableau des articles';
 
   @override
   String get invoiceSettingsWatermarkPlacementFullPage => 'Page entière';
@@ -3927,10 +4211,12 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get invoiceSettingsPromoTitle => 'Besoin de plus de champs sur vos factures ?';
+  String get invoiceSettingsPromoTitle =>
+      'Besoin de plus de champs sur vos factures ?';
 
   @override
-  String get invoiceSettingsPromoBody => 'Ajoutez un numéro de bon de commande, un code de projet, un service, ou tout champ personnalisé.';
+  String get invoiceSettingsPromoBody =>
+      'Ajoutez un numéro de bon de commande, un code de projet, un service, ou tout champ personnalisé.';
 
   @override
   String get invoiceSettingsPromoButton => 'Voir les options';
@@ -3939,7 +4225,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pdfSettingsTitle => 'Paramètres PDF';
 
   @override
-  String get pdfSettingsSubtitle => 'Personnalisez les modèles PDF de factures, devis et reçus';
+  String get pdfSettingsSubtitle =>
+      'Personnalisez les modèles PDF de factures, devis et reçus';
 
   @override
   String get pdfSettingsResetToDefaultButton => 'Réinitialiser par défaut';
@@ -3968,7 +4255,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pdfSettingsDisplayOptionsLabel => 'Options d\'affichage';
 
   @override
-  String get pdfSettingsShowTotalQtyRowLabel => 'Afficher la ligne de quantité totale';
+  String get pdfSettingsShowTotalQtyRowLabel =>
+      'Afficher la ligne de quantité totale';
 
   @override
   String get pdfSettingsOrientationLabel => 'Orientation';
@@ -3983,10 +4271,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pdfSettingsMetadataColumnsLabel => 'Product metadata columns';
 
   @override
-  String get pdfSettingsMetadataColumnsHint => 'Print product metadata as extra columns in the items table.';
+  String get pdfSettingsMetadataColumnsHint =>
+      'Print product metadata as extra columns in the items table.';
 
   @override
-  String get pdfSettingsMetadataColumnsWarning => 'Metadata columns print on any A4 template (not A5/A6 or thermal receipts). Each one narrows the others — if the table looks cramped, turn a few off, or switch to Landscape in PDF Settings → Orientation. Values are captured when an item is added; editing the product later won\'t change past invoices.';
+  String get pdfSettingsMetadataColumnsWarning =>
+      'Metadata columns print on any A4 template (not A5/A6 or thermal receipts). Each one narrows the others — if the table looks cramped, turn a few off, or switch to Landscape in PDF Settings → Orientation. Values are captured when an item is added; editing the product later won\'t change past invoices.';
 
   @override
   String get pdfSettingsItemLayoutLabel => 'Disposition des articles';
@@ -3998,10 +4288,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pdfSettingsItemLayoutDetailedLabel => 'Détaillé';
 
   @override
-  String get pdfSettingsItemLayoutHelpText => 'Tableau : une ligne par article (Sl/Nom/Qté/Prix/Total). Détaillé : nom sur sa propre ligne, puis Qté/Prix/Total en dessous.';
+  String get pdfSettingsItemLayoutHelpText =>
+      'Tableau : une ligne par article (Sl/Nom/Qté/Prix/Total). Détaillé : nom sur sa propre ligne, puis Qté/Prix/Total en dessous.';
 
   @override
-  String get pdfSettingsCompanyNameSizeLabel => 'Taille du nom de l\'entreprise';
+  String get pdfSettingsCompanyNameSizeLabel =>
+      'Taille du nom de l\'entreprise';
 
   @override
   String get pdfSettingsFontSizeLabel => 'Taille du texte du PDF';
@@ -4036,7 +4328,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pdfSettingsDocTitleSizeLabel => 'Taille du titre du document';
 
   @override
-  String get pdfSettingsTableHeaderSizeLabel => 'Taille de l\'en-tête du tableau';
+  String get pdfSettingsTableHeaderSizeLabel =>
+      'Taille de l\'en-tête du tableau';
 
   @override
   String get pdfSettingsTableItemsSizeLabel => 'Taille des articles du tableau';
@@ -4057,31 +4350,38 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pdfSettingsPickColorTooltip => 'Ouvrir le sélecteur de couleur';
 
   @override
-  String get pdfSettingsPickThemeColorDialogTitle => 'Choisir la couleur du thème';
+  String get pdfSettingsPickThemeColorDialogTitle =>
+      'Choisir la couleur du thème';
 
   @override
-  String get pdfSettingsPreviewDisclaimer => 'L\'aperçu peut légèrement différer du PDF final.';
+  String get pdfSettingsPreviewDisclaimer =>
+      'L\'aperçu peut légèrement différer du PDF final.';
 
   @override
-  String get pdfSettingsCustomTemplatePromoTitle => 'Vous voulez un modèle personnalisé ?';
+  String get pdfSettingsCustomTemplatePromoTitle =>
+      'Vous voulez un modèle personnalisé ?';
 
   @override
-  String get pdfSettingsCustomTemplatePromoBody => 'Obtenez un design qui correspond à votre marque — couleurs, polices et mise en page.';
+  String get pdfSettingsCustomTemplatePromoBody =>
+      'Obtenez un design qui correspond à votre marque — couleurs, polices et mise en page.';
 
   @override
-  String get pdfSettingsCustomizationOptionsButton => 'Options de personnalisation';
+  String get pdfSettingsCustomizationOptionsButton =>
+      'Options de personnalisation';
 
   @override
   String get pdfTemplateClassicName => 'Classique';
 
   @override
-  String get pdfTemplateClassicDescription => 'Mise en page traditionnelle avec une structure claire';
+  String get pdfTemplateClassicDescription =>
+      'Mise en page traditionnelle avec une structure claire';
 
   @override
   String get pdfTemplateModernName => 'Moderne';
 
   @override
-  String get pdfTemplateModernDescription => 'En-tête audacieux avec un style contemporain';
+  String get pdfTemplateModernDescription =>
+      'En-tête audacieux avec un style contemporain';
 
   @override
   String get pdfTemplateMinimalName => 'Minimal';
@@ -4093,25 +4393,29 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pdfTemplateExecutiveName => 'Exécutif';
 
   @override
-  String get pdfTemplateExecutiveDescription => 'Mise en page professionnelle haut de gamme avec blocs de facturation structurés';
+  String get pdfTemplateExecutiveDescription =>
+      'Mise en page professionnelle haut de gamme avec blocs de facturation structurés';
 
   @override
   String get pdfTemplateCompactName => 'Compact';
 
   @override
-  String get pdfTemplateCompactDescription => 'Mise en page de reçu économe en espace, idéale pour l\'impression A6';
+  String get pdfTemplateCompactDescription =>
+      'Mise en page de reçu économe en espace, idéale pour l\'impression A6';
 
   @override
   String get pdfTemplateThermalName => 'Thermique';
 
   @override
-  String get pdfTemplateThermalDescription => 'Mise en page de reçu étroite pour imprimantes thermiques 80mm et 58mm';
+  String get pdfTemplateThermalDescription =>
+      'Mise en page de reçu étroite pour imprimantes thermiques 80mm et 58mm';
 
   @override
   String get pdfTemplateGridClassicName => 'Grille classique';
 
   @override
-  String get pdfTemplateGridClassicDescription => 'Facture tabulaire bordée à l\'ancienne, pour A4, A5 et A6';
+  String get pdfTemplateGridClassicDescription =>
+      'Facture tabulaire bordée à l\'ancienne, pour A4, A5 et A6';
 
   @override
   String get companyInfoAppBarTitle => 'Informations sur l\'entreprise';
@@ -4129,7 +4433,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get companyInfoShowOnPdfLabel => 'Afficher sur le PDF';
 
   @override
-  String get companyInfoLogoRequirementsHint => 'Max 1080×1080 px · 2 Mo\nPNG ou JPG uniquement';
+  String get companyInfoLogoRequirementsHint =>
+      'Max 1080×1080 px · 2 Mo\nPNG ou JPG uniquement';
 
   @override
   String get companyInfoLogoSectionLabel => 'LOGO DE L\'ENTREPRISE';
@@ -4171,7 +4476,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get companyInfoRegistrationsSectionLabel => 'Autres immatriculations';
 
   @override
-  String get companyInfoRegistrationsHint => 'Numéros de licence ou d\'immatriculation imprimés sous l\'identifiant fiscal, p. ex. CIN, Udyam No., licence pharmaceutique. Jusqu\'à 4.';
+  String get companyInfoRegistrationsHint =>
+      'Numéros de licence ou d\'immatriculation imprimés sous l\'identifiant fiscal, p. ex. CIN, Udyam No., licence pharmaceutique. Jusqu\'à 4.';
 
   @override
   String get companyInfoRegistrationNumberLabel => 'Numéro';
@@ -4180,7 +4486,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get companyInfoAddRegistrationButton => 'Ajouter une immatriculation';
 
   @override
-  String get companyInfoPhoneHelperText => 'Plusieurs numéros : séparez-les par une virgule';
+  String get companyInfoPhoneHelperText =>
+      'Plusieurs numéros : séparez-les par une virgule';
 
   @override
   String get fieldWebsiteLabel => 'Site web';
@@ -4189,7 +4496,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get companyInfoBusinessTypeTitle => 'Type d\'activité';
 
   @override
-  String get companyInfoBusinessTypeSubtitle => 'Contrôle les options de type d\'article dans la liste des produits et les factures';
+  String get companyInfoBusinessTypeSubtitle =>
+      'Contrôle les options de type d\'article dans la liste des produits et les factures';
 
   @override
   String get labelBoth => 'Les deux';
@@ -4210,10 +4518,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get paymentQrSourceImage => 'Importer des images QR';
 
   @override
-  String get paymentQrSourceHelp => 'Utilisez vos propres QR codes (PayPal, Wise, QR bancaire...) au lieu d\'un QR UPI. Choisissez-en un par facture.';
+  String get paymentQrSourceHelp =>
+      'Utilisez vos propres QR codes (PayPal, Wise, QR bancaire...) au lieu d\'un QR UPI. Choisissez-en un par facture.';
 
   @override
-  String get paymentQrSourceUpiHelp => 'Génère un QR UPI avec le montant de la facture déjà rempli, à partir de votre ID UPI. Choisissez-en un par facture.';
+  String get paymentQrSourceUpiHelp =>
+      'Génère un QR UPI avec le montant de la facture déjà rempli, à partir de votre ID UPI. Choisissez-en un par facture.';
 
   @override
   String get companyInfoPaymentQrSectionLabel => 'IMAGES QR DE PAIEMENT';
@@ -4231,16 +4541,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get paymentQrDefaultTitle => 'Scannez pour payer';
 
   @override
-  String get companyInfoShowQrToggleTitle => 'Afficher le code QR sur les factures';
+  String get companyInfoShowQrToggleTitle =>
+      'Afficher le code QR sur les factures';
 
   @override
-  String get companyInfoShowQrToggleSubtitle => 'Ajoute un code QR de paiement scannable aux PDF générés';
+  String get companyInfoShowQrToggleSubtitle =>
+      'Ajoute un code QR de paiement scannable aux PDF générés';
 
   @override
-  String get companyInfoShowBankDetailsToggleTitle => 'Afficher les coordonnées bancaires sur les factures';
+  String get companyInfoShowBankDetailsToggleTitle =>
+      'Afficher les coordonnées bancaires sur les factures';
 
   @override
-  String get companyInfoShowBankDetailsToggleSubtitle => 'Imprime les coordonnées bancaires sur les PDF générés';
+  String get companyInfoShowBankDetailsToggleSubtitle =>
+      'Imprime les coordonnées bancaires sur les PDF générés';
 
   @override
   String get fieldBankNameLabel => 'Nom de la banque';
@@ -4267,19 +4581,23 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tooltipShowOnInvoicePdf => 'Afficher sur le PDF de la facture';
 
   @override
-  String get companyInfoSavedSuccessMessage => 'Informations de l\'entreprise enregistrées avec succès';
+  String get companyInfoSavedSuccessMessage =>
+      'Informations de l\'entreprise enregistrées avec succès';
 
   @override
-  String get companyInfoImageTooLargeMessage => 'Le fichier image doit faire moins de 2 Mo.';
+  String get companyInfoImageTooLargeMessage =>
+      'Le fichier image doit faire moins de 2 Mo.';
 
   @override
   String get companyInfoInvalidImageMessage => 'Fichier image invalide.';
 
   @override
-  String get companyInfoCmykImageMessage => 'Cette image utilise des couleurs CMJN (CMYK), non prises en charge. Enregistrez-la en PNG et importez-la à nouveau.';
+  String get companyInfoCmykImageMessage =>
+      'Cette image utilise des couleurs CMJN (CMYK), non prises en charge. Enregistrez-la en PNG et importez-la à nouveau.';
 
   @override
-  String get companyInfoImageDimensionsMessage => 'L\'image doit faire au maximum 1080x1080 pixels.';
+  String get companyInfoImageDimensionsMessage =>
+      'L\'image doit faire au maximum 1080x1080 pixels.';
 
   @override
   String get companyInfoHintExampleBankName => 'ex. Banque HDFC';
@@ -4388,7 +4706,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get backupRestoreConfirmTitle => 'Restaurer la sauvegarde';
 
   @override
-  String get backupRestoreConfirmBody => 'Cela remplacera toutes les données actuelles par la sauvegarde. Êtes-vous sûr ?';
+  String get backupRestoreConfirmBody =>
+      'Cela remplacera toutes les données actuelles par la sauvegarde. Êtes-vous sûr ?';
 
   @override
   String backupRestoreErrorMessage(String error) {
@@ -4399,13 +4718,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get backupDeleteConfirmTitle => 'Supprimer la sauvegarde';
 
   @override
-  String get backupDeleteConfirmBody => 'Voulez-vous vraiment supprimer cette sauvegarde ?';
+  String get backupDeleteConfirmBody =>
+      'Voulez-vous vraiment supprimer cette sauvegarde ?';
 
   @override
-  String get backupDeletedSuccessMessage => 'Sauvegarde supprimée avec succès !';
+  String get backupDeletedSuccessMessage =>
+      'Sauvegarde supprimée avec succès !';
 
   @override
-  String get backupDeleteFailedMessage => 'Échec de la suppression de la sauvegarde';
+  String get backupDeleteFailedMessage =>
+      'Échec de la suppression de la sauvegarde';
 
   @override
   String backupDeleteErrorMessage(String error) {
@@ -4413,7 +4735,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get backupSavedToDownloadsMessage => 'Sauvegarde enregistrée dans le dossier Téléchargements.';
+  String get backupSavedToDownloadsMessage =>
+      'Sauvegarde enregistrée dans le dossier Téléchargements.';
 
   @override
   String backupDownloadErrorMessage(String error) {
@@ -4434,7 +4757,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get backupRestoreSuccessTitle => 'Restauration réussie';
 
   @override
-  String get backupRestoreSuccessBody => 'La base de données a été restaurée avec succès.\n\nL\'application doit redémarrer pour appliquer les modifications. Veuillez fermer et rouvrir l\'application.';
+  String get backupRestoreSuccessBody =>
+      'La base de données a été restaurée avec succès.\n\nL\'application doit redémarrer pour appliquer les modifications. Veuillez fermer et rouvrir l\'application.';
 
   @override
   String get backupCloseLaterButton => 'Fermer plus tard';
@@ -4449,13 +4773,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get commonErrorTitle => 'Erreur';
 
   @override
-  String get productColumnsScreenTitle => 'Personnaliser les détails du produit';
+  String get productColumnsScreenTitle =>
+      'Personnaliser les détails du produit';
 
   @override
   String get productColumnsSavedMessage => 'Colonnes de produit enregistrées.';
 
   @override
-  String get productColumnsIntroText => 'Choisissez les champs qui apparaissent sur les formulaires d\'ajout/modification de produit, la liste des produits et les lignes de facture. Le nom et le prix sont toujours obligatoires.';
+  String get productColumnsIntroText =>
+      'Choisissez les champs qui apparaissent sur les formulaires d\'ajout/modification de produit, la liste des produits et les lignes de facture. Le nom et le prix sont toujours obligatoires.';
 
   @override
   String get productColumnsNameLabel => 'Nom';
@@ -4464,13 +4790,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get productColumnsPriceLabel => 'Prix';
 
   @override
-  String get productColumnsAlwaysRequiredSubtitle => 'Toujours affiché — obligatoire.';
+  String get productColumnsAlwaysRequiredSubtitle =>
+      'Toujours affiché — obligatoire.';
 
   @override
   String get productColumnsStockLabel => 'Stock';
 
   @override
-  String get productColumnsStockSubtitle => 'Désactivez si vous ne suivez jamais le stock — les produits ont alors un stock illimité par défaut.';
+  String get productColumnsStockSubtitle =>
+      'Désactivez si vous ne suivez jamais le stock — les produits ont alors un stock illimité par défaut.';
 
   @override
   String get productColumnsProductFieldsSectionTitle => 'Champs produit';
@@ -4479,13 +4807,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get productColumnsAliasNameLabel => 'Nom alternatif';
 
   @override
-  String get productColumnsAliasNameSubtitle => 'Nom d\'affichage en langue locale pour les PDF/impressions.';
+  String get productColumnsAliasNameSubtitle =>
+      'Nom d\'affichage en langue locale pour les PDF/impressions.';
 
   @override
   String get productColumnsTaxRateLabel => 'Taux de taxe';
 
   @override
-  String get productColumnsTaxRateSubtitle => 'Pourcentage de taxe par produit.';
+  String get productColumnsTaxRateSubtitle =>
+      'Pourcentage de taxe par produit.';
 
   @override
   String get productColumnsHsnSacLabel => 'HSN/SAC';
@@ -4497,52 +4827,63 @@ class AppLocalizationsFr extends AppLocalizations {
   String get productColumnsDescriptionLabel => 'Description';
 
   @override
-  String get productColumnsDescriptionSubtitle => 'Description libre du produit.';
+  String get productColumnsDescriptionSubtitle =>
+      'Description libre du produit.';
 
   @override
   String get productColumnsPurchasePriceLabel => 'Prix d\'achat';
 
   @override
-  String get productColumnsPurchasePriceSubtitle => 'Prix de revient, pour le suivi des marges.';
+  String get productColumnsPurchasePriceSubtitle =>
+      'Prix de revient, pour le suivi des marges.';
 
   @override
-  String get productColumnsPurchasePriceAdminOnlyLabel => 'Prix d\'achat : administrateurs uniquement';
+  String get productColumnsPurchasePriceAdminOnlyLabel =>
+      'Prix d\'achat : administrateurs uniquement';
 
   @override
-  String get productColumnsPurchasePriceAdminOnlySubtitle => 'Masque le prix d\'achat, les marges et la valeur du stock aux utilisateurs non administrateurs.';
+  String get productColumnsPurchasePriceAdminOnlySubtitle =>
+      'Masque le prix d\'achat, les marges et la valeur du stock aux utilisateurs non administrateurs.';
 
   @override
-  String get productColumnsStockEditAdminOnlyLabel => 'Modification du stock : administrateurs uniquement';
+  String get productColumnsStockEditAdminOnlyLabel =>
+      'Modification du stock : administrateurs uniquement';
 
   @override
-  String get productColumnsStockEditAdminOnlySubtitle => 'Les utilisateurs non administrateurs ne peuvent pas définir ni modifier les quantités en stock, ni importer des produits depuis un CSV.';
+  String get productColumnsStockEditAdminOnlySubtitle =>
+      'Les utilisateurs non administrateurs ne peuvent pas définir ni modifier les quantités en stock, ni importer des produits depuis un CSV.';
 
   @override
   String get productColumnsDefaultDiscountLabel => 'Remise par défaut';
 
   @override
-  String get productColumnsDefaultDiscountSubtitle => 'Remise préremplie lors de l\'ajout de ce produit à une facture.';
+  String get productColumnsDefaultDiscountSubtitle =>
+      'Remise préremplie lors de l\'ajout de ce produit à une facture.';
 
   @override
   String get productColumnsUnitLabel => 'Unité';
 
   @override
-  String get productColumnsUnitSubtitle => 'Unité de mesure (pièces, kg, heures...).';
+  String get productColumnsUnitSubtitle =>
+      'Unité de mesure (pièces, kg, heures...).';
 
   @override
   String get productColumnsProductServiceTypeLabel => 'Type Produit/Service';
 
   @override
-  String get productColumnsProductServiceTypeSubtitle => 'Sélecteur segmenté Produit vs Service.';
+  String get productColumnsProductServiceTypeSubtitle =>
+      'Sélecteur segmenté Produit vs Service.';
 
   @override
   String get productColumnsMetadataLabel => 'Métadonnées du produit';
 
   @override
-  String get productColumnsMetadataSubtitle => 'Emplacement de stockage, numéro de conteneur/lot, expiration, date de fabrication, fournisseur, SKU, notes.';
+  String get productColumnsMetadataSubtitle =>
+      'Emplacement de stockage, numéro de conteneur/lot, expiration, date de fabrication, fournisseur, SKU, notes.';
 
   @override
-  String get productColumnsMetaStorageLocationLabel => 'Emplacement de stockage';
+  String get productColumnsMetaStorageLocationLabel =>
+      'Emplacement de stockage';
 
   @override
   String get productColumnsMetaContainerNumberLabel => 'Numéro de conteneur';
@@ -4575,10 +4916,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get productColumnsExtraCostLabel => 'Coût supplémentaire';
 
   @override
-  String get productColumnsExtraCostSubtitle => 'Frais supplémentaires fixes facultatifs sur une ligne de facture.';
+  String get productColumnsExtraCostSubtitle =>
+      'Frais supplémentaires fixes facultatifs sur une ligne de facture.';
 
   @override
-  String get settingsOptionsComingSoonMessage => 'Options bientôt disponibles...';
+  String get settingsOptionsComingSoonMessage =>
+      'Options bientôt disponibles...';
 
   @override
   String get settingsNavCompanyInfoLabel => 'Infos entreprise';
@@ -4654,7 +4997,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get companyMgmtDeleteConfirmBody => 'Cela supprime définitivement toutes les données de cette entreprise et ne peut pas être annulé. Tapez le nom de l\'entreprise pour confirmer.';
+  String get companyMgmtDeleteConfirmBody =>
+      'Cela supprime définitivement toutes les données de cette entreprise et ne peut pas être annulé. Tapez le nom de l\'entreprise pour confirmer.';
 
   @override
   String get companyMgmtRenameTooltip => 'Renommer';
@@ -4663,7 +5007,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get companyMgmtRenameTitle => 'Renommer l\'entreprise';
 
   @override
-  String get companyMgmtNameTakenMessage => 'Une entreprise portant ce nom existe déjà';
+  String get companyMgmtNameTakenMessage =>
+      'Une entreprise portant ce nom existe déjà';
 
   @override
   String companyMgmtSwitchErrorMessage(String error) {
@@ -4674,13 +5019,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get companyMgmtSwitchRestartTitle => 'Entreprise changée';
 
   @override
-  String get companyMgmtSwitchRestartBody => 'Invoiso doit redémarrer pour terminer le changement d\'entreprise. Veuillez fermer puis rouvrir l\'application.';
+  String get companyMgmtSwitchRestartBody =>
+      'Invoiso doit redémarrer pour terminer le changement d\'entreprise. Veuillez fermer puis rouvrir l\'application.';
 
   @override
   String get companyMgmtCreateRestartTitle => 'Entreprise créée';
 
   @override
-  String get companyMgmtCreateRestartBody => 'Votre nouvelle entreprise est prête. Veuillez fermer puis rouvrir l\'application pour continuer.';
+  String get companyMgmtCreateRestartBody =>
+      'Votre nouvelle entreprise est prête. Veuillez fermer puis rouvrir l\'application pour continuer.';
 
   @override
   String get companyMgmtDeletedMessage => 'Entreprise supprimée';
@@ -4689,22 +5036,26 @@ class AppLocalizationsFr extends AppLocalizations {
   String get companyMgmtDeleteRestartTitle => 'Entreprise supprimée';
 
   @override
-  String get companyMgmtDeleteRestartBody => 'L\'entreprise a été supprimée et Invoiso est passé à une autre. Veuillez fermer puis rouvrir l\'application pour continuer.';
+  String get companyMgmtDeleteRestartBody =>
+      'L\'entreprise a été supprimée et Invoiso est passé à une autre. Veuillez fermer puis rouvrir l\'application pour continuer.';
 
   @override
-  String get companyMgmtOnlyCompanyTooltip => 'Il vous faut au moins une autre entreprise avant de pouvoir supprimer celle-ci';
+  String get companyMgmtOnlyCompanyTooltip =>
+      'Il vous faut au moins une autre entreprise avant de pouvoir supprimer celle-ci';
 
   @override
   String get companyMgmtHeading => 'Entreprises';
 
   @override
-  String get companyMgmtSubtitle => 'Chaque entreprise conserve séparément ses propres factures, clients, stocks et paramètres.';
+  String get companyMgmtSubtitle =>
+      'Chaque entreprise conserve séparément ses propres factures, clients, stocks et paramètres.';
 
   @override
   String get companyMgmtPickTitle => 'Choisissez une entreprise';
 
   @override
-  String get companyMgmtPickSubtitle => 'Choisissez l\'entreprise à laquelle vous connecter. Chacune a ses propres utilisateurs et données.';
+  String get companyMgmtPickSubtitle =>
+      'Choisissez l\'entreprise à laquelle vous connecter. Chacune a ses propres utilisateurs et données.';
 
   @override
   String get companyMgmtSignedInTo => 'Connecté à';
@@ -4721,7 +5072,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get companyMgmtSwitchSignsOutNote => 'Changer d\'entreprise ou en créer une vous déconnecte et revient à l\'écran de connexion.';
+  String get companyMgmtSwitchSignsOutNote =>
+      'Changer d\'entreprise ou en créer une vous déconnecte et revient à l\'écran de connexion.';
 
   @override
   String get companyMgmtSelected => 'Sélectionnée';
@@ -4735,7 +5087,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get companyMgmtContinueToSignIn => 'Continuer vers la connexion';
 
   @override
-  String get companyMgmtRenameDeleteHint => 'Connectez-vous en tant qu\'administrateur d\'une entreprise pour la renommer ou la supprimer.';
+  String get companyMgmtRenameDeleteHint =>
+      'Connectez-vous en tant qu\'administrateur d\'une entreprise pour la renommer ou la supprimer.';
 
   @override
   String get loginCompanyGearTooltip => 'Gérer les entreprises';
@@ -4750,7 +5103,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get customizationHeadline => 'Adapté à votre entreprise';
 
   @override
-  String get customizationSubtitle => 'Choisissez ce dont vous avez besoin et envoyez une demande. Nous vous répondrons sous 24 heures.';
+  String get customizationSubtitle =>
+      'Choisissez ce dont vous avez besoin et envoyez une demande. Nous vous répondrons sous 24 heures.';
 
   @override
   String get customizationRecommendedBadge => 'Recommandé';
@@ -4764,16 +5118,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get customizationRequestButton => 'Demander';
 
   @override
-  String get customizationFormOpenErrorMessage => 'Impossible d\'ouvrir le formulaire. Veuillez visiter forms.gle/LyX6Z2kBNR2BpwVu7 dans votre navigateur.';
+  String get customizationFormOpenErrorMessage =>
+      'Impossible d\'ouvrir le formulaire. Veuillez visiter forms.gle/LyX6Z2kBNR2BpwVu7 dans votre navigateur.';
 
   @override
-  String get customizationDisclaimerMessage => 'Les prix sont indicatifs. Le devis final peut varier selon la complexité. Le paiement est perçu après accord sur le périmètre.';
+  String get customizationDisclaimerMessage =>
+      'Les prix sont indicatifs. Le devis final peut varier selon la complexité. Le paiement est perçu après accord sur le périmètre.';
 
   @override
   String get customizationPdfTemplateTitle => 'Modèle PDF personnalisé';
 
   @override
-  String get customizationPdfTemplateDescription => 'Obtenez un modèle de facture conçu selon votre marque — vos couleurs, polices, emplacement du logo et mise en page.';
+  String get customizationPdfTemplateDescription =>
+      'Obtenez un modèle de facture conçu selon votre marque — vos couleurs, polices, emplacement du logo et mise en page.';
 
   @override
   String get customizationPdfTemplateDelivery => '2 à 5 jours';
@@ -4782,31 +5139,37 @@ class AppLocalizationsFr extends AppLocalizations {
   String get customizationCustomFieldsTitle => 'Champs personnalisés';
 
   @override
-  String get customizationCustomFieldsDescription => 'Besoin de champs supplémentaires sur vos factures ? (numéro de bon de commande, code projet, service, etc.) Nous les ajouterons pour vous.';
+  String get customizationCustomFieldsDescription =>
+      'Besoin de champs supplémentaires sur vos factures ? (numéro de bon de commande, code projet, service, etc.) Nous les ajouterons pour vous.';
 
   @override
   String get customizationCustomFieldsDelivery => '1 à 3 jours';
 
   @override
-  String get customizationWhiteLabelTitle => 'Marque blanche / Suppression de la marque';
+  String get customizationWhiteLabelTitle =>
+      'Marque blanche / Suppression de la marque';
 
   @override
-  String get customizationWhiteLabelDescription => 'Supprimez toute la marque Invoiso de l\'application et des PDF, et remplacez-la par l\'identité de votre entreprise.';
+  String get customizationWhiteLabelDescription =>
+      'Supprimez toute la marque Invoiso de l\'application et des PDF, et remplacez-la par l\'identité de votre entreprise.';
 
   @override
   String get customizationWhiteLabelDelivery => '3 à 6 jours';
 
   @override
-  String get customizationIndustryBuildTitle => 'Version spécifique à un secteur';
+  String get customizationIndustryBuildTitle =>
+      'Version spécifique à un secteur';
 
   @override
-  String get customizationIndustryBuildDescription => 'Besoin d\'une version adaptée à votre secteur ? (construction, conseil, commerce de détail, etc.) Nous personnaliserons le flux de travail selon vos besoins.';
+  String get customizationIndustryBuildDescription =>
+      'Besoin d\'une version adaptée à votre secteur ? (construction, conseil, commerce de détail, etc.) Nous personnaliserons le flux de travail selon vos besoins.';
 
   @override
   String get customizationIndustryBuildDelivery => '5 à 10 jours';
 
   @override
-  String get accessibilityCreateInvoiceLayoutSectionTitle => 'Nouvelle mise en page de création de facture';
+  String get accessibilityCreateInvoiceLayoutSectionTitle =>
+      'Nouvelle mise en page de création de facture';
 
   @override
   String get accessibilityClassicLayoutLabel => 'Mise en page classique';
@@ -4815,10 +5178,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get accessibilityNewLayoutLabel => 'Nouvelle mise en page';
 
   @override
-  String get accessibilityLayoutDescription => 'Choisissez quelle conception d\'écran \"Nouvelle facture\" utiliser.';
+  String get accessibilityLayoutDescription =>
+      'Choisissez quelle conception d\'écran \"Nouvelle facture\" utiliser.';
 
   @override
-  String get accessibilityShortcutsSubtitle => 'Accélérez la création de factures sans toucher la souris.';
+  String get accessibilityShortcutsSubtitle =>
+      'Accélérez la création de factures sans toucher la souris.';
 
   @override
   String paymentDialogInvoiceRefLabel(String number, String customer) {
@@ -4835,10 +5200,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get paymentDialogHistoryTitle => 'Historique des paiements';
 
   @override
-  String get paymentDialogNoPaymentsMessage => 'Aucun paiement enregistré pour le moment';
+  String get paymentDialogNoPaymentsMessage =>
+      'Aucun paiement enregistré pour le moment';
 
   @override
-  String get paymentDialogFullyPaidExclaimMessage => 'Facture entièrement payée !';
+  String get paymentDialogFullyPaidExclaimMessage =>
+      'Facture entièrement payée !';
 
   @override
   String get paymentDialogFullyPaidBannerLabel => 'Facture entièrement payée';
@@ -4963,31 +5330,39 @@ class AppLocalizationsFr extends AppLocalizations {
   String get paymentMethodOther => 'Autre';
 
   @override
-  String get accessibilityOptionalFeaturesSectionTitle => 'Fonctionnalités optionnelles';
+  String get accessibilityOptionalFeaturesSectionTitle =>
+      'Fonctionnalités optionnelles';
 
   @override
-  String get accessibilityCashExchangeLabel => 'Service de change espèces / UPI';
+  String get accessibilityCashExchangeLabel =>
+      'Service de change espèces / UPI';
 
   @override
-  String get accessibilityCashExchangeSubtitle => 'Ajoute un menu Services de change d\'espèces après Nouvelle facture pour enregistrer les échanges UPI ↔ espèces, les frais de service et les mouvements d\'espèces, avec les soldes Espèces et UPI/Banque.';
+  String get accessibilityCashExchangeSubtitle =>
+      'Ajoute un menu Services de change d\'espèces après Nouvelle facture pour enregistrer les échanges UPI ↔ espèces, les frais de service et les mouvements d\'espèces, avec les soldes Espèces et UPI/Banque.';
 
   @override
-  String get accessibilityReportsAdminOnlyLabel => 'Rapports : administrateurs uniquement';
+  String get accessibilityReportsAdminOnlyLabel =>
+      'Rapports : administrateurs uniquement';
 
   @override
-  String get accessibilityReportsAdminOnlySubtitle => 'Masque le menu Rapports aux utilisateurs non administrateurs.';
+  String get accessibilityReportsAdminOnlySubtitle =>
+      'Masque le menu Rapports aux utilisateurs non administrateurs.';
 
   @override
   String get accessibilityAttachmentsLabel => 'Pièces jointes de facture';
 
   @override
-  String get accessibilityAttachmentsSubtitle => 'Affiche l\'option Pièces jointes dans le formulaire et la liste des factures pour ajouter des photos aux factures.';
+  String get accessibilityAttachmentsSubtitle =>
+      'Affiche l\'option Pièces jointes dans le formulaire et la liste des factures pour ajouter des photos aux factures.';
 
   @override
-  String get accessibilityPurchaseBillsAdminOnlyLabel => 'Purchase Bills & Suppliers: Admins Only';
+  String get accessibilityPurchaseBillsAdminOnlyLabel =>
+      'Purchase Bills & Suppliers: Admins Only';
 
   @override
-  String get accessibilityPurchaseBillsAdminOnlySubtitle => 'Hides the Purchase Bills and Suppliers menus from non-admin users.';
+  String get accessibilityPurchaseBillsAdminOnlySubtitle =>
+      'Hides the Purchase Bills and Suppliers menus from non-admin users.';
 
   @override
   String get cashExchangeCashLabel => 'Espèces';
@@ -4999,7 +5374,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cashExchangeTotalLabel => 'Solde total';
 
   @override
-  String get cashExchangeIncomeTodayLabel => 'Revenus de service (aujourd\'hui)';
+  String get cashExchangeIncomeTodayLabel =>
+      'Revenus de service (aujourd\'hui)';
 
   @override
   String get cashExchangeIncomeMonthLabel => 'Revenus de service (ce mois-ci)';
@@ -5029,10 +5405,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cashExchangeSetupTitle => 'Définir les soldes d\'ouverture';
 
   @override
-  String get cashExchangeSetupMessage => 'Saisissez les espèces et l\'argent UPI/Banque dont vous disposez à cette date. Les paiements de factures à partir de cette date sont ajoutés aux soldes.';
+  String get cashExchangeSetupMessage =>
+      'Saisissez les espèces et l\'argent UPI/Banque dont vous disposez à cette date. Les paiements de factures à partir de cette date sont ajoutés aux soldes.';
 
   @override
-  String get cashExchangeSetupAdminOnlyMessage => 'Demandez à un administrateur de définir les soldes d\'ouverture.';
+  String get cashExchangeSetupAdminOnlyMessage =>
+      'Demandez à un administrateur de définir les soldes d\'ouverture.';
 
   @override
   String get cashExchangeUpiToCash => 'UPI → Espèces';
@@ -5074,7 +5452,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cashExchangeCustomerNameLabel => 'Nom du client (facultatif)';
 
   @override
-  String get cashExchangeCustomerSearchHint => 'Rechercher un client ou saisir un nouveau nom';
+  String get cashExchangeCustomerSearchHint =>
+      'Rechercher un client ou saisir un nouveau nom';
 
   @override
   String get cashExchangeCustomerPhoneLabel => 'Téléphone (facultatif)';
@@ -5098,7 +5477,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cashExchangeDeleteTitle => 'Supprimer l\'entrée';
 
   @override
-  String get cashExchangeDeleteMessage => 'Supprimer cette entrée ? Les soldes seront recalculés.';
+  String get cashExchangeDeleteMessage =>
+      'Supprimer cette entrée ? Les soldes seront recalculés.';
 
   @override
   String get cashExchangeEditTitle => 'Modifier l\'entrée';
@@ -5132,7 +5512,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cashExchangeNoChanges => 'Aucune modification enregistrée.';
 
   @override
-  String get cashExchangeChangeFailed => 'Cette entrée ne peut plus être modifiée. Elle a peut-être été supprimée, ou le délai de modification de 24 heures est dépassé.';
+  String get cashExchangeChangeFailed =>
+      'Cette entrée ne peut plus être modifiée. Elle a peut-être été supprimée, ou le délai de modification de 24 heures est dépassé.';
 
   @override
   String get cashExchangeEmpty => 'Aucune entrée pour cette période.';
@@ -5168,12 +5549,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cashExchangeAllTypes => 'Tous les types';
 
   @override
-  String cashExchangeSummaryUpiToCash(String amount, String fee, String method) {
+  String cashExchangeSummaryUpiToCash(
+      String amount, String fee, String method) {
     return 'Le client envoie $amount par UPI/Banque • Vous donnez $amount en espèces • Frais $fee par $method';
   }
 
   @override
-  String cashExchangeSummaryCashToUpi(String amount, String fee, String method) {
+  String cashExchangeSummaryCashToUpi(
+      String amount, String fee, String method) {
     return 'Le client donne $amount en espèces • Vous envoyez $amount par UPI/Banque • Frais $fee par $method';
   }
 
@@ -5186,13 +5569,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get customerInfoButtonTooltip => 'Voir les coordonnées';
 
   @override
-  String get customerInfoButtonNoContactMessage => 'Aucune coordonnée disponible.';
+  String get customerInfoButtonNoContactMessage =>
+      'Aucune coordonnée disponible.';
 
   @override
   String get updateDialogTitle => 'Mise à jour disponible';
 
   @override
-  String get updateDialogBodyMessage => 'Une nouvelle version d\'invoiso est disponible. Visitez la page de téléchargement pour obtenir la dernière version.';
+  String get updateDialogBodyMessage =>
+      'Une nouvelle version d\'invoiso est disponible. Visitez la page de téléchargement pour obtenir la dernière version.';
 
   @override
   String get pageSizeA4Label => 'A4 standard';
@@ -5237,7 +5622,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sizeXLargeLabel => 'Très grand';
 
   @override
-  String get shortcutNewInvoiceDescription => 'Nouvelle facture (depuis le tableau de bord) / Réinitialiser le formulaire (dans Créer une facture)';
+  String get shortcutNewInvoiceDescription =>
+      'Nouvelle facture (depuis le tableau de bord) / Réinitialiser le formulaire (dans Créer une facture)';
 
   @override
   String get shortcutSaveInvoiceDescription => 'Enregistrer / créer la facture';
@@ -5246,13 +5632,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shortcutAddProductDescription => 'Ajouter un produit à la facture';
 
   @override
-  String get shortcutAddCustomItemDescription => 'Ajouter un article personnalisé';
+  String get shortcutAddCustomItemDescription =>
+      'Ajouter un article personnalisé';
 
   @override
   String get shortcutPreviewPdfDescription => 'Aperçu du PDF de la facture';
 
   @override
-  String get shortcutPrintPdfDescription => 'Générer / imprimer le PDF de la facture';
+  String get shortcutPrintPdfDescription =>
+      'Générer / imprimer le PDF de la facture';
 
   @override
   String supplierMgmtLoadErrorMessage(String error) {
@@ -5263,7 +5651,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get supplierMgmtAddedMessage => 'Fournisseur ajouté avec succès !';
 
   @override
-  String get supplierMgmtUpdatedMessage => 'Fournisseur mis à jour avec succès !';
+  String get supplierMgmtUpdatedMessage =>
+      'Fournisseur mis à jour avec succès !';
 
   @override
   String supplierMgmtSaveErrorMessage(String error) {
@@ -5281,7 +5670,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get supplierMgmtMovedToTrashMessage => 'Fournisseur déplacé vers la corbeille.';
+  String get supplierMgmtMovedToTrashMessage =>
+      'Fournisseur déplacé vers la corbeille.';
 
   @override
   String get supplierMgmtRestoredMessage => 'Fournisseur restauré.';
@@ -5293,10 +5683,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get supplierMgmtTitle => 'Fournisseurs';
 
   @override
-  String get supplierMgmtSubtitle => 'Gérez les fournisseurs auprès desquels vous achetez du stock';
+  String get supplierMgmtSubtitle =>
+      'Gérez les fournisseurs auprès desquels vous achetez du stock';
 
   @override
-  String get supplierMgmtSearchHint => 'Rechercher des fournisseurs par nom, téléphone ou GSTIN…';
+  String get supplierMgmtSearchHint =>
+      'Rechercher des fournisseurs par nom, téléphone ou GSTIN…';
 
   @override
   String get supplierMgmtColSupplier => 'Fournisseur';
@@ -5310,10 +5702,12 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get supplierMgmtNoSuppliersYetMessage => 'Aucun fournisseur pour l\'instant';
+  String get supplierMgmtNoSuppliersYetMessage =>
+      'Aucun fournisseur pour l\'instant';
 
   @override
-  String get supplierMgmtNoSuppliersMatchMessage => 'Aucun fournisseur ne correspond à votre recherche';
+  String get supplierMgmtNoSuppliersMatchMessage =>
+      'Aucun fournisseur ne correspond à votre recherche';
 
   @override
   String get supplierMgmtAddNewTitle => 'Ajouter un nouveau fournisseur';
@@ -5333,7 +5727,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get purchaseBillMgmtAlreadyFullyPaidMessage => 'Cette facture est déjà entièrement payée.';
+  String get purchaseBillMgmtAlreadyFullyPaidMessage =>
+      'Cette facture est déjà entièrement payée.';
 
   @override
   String purchaseBillMgmtMoveToTrashBody(String billNumber) {
@@ -5341,7 +5736,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get purchaseBillMgmtMovedToTrashMessage => 'Facture d\'achat déplacée vers la corbeille.';
+  String get purchaseBillMgmtMovedToTrashMessage =>
+      'Facture d\'achat déplacée vers la corbeille.';
 
   @override
   String get purchaseBillMgmtRestoredMessage => 'Facture d\'achat restaurée.';
@@ -5362,10 +5758,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get purchaseBillMgmtSortSupplierZA => 'Fournisseur (Z-A)';
 
   @override
-  String get purchaseBillMgmtSortAmountHighest => 'Montant (le plus élevé d\'abord)';
+  String get purchaseBillMgmtSortAmountHighest =>
+      'Montant (le plus élevé d\'abord)';
 
   @override
-  String get purchaseBillMgmtSortAmountLowest => 'Montant (le plus bas d\'abord)';
+  String get purchaseBillMgmtSortAmountLowest =>
+      'Montant (le plus bas d\'abord)';
 
   @override
   String get purchaseBillMgmtFilterTitle => 'Filtrer les factures d\'achat';
@@ -5374,7 +5772,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get purchaseBillMgmtPaymentStatusLabel => 'Statut de paiement';
 
   @override
-  String get purchaseBillMgmtSearchHint => 'Rechercher par numéro de facture ou fournisseur…';
+  String get purchaseBillMgmtSearchHint =>
+      'Rechercher par numéro de facture ou fournisseur…';
 
   @override
   String get purchaseBillMgmtNewBillButton => 'Nouvelle facture d\'achat';
@@ -5391,13 +5790,16 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get purchaseBillMgmtNoBillsFoundTitle => 'Aucune facture d\'achat trouvée';
+  String get purchaseBillMgmtNoBillsFoundTitle =>
+      'Aucune facture d\'achat trouvée';
 
   @override
-  String get purchaseBillMgmtCreateFirstMessage => 'Créez votre première facture d\'achat pour commencer';
+  String get purchaseBillMgmtCreateFirstMessage =>
+      'Créez votre première facture d\'achat pour commencer';
 
   @override
-  String get purchaseBillMgmtTryAdjustingMessage => 'Essayez d\'ajuster votre recherche ou vos filtres';
+  String get purchaseBillMgmtTryAdjustingMessage =>
+      'Essayez d\'ajuster votre recherche ou vos filtres';
 
   @override
   String get purchaseBillMgmtTitle => 'Factures d\'achat';
@@ -5427,7 +5829,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get purchaseBillMgmtSupplierRequiredLabel => 'Fournisseur *';
 
   @override
-  String get purchaseBillMgmtBillNumberOptionalLabel => 'Numéro de facture (facultatif)';
+  String get purchaseBillMgmtBillNumberOptionalLabel =>
+      'Numéro de facture (facultatif)';
 
   @override
   String get purchaseBillMgmtAutoGenerateHint => 'Générer automatiquement';
@@ -5442,7 +5845,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get purchaseBillMgmtAddAnyNotesHint => 'Ajouter des notes';
 
   @override
-  String get purchaseBillMgmtAttachmentOptionalLabel => 'Pièce jointe (facultatif)';
+  String get purchaseBillMgmtAttachmentOptionalLabel =>
+      'Pièce jointe (facultatif)';
 
   @override
   String get purchaseBillMgmtAttachFileHint => 'Joindre un fichier';
@@ -5451,13 +5855,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get purchaseBillMgmtBrowseTooltip => 'Parcourir';
 
   @override
-  String get purchaseBillMgmtSelectSupplierMessage => 'Veuillez sélectionner un fournisseur ou passer en fournisseur occasionnel.';
+  String get purchaseBillMgmtSelectSupplierMessage =>
+      'Veuillez sélectionner un fournisseur ou passer en fournisseur occasionnel.';
 
   @override
-  String get purchaseBillMgmtEnterSupplierNameMessage => 'Veuillez saisir le nom du fournisseur.';
+  String get purchaseBillMgmtEnterSupplierNameMessage =>
+      'Veuillez saisir le nom du fournisseur.';
 
   @override
-  String get purchaseBillMgmtAddAtLeastOneItemMessage => 'Ajoutez au moins un article.';
+  String get purchaseBillMgmtAddAtLeastOneItemMessage =>
+      'Ajoutez au moins un article.';
 
   @override
   String get purchaseBillMgmtUpdatedMessage => 'Facture d\'achat mise à jour !';
@@ -5466,7 +5873,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get purchaseBillMgmtCreatedMessage => 'Facture d\'achat créée !';
 
   @override
-  String get purchaseBillMgmtDraftSavedMessage => 'Brouillon enregistré — stock non mis à jour';
+  String get purchaseBillMgmtDraftSavedMessage =>
+      'Brouillon enregistré — stock non mis à jour';
 
   @override
   String purchaseBillMgmtSaveErrorMessage(String error) {
@@ -5477,10 +5885,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get purchaseBillMgmtEnterNameMessage => 'Saisissez un nom';
 
   @override
-  String get purchaseBillMgmtAddCustomItemTitle => 'Ajouter un article personnalisé';
+  String get purchaseBillMgmtAddCustomItemTitle =>
+      'Ajouter un article personnalisé';
 
   @override
-  String get purchaseBillMgmtDescriptionOptionalLabel => 'Description (facultatif)';
+  String get purchaseBillMgmtDescriptionOptionalLabel =>
+      'Description (facultatif)';
 
   @override
   String get purchaseBillMgmtQuantityLabel => 'Quantité';
@@ -5489,7 +5899,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get purchaseBillMgmtCostPerUnitLabel => 'Coût/unité';
 
   @override
-  String get purchaseBillMgmtCostIncludesTaxLabel => 'Le coût/unité inclut la taxe';
+  String get purchaseBillMgmtCostIncludesTaxLabel =>
+      'Le coût/unité inclut la taxe';
 
   @override
   String get purchaseBillMgmtDiscountPercentLabel => 'Remise %';
@@ -5501,7 +5912,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get purchaseBillMgmtBatchAutoTooltip => 'Générer un numéro de lot';
 
   @override
-  String get purchaseBillMgmtBatchRequiredMessage => 'Saisissez un numéro de lot';
+  String get purchaseBillMgmtBatchRequiredMessage =>
+      'Saisissez un numéro de lot';
 
   @override
   String get invoiceBatchPickerTitle => 'Choisir le lot';
@@ -5523,7 +5935,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get invoiceBatchChangeButton => 'Changer de lot';
 
   @override
-  String get purchaseBillMgmtEnterItemNameMessage => 'Saisissez un nom d\'article';
+  String get purchaseBillMgmtEnterItemNameMessage =>
+      'Saisissez un nom d\'article';
 
   @override
   String get purchaseBillMgmtInvalidValueMessage => 'Invalide';
@@ -5538,7 +5951,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get purchaseBillMgmtRemoveItemTooltip => 'Supprimer l\'article';
 
   @override
-  String get purchaseBillMgmtNoItemsAddedMessage => 'Aucun article ajouté pour l\'instant';
+  String get purchaseBillMgmtNoItemsAddedMessage =>
+      'Aucun article ajouté pour l\'instant';
 
   @override
   String purchaseBillMgmtLastCostLabel(String amount) {
@@ -5546,7 +5960,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get purchaseBillMgmtSearchProductsHint => 'Rechercher des produits à ajouter…';
+  String get purchaseBillMgmtSearchProductsHint =>
+      'Rechercher des produits à ajouter…';
 
   @override
   String get purchaseBillMgmtCustomBadgeLabel => 'Personnalisé';
@@ -5566,22 +5981,27 @@ class AppLocalizationsFr extends AppLocalizations {
   String get purchaseBillMgmtNetCostDetailLabel => 'Coût net';
 
   @override
-  String get purchaseBillMgmtEditPurchaseBillTitle => 'Modifier la facture d\'achat';
+  String get purchaseBillMgmtEditPurchaseBillTitle =>
+      'Modifier la facture d\'achat';
 
   @override
-  String get purchaseBillMgmtUpdateSubtitle => 'Mettre à jour cette facture d\'achat';
+  String get purchaseBillMgmtUpdateSubtitle =>
+      'Mettre à jour cette facture d\'achat';
 
   @override
-  String get purchaseBillMgmtCreateSubtitle => 'Créer une nouvelle facture d\'achat pour votre fournisseur';
+  String get purchaseBillMgmtCreateSubtitle =>
+      'Créer une nouvelle facture d\'achat pour votre fournisseur';
 
   @override
   String get purchaseBillMgmtSaveDraftButton => 'Enregistrer le brouillon';
 
   @override
-  String get purchaseBillMgmtSavePurchaseBillButton => 'Enregistrer la facture d\'achat';
+  String get purchaseBillMgmtSavePurchaseBillButton =>
+      'Enregistrer la facture d\'achat';
 
   @override
-  String get purchaseBillMgmtSelectSupplierFromListMessage => 'Sélectionnez un fournisseur dans la liste';
+  String get purchaseBillMgmtSelectSupplierFromListMessage =>
+      'Sélectionnez un fournisseur dans la liste';
 
   @override
   String get purchaseBillMgmtSearchSupplierHint => 'Rechercher un fournisseur';
@@ -5599,10 +6019,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get purchaseBillMgmtPaymentRecordedMessage => 'Paiement enregistré.';
 
   @override
-  String get invoiceSettingsMetadataColumnsGridClassicNote => 'Note: Metadata columns print on A4 PDF templates only (not A5/A6 or thermal receipts).';
+  String get invoiceSettingsMetadataColumnsGridClassicNote =>
+      'Note: Metadata columns print on A4 PDF templates only (not A5/A6 or thermal receipts).';
 
   @override
-  String get invoiceSettingsCustomFieldsPageSupportNote => 'Custom fields print on every PDF template except thermal receipts.';
+  String get invoiceSettingsCustomFieldsPageSupportNote =>
+      'Custom fields print on every PDF template except thermal receipts.';
 
   @override
   String get docTypeCreditNote => 'Credit Note';
@@ -5771,7 +6193,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get returnsBannerTitle => 'New: Product returns';
 
   @override
-  String get returnsBannerSubtitle => 'Use “Return Items” in an invoice\'s menu to take goods back, refund the customer or keep it as credit. Advanced Credit / Debit Notes can be turned on in Settings → Accessibility.';
+  String get returnsBannerSubtitle =>
+      'Use “Return Items” in an invoice\'s menu to take goods back, refund the customer or keep it as credit. Advanced Credit / Debit Notes can be turned on in Settings → Accessibility.';
 
   @override
   String get returnNotePdfTooltip => 'Note PDF';
@@ -5780,7 +6203,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get actionPrintRefundVoucher => 'Refund vouchers';
 
   @override
-  String get returnNoRefundsMessage => 'No refunds recorded for this credit note';
+  String get returnNoRefundsMessage =>
+      'No refunds recorded for this credit note';
 
   @override
   String get returnPickRefundTitle => 'Refund vouchers';
@@ -5811,7 +6235,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String returnCreditFromNoteAgainst(String note, String invoice, String amount) {
+  String returnCreditFromNoteAgainst(
+      String note, String invoice, String amount) {
     return 'From Credit Note #$note (against #$invoice): $amount';
   }
 
@@ -5887,10 +6312,12 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get productMgmtCsvDuplicateSkuLabel => 'Duplicate SKU codes (will still be imported)';
+  String get productMgmtCsvDuplicateSkuLabel =>
+      'Duplicate SKU codes (will still be imported)';
 
   @override
-  String productMgmtCsvDuplicateSkuLine(String name, String sku, String others) {
+  String productMgmtCsvDuplicateSkuLine(
+      String name, String sku, String others) {
     return '$name: SKU \"$sku\" also used by $others';
   }
 
@@ -5898,7 +6325,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get productFormNewProductButton => 'New product';
 
   @override
-  String get productFormPurchaseStockHelper => 'Opening stock. Finalizing this purchase bill adds the purchased quantity on top.';
+  String get productFormPurchaseStockHelper =>
+      'Opening stock. Finalizing this purchase bill adds the purchased quantity on top.';
 
   @override
   String get invoiceDraftBadge => 'DRAFT';
@@ -5907,15 +6335,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get createInvoiceStockShortTitle => 'Not enough stock';
 
   @override
-  String get createInvoiceStockShortMessage => 'Some items have less stock than this invoice needs:';
+  String get createInvoiceStockShortMessage =>
+      'Some items have less stock than this invoice needs:';
 
   @override
-  String createInvoiceStockShortLine(String product, String available, String needed, String short) {
+  String createInvoiceStockShortLine(
+      String product, String available, String needed, String short) {
     return '$product: in stock $available, on invoice $needed (short by $short)';
   }
 
   @override
-  String get createInvoiceStockShortFooter => 'If you save, stock will go below zero.';
+  String get createInvoiceStockShortFooter =>
+      'If you save, stock will go below zero.';
 
   @override
   String get createInvoiceGoBackButton => 'Go back';
@@ -5940,10 +6371,12 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get createInvoiceDraftPrintTooltip => 'Finalize the draft to get an invoice number before printing';
+  String get createInvoiceDraftPrintTooltip =>
+      'Finalize the draft to get an invoice number before printing';
 
   @override
-  String get createInvoiceLockedByCreditNotes => 'This invoice has credit notes, so customer, items, extra costs, discount and tax are locked. Void the credit notes to change them.';
+  String get createInvoiceLockedByCreditNotes =>
+      'This invoice has credit notes, so customer, items, extra costs, discount and tax are locked. Void the credit notes to change them.';
 
   @override
   String returnNothingLeft(String number) {
@@ -5987,7 +6420,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get createInvoiceFinalizeUseTodayButton => 'Use today';
 
   @override
-  String get returnGstAgainstInvoiceWarning => 'GST: a note for a registered customer should reference the original invoice';
+  String get returnGstAgainstInvoiceWarning =>
+      'GST: a note for a registered customer should reference the original invoice';
 
   @override
   String returnAgainstInvoiceFull(String number) {
@@ -6039,7 +6473,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get returnSettledReduceInvoice => 'Reduced this invoice\'s balance';
 
   @override
-  String get returnApplyCreditToInvoiceLabel => 'Apply customer credit to this invoice';
+  String get returnApplyCreditToInvoiceLabel =>
+      'Apply customer credit to this invoice';
 
   @override
   String returnCreditAvailableLabel(String amount) {
@@ -6050,7 +6485,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get returnApplyCustomerCreditAction => 'Apply customer credit';
 
   @override
-  String get returnNoCustomerCreditMessage => 'This customer has no credit available.';
+  String get returnNoCustomerCreditMessage =>
+      'This customer has no credit available.';
 
   @override
   String returnApplyCreditConfirmBody(String amount, String number) {
@@ -6103,7 +6539,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get returnsSettingTitle => 'Credit / Debit Notes (advanced)';
 
   @override
-  String get returnsSettingSubtitle => 'Adds Credit Notes and Debit Notes screens, debit notes, standalone notes and number prefixes. Returns are always available from the invoice menu.';
+  String get returnsSettingSubtitle =>
+      'Adds Credit Notes and Debit Notes screens, debit notes, standalone notes and number prefixes. Returns are always available from the invoice menu.';
 
   @override
   String get creditNotePrefixLabel => 'Credit note prefix';
@@ -6115,19 +6552,22 @@ class AppLocalizationsFr extends AppLocalizations {
   String get deliveryNotesSettingTitle => 'Bons de livraison';
 
   @override
-  String get deliveryNotesSettingSubtitle => 'Ajoute un menu Bons de livraison pour enregistrer les marchandises envoyées aux clients, depuis une facture ou avant facturation, et les convertir en factures.';
+  String get deliveryNotesSettingSubtitle =>
+      'Ajoute un menu Bons de livraison pour enregistrer les marchandises envoyées aux clients, depuis une facture ou avant facturation, et les convertir en factures.';
 
   @override
   String get accessibilityBatchStockLabel => 'Stock par lot';
 
   @override
-  String get accessibilityBatchStockSubtitle => 'Gérez le stock par lot, chacun avec sa date d\'expiration et son PVC. Saisissez les lots dans les achats et choisissez le lot à la facturation (expiration la plus proche d\'abord).';
+  String get accessibilityBatchStockSubtitle =>
+      'Gérez le stock par lot, chacun avec sa date d\'expiration et son PVC. Saisissez les lots dans les achats et choisissez le lot à la facturation (expiration la plus proche d\'abord).';
 
   @override
   String get batchStockEnableDialogTitle => 'Activer le stock par lot ?';
 
   @override
-  String get batchStockEnableDialogMessage => 'Le stock actuel de chaque produit devient son premier lot (son numéro de lot, ou OPENING). Les services et les produits à stock illimité ne changent pas. Vous pourrez le désactiver plus tard ; les lots sont conservés.';
+  String get batchStockEnableDialogMessage =>
+      'Le stock actuel de chaque produit devient son premier lot (son numéro de lot, ou OPENING). Les services et les produits à stock illimité ne changent pas. Vous pourrez le désactiver plus tard ; les lots sont conservés.';
 
   @override
   String get batchStockEnableButton => 'Activer';
@@ -6147,7 +6587,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get receiptPrefixLabel => 'Receipt prefix';
 
   @override
-  String get prefixSameAsInvoiceHelper => 'Leave empty to use the invoice prefix';
+  String get prefixSameAsInvoiceHelper =>
+      'Leave empty to use the invoice prefix';
 
   @override
   String get actionReturnItems => 'Return Items';
@@ -6156,7 +6597,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get actionCreateDebitNote => 'Create Debit Note';
 
   @override
-  String get actionCreateCreditNoteSalesReturn => 'Create Credit Note (Sales Return)';
+  String get actionCreateCreditNoteSalesReturn =>
+      'Create Credit Note (Sales Return)';
 
   @override
   String get actionRefund => 'Refund';
@@ -6187,16 +6629,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get invoiceMgmtCancelVoidAction => 'Annuler / Invalider';
 
   @override
-  String get invoiceMgmtDeclineReturnStockLabel => 'Remettre tous les articles en stock';
+  String get invoiceMgmtDeclineReturnStockLabel =>
+      'Remettre tous les articles en stock';
 
   @override
-  String get invoiceMgmtDeclineReturnStockHint => 'Décochez si la marchandise n\'est pas revenue (abîmée, utilisée ou conservée).';
+  String get invoiceMgmtDeclineReturnStockHint =>
+      'Décochez si la marchandise n\'est pas revenue (abîmée, utilisée ou conservée).';
 
   @override
-  String get invoiceMgmtDeclinedNoStockMessage => 'Vente annulée. Stock inchangé.';
+  String get invoiceMgmtDeclinedNoStockMessage =>
+      'Vente annulée. Stock inchangé.';
 
   @override
-  String get invoiceMgmtTrashNoStockHint => 'La corbeille ne remet pas le stock. Pour annuler une vente, utilisez Annuler / Invalider.';
+  String get invoiceMgmtTrashNoStockHint =>
+      'La corbeille ne remet pas le stock. Pour annuler une vente, utilisez Annuler / Invalider.';
 
   @override
   String get amountSeparatorLabel => 'Format des nombres';
@@ -6205,13 +6651,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get amountSeparatorNoneLabel => 'Sans séparateur  (1234567.89)';
 
   @override
-  String get amountSeparatorInternationalLabel => 'International  (1,234,567.89)';
+  String get amountSeparatorInternationalLabel =>
+      'International  (1,234,567.89)';
 
   @override
   String get amountSeparatorIndianLabel => 'Indien  (12,34,567.89)';
 
   @override
-  String get gstPrefixTooLongWarning => 'GST: prefix + 8-digit number must be 16 characters or less (max 7 prefix characters)';
+  String get gstPrefixTooLongWarning =>
+      'GST: prefix + 8-digit number must be 16 characters or less (max 7 prefix characters)';
 
   @override
   String get gstHsnFormatWarning => 'GST: HSN/SAC should be 4, 6 or 8 digits';
@@ -6229,7 +6677,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get createInvoicePlaceOfSupplyLabel => 'Place of Supply';
 
   @override
-  String get createInvoiceReverseChargeLabel => 'Reverse charge (tax paid by buyer)';
+  String get createInvoiceReverseChargeLabel =>
+      'Reverse charge (tax paid by buyer)';
 
   @override
   String get productUqcLabel => 'GST unit (UQC)';
@@ -6258,10 +6707,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get chargeInclTaxSuffix => 'incl. tax';
 
   @override
-  String get invoiceSettingsChargesTaxLabel => 'Taxable charges (freight, packing…)';
+  String get invoiceSettingsChargesTaxLabel =>
+      'Taxable charges (freight, packing…)';
 
   @override
-  String get invoiceSettingsChargesTaxSubtitle => 'Whether the amount typed for a taxable charge already includes tax. Applies to charges added from now on — saved invoices don\'t change.';
+  String get invoiceSettingsChargesTaxSubtitle =>
+      'Whether the amount typed for a taxable charge already includes tax. Applies to charges added from now on — saved invoices don\'t change.';
 
   @override
   String get invoiceSettingsChargesTaxExtra => 'Tax extra';
@@ -6270,7 +6721,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get invoiceSettingsChargesTaxIncluded => 'Tax included';
 
   @override
-  String get chargeTaxableTooltip => 'Tax is added on this charge (freight, packing…). Turn off for pure-agent reimbursements paid on the buyer\'s behalf at actual cost.';
+  String get chargeTaxableTooltip =>
+      'Tax is added on this charge (freight, packing…). Turn off for pure-agent reimbursements paid on the buyer\'s behalf at actual cost.';
 
   @override
   String gstInvalidB2bGstinWarning(String customers) {
@@ -6278,7 +6730,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get gstMissingB2bHsnWarning => 'Some B2B invoice items or taxable charges have no HSN/SAC (shown as —). HSN is mandatory for B2B in GSTR-1 — add it to those invoices, their products and charges before filing.';
+  String get gstMissingB2bHsnWarning =>
+      'Some B2B invoice items or taxable charges have no HSN/SAC (shown as —). HSN is mandatory for B2B in GSTR-1 — add it to those invoices, their products and charges before filing.';
 
   @override
   String get reportsCgstSgstLabel => 'CGST + SGST';
@@ -6290,7 +6743,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get reportsHsnSummaryTitle => 'HSN summary (GSTR-1 Table 12)';
 
   @override
-  String get reportsDocumentsIssuedTitle => 'Documents issued (GSTR-1 Table 13)';
+  String get reportsDocumentsIssuedTitle =>
+      'Documents issued (GSTR-1 Table 13)';
 
   @override
   String get reportsHsnSummaryTab => 'HSN summary';
@@ -6317,7 +6771,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get reportsGstr1Title => 'GSTR-1 export';
 
   @override
-  String get reportsGstr1Subtitle => 'Excel in the GST Offline Tool format — import it in the Offline Tool to create the GSTR-1 JSON, or share it with your CA.';
+  String get reportsGstr1Subtitle =>
+      'Excel in the GST Offline Tool format — import it in the Offline Tool to create the GSTR-1 JSON, or share it with your CA.';
 
   @override
   String get gstr1Monthly => 'Monthly';
@@ -6326,7 +6781,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get gstr1Quarterly => 'Quarterly';
 
   @override
-  String get gstr1CompanyGstinMissing => 'Add a valid company GSTIN in Settings → Company Info to export GSTR-1.';
+  String get gstr1CompanyGstinMissing =>
+      'Add a valid company GSTIN in Settings → Company Info to export GSTR-1.';
 
   @override
   String get gstr1SectionLabel => 'Section';
@@ -6362,7 +6818,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get gstr1IssueNonInr => 'Not in INR — exports aren\'t supported';
 
   @override
-  String get gstr1IssueMissingPos => 'No place of supply — set it on the invoice';
+  String get gstr1IssueMissingPos =>
+      'No place of supply — set it on the invoice';
 
   @override
   String get gstr1IssueInvalidGstin => 'Customer GSTIN format is invalid';
@@ -6376,7 +6833,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get gstr1IssueInvoiceDiscount => 'Invoice discount — taxable value is reported before the discount, as printed';
+  String get gstr1IssueInvoiceDiscount =>
+      'Invoice discount — taxable value is reported before the discount, as printed';
 
   @override
   String gstr1IssueNegativeB2cs(String pos, String rate) {
@@ -6384,7 +6842,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get gstr1IncludeRegister => 'Include an Invoices sheet (list of documents, for your CA)';
+  String get gstr1IncludeRegister =>
+      'Include an Invoices sheet (list of documents, for your CA)';
 
   @override
   String get gstr1ExportExcel => 'Export Excel';
@@ -6396,7 +6855,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get purchaseBillReverseChargeLabel => 'Reverse charge';
 
   @override
-  String get purchaseBillRcmTaxLabel => 'Tax (reverse charge — you pay, not in total)';
+  String get purchaseBillRcmTaxLabel =>
+      'Tax (reverse charge — you pay, not in total)';
 
   @override
   String get reportsNavPurchasesLabel => 'Purchases';
@@ -6408,31 +6868,37 @@ class AppLocalizationsFr extends AppLocalizations {
   String get gstr3bTitle => 'GSTR-3B summary';
 
   @override
-  String get gstr3bSubtitle => 'Figures to enter on the GST portal (GSTR-3B has no upload file). Sales match the GSTR-1 tab; input tax credit comes from purchase bills.';
+  String get gstr3bSubtitle =>
+      'Figures to enter on the GST portal (GSTR-3B has no upload file). Sales match the GSTR-1 tab; input tax credit comes from purchase bills.';
 
   @override
   String get gstr3bNature => 'Nature of supplies';
 
   @override
-  String get gstr3b31Title => '3.1 Outward supplies and inward supplies liable to reverse charge';
+  String get gstr3b31Title =>
+      '3.1 Outward supplies and inward supplies liable to reverse charge';
 
   @override
-  String get gstr3bOutwardTaxable => '(a) Outward taxable supplies (other than zero rated, nil rated and exempted)';
+  String get gstr3bOutwardTaxable =>
+      '(a) Outward taxable supplies (other than zero rated, nil rated and exempted)';
 
   @override
   String get gstr3bZeroRated => '(b) Outward taxable supplies (zero rated)';
 
   @override
-  String get gstr3bNilExempt => '(c) Other outward supplies (nil rated, exempted)';
+  String get gstr3bNilExempt =>
+      '(c) Other outward supplies (nil rated, exempted)';
 
   @override
-  String get gstr3bInwardRcm => '(d) Inward supplies (liable to reverse charge)';
+  String get gstr3bInwardRcm =>
+      '(d) Inward supplies (liable to reverse charge)';
 
   @override
   String get gstr3bNonGst => '(e) Non-GST outward supplies';
 
   @override
-  String get gstr3b32Title => '3.2 Inter-state supplies to unregistered persons';
+  String get gstr3b32Title =>
+      '3.2 Inter-state supplies to unregistered persons';
 
   @override
   String get gstr3bPlaceOfSupply => 'Place of supply';
@@ -6450,10 +6916,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get gstr3bItcNet => 'C Net ITC available';
 
   @override
-  String get gstr3bNotClaimable => 'Not claimable — purchases without a valid supplier GSTIN (for information)';
+  String get gstr3bNotClaimable =>
+      'Not claimable — purchases without a valid supplier GSTIN (for information)';
 
   @override
-  String get gstr3bBlockedNote => 'ITC assumes every bill from a registered supplier is eligible — check blocked credits (Sec 17(5)) before claiming.';
+  String get gstr3bBlockedNote =>
+      'ITC assumes every bill from a registered supplier is eligible — check blocked credits (Sec 17(5)) before claiming.';
 
   @override
   String get gstr3b5Title => '5 Exempt, nil rated and non-GST inward supplies';
@@ -6532,10 +7000,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get purchaseBilledLabel => 'Billed';
 
   @override
-  String get gstr3bPurchasesOffNote => 'Purchase Bills are turned off, so input tax credit (tables 4, 5, 3.1(d)) is not included — enable them in Settings → Accessibility, or take ITC from GSTR-2B.';
+  String get gstr3bPurchasesOffNote =>
+      'Purchase Bills are turned off, so input tax credit (tables 4, 5, 3.1(d)) is not included — enable them in Settings → Accessibility, or take ITC from GSTR-2B.';
 
   @override
-  String get purchaseApAgingSummaryTitle => 'Payables aging by supplier (as of today)';
+  String get purchaseApAgingSummaryTitle =>
+      'Payables aging by supplier (as of today)';
 
   @override
   String purchaseAgedBillsTitle(int count) {
@@ -6552,19 +7022,24 @@ class AppLocalizationsFr extends AppLocalizations {
   String get purchaseFilterUnregistered => 'Unregistered';
 
   @override
-  String get purchaseIssueInvalidGstin => 'Supplier GSTIN format is invalid — no ITC';
+  String get purchaseIssueInvalidGstin =>
+      'Supplier GSTIN format is invalid — no ITC';
 
   @override
-  String get purchaseIssueTaxWithoutGstin => 'Tax on a bill without a valid supplier GSTIN — not claimable';
+  String get purchaseIssueTaxWithoutGstin =>
+      'Tax on a bill without a valid supplier GSTIN — not claimable';
 
   @override
-  String get purchaseBillReverseChargeHint => 'You pay the GST on this purchase (e.g. goods transport, legal fees) — the supplier charged none.';
+  String get purchaseBillReverseChargeHint =>
+      'You pay the GST on this purchase (e.g. goods transport, legal fees) — the supplier charged none.';
 
   @override
-  String get reportsGstr1PanelNote => 'GSTR-1 and GSTR-3B use their own return period (picked in the tab) and INR invoices only.';
+  String get reportsGstr1PanelNote =>
+      'GSTR-1 and GSTR-3B use their own return period (picked in the tab) and INR invoices only.';
 
   @override
-  String get reportsNoDocumentsIssuedMessage => 'No invoices, credit notes or debit notes in this period';
+  String get reportsNoDocumentsIssuedMessage =>
+      'No invoices, credit notes or debit notes in this period';
 
   @override
   String get reportsGstSupplyTypeLabel => 'Type';
@@ -6600,7 +7075,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get gstDocNatureDebitNote => 'Debit Note';
 
   @override
-  String get pdfLayoutPreviewGenerating => 'L\'aperçu est en cours de génération, veuillez patienter...';
+  String get pdfLayoutPreviewGenerating =>
+      'L\'aperçu est en cours de génération, veuillez patienter...';
 
   @override
   String pdfLayoutPrintError(String error) {
@@ -6624,43 +7100,52 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pdfLayoutAddTitle => 'Ajouter un modèle';
 
   @override
-  String get pdfLayoutAddSubtitle => 'Importez ou créez une mise en page, installez un Invoiso Template ou saisissez une clé de licence.';
+  String get pdfLayoutAddSubtitle =>
+      'Importez ou créez une mise en page, installez un Invoiso Template ou saisissez une clé de licence.';
 
   @override
   String get pdfLayoutCreateEditJsonTitle => 'Créer / modifier le JSON';
 
   @override
-  String get pdfLayoutCreateEditJsonSubtitle => 'Collez ou modifiez la configuration avec une vérification en direct';
+  String get pdfLayoutCreateEditJsonSubtitle =>
+      'Collez ou modifiez la configuration avec une vérification en direct';
 
   @override
   String get pdfLayoutImportFileTitle => 'Importer depuis un fichier JSON';
 
   @override
-  String get pdfLayoutImportFileSubtitle => 'Sélectionnez un fichier .json sur votre appareil';
+  String get pdfLayoutImportFileSubtitle =>
+      'Sélectionnez un fichier .json sur votre appareil';
 
   @override
-  String get pdfLayoutSaveCurrentTitle => 'Enregistrer les réglages actuels comme mise en page';
+  String get pdfLayoutSaveCurrentTitle =>
+      'Enregistrer les réglages actuels comme mise en page';
 
   @override
-  String get pdfLayoutSaveCurrentSubtitle => 'Créez un modèle réutilisable à partir des options actuelles';
+  String get pdfLayoutSaveCurrentSubtitle =>
+      'Créez un modèle réutilisable à partir des options actuelles';
 
   @override
   String get pdfLayoutDefaultName => 'Ma mise en page personnalisée';
 
   @override
-  String get pdfLayoutDefaultDescription => 'Modèle personnalisé avec votre style';
+  String get pdfLayoutDefaultDescription =>
+      'Modèle personnalisé avec votre style';
 
   @override
-  String get pdfLayoutTooLarge => 'La mise en page est trop volumineuse (512 Ko max).';
+  String get pdfLayoutTooLarge =>
+      'La mise en page est trop volumineuse (512 Ko max).';
 
   @override
-  String get pdfLayoutCreateFromJsonTitle => 'Créer une mise en page depuis un JSON';
+  String get pdfLayoutCreateFromJsonTitle =>
+      'Créer une mise en page depuis un JSON';
 
   @override
   String get pdfLayoutEditJsonTitle => 'Modifier le JSON de la mise en page';
 
   @override
-  String get pdfLayoutEditJsonHelp => 'Modifiez la configuration JSON. Un JSON invalide est refusé et ne remplace jamais la mise en page enregistrée.';
+  String get pdfLayoutEditJsonHelp =>
+      'Modifiez la configuration JSON. Un JSON invalide est refusé et ne remplace jamais la mise en page enregistrée.';
 
   @override
   String get pdfLayoutPreviewButton => 'Aperçu';
@@ -6669,7 +7154,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pdfLayoutSaveApplyButton => 'Enregistrer et appliquer';
 
   @override
-  String get pdfLayoutAppliedToPreview => 'Mise en page appliquée à l\'aperçu. Enregistrez les paramètres pour l\'activer.';
+  String get pdfLayoutAppliedToPreview =>
+      'Mise en page appliquée à l\'aperçu. Enregistrez les paramètres pour l\'activer.';
 
   @override
   String pdfLayoutCouldNotSave(String error) {
@@ -6685,7 +7171,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get pdfLayoutSaveAsTitle => 'Enregistrer comme mise en page personnalisée';
+  String get pdfLayoutSaveAsTitle =>
+      'Enregistrer comme mise en page personnalisée';
 
   @override
   String get pdfLayoutNameLabel => 'Nom de la mise en page';
@@ -6723,7 +7210,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pdfLayoutPreviewModeMock => 'Maquette';
 
   @override
-  String get pdfLayoutGeneratingPreview => 'Génération d\'un aperçu d\'impression fidèle...';
+  String get pdfLayoutGeneratingPreview =>
+      'Génération d\'un aperçu d\'impression fidèle...';
 
   @override
   String get pdfLayoutEditTooltip => 'Modifier le JSON';
@@ -6735,10 +7223,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pdfLayoutInsertedBadge => 'Ajouté';
 
   @override
-  String get pdfLayoutPaperSizeLocked => 'Le format du papier est défini par le modèle personnalisé sélectionné.';
+  String get pdfLayoutPaperSizeLocked =>
+      'Le format du papier est défini par le modèle personnalisé sélectionné.';
 
   @override
-  String get pdfSettingsRepeatTableHeaderLabel => 'Répéter l\'en-tête du tableau sur chaque page';
+  String get pdfSettingsRepeatTableHeaderLabel =>
+      'Répéter l\'en-tête du tableau sur chaque page';
 
   @override
   String get licencesTitle => 'Licences';
@@ -6750,7 +7240,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get licencesActivationCodeLabel => 'Code d\'activation';
 
   @override
-  String get licencesActivationCodeHelp => 'Indiquez ce code lors de l\'achat d\'un modèle. Une licence fonctionne pour toutes les entreprises de cet ordinateur.';
+  String get licencesActivationCodeHelp =>
+      'Indiquez ce code lors de l\'achat d\'un modèle. Une licence fonctionne pour toutes les entreprises de cet ordinateur.';
 
   @override
   String get licencesCopy => 'Copier';
@@ -6762,16 +7253,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get licencesGetMore => 'Obtenir plus de modèles…';
 
   @override
-  String get licencesEmpty => 'Aucune licence de modèle sur cet ordinateur pour l\'instant.';
+  String get licencesEmpty =>
+      'Aucune licence de modèle sur cet ordinateur pour l\'instant.';
 
   @override
-  String get licencesOverdueBanner => 'Impossible de vérifier votre licence de modèle depuis 30 jours. Connectez-vous à internet et vérifiez maintenant, ou renouvelez hors ligne.';
+  String get licencesOverdueBanner =>
+      'Impossible de vérifier votre licence de modèle depuis 30 jours. Connectez-vous à internet et vérifiez maintenant, ou renouvelez hors ligne.';
 
   @override
-  String get licencesPendingBanner => 'Vérification de licence en attente : les modèles payants s\'impriment avec un filigrane jusqu\'à une vérification réussie.';
+  String get licencesPendingBanner =>
+      'Vérification de licence en attente : les modèles payants s\'impriment avec un filigrane jusqu\'à une vérification réussie.';
 
   @override
-  String get licencesTemplatesAll => 'Tous les Invoiso Templates (Template Pass)';
+  String get licencesTemplatesAll =>
+      'Tous les Invoiso Templates (Template Pass)';
 
   @override
   String licencesLastCheck(String date) {
@@ -6796,7 +7291,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get licencesRemove => 'Retirer';
 
   @override
-  String get licencesDeactivateConfirm => 'Retirer cette licence de cet ordinateur ? La clé pourra ensuite être activée sur un autre ordinateur.';
+  String get licencesDeactivateConfirm =>
+      'Retirer cette licence de cet ordinateur ? La clé pourra ensuite être activée sur un autre ordinateur.';
 
   @override
   String get licencesDeactivated => 'Licence retirée de cet ordinateur';
@@ -6835,7 +7331,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get licencesEmailHelp => 'L\'e-mail auquel la licence a été envoyée';
 
   @override
-  String get licencesKeyHelp => 'Collez la clé reçue après l\'achat et saisissez l\'e-mail utilisé pour l\'achat. Elle active cet ordinateur.';
+  String get licencesKeyHelp =>
+      'Collez la clé reçue après l\'achat et saisissez l\'e-mail utilisé pour l\'achat. Elle active cet ordinateur.';
 
   @override
   String get licencesActivate => 'Activer';
@@ -6850,7 +7347,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get licencesRenewTitle => 'Renouveler hors ligne';
 
   @override
-  String get licencesRenewStep1 => '1. Envoyez-nous ce code de demande par e-mail :';
+  String get licencesRenewStep1 =>
+      '1. Envoyez-nous ce code de demande par e-mail :';
 
   @override
   String get licencesRenewStep2 => '2. Collez le code de renouvellement reçu :';
@@ -6862,28 +7360,35 @@ class AppLocalizationsFr extends AppLocalizations {
   String get licencesRenewed => 'Licence renouvelée';
 
   @override
-  String get licencesStartupReminder => 'Impossible de vérifier votre licence de modèle depuis 30 jours. Ouvrez Paramètres → Licences pour vérifier ou renouveler hors ligne.';
+  String get licencesStartupReminder =>
+      'Impossible de vérifier votre licence de modèle depuis 30 jours. Ouvrez Paramètres → Licences pour vérifier ou renouveler hors ligne.';
 
   @override
-  String get licenceErrInvalidKey => 'La clé de licence ou l\'e-mail n\'est pas correct. Vérifiez les deux et réessayez.';
+  String get licenceErrInvalidKey =>
+      'La clé de licence ou l\'e-mail n\'est pas correct. Vérifiez les deux et réessayez.';
 
   @override
-  String get licenceErrActiveElsewhere => 'Cette clé est utilisée sur un autre ordinateur. Désactivez-la d\'abord là-bas ou sur la page de votre compte.';
+  String get licenceErrActiveElsewhere =>
+      'Cette clé est utilisée sur un autre ordinateur. Désactivez-la d\'abord là-bas ou sur la page de votre compte.';
 
   @override
-  String get licenceErrBadGstin => 'Le GSTIN des informations de l\'entreprise n\'est pas valide. Corrigez-le et réessayez.';
+  String get licenceErrBadGstin =>
+      'Le GSTIN des informations de l\'entreprise n\'est pas valide. Corrigez-le et réessayez.';
 
   @override
-  String get licenceErrBadActivationCode => 'Le code d\'activation de cet ordinateur a été refusé. Veuillez nous contacter.';
+  String get licenceErrBadActivationCode =>
+      'Le code d\'activation de cet ordinateur a été refusé. Veuillez nous contacter.';
 
   @override
-  String get licenceErrTooManyMoves => 'Cette clé a été déplacée trop souvent entre ordinateurs. Veuillez nous contacter.';
+  String get licenceErrTooManyMoves =>
+      'Cette clé a été déplacée trop souvent entre ordinateurs. Veuillez nous contacter.';
 
   @override
   String get licenceErrRevoked => 'Cette licence a été révoquée.';
 
   @override
-  String get licenceErrInvalidLicence => 'Cette licence n\'a pas pu être vérifiée. Veuillez nous contacter.';
+  String get licenceErrInvalidLicence =>
+      'Cette licence n\'a pas pu être vérifiée. Veuillez nous contacter.';
 
   @override
   String get licenceErrRefunded => 'Cette licence a été remboursée.';
@@ -6892,19 +7397,24 @@ class AppLocalizationsFr extends AppLocalizations {
   String get licenceErrExpired => 'Cette licence a expiré.';
 
   @override
-  String get licenceErrMoved => 'Cette licence est maintenant active sur un autre ordinateur.';
+  String get licenceErrMoved =>
+      'Cette licence est maintenant active sur un autre ordinateur.';
 
   @override
-  String get licenceErrRateLimited => 'Trop de tentatives. Patientez quelques minutes et réessayez.';
+  String get licenceErrRateLimited =>
+      'Trop de tentatives. Patientez quelques minutes et réessayez.';
 
   @override
-  String get licenceErrNetwork => 'Impossible de joindre le serveur de licences. Vérifiez la connexion internet et réessayez.';
+  String get licenceErrNetwork =>
+      'Impossible de joindre le serveur de licences. Vérifiez la connexion internet et réessayez.';
 
   @override
-  String get licenceErrInvalidRenewal => 'Ce code de renouvellement n\'est pas valide.';
+  String get licenceErrInvalidRenewal =>
+      'Ce code de renouvellement n\'est pas valide.';
 
   @override
-  String get licenceErrWrongLicence => 'Ce code de renouvellement concerne une autre licence ou un autre ordinateur.';
+  String get licenceErrWrongLicence =>
+      'Ce code de renouvellement concerne une autre licence ou un autre ordinateur.';
 
   @override
   String licenceErrUnknown(String code) {
@@ -6921,16 +7431,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get storeDownload => 'Télécharger';
 
   @override
-  String get storeSubtitle => 'Des modèles de facture prêts à l\'emploi. Gratuit : téléchargez-le sur la page du modèle, puis choisissez Ajouter un modèle → Installer un modèle… ici. Payant : envoyez une demande sur la page du modèle ; nous répondons avec les infos de paiement et votre clé de licence.';
+  String get storeSubtitle =>
+      'Des modèles de facture prêts à l\'emploi. Gratuit : téléchargez-le sur la page du modèle, puis choisissez Ajouter un modèle → Installer un modèle… ici. Payant : envoyez une demande sur la page du modèle ; nous répondons avec les infos de paiement et votre clé de licence.';
 
   @override
-  String get storeOffline => 'Impossible de charger la liste des modèles. Vérifiez la connexion internet.';
+  String get storeOffline =>
+      'Impossible de charger la liste des modèles. Vérifiez la connexion internet.';
 
   @override
-  String get storeOfflineCached => 'Vous êtes hors ligne — affichage de la dernière liste enregistrée.';
+  String get storeOfflineCached =>
+      'Vous êtes hors ligne — affichage de la dernière liste enregistrée.';
 
   @override
-  String get marketplaceSubtitle => 'Des modèles de facture professionnels pour votre entreprise';
+  String get marketplaceSubtitle =>
+      'Des modèles de facture professionnels pour votre entreprise';
 
   @override
   String get marketplaceTabMine => 'Mes modèles';
@@ -6954,7 +7468,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get storeNoMatches => 'Aucun modèle ne correspond à votre recherche.';
 
   @override
-  String get storeMineEmpty => 'Les modèles que vous achetez ou installez apparaissent ici.';
+  String get storeMineEmpty =>
+      'Les modèles que vous achetez ou installez apparaissent ici.';
 
   @override
   String get storeSamplePdf => 'PDF d’exemple';
@@ -7010,7 +7525,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pdfLayoutGetMoreTitle => 'Obtenir plus de modèles…';
 
   @override
-  String get pdfLayoutGetMoreSubtitle => 'Parcourez Invoiso Templates et achetez un modèle';
+  String get pdfLayoutGetMoreSubtitle =>
+      'Parcourez Invoiso Templates et achetez un modèle';
 
   @override
   String get pdfStoreCardTitle => 'Plus de modèles';
@@ -7037,7 +7553,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pdfPackInstallTitle => 'Installer un modèle…';
 
   @override
-  String get pdfPackInstallSubtitle => 'Ajouter un fichier Invoiso Template (.invoiso)';
+  String get pdfPackInstallSubtitle =>
+      'Ajouter un fichier Invoiso Template (.invoiso)';
 
   @override
   String get pdfPackStatusFree => 'Gratuit';
@@ -7057,7 +7574,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get pdfFixedSignatureNote => 'Ce modèle garde la signature à un endroit fixe : le réglage Position de la signature ne s\'applique pas.';
+  String get pdfFixedSignatureNote =>
+      'Ce modèle garde la signature à un endroit fixe : le réglage Position de la signature ne s\'applique pas.';
 
   @override
   String pdfPackUpdated(String name, int version) {
@@ -7075,13 +7593,16 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get pdfPackNotSupported => 'Cette version d\'Invoiso ne peut pas ouvrir les Invoiso Templates. Téléchargez l\'application officielle sur invoiso.co.in.';
+  String get pdfPackNotSupported =>
+      'Cette version d\'Invoiso ne peut pas ouvrir les Invoiso Templates. Téléchargez l\'application officielle sur invoiso.co.in.';
 
   @override
-  String get pdfPackNotGenuine => 'Ce fichier n\'est pas un modèle Invoiso authentique.';
+  String get pdfPackNotGenuine =>
+      'Ce fichier n\'est pas un modèle Invoiso authentique.';
 
   @override
-  String get pdfPackNeedsAppUpdate => 'Ce modèle nécessite une version plus récente d\'Invoiso. Veuillez mettre l\'application à jour.';
+  String get pdfPackNeedsAppUpdate =>
+      'Ce modèle nécessite une version plus récente d\'Invoiso. Veuillez mettre l\'application à jour.';
 
   @override
   String pdfPackLicenceNeeded(String name) {
@@ -7119,7 +7640,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get storeInstalled => 'Installé';
 
   @override
-  String get pdfPackNoJsonCopy => 'Indisponible lorsqu\'un Invoiso Template est sélectionné';
+  String get pdfPackNoJsonCopy =>
+      'Indisponible lorsqu\'un Invoiso Template est sélectionné';
 
   @override
   String get storeDownloadFromAccount => 'Télécharger depuis la page du compte';
@@ -7155,19 +7677,24 @@ class AppLocalizationsFr extends AppLocalizations {
   String get columnLabelsScreenTitle => 'Personnaliser les noms des colonnes';
 
   @override
-  String get columnLabelsIntro => 'Renommez les en-têtes des colonnes du tableau des articles sur les factures, devis, reçus et avoirs/notes de débit. Laissez un champ vide pour garder le nom par défaut.';
+  String get columnLabelsIntro =>
+      'Renommez les en-têtes des colonnes du tableau des articles sur les factures, devis, reçus et avoirs/notes de débit. Laissez un champ vide pour garder le nom par défaut.';
 
   @override
-  String get columnLabelsWarning => 'Utilisez des noms courts (20 caractères max.). Un nom long peut ne pas tenir dans la colonne et casser la mise en page de la facture, surtout en A5, A6 et sur les tickets thermiques.';
+  String get columnLabelsWarning =>
+      'Utilisez des noms courts (20 caractères max.). Un nom long peut ne pas tenir dans la colonne et casser la mise en page de la facture, surtout en A5, A6 et sur les tickets thermiques.';
 
   @override
-  String get columnLabelsScopeNote => 'S\'applique à tous les modèles, y compris ceux du Marketplace, et aux tickets thermiques. Un modèle garde son propre en-tête pour chaque champ laissé vide.';
+  String get columnLabelsScopeNote =>
+      'S\'applique à tous les modèles, y compris ceux du Marketplace, et aux tickets thermiques. Un modèle garde son propre en-tête pour chaque champ laissé vide.';
 
   @override
-  String get columnLabelsMetadataNote => 'Colonnes produit supplémentaires activées dans Paramètres de facture → Colonnes de métadonnées produit. Imprimées uniquement sur les modèles A4.';
+  String get columnLabelsMetadataNote =>
+      'Colonnes produit supplémentaires activées dans Paramètres de facture → Colonnes de métadonnées produit. Imprimées uniquement sur les modèles A4.';
 
   @override
-  String get columnLabelsQtyNote => 'Le nom de la quantité est enregistré avec chaque nouvelle facture. Les autres noms s\'appliquent à tous les PDF, y compris les factures existantes.';
+  String get columnLabelsQtyNote =>
+      'Le nom de la quantité est enregistré avec chaque nouvelle facture. Les autres noms s\'appliquent à tous les PDF, y compris les factures existantes.';
 
   @override
   String get columnLabelsSavedMessage => 'Noms des colonnes enregistrés.';
@@ -7202,13 +7729,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get columnLabelsTotalLabel => 'Colonne total';
 
   @override
-  String get authInstallationIdCopied => 'ID d\'installation copié dans le presse-papiers.';
+  String get authInstallationIdCopied =>
+      'ID d\'installation copié dans le presse-papiers.';
 
   @override
   String get authCopyInstallationIdTooltip => 'Copier l\'ID d\'installation';
 
   @override
-  String get authShareInstallationId => 'Partagez l\'ID d\'installation ci-dessous avec le support pour obtenir un code de réponse.';
+  String get authShareInstallationId =>
+      'Partagez l\'ID d\'installation ci-dessous avec le support pour obtenir un code de réponse.';
 
   @override
   String get authInvalidOrExpiredCode => 'Code invalide ou expiré.';
@@ -7234,19 +7763,23 @@ class AppLocalizationsFr extends AppLocalizations {
   String get authUsernameLabel => 'Nom d\'utilisateur';
 
   @override
-  String get authNewPasswordMinLabel => 'Nouveau mot de passe (8 caractères min.)';
+  String get authNewPasswordMinLabel =>
+      'Nouveau mot de passe (8 caractères min.)';
 
   @override
   String get authConfirmNewPasswordLabel => 'Confirmer le nouveau mot de passe';
 
   @override
-  String get authPasswordTooShort => 'Le nouveau mot de passe doit comporter au moins 8 caractères.';
+  String get authPasswordTooShort =>
+      'Le nouveau mot de passe doit comporter au moins 8 caractères.';
 
   @override
-  String get authPasswordSameAsUsername => 'Le mot de passe ne peut pas être identique à votre nom d\'utilisateur.';
+  String get authPasswordSameAsUsername =>
+      'Le mot de passe ne peut pas être identique à votre nom d\'utilisateur.';
 
   @override
-  String get authPasswordsDoNotMatch => 'Les mots de passe ne correspondent pas.';
+  String get authPasswordsDoNotMatch =>
+      'Les mots de passe ne correspondent pas.';
 
   @override
   String authCompanyLine(String name) {
@@ -7272,7 +7805,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get forgotUsernameTitle => 'Retrouver votre nom d\'utilisateur';
 
   @override
-  String get forgotUsernameIntro => 'Saisissez une information que vous avez renseignée vous-même : l\'e-mail ou le téléphone de l\'entreprise (Infos entreprise), ou votre mot de passe.';
+  String get forgotUsernameIntro =>
+      'Saisissez une information que vous avez renseignée vous-même : l\'e-mail ou le téléphone de l\'entreprise (Infos entreprise), ou votre mot de passe.';
 
   @override
   String get forgotUsernameEmailTab => 'E-mail';
@@ -7296,7 +7830,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get forgotUsernameFillField => 'Veuillez remplir le champ.';
 
   @override
-  String get forgotUsernameNoMatch => 'Aucune correspondance pour cette entreprise. Vérifiez l\'entreprise choisie sur l\'écran de connexion.';
+  String get forgotUsernameNoMatch =>
+      'Aucune correspondance pour cette entreprise. Vérifiez l\'entreprise choisie sur l\'écran de connexion.';
 
   @override
   String get forgotUsernameFoundOne => 'Votre nom d\'utilisateur est :';
@@ -7311,10 +7846,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get forgotUsernameFindButton => 'Rechercher';
 
   @override
-  String get forgotUsernameAskSupportLink => 'Vous ne vous souvenez de rien de tout cela ? Demandez un code au support';
+  String get forgotUsernameAskSupportLink =>
+      'Vous ne vous souvenez de rien de tout cela ? Demandez un code au support';
 
   @override
-  String get forgotUsernameUseOtherLink => 'Utiliser l\'e-mail, le téléphone ou le mot de passe';
+  String get forgotUsernameUseOtherLink =>
+      'Utiliser l\'e-mail, le téléphone ou le mot de passe';
 
   @override
   String get forgotPasswordTitle => 'Réinitialiser le mot de passe';
@@ -7326,22 +7863,28 @@ class AppLocalizationsFr extends AppLocalizations {
   String get forgotPasswordSupportTab => 'Contacter le support';
 
   @override
-  String get forgotPasswordRecoveryIntro => 'Saisissez votre nom d\'utilisateur et le code de récupération enregistré. Pas de code ? Choisissez « Contacter le support ».';
+  String get forgotPasswordRecoveryIntro =>
+      'Saisissez votre nom d\'utilisateur et le code de récupération enregistré. Pas de code ? Choisissez « Contacter le support ».';
 
   @override
-  String get forgotPasswordEnterUsernameAndResponse => 'Saisissez le nom d\'utilisateur et le code de réponse.';
+  String get forgotPasswordEnterUsernameAndResponse =>
+      'Saisissez le nom d\'utilisateur et le code de réponse.';
 
   @override
-  String get forgotPasswordEnterUsernameAndRecovery => 'Saisissez le nom d\'utilisateur et le code de récupération.';
+  String get forgotPasswordEnterUsernameAndRecovery =>
+      'Saisissez le nom d\'utilisateur et le code de récupération.';
 
   @override
-  String get forgotPasswordStillLoading => 'Veuillez patienter, chargement des informations d\'installation.';
+  String get forgotPasswordStillLoading =>
+      'Veuillez patienter, chargement des informations d\'installation.';
 
   @override
-  String get forgotPasswordWrongRecovery => 'Nom d\'utilisateur ou code de récupération incorrect.';
+  String get forgotPasswordWrongRecovery =>
+      'Nom d\'utilisateur ou code de récupération incorrect.';
 
   @override
-  String get forgotPasswordVerified => 'Vérification réussie. Saisissez votre nouveau mot de passe.';
+  String get forgotPasswordVerified =>
+      'Vérification réussie. Saisissez votre nouveau mot de passe.';
 
   @override
   String forgotPasswordResettingFor(String name) {
@@ -7355,16 +7898,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get forgotPasswordSetNew => 'Définir le nouveau mot de passe';
 
   @override
-  String get forgotPasswordResetDone => 'Mot de passe réinitialisé. Veuillez vous connecter.';
+  String get forgotPasswordResetDone =>
+      'Mot de passe réinitialisé. Veuillez vous connecter.';
 
   @override
-  String get forgotPasswordResetFailed => 'Échec de la réinitialisation. Veuillez réessayer.';
+  String get forgotPasswordResetFailed =>
+      'Échec de la réinitialisation. Veuillez réessayer.';
 
   @override
   String get recoveryCodePromptTitle => 'Créez votre code de récupération';
 
   @override
-  String get recoveryCodePromptBody => 'Si vous oubliez votre mot de passe, un code de récupération vous permet de le réinitialiser vous-même, sans contacter le support. Cela prend une minute.';
+  String get recoveryCodePromptBody =>
+      'Si vous oubliez votre mot de passe, un code de récupération vous permet de le réinitialiser vous-même, sans contacter le support. Cela prend une minute.';
 
   @override
   String get recoveryCodeLater => 'Plus tard';
@@ -7384,13 +7930,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recoveryCodeCopy => 'Copier le code';
 
   @override
-  String get recoveryCodeCopied => 'Code de récupération copié dans le presse-papiers.';
+  String get recoveryCodeCopied =>
+      'Code de récupération copié dans le presse-papiers.';
 
   @override
   String get recoveryCodeSaveTxt => 'Enregistrer en .txt';
 
   @override
-  String get recoveryCodeSaveDialogTitle => 'Enregistrer le code de récupération';
+  String get recoveryCodeSaveDialogTitle =>
+      'Enregistrer le code de récupération';
 
   @override
   String get recoveryCodeSaved => 'Enregistré.';
@@ -7406,7 +7954,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get recoveryCodeWarning => 'Gardez-le secret : toute personne ayant ce code peut réinitialiser ce mot de passe. Créer un nouveau code désactive celui-ci.';
+  String get recoveryCodeWarning =>
+      'Gardez-le secret : toute personne ayant ce code peut réinitialiser ce mot de passe. Créer un nouveau code désactive celui-ci.';
 
   @override
   String get recoveryCodeSavedCheckbox => 'J\'ai enregistré ce code';
@@ -7433,19 +7982,23 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get recoveryCodeFileHowTo => 'Mot de passe oublié ? Sur l\'écran de connexion, appuyez sur « Mot de passe oublié ? » et utilisez ce code.';
+  String get recoveryCodeFileHowTo =>
+      'Mot de passe oublié ? Sur l\'écran de connexion, appuyez sur « Mot de passe oublié ? » et utilisez ce code.';
 
   @override
-  String get recoveryCodeFilePrivate => 'Gardez-le secret : toute personne ayant ce code peut réinitialiser ce mot de passe.';
+  String get recoveryCodeFilePrivate =>
+      'Gardez-le secret : toute personne ayant ce code peut réinitialiser ce mot de passe.';
 
   @override
   String get userMgmtRecoveryCodeButton => 'Code de récupération';
 
   @override
-  String get userMgmtNewRecoveryCodeTitle => 'Créer un nouveau code de récupération ?';
+  String get userMgmtNewRecoveryCodeTitle =>
+      'Créer un nouveau code de récupération ?';
 
   @override
-  String get userMgmtNewRecoveryCodeBody => 'Vous avez déjà un code de récupération. Un nouveau code désactive l\'ancien.';
+  String get userMgmtNewRecoveryCodeBody =>
+      'Vous avez déjà un code de récupération. Un nouveau code désactive l\'ancien.';
 
   @override
   String get userMgmtNewRecoveryCodeConfirm => 'Créer un nouveau code';
@@ -7461,13 +8014,16 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get cloudOfflineBanner => 'Pas de connexion internet — impossible d\'enregistrer les modifications pour le moment';
+  String get cloudOfflineBanner =>
+      'Pas de connexion internet — impossible d\'enregistrer les modifications pour le moment';
 
   @override
-  String get cloudNotSentMessage => 'Pas de connexion internet — rien n\'a été envoyé. Réessayez une fois de nouveau en ligne.';
+  String get cloudNotSentMessage =>
+      'Pas de connexion internet — rien n\'a été envoyé. Réessayez une fois de nouveau en ligne.';
 
   @override
-  String get cloudUnknownOutcomeMessage => 'Connexion perdue avant la réponse du serveur. Si vous enregistriez quelque chose, vérifiez s\'il a été enregistré avant de réessayer.';
+  String get cloudUnknownOutcomeMessage =>
+      'Connexion perdue avant la réponse du serveur. Si vous enregistriez quelque chose, vérifiez s\'il a été enregistré avant de réessayer.';
 
   @override
   String cloudImportStoppedMessage(int done, int total) {
@@ -7480,11 +8036,14 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get cloudImportAgainMessage => 'Importez à nouveau le même fichier une fois en ligne : les lignes déjà importées apparaissent comme doublons — choisissez Écraser pour qu\'elles soient enregistrées en entier.';
+  String get cloudImportAgainMessage =>
+      'Importez à nouveau le même fichier une fois en ligne : les lignes déjà importées apparaissent comme doublons — choisissez Écraser pour qu\'elles soient enregistrées en entier.';
 
   @override
-  String get cloudImportUnmatchedCustomersMessage => 'Les clients sans e-mail ni téléphone ne peuvent pas être reconnus : vérifiez d\'abord la liste.';
+  String get cloudImportUnmatchedCustomersMessage =>
+      'Les clients sans e-mail ni téléphone ne peuvent pas être reconnus : vérifiez d\'abord la liste.';
 
   @override
-  String get cloudImportUnmatchedSuppliersMessage => 'Les fournisseurs sans GSTIN, téléphone ni e-mail ne peuvent pas être reconnus : vérifiez d\'abord la liste.';
+  String get cloudImportUnmatchedSuppliersMessage =>
+      'Les fournisseurs sans GSTIN, téléphone ni e-mail ne peuvent pas être reconnus : vérifiez d\'abord la liste.';
 }

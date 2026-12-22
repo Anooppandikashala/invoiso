@@ -108,7 +108,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboardingEnablePurchaseBillsSuppliersLabel => '启用采购账单与供应商';
 
   @override
-  String get onboardingEnablePurchaseBillsSuppliersSubtitle => '在仪表盘菜单中添加采购账单与供应商。您可以随时在设置中更改此项。';
+  String get onboardingEnablePurchaseBillsSuppliersSubtitle =>
+      '在仪表盘菜单中添加采购账单与供应商。您可以随时在设置中更改此项。';
 
   @override
   String get onboardingPageSizeLabel => '页面大小';
@@ -290,7 +291,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dashboardLayoutBannerTitle => '新功能：多种仪表盘布局';
 
   @override
-  String get dashboardLayoutBannerSubtitle => '使用右上角的网格图标在默认、经典、Bento 和简约信息流布局之间切换。';
+  String get dashboardLayoutBannerSubtitle =>
+      '使用右上角的网格图标在默认、经典、Bento 和简约信息流布局之间切换。';
 
   @override
   String get actionGotIt => '知道了';
@@ -299,7 +301,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dashboardThemeBannerTitle => '新功能：深色模式';
 
   @override
-  String get dashboardThemeBannerSubtitle => '我们仍在完善中 — 可在 设置 > 公司信息 中开启，并告诉我们哪里看起来不对。';
+  String get dashboardThemeBannerSubtitle =>
+      '我们仍在完善中 — 可在 设置 > 公司信息 中开启，并告诉我们哪里看起来不对。';
 
   @override
   String dashboardSupportBannerTitle(String count) {
@@ -307,10 +310,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get dashboardSupportBannerReviewSubtitle => '喜欢 Invoiso 吗？一个简单的好评会有很大帮助。';
+  String get dashboardSupportBannerReviewSubtitle =>
+      '喜欢 Invoiso 吗？一个简单的好评会有很大帮助。';
 
   @override
-  String get dashboardSupportBannerSupportSubtitle => '看起来 Invoiso 已成为您工作流程的一部分。如果它对您有帮助，欢迎在方便的时候支持这个项目。';
+  String get dashboardSupportBannerSupportSubtitle =>
+      '看起来 Invoiso 已成为您工作流程的一部分。如果它对您有帮助，欢迎在方便的时候支持这个项目。';
 
   @override
   String get dashboardReviewAction => '评价';
@@ -794,7 +799,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get actionOk => '确定';
 
   @override
-  String get createInvoiceCustomerNameRequiredBeforeSavingMessage => '保存前请输入客户名称';
+  String get createInvoiceCustomerNameRequiredBeforeSavingMessage =>
+      '保存前请输入客户名称';
 
   @override
   String get createInvoicePhoneChangedTitle => '电话号码已更改';
@@ -1144,7 +1150,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pdfSettingsAttachmentLayoutList => '列表';
 
   @override
-  String get pdfSettingsAttachmentLayoutHelpText => '客户照片在附件部分的打印方式。列表模式每行显示一张照片及其说明。';
+  String get pdfSettingsAttachmentLayoutHelpText =>
+      '客户照片在附件部分的打印方式。列表模式每行显示一张照片及其说明。';
 
   @override
   String attachmentsTabCustomer(int count, int limit) {
@@ -1880,7 +1887,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get customerMgmtImportCsvDialogTitle => '从 CSV 导入客户';
 
   @override
-  String get customerMgmtCsvFormatInstructionMessage => '您的 CSV 文件必须使用以下列标题（拼写须准确，顺序不限）：';
+  String get customerMgmtCsvFormatInstructionMessage =>
+      '您的 CSV 文件必须使用以下列标题（拼写须准确，顺序不限）：';
 
   @override
   String get customerMgmtCsvColColumnHeader => '列';
@@ -1916,7 +1924,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get customerMgmtCsvDescTaxNumber => '税号 / 增值税号 / GSTIN';
 
   @override
-  String get customerMgmtCsvDescStateCode => 'GST state code, e.g. 33 or 33-Tamil Nadu (used when there is no GSTIN)';
+  String get customerMgmtCsvDescStateCode =>
+      'GST state code, e.g. 33 or 33-Tamil Nadu (used when there is no GSTIN)';
 
   @override
   String customerMgmtCsvMaxRowsNote(int max) {
@@ -1924,7 +1933,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get customerMgmtCsvDuplicatesNote => '系统会通过电子邮件或电话检测重复项，并要求您选择覆盖或跳过每一项。';
+  String get customerMgmtCsvDuplicatesNote =>
+      '系统会通过电子邮件或电话检测重复项，并要求您选择覆盖或跳过每一项。';
 
   @override
   String get customerMgmtCsvMissingNameNote => '缺少姓名的行将被跳过，并在最后报告。';
@@ -2398,10 +2408,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get productMgmtCsvDescLowStockLimit => '该产品的低库存阈值，留空 = 默认 10';
 
   @override
-  String get productMgmtCsvDescUqc => 'GST unit code (UQC), e.g. PCS, KGS; NA for services';
+  String get productMgmtCsvDescUqc =>
+      'GST unit code (UQC), e.g. PCS, KGS; NA for services';
 
   @override
-  String get productMgmtCsvDescGstCategory => '0% tax only: blank = nil-rated, exempt, or non_gst';
+  String get productMgmtCsvDescGstCategory =>
+      '0% tax only: blank = nil-rated, exempt, or non_gst';
 
   @override
   String get productMgmtCsvDescStorageLocation => '仓库/货架位置';
@@ -2434,7 +2446,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get productMgmtCsvDescMrp => '建议零售价（数字），留空 = 无';
 
   @override
-  String get productMgmtCsvDuplicateNote => '系统按产品名称（不区分大小写）检测重复项。将逐一询问是否覆盖或跳过。';
+  String get productMgmtCsvDuplicateNote =>
+      '系统按产品名称（不区分大小写）检测重复项。将逐一询问是否覆盖或跳过。';
 
   @override
   String get productMgmtCsvMissingRequiredNote => '缺少名称或价格的行将被跳过并报告。';
@@ -2451,7 +2464,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String productMgmtRowValueTooLargeMessage(int n, String column, String value) {
+  String productMgmtRowValueTooLargeMessage(
+      int n, String column, String value) {
     return '第 $n 行：$column“$value”过大（最多 10 位数字）— 已跳过';
   }
 
@@ -2612,7 +2626,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get productMgmtColumnsBannerTitle => '新功能：自定义产品字段';
 
   @override
-  String get productMgmtColumnsBannerSubtitle => '选择要显示的字段，简化产品目录。设置 > 自定义产品详情。';
+  String get productMgmtColumnsBannerSubtitle =>
+      '选择要显示的字段，简化产品目录。设置 > 自定义产品详情。';
 
   @override
   String get productMgmtConfigureAction => '配置';
@@ -2621,7 +2636,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get customerMgmtDetailsBannerTitle => 'New: Customize customer fields';
 
   @override
-  String get customerMgmtDetailsBannerSubtitle => 'Add shipping address, date of birth, age, gender or your own fields. Settings > Customer Details.';
+  String get customerMgmtDetailsBannerSubtitle =>
+      'Add shipping address, date of birth, age, gender or your own fields. Settings > Customer Details.';
 
   @override
   String productMgmtAddNewItemTitle(String type) {
@@ -2680,10 +2696,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get productMgmtLowStockLimitLabel => '低库存阈值';
 
   @override
-  String get productMgmtLowStockLimitHelper => '库存小于或等于此数量时显示在低库存中。留空则使用默认值（10）。';
+  String get productMgmtLowStockLimitHelper =>
+      '库存小于或等于此数量时显示在低库存中。留空则使用默认值（10）。';
 
   @override
-  String get productMgmtTipEnableCustomFieldsMessage => '提示：在“列”中启用自定义字段以添加更多详情。';
+  String get productMgmtTipEnableCustomFieldsMessage =>
+      '提示：在“列”中启用自定义字段以添加更多详情。';
 
   @override
   String get productMgmtEditProductTitle => '编辑产品';
@@ -2802,7 +2820,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reportsCogsColumnLabel => '销售成本';
 
   @override
-  String get reportsConversionRateExplanationBody => '转化率 = 已创建发票 ÷ 已开具报价单 × 100。\n转化率超过100%表示在所选期间内开出的发票多于报价单（当发票不经过报价单直接创建时很常见）。\n\n注意：这是period级别的比率，不是逐个报价单到发票的追踪。';
+  String get reportsConversionRateExplanationBody =>
+      '转化率 = 已创建发票 ÷ 已开具报价单 × 100。\n转化率超过100%表示在所选期间内开出的发票多于报价单（当发票不经过报价单直接创建时很常见）。\n\n注意：这是period级别的比率，不是逐个报价单到发票的追踪。';
 
   @override
   String get reportsConversionRateLabel => '转化率';
@@ -2851,7 +2870,8 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String reportsInvoiceCountInPeriodLabel(int count, String scope) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -3010,8 +3030,10 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items are excluded from inventory value — they\'re services or have unlimited stock tracking on.',
-      one: '1 item is excluded from inventory value — it\'s a service or has unlimited stock tracking on.',
+      other:
+          '$count items are excluded from inventory value — they\'re services or have unlimited stock tracking on.',
+      one:
+          '1 item is excluded from inventory value — it\'s a service or has unlimited stock tracking on.',
     );
     return '$_temp0';
   }
@@ -3184,7 +3206,8 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String reportsTotalInvoicesCountLabel(int count) {
-    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
     String _temp0 = intl.Intl.pluralLogic(
@@ -3452,7 +3475,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsEnablePurchaseBillsSuppliersLabel => '启用采购账单与供应商';
 
   @override
-  String get settingsEnablePurchaseBillsSuppliersSubtitle => '在仪表盘菜单中显示采购账单与供应商';
+  String get settingsEnablePurchaseBillsSuppliersSubtitle =>
+      '在仪表盘菜单中显示采购账单与供应商';
 
   @override
   String get invoiceSettingsSectionCustomer => 'Customer on Invoice';
@@ -3461,31 +3485,36 @@ class AppLocalizationsZh extends AppLocalizations {
   String get invoiceSettingsSectionColumns => 'Invoice Columns';
 
   @override
-  String get invoiceSettingsColumnsSectionHint => 'Choose which columns appear in the invoice PDF items table. Item Name, Price and Total are always shown.';
+  String get invoiceSettingsColumnsSectionHint =>
+      'Choose which columns appear in the invoice PDF items table. Item Name, Price and Total are always shown.';
 
   @override
   String get invoiceSettingsShowSlNoLabel => 'Sl No column';
 
   @override
-  String get invoiceSettingsShowSlNoSubtitle => 'Print the serial-number column on A4/Letter invoices';
+  String get invoiceSettingsShowSlNoSubtitle =>
+      'Print the serial-number column on A4/Letter invoices';
 
   @override
   String get invoiceSettingsColumnHsnLabel => 'HSN/SAC column';
 
   @override
-  String get invoiceSettingsColumnHsnSubtitle => 'Print the HSN/SAC code column (HS Code outside India). Hidden when no item on the invoice has a code';
+  String get invoiceSettingsColumnHsnSubtitle =>
+      'Print the HSN/SAC code column (HS Code outside India). Hidden when no item on the invoice has a code';
 
   @override
   String get invoiceSettingsColumnTaxLabel => 'Show tax column';
 
   @override
-  String get invoiceSettingsColumnTaxSubtitle => 'Show the tax % and amount for each item, for global and per-item tax';
+  String get invoiceSettingsColumnTaxSubtitle =>
+      'Show the tax % and amount for each item, for global and per-item tax';
 
   @override
   String get invoiceSettingsSplitCgstSgstLabel => 'Split CGST / SGST';
 
   @override
-  String get invoiceSettingsSplitCgstSgstSubtitle => 'Split the tax into CGST/SGST, or IGST for interstate (India GST)';
+  String get invoiceSettingsSplitCgstSgstSubtitle =>
+      'Split the tax into CGST/SGST, or IGST for interstate (India GST)';
 
   @override
   String get invoiceSettingsColumnRequiredSubtitle => 'Always shown';
@@ -3500,49 +3529,58 @@ class AppLocalizationsZh extends AppLocalizations {
   String get invoiceSettingsColumnTotalLabel => 'Total column';
 
   @override
-  String get invoiceSettingsCustomerSectionHint => 'Choose which customer details print on invoice PDFs and thermal receipts. A field only shows when it\'s enabled and the customer has a value for it. Customer name is always shown.';
+  String get invoiceSettingsCustomerSectionHint =>
+      'Choose which customer details print on invoice PDFs and thermal receipts. A field only shows when it\'s enabled and the customer has a value for it. Customer name is always shown.';
 
   @override
-  String get invoiceSettingsShowCustomerBusinessNameLabel => 'Show Business Name';
+  String get invoiceSettingsShowCustomerBusinessNameLabel =>
+      'Show Business Name';
 
   @override
-  String get invoiceSettingsShowCustomerBusinessNameSubtitle => 'Print the customer\'s business name under their name';
+  String get invoiceSettingsShowCustomerBusinessNameSubtitle =>
+      'Print the customer\'s business name under their name';
 
   @override
   String get invoiceSettingsShowCustomerAddressLabel => 'Show Address';
 
   @override
-  String get invoiceSettingsShowCustomerAddressSubtitle => 'Print the customer\'s address in the Bill To block';
+  String get invoiceSettingsShowCustomerAddressSubtitle =>
+      'Print the customer\'s address in the Bill To block';
 
   @override
   String get invoiceSettingsShowCustomerPhoneLabel => 'Show Phone';
 
   @override
-  String get invoiceSettingsShowCustomerPhoneSubtitle => 'Print the customer\'s phone number';
+  String get invoiceSettingsShowCustomerPhoneSubtitle =>
+      'Print the customer\'s phone number';
 
   @override
   String get invoiceSettingsShowCustomerEmailLabel => 'Show Email';
 
   @override
-  String get invoiceSettingsShowCustomerEmailSubtitle => 'Print the customer\'s email address (not shown on thermal receipts)';
+  String get invoiceSettingsShowCustomerEmailSubtitle =>
+      'Print the customer\'s email address (not shown on thermal receipts)';
 
   @override
   String get invoiceSettingsShowCustomerGstinLabel => 'Show GSTIN / Tax ID';
 
   @override
-  String get invoiceSettingsShowCustomerGstinSubtitle => 'Print the customer\'s GSTIN / VAT No when your own tax ID is shown on the PDF (Company Info)';
+  String get invoiceSettingsShowCustomerGstinSubtitle =>
+      'Print the customer\'s GSTIN / VAT No when your own tax ID is shown on the PDF (Company Info)';
 
   @override
   String get invoiceSettingsCustomerFieldsHeader => '客户字段';
 
   @override
-  String get invoiceSettingsCustomerFieldsHint => '可在客户和发票中记录的额外信息。每项仅在开启后才会显示在客户和发票表单中并打印到 PDF 上。';
+  String get invoiceSettingsCustomerFieldsHint =>
+      '可在客户和发票中记录的额外信息。每项仅在开启后才会显示在客户和发票表单中并打印到 PDF 上。';
 
   @override
   String get invoiceSettingsShippingAddressLabel => '单独的收货地址';
 
   @override
-  String get invoiceSettingsShippingAddressSubtitle => '添加收货人姓名、电话和地址。与账单地址相同时只打印一个区块';
+  String get invoiceSettingsShippingAddressSubtitle =>
+      '添加收货人姓名、电话和地址。与账单地址相同时只打印一个区块';
 
   @override
   String get invoiceSettingsCustomerDobLabel => '出生日期';
@@ -3566,7 +3604,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get invoiceSettingsCustomerCustomFieldsLabel => '客户自定义字段';
 
   @override
-  String get invoiceSettingsCustomerCustomFieldsSubtitle => '定义您自己的客户字段（如患者编号、血型），并为每位客户填写';
+  String get invoiceSettingsCustomerCustomFieldsSubtitle =>
+      '定义您自己的客户字段（如患者编号、血型），并为每位客户填写';
 
   @override
   String get invoiceSettingsCustomerCustomFieldHint => '如：患者编号';
@@ -3649,7 +3688,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get customerFieldShippingAddressLabel => '收货地址';
 
   @override
-  String get customerFieldShippingAddressRequiredMessage => '请输入收货地址，或勾选“与账单地址相同”';
+  String get customerFieldShippingAddressRequiredMessage =>
+      '请输入收货地址，或勾选“与账单地址相同”';
 
   @override
   String get customerMgmtCsvDescShippingName => '收货人姓名';
@@ -3670,13 +3710,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get customerMgmtCsvDescGender => 'male、female 或 other';
 
   @override
-  String get customerMgmtCsvDescCustomField => '每个客户自定义字段一列，表头为 custom:<字段名称>（如 custom:Patient ID）';
+  String get customerMgmtCsvDescCustomField =>
+      '每个客户自定义字段一列，表头为 custom:<字段名称>（如 custom:Patient ID）';
 
   @override
   String get invoiceSettingsShowTimeInPdfLabel => 'Show Time on PDF';
 
   @override
-  String get invoiceSettingsShowTimeInPdfSubtitle => 'Append the invoice creation time next to the date on PDFs and thermal receipts';
+  String get invoiceSettingsShowTimeInPdfSubtitle =>
+      'Append the invoice creation time next to the date on PDFs and thermal receipts';
 
   @override
   String get invoiceSettingsTimeFormatLabel => 'Time Format';
@@ -3694,7 +3736,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get invoiceSettingsStartingNumberHelper => '第一张发票将从此编号开始';
 
   @override
-  String get invoiceSettingsStartingNumberLockedMessage => '存在发票时无法更改起始编号。请永久删除所有发票/报价单（包括回收站）后重试。';
+  String get invoiceSettingsStartingNumberLockedMessage =>
+      '存在发票时无法更改起始编号。请永久删除所有发票/报价单（包括回收站）后重试。';
 
   @override
   String get invoiceSettingsQuantityColumnLabel => '数量列标签';
@@ -3709,7 +3752,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get invoiceSettingsHideInvoiceNumberLabel => '默认隐藏发票编号';
 
   @override
-  String get invoiceSettingsHideInvoiceNumberSubtitle => '创建新发票时默认启用「在 PDF 中隐藏发票编号」。';
+  String get invoiceSettingsHideInvoiceNumberSubtitle =>
+      '创建新发票时默认启用「在 PDF 中隐藏发票编号」。';
 
   @override
   String get invoiceSettingsTaxRateHint => '例如 18';
@@ -3739,13 +3783,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get invoiceSettingsShowGstFieldsLabel => '启用 GST';
 
   @override
-  String get invoiceSettingsShowGstFieldsSubtitle => '适用于在印度注册 GST 的企业：邦、供应地、反向征收、CGST/SGST、GST 单位和 GST 报表';
+  String get invoiceSettingsShowGstFieldsSubtitle =>
+      '适用于在印度注册 GST 的企业：邦、供应地、反向征收、CGST/SGST、GST 单位和 GST 报表';
 
   @override
   String get invoiceSettingsShowCgstSgstLabel => '显示 CGST/SGST';
 
   @override
-  String get invoiceSettingsShowCgstSgstSubtitle => '在发票上将税费拆分为 CGST + SGST（仅限印度）。';
+  String get invoiceSettingsShowCgstSgstSubtitle =>
+      '在发票上将税费拆分为 CGST + SGST（仅限印度）。';
 
   @override
   String get invoiceSettingsDefaultGstTitleLabel => '默认 GST 发票标题';
@@ -3754,7 +3800,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get invoiceSettingsDefaultTaxTitleLabel => '默认税费发票标题';
 
   @override
-  String get invoiceSettingsGstTitleHelperGst => '在新发票上预选 — 例如 GST 综合计税方案商家使用 \"Bill of Supply\"';
+  String get invoiceSettingsGstTitleHelperGst =>
+      '在新发票上预选 — 例如 GST 综合计税方案商家使用 \"Bill of Supply\"';
 
   @override
   String get invoiceSettingsGstTitleHelperGeneric => '在新发票上预选';
@@ -3781,34 +3828,40 @@ class AppLocalizationsZh extends AppLocalizations {
   String get invoiceSettingsComputerGeneratedNoteLabel => '“电脑生成”声明';
 
   @override
-  String get invoiceSettingsComputerGeneratedNoteSubtitle => '在每份 PDF 和收据末尾打印 “This is a computer-generated invoice.”（使用单据标题），适用于所有模板。';
+  String get invoiceSettingsComputerGeneratedNoteSubtitle =>
+      '在每份 PDF 和收据末尾打印 “This is a computer-generated invoice.”（使用单据标题），适用于所有模板。';
 
   @override
-  String get invoiceSettingsShowRoundOffSubtitle => '在发票 PDF 上显示取整行 + 净额（就近取整）及大写金额。';
+  String get invoiceSettingsShowRoundOffSubtitle =>
+      '在发票 PDF 上显示取整行 + 净额（就近取整）及大写金额。';
 
   @override
   String get invoiceSettingsShowAliasNameLabel => '在 PDF 中显示别名';
 
   @override
-  String get invoiceSettingsShowAliasNameSubtitle => '在 PDF 上打印产品的本地语言别名（如已设置）而非其实际名称';
+  String get invoiceSettingsShowAliasNameSubtitle =>
+      '在 PDF 上打印产品的本地语言别名（如已设置）而非其实际名称';
 
   @override
   String get invoiceSettingsShowDescriptionLabel => '显示产品描述';
 
   @override
-  String get invoiceSettingsShowDescriptionSubtitle => '在 A4 PDF 中将每个项目的描述作为其下方的一行打印（不适用于热敏收据）';
+  String get invoiceSettingsShowDescriptionSubtitle =>
+      '在 A4 PDF 中将每个项目的描述作为其下方的一行打印（不适用于热敏收据）';
 
   @override
   String get invoiceSettingsDescriptionNewLineLabel => '描述另起一行';
 
   @override
-  String get invoiceSettingsDescriptionNewLineSubtitle => '将描述作为项目下方的整行打印，而不是名称下方的一行';
+  String get invoiceSettingsDescriptionNewLineSubtitle =>
+      '将描述作为项目下方的整行打印，而不是名称下方的一行';
 
   @override
   String get invoiceSettingsAllowFractionalQtyLabel => '允许小数数量';
 
   @override
-  String get invoiceSettingsAllowFractionalQtySubtitle => '启用小数数量（例如 1.5 小时、0.5 千克）';
+  String get invoiceSettingsAllowFractionalQtySubtitle =>
+      '启用小数数量（例如 1.5 小时、0.5 千克）';
 
   @override
   String get invoiceSettingsShowQuantityLabel => '显示数量字段';
@@ -3961,10 +4014,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pdfSettingsMetadataColumnsLabel => 'Product metadata columns';
 
   @override
-  String get pdfSettingsMetadataColumnsHint => 'Print product metadata as extra columns in the items table.';
+  String get pdfSettingsMetadataColumnsHint =>
+      'Print product metadata as extra columns in the items table.';
 
   @override
-  String get pdfSettingsMetadataColumnsWarning => 'Metadata columns print on any A4 template (not A5/A6 or thermal receipts). Each one narrows the others — if the table looks cramped, turn a few off, or switch to Landscape in PDF Settings → Orientation. Values are captured when an item is added; editing the product later won\'t change past invoices.';
+  String get pdfSettingsMetadataColumnsWarning =>
+      'Metadata columns print on any A4 template (not A5/A6 or thermal receipts). Each one narrows the others — if the table looks cramped, turn a few off, or switch to Landscape in PDF Settings → Orientation. Values are captured when an item is added; editing the product later won\'t change past invoices.';
 
   @override
   String get pdfSettingsItemLayoutLabel => '项目布局';
@@ -3976,7 +4031,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pdfSettingsItemLayoutDetailedLabel => '详细';
 
   @override
-  String get pdfSettingsItemLayoutHelpText => '表格：每个项目一行（序号/名称/数量/单价/总计）。详细：名称单独一行，下方显示数量/单价/总计。';
+  String get pdfSettingsItemLayoutHelpText =>
+      '表格：每个项目一行（序号/名称/数量/单价/总计）。详细：名称单独一行，下方显示数量/单价/总计。';
 
   @override
   String get pdfSettingsCompanyNameSizeLabel => '公司名称大小';
@@ -4107,7 +4163,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get companyInfoShowOnPdfLabel => '在PDF中显示';
 
   @override
-  String get companyInfoLogoRequirementsHint => '最大 1080×1080 px · 2 MB\n仅限 PNG 或 JPG';
+  String get companyInfoLogoRequirementsHint =>
+      '最大 1080×1080 px · 2 MB\n仅限 PNG 或 JPG';
 
   @override
   String get companyInfoLogoSectionLabel => '公司徽标';
@@ -4149,7 +4206,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get companyInfoRegistrationsSectionLabel => '其他登记';
 
   @override
-  String get companyInfoRegistrationsHint => '打印在税号下方的许可证或登记号码，例如 CIN、Udyam 号、药品许可证号。最多 4 个。';
+  String get companyInfoRegistrationsHint =>
+      '打印在税号下方的许可证或登记号码，例如 CIN、Udyam 号、药品许可证号。最多 4 个。';
 
   @override
   String get companyInfoRegistrationNumberLabel => '号码';
@@ -4188,10 +4246,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get paymentQrSourceImage => '上传二维码图片';
 
   @override
-  String get paymentQrSourceHelp => '使用您自己的二维码（PayPal、Wise、银行二维码等）代替 UPI 二维码。每张发票选择一个。';
+  String get paymentQrSourceHelp =>
+      '使用您自己的二维码（PayPal、Wise、银行二维码等）代替 UPI 二维码。每张发票选择一个。';
 
   @override
-  String get paymentQrSourceUpiHelp => '根据您的 UPI ID 生成已填入发票金额的 UPI 二维码。每张发票选择一个。';
+  String get paymentQrSourceUpiHelp =>
+      '根据您的 UPI ID 生成已填入发票金额的 UPI 二维码。每张发票选择一个。';
 
   @override
   String get companyInfoPaymentQrSectionLabel => '付款二维码图片';
@@ -4254,7 +4314,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get companyInfoInvalidImageMessage => '图片文件无效。';
 
   @override
-  String get companyInfoCmykImageMessage => '此图片使用 CMYK 颜色，不受支持。请另存为 PNG 后重新上传。';
+  String get companyInfoCmykImageMessage =>
+      '此图片使用 CMYK 颜色，不受支持。请另存为 PNG 后重新上传。';
 
   @override
   String get companyInfoImageDimensionsMessage => '图片最大尺寸必须为1080x1080像素。';
@@ -4412,7 +4473,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backupRestoreSuccessTitle => '恢复成功';
 
   @override
-  String get backupRestoreSuccessBody => '数据库已成功恢复。\n\n应用需要重启以应用更改。请关闭并重新打开应用程序。';
+  String get backupRestoreSuccessBody =>
+      '数据库已成功恢复。\n\n应用需要重启以应用更改。请关闭并重新打开应用程序。';
 
   @override
   String get backupCloseLaterButton => '稍后关闭';
@@ -4433,7 +4495,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get productColumnsSavedMessage => '产品列已保存。';
 
   @override
-  String get productColumnsIntroText => '选择在产品新增/编辑表单、产品列表和发票明细项中显示哪些字段。名称和价格始终为必填项。';
+  String get productColumnsIntroText =>
+      '选择在产品新增/编辑表单、产品列表和发票明细项中显示哪些字段。名称和价格始终为必填项。';
 
   @override
   String get productColumnsNameLabel => '名称';
@@ -4487,13 +4550,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get productColumnsPurchasePriceAdminOnlyLabel => '采购价：仅管理员可见';
 
   @override
-  String get productColumnsPurchasePriceAdminOnlySubtitle => '对非管理员用户隐藏采购价、利润和库存价值。';
+  String get productColumnsPurchasePriceAdminOnlySubtitle =>
+      '对非管理员用户隐藏采购价、利润和库存价值。';
 
   @override
   String get productColumnsStockEditAdminOnlyLabel => '库存编辑：仅管理员';
 
   @override
-  String get productColumnsStockEditAdminOnlySubtitle => '非管理员用户无法设置或更改库存数量，也无法从 CSV 导入产品。';
+  String get productColumnsStockEditAdminOnlySubtitle =>
+      '非管理员用户无法设置或更改库存数量，也无法从 CSV 导入产品。';
 
   @override
   String get productColumnsDefaultDiscountLabel => '默认折扣';
@@ -4517,7 +4582,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get productColumnsMetadataLabel => '产品元数据';
 
   @override
-  String get productColumnsMetadataSubtitle => '存储位置、集装箱/批次号、有效期、生产日期、供应商、SKU、备注。';
+  String get productColumnsMetadataSubtitle =>
+      '存储位置、集装箱/批次号、有效期、生产日期、供应商、SKU、备注。';
 
   @override
   String get productColumnsMetaStorageLocationLabel => '存储位置';
@@ -4632,7 +4698,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get companyMgmtDeleteConfirmBody => '此操作将永久删除该公司的所有数据，且无法撤销。请输入公司名称以确认。';
+  String get companyMgmtDeleteConfirmBody =>
+      '此操作将永久删除该公司的所有数据，且无法撤销。请输入公司名称以确认。';
 
   @override
   String get companyMgmtRenameTooltip => '重命名';
@@ -4652,7 +4719,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get companyMgmtSwitchRestartTitle => '公司已切换';
 
   @override
-  String get companyMgmtSwitchRestartBody => 'Invoiso 需要重启才能完成公司切换。请关闭并重新打开应用程序。';
+  String get companyMgmtSwitchRestartBody =>
+      'Invoiso 需要重启才能完成公司切换。请关闭并重新打开应用程序。';
 
   @override
   String get companyMgmtCreateRestartTitle => '公司已创建';
@@ -4667,7 +4735,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get companyMgmtDeleteRestartTitle => '公司已删除';
 
   @override
-  String get companyMgmtDeleteRestartBody => '该公司已被删除，Invoiso 已切换到另一家公司。请关闭并重新打开应用程序以继续。';
+  String get companyMgmtDeleteRestartBody =>
+      '该公司已被删除，Invoiso 已切换到另一家公司。请关闭并重新打开应用程序以继续。';
 
   @override
   String get companyMgmtOnlyCompanyTooltip => '删除此公司前，您至少需要另一家公司';
@@ -4742,16 +4811,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get customizationRequestButton => '申请';
 
   @override
-  String get customizationFormOpenErrorMessage => '无法打开表单。请在浏览器中访问 forms.gle/LyX6Z2kBNR2BpwVu7。';
+  String get customizationFormOpenErrorMessage =>
+      '无法打开表单。请在浏览器中访问 forms.gle/LyX6Z2kBNR2BpwVu7。';
 
   @override
-  String get customizationDisclaimerMessage => '价格仅供参考。最终报价可能因复杂程度而异。付款将在确认范围后收取。';
+  String get customizationDisclaimerMessage =>
+      '价格仅供参考。最终报价可能因复杂程度而异。付款将在确认范围后收取。';
 
   @override
   String get customizationPdfTemplateTitle => '定制PDF模板';
 
   @override
-  String get customizationPdfTemplateDescription => '获取符合您品牌的发票模板——您的颜色、字体、徽标位置和布局。';
+  String get customizationPdfTemplateDescription =>
+      '获取符合您品牌的发票模板——您的颜色、字体、徽标位置和布局。';
 
   @override
   String get customizationPdfTemplateDelivery => '2–5 天';
@@ -4760,7 +4832,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get customizationCustomFieldsTitle => '自定义字段';
 
   @override
-  String get customizationCustomFieldsDescription => '需要在发票上添加额外字段吗？（采购订单号、项目代码、部门等）我们将为您添加。';
+  String get customizationCustomFieldsDescription =>
+      '需要在发票上添加额外字段吗？（采购订单号、项目代码、部门等）我们将为您添加。';
 
   @override
   String get customizationCustomFieldsDelivery => '1–3 天';
@@ -4769,7 +4842,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get customizationWhiteLabelTitle => '白标 / 移除品牌标识';
 
   @override
-  String get customizationWhiteLabelDescription => '从应用和PDF输出中移除所有Invoiso品牌标识，替换为您自己的企业标识。';
+  String get customizationWhiteLabelDescription =>
+      '从应用和PDF输出中移除所有Invoiso品牌标识，替换为您自己的企业标识。';
 
   @override
   String get customizationWhiteLabelDelivery => '3–6 天';
@@ -4778,7 +4852,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get customizationIndustryBuildTitle => '行业定制版本';
 
   @override
-  String get customizationIndustryBuildDescription => '需要针对您行业定制的版本吗？（建筑、咨询、零售等）我们将根据您的需求定制工作流程。';
+  String get customizationIndustryBuildDescription =>
+      '需要针对您行业定制的版本吗？（建筑、咨询、零售等）我们将根据您的需求定制工作流程。';
 
   @override
   String get customizationIndustryBuildDelivery => '5–10 天';
@@ -4947,7 +5022,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get accessibilityCashExchangeLabel => '现金 / UPI 兑换服务';
 
   @override
-  String get accessibilityCashExchangeSubtitle => '在“新建发票”之后添加“现金兑换服务”菜单，用于记录 UPI ↔ 现金兑换、服务费和现金收支，并显示现金与 UPI/银行余额。';
+  String get accessibilityCashExchangeSubtitle =>
+      '在“新建发票”之后添加“现金兑换服务”菜单，用于记录 UPI ↔ 现金兑换、服务费和现金收支，并显示现金与 UPI/银行余额。';
 
   @override
   String get accessibilityReportsAdminOnlyLabel => '报表：仅管理员';
@@ -4959,13 +5035,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get accessibilityAttachmentsLabel => '发票附件';
 
   @override
-  String get accessibilityAttachmentsSubtitle => '在发票表单和发票列表中显示“附件”选项，用于为发票添加照片。';
+  String get accessibilityAttachmentsSubtitle =>
+      '在发票表单和发票列表中显示“附件”选项，用于为发票添加照片。';
 
   @override
-  String get accessibilityPurchaseBillsAdminOnlyLabel => 'Purchase Bills & Suppliers: Admins Only';
+  String get accessibilityPurchaseBillsAdminOnlyLabel =>
+      'Purchase Bills & Suppliers: Admins Only';
 
   @override
-  String get accessibilityPurchaseBillsAdminOnlySubtitle => 'Hides the Purchase Bills and Suppliers menus from non-admin users.';
+  String get accessibilityPurchaseBillsAdminOnlySubtitle =>
+      'Hides the Purchase Bills and Suppliers menus from non-admin users.';
 
   @override
   String get cashExchangeCashLabel => '现金';
@@ -5007,7 +5086,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cashExchangeSetupTitle => '设置期初余额';
 
   @override
-  String get cashExchangeSetupMessage => '输入您在此日期持有的现金和 UPI/银行金额。自此日期起的发票付款将计入余额。';
+  String get cashExchangeSetupMessage =>
+      '输入您在此日期持有的现金和 UPI/银行金额。自此日期起的发票付款将计入余额。';
 
   @override
   String get cashExchangeSetupAdminOnlyMessage => '请管理员设置期初余额。';
@@ -5146,12 +5226,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cashExchangeAllTypes => '所有类型';
 
   @override
-  String cashExchangeSummaryUpiToCash(String amount, String fee, String method) {
+  String cashExchangeSummaryUpiToCash(
+      String amount, String fee, String method) {
     return '客户通过 UPI/银行发送 $amount • 您支付现金 $amount • 服务费 $fee，通过 $method';
   }
 
   @override
-  String cashExchangeSummaryCashToUpi(String amount, String fee, String method) {
+  String cashExchangeSummaryCashToUpi(
+      String amount, String fee, String method) {
     return '客户支付现金 $amount • 您通过 UPI/银行发送 $amount • 服务费 $fee，通过 $method';
   }
 
@@ -5577,10 +5659,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get purchaseBillMgmtPaymentRecordedMessage => '付款已记录。';
 
   @override
-  String get invoiceSettingsMetadataColumnsGridClassicNote => 'Note: Metadata columns print on A4 PDF templates only (not A5/A6 or thermal receipts).';
+  String get invoiceSettingsMetadataColumnsGridClassicNote =>
+      'Note: Metadata columns print on A4 PDF templates only (not A5/A6 or thermal receipts).';
 
   @override
-  String get invoiceSettingsCustomFieldsPageSupportNote => 'Custom fields print on every PDF template except thermal receipts.';
+  String get invoiceSettingsCustomFieldsPageSupportNote =>
+      'Custom fields print on every PDF template except thermal receipts.';
 
   @override
   String get docTypeCreditNote => 'Credit Note';
@@ -5749,7 +5833,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get returnsBannerTitle => 'New: Product returns';
 
   @override
-  String get returnsBannerSubtitle => 'Use “Return Items” in an invoice\'s menu to take goods back, refund the customer or keep it as credit. Advanced Credit / Debit Notes can be turned on in Settings → Accessibility.';
+  String get returnsBannerSubtitle =>
+      'Use “Return Items” in an invoice\'s menu to take goods back, refund the customer or keep it as credit. Advanced Credit / Debit Notes can be turned on in Settings → Accessibility.';
 
   @override
   String get returnNotePdfTooltip => 'Note PDF';
@@ -5758,7 +5843,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get actionPrintRefundVoucher => 'Refund vouchers';
 
   @override
-  String get returnNoRefundsMessage => 'No refunds recorded for this credit note';
+  String get returnNoRefundsMessage =>
+      'No refunds recorded for this credit note';
 
   @override
   String get returnPickRefundTitle => 'Refund vouchers';
@@ -5789,7 +5875,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String returnCreditFromNoteAgainst(String note, String invoice, String amount) {
+  String returnCreditFromNoteAgainst(
+      String note, String invoice, String amount) {
     return 'From Credit Note #$note (against #$invoice): $amount';
   }
 
@@ -5865,10 +5952,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get productMgmtCsvDuplicateSkuLabel => 'Duplicate SKU codes (will still be imported)';
+  String get productMgmtCsvDuplicateSkuLabel =>
+      'Duplicate SKU codes (will still be imported)';
 
   @override
-  String productMgmtCsvDuplicateSkuLine(String name, String sku, String others) {
+  String productMgmtCsvDuplicateSkuLine(
+      String name, String sku, String others) {
     return '$name: SKU \"$sku\" also used by $others';
   }
 
@@ -5876,7 +5965,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get productFormNewProductButton => 'New product';
 
   @override
-  String get productFormPurchaseStockHelper => 'Opening stock. Finalizing this purchase bill adds the purchased quantity on top.';
+  String get productFormPurchaseStockHelper =>
+      'Opening stock. Finalizing this purchase bill adds the purchased quantity on top.';
 
   @override
   String get invoiceDraftBadge => 'DRAFT';
@@ -5885,15 +5975,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get createInvoiceStockShortTitle => 'Not enough stock';
 
   @override
-  String get createInvoiceStockShortMessage => 'Some items have less stock than this invoice needs:';
+  String get createInvoiceStockShortMessage =>
+      'Some items have less stock than this invoice needs:';
 
   @override
-  String createInvoiceStockShortLine(String product, String available, String needed, String short) {
+  String createInvoiceStockShortLine(
+      String product, String available, String needed, String short) {
     return '$product: in stock $available, on invoice $needed (short by $short)';
   }
 
   @override
-  String get createInvoiceStockShortFooter => 'If you save, stock will go below zero.';
+  String get createInvoiceStockShortFooter =>
+      'If you save, stock will go below zero.';
 
   @override
   String get createInvoiceGoBackButton => 'Go back';
@@ -5918,10 +6011,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get createInvoiceDraftPrintTooltip => 'Finalize the draft to get an invoice number before printing';
+  String get createInvoiceDraftPrintTooltip =>
+      'Finalize the draft to get an invoice number before printing';
 
   @override
-  String get createInvoiceLockedByCreditNotes => 'This invoice has credit notes, so customer, items, extra costs, discount and tax are locked. Void the credit notes to change them.';
+  String get createInvoiceLockedByCreditNotes =>
+      'This invoice has credit notes, so customer, items, extra costs, discount and tax are locked. Void the credit notes to change them.';
 
   @override
   String returnNothingLeft(String number) {
@@ -5965,7 +6060,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get createInvoiceFinalizeUseTodayButton => 'Use today';
 
   @override
-  String get returnGstAgainstInvoiceWarning => 'GST: a note for a registered customer should reference the original invoice';
+  String get returnGstAgainstInvoiceWarning =>
+      'GST: a note for a registered customer should reference the original invoice';
 
   @override
   String returnAgainstInvoiceFull(String number) {
@@ -6017,7 +6113,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get returnSettledReduceInvoice => 'Reduced this invoice\'s balance';
 
   @override
-  String get returnApplyCreditToInvoiceLabel => 'Apply customer credit to this invoice';
+  String get returnApplyCreditToInvoiceLabel =>
+      'Apply customer credit to this invoice';
 
   @override
   String returnCreditAvailableLabel(String amount) {
@@ -6028,7 +6125,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get returnApplyCustomerCreditAction => 'Apply customer credit';
 
   @override
-  String get returnNoCustomerCreditMessage => 'This customer has no credit available.';
+  String get returnNoCustomerCreditMessage =>
+      'This customer has no credit available.';
 
   @override
   String returnApplyCreditConfirmBody(String amount, String number) {
@@ -6081,7 +6179,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get returnsSettingTitle => 'Credit / Debit Notes (advanced)';
 
   @override
-  String get returnsSettingSubtitle => 'Adds Credit Notes and Debit Notes screens, debit notes, standalone notes and number prefixes. Returns are always available from the invoice menu.';
+  String get returnsSettingSubtitle =>
+      'Adds Credit Notes and Debit Notes screens, debit notes, standalone notes and number prefixes. Returns are always available from the invoice menu.';
 
   @override
   String get creditNotePrefixLabel => 'Credit note prefix';
@@ -6093,19 +6192,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get deliveryNotesSettingTitle => '送货单';
 
   @override
-  String get deliveryNotesSettingSubtitle => '添加送货单菜单，用于记录发给客户的货物（可从发票创建或在开票前创建），并可转换为发票。';
+  String get deliveryNotesSettingSubtitle =>
+      '添加送货单菜单，用于记录发给客户的货物（可从发票创建或在开票前创建），并可转换为发票。';
 
   @override
   String get accessibilityBatchStockLabel => '按批次管理库存';
 
   @override
-  String get accessibilityBatchStockSubtitle => '按批次记录库存，每个批次有自己的有效期和 MRP。采购时录入批次，开票时选择批次（最早到期的优先）。';
+  String get accessibilityBatchStockSubtitle =>
+      '按批次记录库存，每个批次有自己的有效期和 MRP。采购时录入批次，开票时选择批次（最早到期的优先）。';
 
   @override
   String get batchStockEnableDialogTitle => '开启按批次管理库存？';
 
   @override
-  String get batchStockEnableDialogMessage => '每个产品的当前库存将成为它的第一个批次（使用其批号，或 OPENING）。服务和无限库存产品不受影响。之后可以关闭；批次会保留。';
+  String get batchStockEnableDialogMessage =>
+      '每个产品的当前库存将成为它的第一个批次（使用其批号，或 OPENING）。服务和无限库存产品不受影响。之后可以关闭；批次会保留。';
 
   @override
   String get batchStockEnableButton => '开启';
@@ -6125,7 +6227,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get receiptPrefixLabel => 'Receipt prefix';
 
   @override
-  String get prefixSameAsInvoiceHelper => 'Leave empty to use the invoice prefix';
+  String get prefixSameAsInvoiceHelper =>
+      'Leave empty to use the invoice prefix';
 
   @override
   String get actionReturnItems => 'Return Items';
@@ -6134,7 +6237,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get actionCreateDebitNote => 'Create Debit Note';
 
   @override
-  String get actionCreateCreditNoteSalesReturn => 'Create Credit Note (Sales Return)';
+  String get actionCreateCreditNoteSalesReturn =>
+      'Create Credit Note (Sales Return)';
 
   @override
   String get actionRefund => 'Refund';
@@ -6189,7 +6293,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get amountSeparatorIndianLabel => '印度（12,34,567.89）';
 
   @override
-  String get gstPrefixTooLongWarning => 'GST: prefix + 8-digit number must be 16 characters or less (max 7 prefix characters)';
+  String get gstPrefixTooLongWarning =>
+      'GST: prefix + 8-digit number must be 16 characters or less (max 7 prefix characters)';
 
   @override
   String get gstHsnFormatWarning => 'GST: HSN/SAC should be 4, 6 or 8 digits';
@@ -6207,7 +6312,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get createInvoicePlaceOfSupplyLabel => 'Place of Supply';
 
   @override
-  String get createInvoiceReverseChargeLabel => 'Reverse charge (tax paid by buyer)';
+  String get createInvoiceReverseChargeLabel =>
+      'Reverse charge (tax paid by buyer)';
 
   @override
   String get productUqcLabel => 'GST unit (UQC)';
@@ -6236,10 +6342,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chargeInclTaxSuffix => 'incl. tax';
 
   @override
-  String get invoiceSettingsChargesTaxLabel => 'Taxable charges (freight, packing…)';
+  String get invoiceSettingsChargesTaxLabel =>
+      'Taxable charges (freight, packing…)';
 
   @override
-  String get invoiceSettingsChargesTaxSubtitle => 'Whether the amount typed for a taxable charge already includes tax. Applies to charges added from now on — saved invoices don\'t change.';
+  String get invoiceSettingsChargesTaxSubtitle =>
+      'Whether the amount typed for a taxable charge already includes tax. Applies to charges added from now on — saved invoices don\'t change.';
 
   @override
   String get invoiceSettingsChargesTaxExtra => 'Tax extra';
@@ -6248,7 +6356,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get invoiceSettingsChargesTaxIncluded => 'Tax included';
 
   @override
-  String get chargeTaxableTooltip => 'Tax is added on this charge (freight, packing…). Turn off for pure-agent reimbursements paid on the buyer\'s behalf at actual cost.';
+  String get chargeTaxableTooltip =>
+      'Tax is added on this charge (freight, packing…). Turn off for pure-agent reimbursements paid on the buyer\'s behalf at actual cost.';
 
   @override
   String gstInvalidB2bGstinWarning(String customers) {
@@ -6256,7 +6365,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get gstMissingB2bHsnWarning => 'Some B2B invoice items or taxable charges have no HSN/SAC (shown as —). HSN is mandatory for B2B in GSTR-1 — add it to those invoices, their products and charges before filing.';
+  String get gstMissingB2bHsnWarning =>
+      'Some B2B invoice items or taxable charges have no HSN/SAC (shown as —). HSN is mandatory for B2B in GSTR-1 — add it to those invoices, their products and charges before filing.';
 
   @override
   String get reportsCgstSgstLabel => 'CGST + SGST';
@@ -6268,7 +6378,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reportsHsnSummaryTitle => 'HSN summary (GSTR-1 Table 12)';
 
   @override
-  String get reportsDocumentsIssuedTitle => 'Documents issued (GSTR-1 Table 13)';
+  String get reportsDocumentsIssuedTitle =>
+      'Documents issued (GSTR-1 Table 13)';
 
   @override
   String get reportsHsnSummaryTab => 'HSN summary';
@@ -6295,7 +6406,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reportsGstr1Title => 'GSTR-1 export';
 
   @override
-  String get reportsGstr1Subtitle => 'Excel in the GST Offline Tool format — import it in the Offline Tool to create the GSTR-1 JSON, or share it with your CA.';
+  String get reportsGstr1Subtitle =>
+      'Excel in the GST Offline Tool format — import it in the Offline Tool to create the GSTR-1 JSON, or share it with your CA.';
 
   @override
   String get gstr1Monthly => 'Monthly';
@@ -6304,7 +6416,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gstr1Quarterly => 'Quarterly';
 
   @override
-  String get gstr1CompanyGstinMissing => 'Add a valid company GSTIN in Settings → Company Info to export GSTR-1.';
+  String get gstr1CompanyGstinMissing =>
+      'Add a valid company GSTIN in Settings → Company Info to export GSTR-1.';
 
   @override
   String get gstr1SectionLabel => 'Section';
@@ -6340,7 +6453,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gstr1IssueNonInr => 'Not in INR — exports aren\'t supported';
 
   @override
-  String get gstr1IssueMissingPos => 'No place of supply — set it on the invoice';
+  String get gstr1IssueMissingPos =>
+      'No place of supply — set it on the invoice';
 
   @override
   String get gstr1IssueInvalidGstin => 'Customer GSTIN format is invalid';
@@ -6354,7 +6468,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get gstr1IssueInvoiceDiscount => 'Invoice discount — taxable value is reported before the discount, as printed';
+  String get gstr1IssueInvoiceDiscount =>
+      'Invoice discount — taxable value is reported before the discount, as printed';
 
   @override
   String gstr1IssueNegativeB2cs(String pos, String rate) {
@@ -6362,7 +6477,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get gstr1IncludeRegister => 'Include an Invoices sheet (list of documents, for your CA)';
+  String get gstr1IncludeRegister =>
+      'Include an Invoices sheet (list of documents, for your CA)';
 
   @override
   String get gstr1ExportExcel => 'Export Excel';
@@ -6374,7 +6490,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get purchaseBillReverseChargeLabel => 'Reverse charge';
 
   @override
-  String get purchaseBillRcmTaxLabel => 'Tax (reverse charge — you pay, not in total)';
+  String get purchaseBillRcmTaxLabel =>
+      'Tax (reverse charge — you pay, not in total)';
 
   @override
   String get reportsNavPurchasesLabel => 'Purchases';
@@ -6386,31 +6503,37 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gstr3bTitle => 'GSTR-3B summary';
 
   @override
-  String get gstr3bSubtitle => 'Figures to enter on the GST portal (GSTR-3B has no upload file). Sales match the GSTR-1 tab; input tax credit comes from purchase bills.';
+  String get gstr3bSubtitle =>
+      'Figures to enter on the GST portal (GSTR-3B has no upload file). Sales match the GSTR-1 tab; input tax credit comes from purchase bills.';
 
   @override
   String get gstr3bNature => 'Nature of supplies';
 
   @override
-  String get gstr3b31Title => '3.1 Outward supplies and inward supplies liable to reverse charge';
+  String get gstr3b31Title =>
+      '3.1 Outward supplies and inward supplies liable to reverse charge';
 
   @override
-  String get gstr3bOutwardTaxable => '(a) Outward taxable supplies (other than zero rated, nil rated and exempted)';
+  String get gstr3bOutwardTaxable =>
+      '(a) Outward taxable supplies (other than zero rated, nil rated and exempted)';
 
   @override
   String get gstr3bZeroRated => '(b) Outward taxable supplies (zero rated)';
 
   @override
-  String get gstr3bNilExempt => '(c) Other outward supplies (nil rated, exempted)';
+  String get gstr3bNilExempt =>
+      '(c) Other outward supplies (nil rated, exempted)';
 
   @override
-  String get gstr3bInwardRcm => '(d) Inward supplies (liable to reverse charge)';
+  String get gstr3bInwardRcm =>
+      '(d) Inward supplies (liable to reverse charge)';
 
   @override
   String get gstr3bNonGst => '(e) Non-GST outward supplies';
 
   @override
-  String get gstr3b32Title => '3.2 Inter-state supplies to unregistered persons';
+  String get gstr3b32Title =>
+      '3.2 Inter-state supplies to unregistered persons';
 
   @override
   String get gstr3bPlaceOfSupply => 'Place of supply';
@@ -6428,10 +6551,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gstr3bItcNet => 'C Net ITC available';
 
   @override
-  String get gstr3bNotClaimable => 'Not claimable — purchases without a valid supplier GSTIN (for information)';
+  String get gstr3bNotClaimable =>
+      'Not claimable — purchases without a valid supplier GSTIN (for information)';
 
   @override
-  String get gstr3bBlockedNote => 'ITC assumes every bill from a registered supplier is eligible — check blocked credits (Sec 17(5)) before claiming.';
+  String get gstr3bBlockedNote =>
+      'ITC assumes every bill from a registered supplier is eligible — check blocked credits (Sec 17(5)) before claiming.';
 
   @override
   String get gstr3b5Title => '5 Exempt, nil rated and non-GST inward supplies';
@@ -6510,10 +6635,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get purchaseBilledLabel => 'Billed';
 
   @override
-  String get gstr3bPurchasesOffNote => 'Purchase Bills are turned off, so input tax credit (tables 4, 5, 3.1(d)) is not included — enable them in Settings → Accessibility, or take ITC from GSTR-2B.';
+  String get gstr3bPurchasesOffNote =>
+      'Purchase Bills are turned off, so input tax credit (tables 4, 5, 3.1(d)) is not included — enable them in Settings → Accessibility, or take ITC from GSTR-2B.';
 
   @override
-  String get purchaseApAgingSummaryTitle => 'Payables aging by supplier (as of today)';
+  String get purchaseApAgingSummaryTitle =>
+      'Payables aging by supplier (as of today)';
 
   @override
   String purchaseAgedBillsTitle(int count) {
@@ -6530,19 +6657,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get purchaseFilterUnregistered => 'Unregistered';
 
   @override
-  String get purchaseIssueInvalidGstin => 'Supplier GSTIN format is invalid — no ITC';
+  String get purchaseIssueInvalidGstin =>
+      'Supplier GSTIN format is invalid — no ITC';
 
   @override
-  String get purchaseIssueTaxWithoutGstin => 'Tax on a bill without a valid supplier GSTIN — not claimable';
+  String get purchaseIssueTaxWithoutGstin =>
+      'Tax on a bill without a valid supplier GSTIN — not claimable';
 
   @override
-  String get purchaseBillReverseChargeHint => 'You pay the GST on this purchase (e.g. goods transport, legal fees) — the supplier charged none.';
+  String get purchaseBillReverseChargeHint =>
+      'You pay the GST on this purchase (e.g. goods transport, legal fees) — the supplier charged none.';
 
   @override
-  String get reportsGstr1PanelNote => 'GSTR-1 and GSTR-3B use their own return period (picked in the tab) and INR invoices only.';
+  String get reportsGstr1PanelNote =>
+      'GSTR-1 and GSTR-3B use their own return period (picked in the tab) and INR invoices only.';
 
   @override
-  String get reportsNoDocumentsIssuedMessage => 'No invoices, credit notes or debit notes in this period';
+  String get reportsNoDocumentsIssuedMessage =>
+      'No invoices, credit notes or debit notes in this period';
 
   @override
   String get reportsGstSupplyTypeLabel => 'Type';
@@ -6840,7 +6972,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get licencesRenewed => '许可证已续期';
 
   @override
-  String get licencesStartupReminder => '已有 30 天无法验证您的模板许可证。请打开 设置 → 许可证 立即检查或离线续期。';
+  String get licencesStartupReminder =>
+      '已有 30 天无法验证您的模板许可证。请打开 设置 → 许可证 立即检查或离线续期。';
 
   @override
   String get licenceErrInvalidKey => '许可证密钥或电子邮件不正确。请检查两者后重试。';
@@ -6899,7 +7032,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storeDownload => '下载';
 
   @override
-  String get storeSubtitle => '现成的发票设计。免费：在模板页面下载，然后在这里选择 添加模板 → 安装模板…。付费：在模板页面提交申请，我们会回复付款信息和您的许可证密钥。';
+  String get storeSubtitle =>
+      '现成的发票设计。免费：在模板页面下载，然后在这里选择 添加模板 → 安装模板…。付费：在模板页面提交申请，我们会回复付款信息和您的许可证密钥。';
 
   @override
   String get storeOffline => '无法加载模板列表。请检查网络连接。';
@@ -7051,7 +7185,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get pdfPackNotSupported => '此版本的 Invoiso 无法打开 Invoiso Templates。请从 invoiso.co.in 下载官方应用。';
+  String get pdfPackNotSupported =>
+      '此版本的 Invoiso 无法打开 Invoiso Templates。请从 invoiso.co.in 下载官方应用。';
 
   @override
   String get pdfPackNotGenuine => '这不是正版 Invoiso 模板文件。';
@@ -7134,7 +7269,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get columnLabelsIntro => '重命名发票、报价单、收据和贷项/借项通知单中商品表格的列标题。留空则使用默认名称。';
 
   @override
-  String get columnLabelsWarning => '请使用简短的名称（最多 20 个字符）。过长的名称可能放不进列中，并破坏发票版面，尤其是 A5、A6 和热敏小票。';
+  String get columnLabelsWarning =>
+      '请使用简短的名称（最多 20 个字符）。过长的名称可能放不进列中，并破坏发票版面，尤其是 A5、A6 和热敏小票。';
 
   @override
   String get columnLabelsScopeNote => '适用于所有模板（包括市场模板）和热敏小票。留空的项目，模板保留其自己的标题。';
@@ -7443,7 +7579,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cloudNotSentMessage => '无网络连接——未发送任何内容。恢复联网后请重试。';
 
   @override
-  String get cloudUnknownOutcomeMessage => '服务器回复前连接已断开。如果您正在保存内容，请先确认是否已保存，再重试。';
+  String get cloudUnknownOutcomeMessage =>
+      '服务器回复前连接已断开。如果您正在保存内容，请先确认是否已保存，再重试。';
 
   @override
   String cloudImportStoppedMessage(int done, int total) {
@@ -7456,11 +7593,13 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get cloudImportAgainMessage => '恢复联网后请再次导入同一文件：已导入的行会显示为重复项——请为它们选择“覆盖”，以保存其全部信息。';
+  String get cloudImportAgainMessage =>
+      '恢复联网后请再次导入同一文件：已导入的行会显示为重复项——请为它们选择“覆盖”，以保存其全部信息。';
 
   @override
   String get cloudImportUnmatchedCustomersMessage => '没有邮箱或电话的客户无法匹配，请先检查列表。';
 
   @override
-  String get cloudImportUnmatchedSuppliersMessage => '没有 GSTIN、电话或邮箱的供应商无法匹配，请先检查列表。';
+  String get cloudImportUnmatchedSuppliersMessage =>
+      '没有 GSTIN、电话或邮箱的供应商无法匹配，请先检查列表。';
 }

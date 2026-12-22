@@ -14,6 +14,8 @@ import 'package:invoiso/database/customer_service.dart';
 import 'package:invoiso/database/database_helper.dart';
 import 'package:invoiso/database/invoice_service.dart';
 import 'package:invoiso/database/product_service.dart';
+import 'package:invoiso/database/return_service.dart';
+import 'package:invoiso/common/common.dart';
 import 'package:invoiso/l10n/app_localizations.dart';
 import 'package:invoiso/models/customer.dart';
 import 'package:invoiso/models/invoice.dart';
@@ -258,5 +260,88 @@ void main() {
     expect(await tester.runAsync(() => stockOf(soon)), 0);
     expect(await tester.runAsync(() => stockOf(later)), 7);
     await tester.pump(const Duration(seconds: 10)); // snackbar timers
+  });
+
+  testWidgets('credit note prefill is per batch: SOON already returned → SOON 1 + LATER 2', (tester) async {
+    await seed(tester);
+    final inv = (await tester.runAsync(() async {
+      await InvoiceService.insertInvoice(source('i1', [
+        InvoiceItem(product: product, quantity: 3, batchId: soon),
+        InvoiceItem(product: product, quantity: 2, batchId: later),
+      ]));
+      await ReturnService.createCreditNote(creditNote: Invoice(
+          id: 'cn0', customer: customer, date: DateTime.now(), type: 'Credit Note',
+          originalInvoiceId: 'i1', creditSettlement: CreditSettlement.customerCredit,
+          items: [InvoiceItem(product: product, quantity: 2, batchId: soon)]));
+      return InvoiceService.getInvoiceById('i1');
+    }))!;
+    await pumpForm(tester, CreateInvoiceScreenV2(
+        key: UniqueKey(), cloneFrom: inv, cloneType: 'Credit Note'));
+    await tester.tap(find.byIcon(Icons.save_outlined));
+    await saved(tester);
+    final cn = (await tester.runAsync(() => ReturnService.getNotesForInvoice('i1')))!
+        .singleWhere((n) => n.id != 'cn0');
+    expect(cn.items.map((i) => [i.batchId, i.quantity]), [
+      [soon, 1.0],
+      [later, 2.0],
+    ]);
+    // 3 − 3 sold + 2 + 1 returned; 10 − 2 + 2.
+    expect(await tester.runAsync(() => stockOf(soon)), 3);
+    expect(await tester.runAsync(() => stockOf(later)), 10);
+    await tester.pump(const Duration(seconds: 10)); // snackbar timers
+  });
+
+  // Invoice i1: SOON 3 + LATER 2 at a typed price of 200; cn0 returned SOON 2.
+  Future<Invoice> soldAndPartlyReturned(WidgetTester tester) async =>
+      (await tester.runAsync(() async {
+        await InvoiceService.insertInvoice(source('i1', [
+          InvoiceItem(product: product, quantity: 3, batchId: soon, unitPrice: 200),
+          InvoiceItem(product: product, quantity: 2, batchId: later, unitPrice: 200),
+        ]));
+        await ReturnService.createCreditNote(creditNote: Invoice(
+            id: 'cn0', customer: customer, date: DateTime.now(), type: 'Credit Note',
+            originalInvoiceId: 'i1', creditSettlement: CreditSettlement.customerCredit,
+            items: [InvoiceItem(product: product, quantity: 2, batchId: soon)]));
+        return InvoiceService.getInvoiceById('i1');
+      }))!;
+
+  testWidgets('reopened draft credit note: SOON 3 refused (only 1 left of that batch)', (tester) async {
+    await seed(tester);
+    await soldAndPartlyReturned(tester);
+    final draft = (await tester.runAsync(() async {
+      await InvoiceService.insertInvoice(Invoice(
+          id: 'cn1', customer: customer, date: DateTime.now(), type: 'Credit Note',
+          originalInvoiceId: 'i1', isDraft: true,
+          creditSettlement: CreditSettlement.customerCredit,
+          items: [InvoiceItem(product: product, quantity: 3, batchId: soon, unitPrice: 200)]));
+      return InvoiceService.getInvoiceById('cn1');
+    }))!;
+    await pumpForm(tester, CreateInvoiceScreenV2(key: UniqueKey(), invoiceToEdit: draft));
+    await tester.tap(find.byIcon(Icons.task_alt));
+    await tester.pump();
+    await waitFor(tester, find.text('PPR Vaccine: cannot return more than 1.'));
+    expect(find.text('PPR Vaccine: cannot return more than 1.'), findsOneWidget);
+    expect((await tester.runAsync(() => InvoiceService.getInvoiceById('cn1')))!.isDraft, isTrue);
+    expect(await tester.runAsync(() => stockOf(soon)), 2);
+    await tester.pump(const Duration(seconds: 10)); // snackbar timers
+  });
+
+  testWidgets('credit note Change batch: only the invoice\'s batches; price kept', (tester) async {
+    await seed(tester);
+    await tester.runAsync(() => BatchService.upsertByNumber(productId: 'vac', batchNumber: 'OTHER'));
+    final inv = await soldAndPartlyReturned(tester);
+    await pumpForm(tester, CreateInvoiceScreenV2(
+        key: UniqueKey(), cloneFrom: inv, cloneType: 'Credit Note'));
+    await waitFor(tester, find.byTooltip('Edit item'));
+    await tester.tap(find.byTooltip('Edit item').first);
+    await waitFor(tester, find.text('Change batch'));
+    await tester.tap(find.text('Change batch'));
+    final row = find.descendant(of: find.byType(ListTile), matching: find.text('LATER'));
+    await waitFor(tester, row);
+    expect(find.text('OTHER'), findsNothing);
+    await tester.tap(row);
+    await settle(tester);
+    expect(find.widgetWithText(TextField, '200.0'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 10)); // pending timers
   });
 }
