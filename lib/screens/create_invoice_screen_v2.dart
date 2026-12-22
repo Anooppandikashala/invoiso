@@ -442,6 +442,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                 discountPerUnit: i.discountPerUnit,
                 discountIsPercent: i.discountIsPercent,
                 isProductSaved: i.isProductSaved,
+                batchId: i.batchId,
               ))
           .toList();
       nameController.text = src.customer.name;
@@ -2479,6 +2480,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                   discountPerUnit: discountPerUnit,
                   discountIsPercent: discountIsPercent,
                   restocked: item.restocked,
+                  batchId: item.batchId,
                 );
                 if(!mounted) return;
                 setState(() {
@@ -5405,6 +5407,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
         discountPerUnit: i.discountPerUnit,
         discountIsPercent: i.discountIsPercent,
         isProductSaved: i.isProductSaved,
+        batchId: i.batchId,
       ));
     }
     if (lines.isEmpty) {

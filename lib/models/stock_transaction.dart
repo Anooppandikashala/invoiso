@@ -9,6 +9,7 @@ class StockTransaction {
   final double? unitCost;
   final DateTime transactionDate;
   final String? notes;
+  final String? batchId; // batch-wise stock: which batch moved
 
   const StockTransaction({
     required this.id,
@@ -21,6 +22,7 @@ class StockTransaction {
     this.unitCost,
     required this.transactionDate,
     this.notes,
+    this.batchId,
   });
 
   Map<String, dynamic> toMap() => {
@@ -34,6 +36,7 @@ class StockTransaction {
         'unit_cost': unitCost,
         'transaction_date': transactionDate.toIso8601String(),
         'notes': notes,
+        'batch_id': batchId,
       };
 
   factory StockTransaction.fromMap(Map<String, dynamic> map) =>
@@ -48,5 +51,6 @@ class StockTransaction {
         unitCost: (map['unit_cost'] as num?)?.toDouble(),
         transactionDate: DateTime.parse(map['transaction_date'] as String),
         notes: map['notes'] as String?,
+        batchId: map['batch_id'] as String?,
       );
 }

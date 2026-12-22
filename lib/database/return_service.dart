@@ -599,5 +599,6 @@ class ReturnService {
             ? null
             : jsonEncode(item.metadata!.toMap()),
         'restocked': item.restocked ? 1 : 0,
+        'batch_id': item.batchId,
       };
 }

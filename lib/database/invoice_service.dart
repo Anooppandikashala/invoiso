@@ -116,6 +116,7 @@ class InvoiceService {
               ? null
               : jsonEncode(item.metadata!.toMap()),
           'restocked': item.restocked ? 1 : 0,
+          'batch_id': item.batchId,
         });
       }
 
@@ -309,6 +310,7 @@ class InvoiceService {
               ? null
               : jsonEncode(item.metadata!.toMap()),
           'restocked': item.restocked ? 1 : 0,
+          'batch_id': item.batchId,
         });
       }
     });
@@ -547,6 +549,7 @@ class InvoiceService {
           description: row['description'] as String?,
           metadata: ProductMetadata.fromJsonString(row['line_metadata']),
           restocked: (row['restocked'] as int? ?? 1) == 1,
+          batchId: row['batch_id'] as String?,
         ));
       } catch (e, stackTrace) {
         AppLogger.e(_tag, 'Error parsing invoice item row', e, stackTrace);

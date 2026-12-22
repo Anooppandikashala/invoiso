@@ -468,4 +468,48 @@ void main() {
     expect(await landscapeAfter('classic'), 'false');
     expect(await landscapeAfter(null), 'false');
   });
+
+  test('v64 adds batch tables/columns; existing data kept, no batches made',
+      () async {
+    final db = await _openV4WithSampleData();
+    final helper = DatabaseHelper();
+    await helper.upgradeDbForTest(db, 4, 63);
+    final before = (await db.query('products')).length;
+
+    await helper.upgradeDbForTest(db, 63, helper.dbVersion);
+
+    expect(await db.query('product_batches'), isEmpty);
+    final products = await db.query('products');
+    expect(products, hasLength(before));
+    for (final p in products) {
+      expect(p['batch_tracking'], 1);
+    }
+    Future<Set<String>> cols(String t) async =>
+        (await db.rawQuery('PRAGMA table_info($t)')).map((r) => r['name'] as String).toSet();
+    expect(await cols('invoice_items'), contains('batch_id'));
+    expect(await cols('stock_transactions'), contains('batch_id'));
+    expect(await cols('purchase_bill_items'), containsAll(['batch_id', 'batch_number',
+        'manufacture_date', 'expiry_date', 'mrp', 'sale_price', 'discount_percent']));
+    await db.close();
+  });
+
+  test('v64: upgraded and fresh schemas have the same columns on batch tables',
+      () async {
+    final upgraded = await _openV4WithSampleData();
+    final helper = DatabaseHelper();
+    await helper.upgradeDbForTest(upgraded, 4, helper.dbVersion);
+    final fresh = await openDatabase(inMemoryDatabasePath,
+        version: helper.dbVersion,
+        onCreate: (d, v) => helper.createDbForTest(d, v),
+        singleInstance: false);
+
+    Future<Set<String>> cols(Database db, String t) async =>
+        (await db.rawQuery('PRAGMA table_info($t)')).map((r) => r['name'] as String).toSet();
+    for (final t in ['product_batches', 'products', 'invoice_items',
+        'purchase_bill_items', 'stock_transactions']) {
+      expect(await cols(upgraded, t), await cols(fresh, t), reason: t);
+    }
+    await upgraded.close();
+    await fresh.close();
+  });
 }

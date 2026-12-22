@@ -140,6 +140,7 @@ enum SettingKey {
   columnLabels, // JSON map of custom item-table header labels (keys in kColumnLabelKeys); missing key = default header
   recoveryCodes, // JSON map userId → {hash, salt, createdAt} of the admin recovery code (PasswordRecoveryPlan.md)
   companyRegistrations, // JSON list of CompanyRegistration (label, value, show), max 4 (CompanyRegistrationsPlan.md)
+  batchStockMode, // 'true' → stock kept per batch (BatchStockPlan.md); default false
 }
 
 extension SettingKeyExtension on SettingKey {
@@ -427,6 +428,8 @@ extension SettingKeyExtension on SettingKey {
         return 'recovery_codes';
       case SettingKey.companyRegistrations:
         return 'company_registrations';
+      case SettingKey.batchStockMode:
+        return 'batch_stock_mode';
 
     }
   }
