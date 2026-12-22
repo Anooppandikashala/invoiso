@@ -8,6 +8,7 @@ import 'package:invoiso/database/database_helper.dart';
 import 'package:invoiso/database/product_service.dart';
 import 'package:invoiso/database/purchase_bill_service.dart';
 import 'package:invoiso/models/product.dart';
+import 'package:invoiso/models/product_batch.dart';
 import 'package:invoiso/models/purchase_bill.dart';
 import 'package:invoiso/models/purchase_bill_item.dart';
 
@@ -138,6 +139,46 @@ void main() {
       final product = (await ProductService.getProductById('vac'))!;
       expect(product.purchasePrice, closeTo(167.422, 0.001));
       expect(product.price, 232.8);
+    });
+
+    test('product batch / expiry / MRP follow the next batch to sell', () async {
+      Future<List<Object?>> details() async {
+        final m = (await ProductService.getProductMetadata('vac'))!;
+        return [m.batchNumber, m.expiryDate, m.mrp];
+      }
+      await PurchaseBillService.insertPurchaseBill(_bill('b1', [_line(batch: 'LATE', qty: 5)]));
+      expect(await details(), ['LATE', '2028-03-31', 300]);
+
+      final soon = await BatchService.upsertByNumber(
+          productId: 'vac', batchNumber: 'SOON', expiryDate: '2027-01-31', mrp: 280);
+      await BatchService.addStock(soon.id, 3);
+      expect(await details(), ['SOON', '2027-01-31', 280]); // earlier expiry sells first
+
+      final edited = (await BatchService.getById(soon.id))!;
+      await BatchService.updateBatch(ProductBatch(id: edited.id, productId: 'vac',
+          batchNumber: 'SOON', expiryDate: '2027-01-31', mrp: 290));
+      expect((await details())[2], 290); // Batches edit shows on the product
+
+      await BatchService.addStock(soon.id, -3); // sold out
+      expect(await details(), ['LATE', '2028-03-31', 300]);
+      await BatchService.deleteBatch(soon.id);
+      expect(await details(), ['LATE', '2028-03-31', 300]);
+    });
+
+    test('stale product details are fixed on load; a form save keeps the batch MRP', () async {
+      await PurchaseBillService.insertPurchaseBill(_bill('b1', [_line(batch: 'LATE', qty: 5)]));
+      // Stock matches, details stale (e.g. saved before this rule, or a batch expired).
+      await db.update('product_metadata', {'batch_number': 'OLD', 'mrp': 1.0},
+          where: 'product_id = ?', whereArgs: ['vac']);
+      await BatchService.batchStockRows(); // dashboard / reports load
+      var m = (await ProductService.getProductMetadata('vac'))!;
+      expect([m.batchNumber, m.mrp], ['LATE', 300]);
+
+      // The product form saves what it showed (here a stale MRP): batch wins.
+      await ProductService.upsertProductMetadata(
+          ProductMetadata(productId: 'vac', batchNumber: 'LATE', mrp: 5, notes: 'kept'));
+      m = (await ProductService.getProductMetadata('vac'))!;
+      expect([m.mrp, m.notes], [300, 'kept']);
     });
 
     test('a bill with only a free line keeps the product purchase price; prefill skips it', () async {

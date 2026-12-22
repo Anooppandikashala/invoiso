@@ -3153,11 +3153,22 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
                                         final nowTracked =
                                             await batchRepo.tracksProduct(product.id);
                                         final nowHasBatches = await keepsBatches();
+                                        // Batch / dates / MRP follow the next batch to sell.
+                                        final freshMeta = await ref
+                                            .read(productRepositoryProvider)
+                                            .getProductMetadata(product.id);
                                         setDialogState(() {
                                           tracked = nowTracked;
                                           hasBatches = nowHasBatches;
                                           if (fresh != null) {
                                             stockCtrl.text = fresh.stock.toString();
+                                          }
+                                          if (nowTracked && freshMeta != null) {
+                                            batchCtrl.text = freshMeta.batchNumber ?? '';
+                                            mrpCtrl.text = freshMeta.mrp?.toString() ?? '';
+                                            expiryDate = _parseIsoDate(freshMeta.expiryDate);
+                                            manufactureDate =
+                                                _parseIsoDate(freshMeta.manufactureDate);
                                           }
                                         });
                                         await _loadProducts();

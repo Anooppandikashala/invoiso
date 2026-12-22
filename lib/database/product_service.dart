@@ -345,6 +345,10 @@ class ProductService {
       metadata.toMap(),
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
+    // Batch-wise stock: batch / dates / MRP stay those of the next batch to sell.
+    if (await BatchService.tracksProduct(metadata.productId)) {
+      await BatchService.syncProductDetails(metadata.productId);
+    }
   }
 
   static Future<void> deleteProductMetadata(String productId) async {

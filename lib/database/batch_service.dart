@@ -132,13 +132,72 @@ class BatchService {
   }
 
   /// products.stock = SUM of the product's batches. Deleted batches hold 0
-  /// ([deleteBatch] refuses otherwise), so all rows are summed.
+  /// ([deleteBatch] refuses otherwise), so all rows are summed. Also
+  /// [syncProductDetails].
   static Future<void> syncProductTotal(String productId,
       {DatabaseExecutor? ex}) async {
     final db = await _db(ex);
     await db.rawUpdate(
         'UPDATE products SET stock = (SELECT COALESCE(SUM(stock), 0) FROM product_batches WHERE product_id = ?) WHERE id = ?',
         [productId, productId]);
+    await syncProductDetails(productId, ex: db);
+  }
+
+  /// The product's batch number, expiry, mfg date and MRP = those of the
+  /// next batch to sell (first in [fefoSort]), blanks included. No live
+  /// batch → left as they are.
+  static Future<void> syncProductDetails(String productId,
+      {DatabaseExecutor? ex}) async {
+    final db = await _db(ex);
+    final batches = await listForProduct(productId, ex: db);
+    if (batches.isEmpty) return;
+    final current = (await db.query('product_metadata',
+            where: 'product_id = ?', whereArgs: [productId]))
+        .firstOrNull;
+    await _writeDetails(db, productId, batches.first, current);
+  }
+
+  /// [syncProductDetails] for every product that keeps batches, in a few
+  /// queries — on load, so a batch that expired overnight hands over to
+  /// the next one.
+  static Future<void> syncAllProductDetails({DatabaseExecutor? ex}) async {
+    final db = await _db(ex);
+    final rows = await db.rawQuery('SELECT b.* FROM product_batches b '
+        'JOIN products p ON p.id = b.product_id WHERE b.deleted_at IS NULL '
+        "AND COALESCE(p.unlimited_stock, 0) = 0 AND COALESCE(p.batch_tracking, 1) = 1 "
+        "AND COALESCE(p.type, 'product') != 'service'");
+    final byProduct = <String, List<ProductBatch>>{};
+    for (final r in rows) {
+      final b = ProductBatch.fromMap(r);
+      (byProduct[b.productId] ??= []).add(b);
+    }
+    final current = {
+      for (final m in await db.query('product_metadata'))
+        m['product_id'] as String: m,
+    };
+    final today = DateTime.now();
+    for (final e in byProduct.entries) {
+      await _writeDetails(db, e.key, fefoSort(e.value, today).first, current[e.key]);
+    }
+  }
+
+  // Writes [next]'s details to the product's metadata row unless they are
+  // already there ([current]: the row, null when there is none).
+  static Future<void> _writeDetails(DatabaseExecutor db, String productId,
+      ProductBatch next, Map<String, Object?>? current) async {
+    final want = {
+      'batch_number': next.batchNumber,
+      'expiry_date': next.expiryDate,
+      'manufacture_date': next.manufactureDate,
+      'mrp': next.mrp,
+    };
+    if (current != null && want.keys.every((k) => current[k] == want[k])) return;
+    if (current == null) {
+      await db.insert('product_metadata', {'product_id': productId},
+          conflictAlgorithm: ConflictAlgorithm.ignore);
+    }
+    await db.update('product_metadata', want,
+        where: 'product_id = ?', whereArgs: [productId]);
   }
 
   /// Soft-deletes an empty batch. Returns false (nothing changed) when the
@@ -148,6 +207,8 @@ class BatchService {
     final count = await db.rawUpdate(
         'UPDATE product_batches SET deleted_at = ?, updated_at = ? WHERE id = ? AND stock = 0',
         [DateTime.now().toIso8601String(), DateTime.now().toIso8601String(), batchId]);
+    final batch = await getById(batchId, ex: db);
+    if (count > 0 && batch != null) await syncProductDetails(batch.productId, ex: db);
     return count > 0;
   }
 
@@ -276,6 +337,7 @@ class BatchService {
         'sale_price': batch.salePrice,
         'updated_at': DateTime.now().toIso8601String(),
       }, where: 'id = ?', whereArgs: [batch.id]);
+      await syncProductDetails(batch.productId, ex: txn);
       return true;
     });
   }
@@ -451,6 +513,7 @@ class BatchService {
     for (final r in stale) {
       await reconcileProduct(r['id'] as String);
     }
+    await syncAllProductDetails(ex: db);
     final rows = await db.rawQuery(
         'SELECT b.*, p.name AS product_name, p.unit AS product_unit, '
         'p.purchase_price AS product_cost FROM product_batches b '

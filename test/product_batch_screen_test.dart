@@ -15,6 +15,7 @@ import 'package:invoiso/database/database_helper.dart';
 import 'package:invoiso/database/product_service.dart';
 import 'package:invoiso/l10n/app_localizations.dart';
 import 'package:invoiso/models/product.dart';
+import 'package:invoiso/models/product_batch.dart';
 import 'package:invoiso/models/user.dart';
 import 'package:invoiso/providers/batch_stock_settings_provider.dart';
 import 'package:invoiso/providers/sqlite_repository_overrides.dart';
@@ -141,6 +142,59 @@ void main() {
     await settle(tester);
     expect(find.text('Enter valid price'), findsNothing);
     expect(find.text('Save Changes'), findsNothing); // dialog closed
+    await tester.pump(const Duration(seconds: 10)); // snackbar timer
+  });
+
+  testWidgets('edit dialog: MRP set in Batches shows in the form and survives Save',
+      (tester) async {
+    await tester.runAsync(() async {
+      await ProductService.insertProduct(Product(
+          id: 'mrpref', name: 'Mrp Refresh', description: '', price: 100, stock: 5,
+          hsncode: '', tax_rate: 0));
+      await BatchService.reconcileProduct('mrpref'); // 5 → OPENING, no MRP
+    });
+    tester.view.physicalSize = const Size(2400, 1400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        ...sqliteRepositoryOverrides,
+        batchStockModeProvider.overrideWith((ref) => true),
+      ],
+      child: MaterialApp(
+        theme: ThemeData(materialTapTargetSize: MaterialTapTargetSize.shrinkWrap),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: ProductManagementScreenV2(user: admin)),
+      ),
+    ));
+    await settle(tester);
+    final rowY = tester.getCenter(find.text('Mrp Refresh').first).dy;
+    await tester.tap(find.byTooltip('Edit').evaluate().map((e) => find.byWidget(e.widget))
+        .firstWhere((f) => (tester.getCenter(f).dy - rowY).abs() < 20));
+    await waitFor(tester, find.text('Save Changes'));
+    String mrpText() => tester.widget<TextField>(find.descendant(
+        of: find.widgetWithText(TextFormField, 'MRP'), matching: find.byType(TextField))).controller!.text;
+    expect(mrpText(), '');
+
+    // As if edited in the Batches dialog: OPENING gets MRP 150.
+    await tester.runAsync(() async {
+      final b = (await BatchService.findByNumber('mrpref', 'OPENING'))!;
+      await BatchService.updateBatch(ProductBatch(
+          id: b.id, productId: 'mrpref', batchNumber: 'OPENING', mrp: 150));
+    });
+    await tester.ensureVisible(find.text('Batches'));
+    await tester.pump();
+    await tester.tap(find.text('Batches'));
+    await waitFor(tester, find.text('OPENING'));
+    await tester.tap(find.widgetWithText(TextButton, 'Close'));
+    await settle(tester);
+    expect(mrpText(), '150.0');
+
+    await tester.tap(find.text('Save Changes'));
+    await settle(tester);
+    expect(find.text('Save Changes'), findsNothing);
+    expect((await tester.runAsync(() => ProductService.getProductMetadata('mrpref')))!.mrp, 150);
     await tester.pump(const Duration(seconds: 10)); // snackbar timer
   });
 

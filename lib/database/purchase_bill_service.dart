@@ -1,4 +1,3 @@
-import 'package:sqflite/sqflite.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:invoiso/database/batch_service.dart';
@@ -287,16 +286,18 @@ class PurchaseBillService {
   }
 
   // Batch-wise stock (BatchStockPlan.md D6), on save / finalise / edit only —
-  // never on delete or restore, so a price set by hand is not reverted. For
-  // each batch-tracked product whose latest purchase line is on [bill] and
-  // whose sale rate / batch details are new or changed, the sale rate
-  // becomes the selling price and the batch / dates / MRP the product's
-  // details. Fields left blank on the bill keep the product's.
+  // never on delete or restore, so a price set by hand is not reverted. The
+  // product's batch / dates / MRP follow the next batch to sell
+  // ([BatchService.syncProductDetails]). For each batch-tracked product
+  // whose latest purchase line is on [bill] and whose sale rate / batch
+  // details are new or changed, the sale rate becomes the selling price
+  // (blank keeps the product's).
   static Future<void> _applyLatestBatchDetails(PurchaseBill bill,
       {Map<String, Map<String, Object?>> oldRows = const {}}) async {
     if (bill.isDraft) return;
     for (final productId in _productIds(bill.items)) {
       if (!await BatchService.tracksProduct(productId)) continue;
+      await BatchService.syncProductDetails(productId); // a detail-only edit moves no stock
       final rows = await _latestLineRows(productId);
       if (rows.isEmpty || rows.first['bill_id'] != bill.id) continue;
       final latest = PurchaseBillItem.fromMap(rows.first);
@@ -320,21 +321,6 @@ class PurchaseBillService {
       await db.update('products', {'price': latest.salePrice},
           where: 'id = ?', whereArgs: [productId]);
     }
-    final number = (latest.batchNumber ?? '').trim();
-    if (number.isEmpty) return;
-    await db.insert('product_metadata', {'product_id': productId},
-        conflictAlgorithm: ConflictAlgorithm.ignore);
-    await db.update(
-      'product_metadata',
-      {
-        'batch_number': number,
-        if (latest.expiryDate != null) 'expiry_date': latest.expiryDate,
-        if (latest.manufactureDate != null) 'manufacture_date': latest.manufactureDate,
-        if (latest.mrp != null) 'mrp': latest.mrp,
-      },
-      where: 'product_id = ?',
-      whereArgs: [productId],
-    );
   }
 
   // Reverses a previously-applied purchase line's stock effect. Writes a
