@@ -60,6 +60,7 @@ pw.MultiPage buildChallanTemplate(
   bool showCompanyName = true,
   bool showPan = true,
   bool showFssai = true,
+  List<CompanyRegistration> companyRegistrations = const [],
   bool showCustomerBusinessName = true,
   bool showCustomerAddress = true,
   bool showCustomerPhone = true,
@@ -101,6 +102,7 @@ pw.MultiPage buildChallanTemplate(
         (company?.fssaiCode ?? '').isNotEmpty &&
         isIndiaCountry(company?.country))
       'FSSAI: ${company!.fssaiCode}',
+    ...companyRegistrations.map((r) => r.text),
   ];
   final contact = [
     if (showPhone && (company?.phone ?? '').isNotEmpty) 'Ph: ${company!.phone}',

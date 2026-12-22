@@ -25,6 +25,8 @@ abstract class SettingsRepository {
   Future<void> setCustomerCustomFieldDefs(List<CustomFieldDef> defs);
   Future<List<BankAccount>> getBankAccounts();
   Future<void> setBankAccounts(List<BankAccount> accounts);
+  Future<List<CompanyRegistration>> getCompanyRegistrations();
+  Future<void> setCompanyRegistrations(List<CompanyRegistration> entries);
   Future<ProductColumnsConfig> getProductColumnsConfig();
   Future<void> setProductColumnsConfig(ProductColumnsConfig config);
   Future<Map<String, bool>> getProductListColumns();

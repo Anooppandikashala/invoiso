@@ -141,6 +141,7 @@ PdfGenerationSettings _settings({
   pw.ThemeData? pdfMonoTheme,
   bool deliveryNoteSimpleChallan = false,
   bool deliveryNoteHidePrices = false,
+  List<CompanyRegistration> companyRegistrations = const [],
 }) {
   return PdfGenerationSettings(
     company: company ?? _company,
@@ -195,6 +196,7 @@ PdfGenerationSettings _settings({
     attachmentsAsList: attachmentsAsList,
     deliveryNoteSimpleChallan: deliveryNoteSimpleChallan,
     deliveryNoteHidePrices: deliveryNoteHidePrices,
+    companyRegistrations: companyRegistrations,
     paymentQrFromImage: paymentQrEntries != null,
     paymentQrEntries: paymentQrEntries ?? const [],
     customerFields: customerFields,
@@ -677,6 +679,62 @@ void main() {
           File('output/pdf_declined_test/${template.name}_declined.pdf');
       await outputFile.parent.create(recursive: true);
       await outputFile.writeAsBytes(bytes);
+    });
+  }
+
+  // Other registrations (CIN, D.L. No. ...): 4 rows under the tax IDs on
+  // every template, invoice and challan. Rendered to output/company_registrations/
+  // for a pdftotext check.
+  const registrations = [
+    CompanyRegistration(label: 'CIN', value: 'U12345KL2020PTC000001'),
+    CompanyRegistration(label: 'D.L. No.', value: '20B-KL-1 / 21B-KL-2'),
+    CompanyRegistration(label: 'Udyam No.', value: 'UDYAM-KL-01-0000001'),
+    CompanyRegistration(label: 'IEC', value: '0123456789'),
+  ];
+  for (final (template, challan) in [
+    for (final t in InvoiceTemplate.values) (t, false),
+    (InvoiceTemplate.classic, true),
+  ]) {
+    final name = challan ? 'challan' : template.name;
+    test('$name prints other registrations', () async {
+      final settings = _settings(
+        template: template,
+        pageSize: _pageSizeFor(template),
+        pdfTheme: await TestPdfFontService.loadTheme(),
+        logoBytes: await File('assets/images/demo_logo.png').readAsBytes(),
+        watermarkBytes: await File('assets/images/watermark.png').readAsBytes(),
+        signatureBytes: await File('assets/images/sig.jpeg').readAsBytes(),
+        deliveryNoteSimpleChallan: challan,
+        companyRegistrations: registrations,
+      );
+      final invoice = _sampleInvoice();
+      if (challan) invoice.type = 'Delivery Note';
+      final pdf = PDFService.generateInvoicePDFWithSettings(invoice, settings);
+      final out = File('output/company_registrations/$name.pdf');
+      await out.parent.create(recursive: true);
+      await out.writeAsBytes(await pdf.save());
+    });
+  }
+  // Store templates (local only): no registrations block yet → address line.
+  for (final MapEntry(key: name, value: file)
+      in _latestMarketplaceLayouts().entries) {
+    test('$name prints other registrations', () async {
+      final settings = _settings(
+        template: InvoiceTemplate.classic,
+        pageSize: PageSize.a4,
+        pdfTheme: await TestPdfFontService.loadTheme(),
+        logoBytes: await File('assets/images/demo_logo.png').readAsBytes(),
+        watermarkBytes: await File('assets/images/watermark.png').readAsBytes(),
+        signatureBytes: await File('assets/images/sig.jpeg').readAsBytes(),
+        companyRegistrations: registrations,
+        blockLayout:
+            jsonDecode(await file.readAsString()) as Map<String, dynamic>,
+      );
+      final pdf =
+          PDFService.generateInvoicePDFWithSettings(_sampleInvoice(), settings);
+      final out = File('output/company_registrations/store_$name.pdf');
+      await out.parent.create(recursive: true);
+      await out.writeAsBytes(await pdf.save());
     });
   }
 

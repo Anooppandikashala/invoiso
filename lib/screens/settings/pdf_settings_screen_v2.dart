@@ -613,6 +613,7 @@ class _PdfSettingsScreenV2State extends ConsumerState<PdfSettingsScreenV2> {
         showCompanyName: base.showCompanyName,
         showPan: base.showPan,
         showFssai: base.showFssai,
+        companyRegistrations: base.companyRegistrations,
         showWebsite: base.showWebsite,
         showAddress: base.showAddress,
         showLogo: base.showLogo,

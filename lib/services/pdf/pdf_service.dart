@@ -169,6 +169,7 @@ class PDFService {
       BackendServices.settings.getSetting(SettingKey.deliveryNotePrefix), // 76
       BackendServices.settings.getSetting(SettingKey.deliveryNoteLayout), // 77
       BackendServices.settings.getSetting(SettingKey.showComputerGeneratedNote), // 78
+      BackendServices.settings.getSetting(SettingKey.companyRegistrations), // 79
     ]);
     // Installed .invoiso template, decoded in memory only; replaces a custom layout.
     final pack = await loadActiveTemplatePack(results[70] as String?);
@@ -244,6 +245,10 @@ class PDFService {
       showCompanyName: results[32] as bool,
       showPan: results[33] as bool,
       showFssai: results[34] as bool,
+      companyRegistrations: [
+        for (final r in CompanyRegistration.listFromJson(results[79] as String?))
+          if (r.printable) r,
+      ],
       showWebsite: results[35] as bool,
       showAddress: results[36] as bool,
       showLogo: results[37] as bool,
@@ -425,6 +430,7 @@ class PDFService {
         showCompanyName: s.showCompanyName,
         showPan: s.showPan,
         showFssai: s.showFssai,
+        companyRegistrations: s.companyRegistrations,
         showCustomerBusinessName: s.showCustomerBusinessName,
         showCustomerAddress: s.showCustomerAddress,
         showCustomerPhone: s.showCustomerPhone,
@@ -601,6 +607,7 @@ class PDFService {
           showCompanyName: s.showCompanyName,
           showPan: s.showPan,
           showFssai: s.showFssai,
+          companyRegistrations: s.companyRegistrations,
           showWebsite: s.showWebsite,
           showAddress: s.showAddress,
           showLogo: s.showLogo,
@@ -673,6 +680,7 @@ class PDFService {
           showCompanyName: s.showCompanyName,
           showPan: s.showPan,
           showFssai: s.showFssai,
+          companyRegistrations: s.companyRegistrations,
           showWebsite: s.showWebsite,
           showAddress: s.showAddress,
           showLogo: s.showLogo,
@@ -745,6 +753,7 @@ class PDFService {
           showCompanyName: s.showCompanyName,
           showPan: s.showPan,
           showFssai: s.showFssai,
+          companyRegistrations: s.companyRegistrations,
           showWebsite: s.showWebsite,
           showAddress: s.showAddress,
           showLogo: s.showLogo,
@@ -817,6 +826,7 @@ class PDFService {
           showCompanyName: s.showCompanyName,
           showPan: s.showPan,
           showFssai: s.showFssai,
+          companyRegistrations: s.companyRegistrations,
           showWebsite: s.showWebsite,
           showAddress: s.showAddress,
           showLogo: s.showLogo,
@@ -887,6 +897,7 @@ class PDFService {
           showCompanyName: s.showCompanyName,
           showPan: s.showPan,
           showFssai: s.showFssai,
+          companyRegistrations: s.companyRegistrations,
           showAddress: s.showAddress,
           showLogo: s.showLogo,
         ));
@@ -931,6 +942,7 @@ class PDFService {
           showCustomerEmail: s.showCustomerEmail,
           showPan: s.showPan,
           showFssai: s.showFssai,
+          companyRegistrations: s.companyRegistrations,
           showRoundOff: s.showRoundOff,
           showLeadingZeros: s.showLeadingZeros,
           showPhone: s.showPhone,
@@ -1011,6 +1023,7 @@ class PDFService {
           showCompanyName: s.showCompanyName,
           showPan: s.showPan,
           showFssai: s.showFssai,
+          companyRegistrations: s.companyRegistrations,
           showAddress: s.showAddress,
           showLogo: s.showLogo,
           brandingInFrame: brandingInFrame,

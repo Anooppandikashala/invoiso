@@ -258,6 +258,16 @@ class SettingsService {
     await setSetting(SettingKey.bankAccounts, encoded);
   }
 
+  static Future<List<CompanyRegistration>> getCompanyRegistrations() async =>
+      CompanyRegistration.listFromJson(
+          await getSetting(SettingKey.companyRegistrations));
+
+  static Future<void> setCompanyRegistrations(
+      List<CompanyRegistration> entries) async {
+    await setSetting(SettingKey.companyRegistrations,
+        CompanyRegistration.listToJson(entries));
+  }
+
   static Future<ProductColumnsConfig> getProductColumnsConfig() async {
     final json = await getSetting(SettingKey.productColumnsConfig);
     if (json != null && json.isNotEmpty) {

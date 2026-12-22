@@ -245,6 +245,7 @@ class ThermalPrinterService {
           (company?.fssaiCode ?? '').isNotEmpty &&
           isIndiaCountry(company?.country))
         'FSSAI: ${company!.fssaiCode}',
+      ...settings.companyRegistrations.map((r) => r.text),
     ]);
     hr();
     line((invoice.invoiceTitle ?? invoice.type).toUpperCase(), align: PosAlign.center, bold: true);

@@ -149,6 +149,15 @@ double pdfMetaColFlex(String key) =>
         : (key == 'notes') ? 2.2
         : 1.4;
 
+/// Other registrations (CIN, D.L. No. ...) in a template header: a line
+/// breaks between entries, never inside one.
+pw.Widget companyRegistrationsWrap(
+        List<CompanyRegistration> registrations, pw.TextStyle style,
+        {pw.WrapAlignment alignment = pw.WrapAlignment.start}) =>
+    pw.Wrap(alignment: alignment, spacing: 12, children: [
+      for (final r in registrations) pw.Text(r.text, style: style),
+    ]);
+
 String pdfMetaHeaderText(String key, {bool short = false}) {
   switch (key) {
     case 'storageLocation':

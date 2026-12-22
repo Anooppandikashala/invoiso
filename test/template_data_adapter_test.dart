@@ -34,6 +34,8 @@ PdfGenerationSettings _settings({
   CustomerFieldSettings customerFields = const CustomerFieldSettings(),
   Map<String, String> columnLabels = const {},
   bool showComputerGeneratedNote = true,
+  List<CompanyRegistration> companyRegistrations = const [],
+  Map<String, dynamic>? blockLayout,
 }) =>
     PdfGenerationSettings(
       company: company ?? PdfPreviewSample.fallbackCompany(),
@@ -71,6 +73,8 @@ PdfGenerationSettings _settings({
       customerFields: customerFields,
       columnLabels: columnLabels,
       showComputerGeneratedNote: showComputerGeneratedNote,
+      companyRegistrations: companyRegistrations,
+      blockLayout: blockLayout,
     );
 
 Invoice _invoice({bool interState = false}) {
@@ -514,5 +518,38 @@ void main() {
       {'key': 'mrp', 'label': 'MRP', 'width': 1.4},
     ]);
     expect((data['items'] as List).first['meta']['mrp'], '999.00');
+  });
+
+  test('other registrations: list for layouts, address lines when the layout has no block', () {
+    const regs = [
+      CompanyRegistration(label: 'CIN', value: 'U12345KL2020PTC000001'),
+      CompanyRegistration(label: 'D.L. No.', value: '20B-KL-1 / 21B-KL-2'),
+    ];
+    const address = '123 Sample Street, Sample City - 000000';
+
+    final old = _data(_invoice(),
+        settings: _settings(companyRegistrations: regs, blockLayout: {
+          'layout': [{'type': 'text', 'value': '{{company.address}}'}],
+        }))['company'];
+    expect(old['registrations'], [
+      {'label': 'CIN', 'value': 'U12345KL2020PTC000001'},
+      {'label': 'D.L. No.', 'value': '20B-KL-1 / 21B-KL-2'},
+    ]);
+    expect(old['registrationsText'],
+        'CIN: U12345KL2020PTC000001   D.L. No.: 20B-KL-1 / 21B-KL-2');
+    expect(old['address'],
+        '$address\nCIN: U12345KL2020PTC000001\nD.L. No.: 20B-KL-1 / 21B-KL-2');
+
+    // A layout with its own block keeps the address as it is.
+    final own = _data(_invoice(),
+        settings: _settings(companyRegistrations: regs, blockLayout: {
+          'layout': [{'type': 'text', 'value': '{{company.registrationsText}}'}],
+        }))['company'];
+    expect(own['address'], address);
+
+    // None set: nothing added.
+    final none = _data(_invoice(), settings: _settings())['company'];
+    expect(none['address'], address);
+    expect(none['registrations'], isEmpty);
   });
 }

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:invoiso/common/common.dart';
 import 'package:invoiso/common/gst_utils.dart';
 import 'package:invoiso/models/invoice.dart';
@@ -25,6 +27,12 @@ Map<String, dynamic> buildTemplateData(
   bool showIgst = false,
 }) {
   final company = s.company;
+  // Other registrations: layouts without their own block for them (every
+  // store template before its next version) get them as address lines.
+  final registrationsText =
+      s.companyRegistrations.map((r) => r.text).join('   ');
+  final registrationsInAddress = registrationsText.isNotEmpty &&
+      !jsonEncode(s.blockLayout ?? const {}).contains('registrations');
   String show(bool on, String? value) => on ? (value ?? '') : '';
   String customField(List<String> labels) {
     for (final field in invoice.customFields) {
@@ -95,13 +103,22 @@ Map<String, dynamic> buildTemplateData(
         ? <String, dynamic>{}
         : {
             'name': show(s.showCompanyName, company.name),
-            'address': show(s.showAddress, company.address),
+            'address': [
+              show(s.showAddress, company.address),
+              if (registrationsInAddress)
+                for (final r in s.companyRegistrations) r.text,
+            ].where((l) => l.isNotEmpty).join('\n'),
             'phone': show(s.showPhone, company.phone),
             'email': show(s.showEmail, company.email),
             'website': show(s.showWebsite, company.website),
             'gstin': show(s.showTaxId, company.gstin),
             'pan': show(s.showPan, company.panNumber),
             'fssai': show(s.showFssai, company.fssaiCode),
+            'registrations': [
+              for (final r in s.companyRegistrations)
+                {'label': r.label.trim(), 'value': r.value.trim()},
+            ],
+            'registrationsText': registrationsText,
             'country': company.country,
             'stateCode': companyState,
             'state': stateName(companyState),

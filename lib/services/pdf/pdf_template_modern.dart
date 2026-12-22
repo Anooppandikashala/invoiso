@@ -72,6 +72,7 @@ pw.MultiPage buildModernTemplate(
   bool showCompanyName = true,
   bool showPan = true,
   bool showFssai = true,
+  List<CompanyRegistration> companyRegistrations = const [],
   bool showWebsite = true,
   bool showAddress = true,
   bool showLogo = true,
@@ -191,7 +192,7 @@ pw.MultiPage buildModernTemplate(
           ]
         ),
       ),
-      if (companyIdLine.isNotEmpty)
+      if (companyIdLine.isNotEmpty || companyRegistrations.isNotEmpty)
       pw.Container(
         color: accentColor,
         padding: pw.EdgeInsets.only(
@@ -209,6 +210,14 @@ pw.MultiPage buildModernTemplate(
                         color: PdfColors.white,
                         fontStyle: pw.FontStyle.italic,
                         fontSize: style.subtitleFontSize)),
+              if (companyRegistrations.isNotEmpty)
+                companyRegistrationsWrap(
+                    companyRegistrations,
+                    pw.TextStyle(
+                        color: PdfColors.white,
+                        fontStyle: pw.FontStyle.italic,
+                        fontSize: style.subtitleFontSize),
+                    alignment: pw.WrapAlignment.center),
             ],
           ),
         ),

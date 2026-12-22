@@ -400,6 +400,55 @@ class BankAccount {
       label.trim().isNotEmpty ? label.trim() : bankName.trim();
 }
 
+/// A company registration the user names (CIN, D.L. No., Udyam No. ...):
+/// up to [max] on Company Info, printed under GSTIN / PAN / FSSAI.
+class CompanyRegistration {
+  final String label;
+  final String value;
+  final bool show; // print on PDFs / receipts
+
+  static const max = 4;
+  static const suggestions = [
+    'CIN',
+    'LLPIN',
+    'Udyam No.',
+    'IEC',
+    'D.L. No.',
+    'Trade Licence No.',
+    'Company Reg. No.',
+    'EORI',
+  ];
+
+  const CompanyRegistration(
+      {required this.label, required this.value, this.show = true});
+
+  bool get printable =>
+      show && label.trim().isNotEmpty && value.trim().isNotEmpty;
+
+  String get text => '${label.trim()}: ${value.trim()}';
+
+  Map<String, dynamic> toJson() =>
+      {'label': label, 'value': value, 'show': show};
+
+  factory CompanyRegistration.fromJson(Map<String, dynamic> json) =>
+      CompanyRegistration(
+        label: json['label'] as String? ?? '',
+        value: json['value'] as String? ?? '',
+        show: json['show'] as bool? ?? true,
+      );
+
+  static List<CompanyRegistration> listFromJson(String? json) {
+    if (json == null || json.isEmpty) return [];
+    return (jsonDecode(json) as List<dynamic>)
+        .map((e) => CompanyRegistration.fromJson(e as Map<String, dynamic>))
+        .take(max)
+        .toList();
+  }
+
+  static String listToJson(List<CompanyRegistration> entries) =>
+      jsonEncode(entries.map((e) => e.toJson()).toList());
+}
+
 class CurrencyOption {
   final String code;
   final String symbol;

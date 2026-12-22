@@ -57,6 +57,7 @@ pw.Page buildThermalTemplate(
   bool showCustomerEmail = true,
   bool showPan = true,
   bool showFssai = true,
+  List<CompanyRegistration> companyRegistrations = const [],
   Map<String, String> columnLabels = const {},
   // Delivery note, Simple challan without prices: Sl / Item / Qty only, no amounts,
   // receiver's signature line (DeliveryNotePlan.md Phase 7b).
@@ -384,6 +385,7 @@ pw.Page buildThermalTemplate(
             (company?.fssaiCode ?? '').isNotEmpty &&
             isIndiaCountry(company?.country))
           'FSSAI: ${company!.fssaiCode}',
+        ...companyRegistrations.map((r) => r.text),
       ]),
       pw.SizedBox(height: 3),
       sp(),

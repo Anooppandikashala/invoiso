@@ -86,6 +86,7 @@ pw.MultiPage buildGridClassicTemplate(
   bool showCompanyName = true,
   bool showPan = true,
   bool showFssai = true,
+  List<CompanyRegistration> companyRegistrations = const [],
   bool showAddress = true,
   bool showLogo = true,
   bool showCustomerBusinessName = true,
@@ -287,6 +288,9 @@ pw.MultiPage buildGridClassicTemplate(
                             pw.Text(id,
                                 textAlign: pw.TextAlign.left,
                                 style: pw.TextStyle(fontSize: subFont)),
+                        if (!allCompanyIds && companyRegistrations.isNotEmpty)
+                          companyRegistrationsWrap(companyRegistrations,
+                              pw.TextStyle(fontSize: subFont)),
                       ],
                     ),
                     if(logoPosition == LogoPosition.right)
@@ -297,7 +301,12 @@ pw.MultiPage buildGridClassicTemplate(
                 pw.Center(child: pw.Text(companyIdLine,
                     textAlign: pw.TextAlign.left,
                     style: pw.TextStyle(
-                        fontSize: subFont, fontWeight: pw.FontWeight.normal)),)
+                        fontSize: subFont, fontWeight: pw.FontWeight.normal)),),
+              if (allCompanyIds && companyRegistrations.isNotEmpty)
+                pw.Center(
+                    child: companyRegistrationsWrap(companyRegistrations,
+                        pw.TextStyle(fontSize: subFont),
+                        alignment: pw.WrapAlignment.center)),
             ],
             if (!showLogo || logoImage == null)
               pw.Center(
@@ -327,6 +336,10 @@ pw.MultiPage buildGridClassicTemplate(
                         pw.Text(id,
                             textAlign: pw.TextAlign.center,
                             style: pw.TextStyle(fontSize: subFont)),
+                    if (companyRegistrations.isNotEmpty)
+                      companyRegistrationsWrap(companyRegistrations,
+                          pw.TextStyle(fontSize: subFont),
+                          alignment: pw.WrapAlignment.center),
                   ],
                 ),
               ),
