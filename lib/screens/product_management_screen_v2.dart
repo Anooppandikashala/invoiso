@@ -560,17 +560,18 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
       validator: (value) {
         if (value == null || value.trim().isEmpty) {
           if (isRequired) return l10n.fieldRequiredMessage(label);
+          return null; // optional and blank, e.g. MRP
         }
         if (isPrice) {
-          final price = double.tryParse(value!);
+          final price = double.tryParse(value);
           if (price == null || price < 0) return l10n.fieldEnterValidPriceMessage;
         }
         if (isStock) {
-          final stock = int.tryParse(value!);
+          final stock = int.tryParse(value);
           if (stock == null || stock < 0) return l10n.fieldEnterValidStockMessage;
         }
         if (isTaxRate) {
-          final tax = double.tryParse(value!);
+          final tax = double.tryParse(value);
           if (tax == null || tax < 0 || tax > 100) return l10n.fieldTaxRangeMessage;
         }
         return null;

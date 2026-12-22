@@ -91,7 +91,14 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('Batches'));
     await waitFor(tester, find.text('OPENING'));
-    await tester.tap(find.byType(Switch));
+    await tester.tap(find.descendant(
+        of: find.byType(AlertDialog), matching: find.byTooltip('More actions')).first); // dialog title menu
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400)); // menu opens
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.byType(CheckedPopupMenuItem<bool>));
+    await settle(tester);
+    await tester.tap(find.widgetWithText(FilledButton, 'Stop keeping batches'));
     await settle(tester);
     await tester.tap(find.widgetWithText(TextButton, 'Close'));
     await settle(tester);
@@ -99,6 +106,42 @@ void main() {
     expect(stockField(tester).readOnly, isFalse);
     expect(find.text('Total of the batches — change it in Batches'), findsNothing);
     expect(await tester.runAsync(() => BatchService.tracksProduct('vac')), isFalse);
+  });
+
+  testWidgets('edit dialog saves a batch product whose MRP is blank', (tester) async {
+    await tester.runAsync(() async {
+      await ProductService.insertProduct(Product(
+          id: 'nomrp', name: 'Diluent', description: '', price: 100, stock: 5,
+          hsncode: '', tax_rate: 0));
+      await BatchService.reconcileProduct('nomrp');
+    });
+    tester.view.physicalSize = const Size(2400, 1400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        ...sqliteRepositoryOverrides,
+        batchStockModeProvider.overrideWith((ref) => true),
+      ],
+      child: MaterialApp(
+        theme: ThemeData(materialTapTargetSize: MaterialTapTargetSize.shrinkWrap),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: ProductManagementScreenV2(user: admin)),
+      ),
+    ));
+    await settle(tester);
+    // The Edit button on Diluent's row (same height as its name).
+    final rowY = tester.getCenter(find.text('Diluent').first).dy;
+    await tester.tap(find.byTooltip('Edit').evaluate().map((e) => find.byWidget(e.widget))
+        .firstWhere((f) => (tester.getCenter(f).dy - rowY).abs() < 20));
+    await waitFor(tester, find.text('Save Changes'));
+    expect(find.widgetWithText(TextFormField, 'MRP'), findsOneWidget);
+    await tester.tap(find.text('Save Changes'));
+    await settle(tester);
+    expect(find.text('Enter valid price'), findsNothing);
+    expect(find.text('Save Changes'), findsNothing); // dialog closed
+    await tester.pump(const Duration(seconds: 10)); // snackbar timer
   });
 
   testWidgets('row Batches button opens the product\'s batches', (tester) async {
@@ -119,7 +162,7 @@ void main() {
     ));
     await settle(tester);
     await tester.tap(find.byTooltip('Batches').first);
-    await waitFor(tester, find.text('Keep batches for this product'));
-    expect(find.text('Keep batches for this product'), findsOneWidget);
+    await waitFor(tester, find.textContaining('Batches ·'));
+    expect(find.textContaining('Batches ·'), findsOneWidget);
   });
 }
