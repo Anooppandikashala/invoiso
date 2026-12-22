@@ -3649,6 +3649,19 @@
   "debitNotePrefixLabel": "Debit note prefix",
   "deliveryNotesSettingTitle": "Delivery Notes / Challans",
   "deliveryNotesSettingSubtitle": "Adds a Delivery Notes menu to record goods sent to customers, from an invoice or before billing, and convert them to invoices.",
+  "accessibilityBatchStockLabel": "Batch-wise Stock",
+  "accessibilityBatchStockSubtitle": "Keep stock per batch with its own expiry and MRP. Enter batches on purchases and pick the batch while billing (earliest expiry first).",
+  "batchStockEnableDialogTitle": "Turn on batch-wise stock?",
+  "batchStockEnableDialogMessage": "Each product's current stock becomes its first batch (its batch number, or OPENING). Services and unlimited-stock products are not affected. You can turn this off later; batches are kept.",
+  "batchStockEnableButton": "Turn on",
+  "batchStockEnabledMessage": "Batch-wise stock is on for {count, plural, =1{1 product} other{{count} products}}",
+  "@batchStockEnabledMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "deliveryNotePrefixLabel": "Delivery note prefix",
   "quotationPrefixLabel": "Quotation prefix",
   "receiptPrefixLabel": "Receipt prefix",

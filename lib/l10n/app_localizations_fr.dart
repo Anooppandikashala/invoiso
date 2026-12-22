@@ -6524,6 +6524,28 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ajoute un menu Bons de livraison pour enregistrer les marchandises envoyées aux clients, depuis une facture ou avant facturation, et les convertir en factures.';
 
   @override
+  String get accessibilityBatchStockLabel => 'Stock par lot';
+
+  @override
+  String get accessibilityBatchStockSubtitle =>
+      'Gérez le stock par lot, chacun avec sa date d\'expiration et son PVC. Saisissez les lots dans les achats et choisissez le lot à la facturation (expiration la plus proche d\'abord).';
+
+  @override
+  String get batchStockEnableDialogTitle => 'Activer le stock par lot ?';
+
+  @override
+  String get batchStockEnableDialogMessage =>
+      'Le stock actuel de chaque produit devient son premier lot (son numéro de lot, ou OPENING). Les services et les produits à stock illimité ne changent pas. Vous pourrez le désactiver plus tard ; les lots sont conservés.';
+
+  @override
+  String get batchStockEnableButton => 'Activer';
+
+  @override
+  String batchStockEnabledMessage(int count) {
+    return 'Stock par lot activé pour $count produits';
+  }
+
+  @override
   String get deliveryNotePrefixLabel => 'Préfixe des bons de livraison';
 
   @override

@@ -7,6 +7,7 @@ import 'package:invoiso/repositories/invoice_item_repository.dart';
 import 'package:invoiso/repositories/invoice_repository.dart';
 import 'package:invoiso/repositories/payment_repository.dart';
 import 'package:invoiso/repositories/product_repository.dart';
+import 'package:invoiso/repositories/batch_repository.dart';
 import 'package:invoiso/repositories/purchase_bill_repository.dart';
 import 'package:invoiso/repositories/report_repository.dart';
 import 'package:invoiso/repositories/return_repository.dart';
@@ -29,6 +30,12 @@ final invoiceRepositoryProvider = Provider<InvoiceRepository>((ref) {
 final productRepositoryProvider = Provider<ProductRepository>((ref) {
   throw UnimplementedError(
     'productRepositoryProvider must be overridden.',
+  );
+});
+
+final batchRepositoryProvider = Provider<BatchRepository>((ref) {
+  throw UnimplementedError(
+    'batchRepositoryProvider must be overridden.',
   );
 });
 

@@ -6441,6 +6441,28 @@ class AppLocalizationsNe extends AppLocalizations {
       'ग्राहकलाई पठाइएका सामान बीजकबाट वा बिल गर्नुअघि दर्ता गर्न डेलिभरी नोट मेनु थप्छ, र तिनलाई बीजकमा बदल्छ।';
 
   @override
+  String get accessibilityBatchStockLabel => 'ब्याच-अनुसार स्टक';
+
+  @override
+  String get accessibilityBatchStockSubtitle =>
+      'हरेक ब्याचको स्टक आफ्नै म्याद र MRP सहित राख्नुहोस्। खरिदमा ब्याच प्रविष्ट गर्नुहोस् र बिल गर्दा ब्याच छान्नुहोस् (पहिले म्याद सकिने पहिले)।';
+
+  @override
+  String get batchStockEnableDialogTitle => 'ब्याच-अनुसार स्टक सुरु गर्ने?';
+
+  @override
+  String get batchStockEnableDialogMessage =>
+      'हरेक उत्पादनको हालको स्टक त्यसको पहिलो ब्याच बन्छ (त्यसको ब्याच नम्बर, वा OPENING)। सेवा र असीमित स्टक भएका उत्पादनमा असर पर्दैन। पछि बन्द गर्न सकिन्छ; ब्याचहरू रहन्छन्।';
+
+  @override
+  String get batchStockEnableButton => 'सुरु गर्नुहोस्';
+
+  @override
+  String batchStockEnabledMessage(int count) {
+    return '$count उत्पादनका लागि ब्याच-अनुसार स्टक सुरु भयो';
+  }
+
+  @override
   String get deliveryNotePrefixLabel => 'डेलिभरी नोट उपसर्ग';
 
   @override

@@ -6165,6 +6165,28 @@ class AppLocalizationsZh extends AppLocalizations {
       '添加送货单菜单，用于记录发给客户的货物（可从发票创建或在开票前创建），并可转换为发票。';
 
   @override
+  String get accessibilityBatchStockLabel => '按批次管理库存';
+
+  @override
+  String get accessibilityBatchStockSubtitle =>
+      '按批次记录库存，每个批次有自己的有效期和 MRP。采购时录入批次，开票时选择批次（最早到期的优先）。';
+
+  @override
+  String get batchStockEnableDialogTitle => '开启按批次管理库存？';
+
+  @override
+  String get batchStockEnableDialogMessage =>
+      '每个产品的当前库存将成为它的第一个批次（使用其批号，或 OPENING）。服务和无限库存产品不受影响。之后可以关闭；批次会保留。';
+
+  @override
+  String get batchStockEnableButton => '开启';
+
+  @override
+  String batchStockEnabledMessage(int count) {
+    return '已为 $count 个产品开启按批次管理库存';
+  }
+
+  @override
   String get deliveryNotePrefixLabel => '送货单前缀';
 
   @override

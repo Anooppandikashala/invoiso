@@ -6510,6 +6510,28 @@ class AppLocalizationsEs extends AppLocalizations {
       'Añade un menú de Notas de entrega para registrar mercancías enviadas a clientes, desde una factura o antes de facturar, y convertirlas en facturas.';
 
   @override
+  String get accessibilityBatchStockLabel => 'Stock por lote';
+
+  @override
+  String get accessibilityBatchStockSubtitle =>
+      'Lleva el stock por lote, cada uno con su caducidad y PVP. Introduce los lotes en las compras y elige el lote al facturar (primero el que caduca antes).';
+
+  @override
+  String get batchStockEnableDialogTitle => '¿Activar el stock por lote?';
+
+  @override
+  String get batchStockEnableDialogMessage =>
+      'El stock actual de cada producto pasa a ser su primer lote (su número de lote, u OPENING). Los servicios y productos con stock ilimitado no cambian. Puedes desactivarlo más tarde; los lotes se conservan.';
+
+  @override
+  String get batchStockEnableButton => 'Activar';
+
+  @override
+  String batchStockEnabledMessage(int count) {
+    return 'Stock por lote activado para $count productos';
+  }
+
+  @override
   String get deliveryNotePrefixLabel => 'Prefijo de nota de entrega';
 
   @override

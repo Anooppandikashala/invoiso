@@ -1,5 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 
+import 'package:invoiso/common/setting_key.dart';
 import 'package:invoiso/models/product_batch.dart';
 import 'database_helper.dart';
 
@@ -146,5 +147,96 @@ class BatchService {
         'UPDATE product_batches SET deleted_at = ?, updated_at = ? WHERE id = ? AND stock = 0',
         [DateTime.now().toIso8601String(), DateTime.now().toIso8601String(), batchId]);
     return count > 0;
+  }
+
+  static const openingBatchNumber = 'OPENING';
+
+  /// Whether batch-wise stock is on for this company.
+  static Future<bool> isModeOn({DatabaseExecutor? ex}) async {
+    final db = await _db(ex);
+    final rows = await db.query('settings',
+        columns: ['value'], where: 'key = ?', whereArgs: [SettingKey.batchStockMode.key]);
+    return rows.isNotEmpty && rows.first['value'] == 'true';
+  }
+
+  /// Makes the product's batches hold its current stock. No batches yet →
+  /// one batch from its metadata (batch number, else OPENING; expiry, mfg
+  /// date, MRP) holding all of products.stock. Has batches but the total
+  /// differs (stock changed outside batches) → the difference goes to the
+  /// OPENING batch. Skips unlimited-stock and opted-out products. Call before
+  /// a product's first batch write, so existing stock is never wiped.
+  static Future<void> reconcileProduct(String productId,
+      {DatabaseExecutor? ex}) async {
+    final db = await _db(ex);
+    final products = await db.query('products',
+        columns: ['stock', 'unlimited_stock', 'batch_tracking', 'purchase_price'],
+        where: 'id = ?', whereArgs: [productId]);
+    if (products.isEmpty) return;
+    final p = products.first;
+    if ((p['unlimited_stock'] as int? ?? 0) == 1 ||
+        (p['batch_tracking'] as int? ?? 1) == 0) {
+      return;
+    }
+    final sums = await db.rawQuery(
+        'SELECT COUNT(*) AS n, COALESCE(SUM(stock), 0) AS s FROM product_batches WHERE product_id = ?',
+        [productId]);
+    final count = sums.first['n'] as int;
+    final diff = (p['stock'] as int? ?? 0) - (sums.first['s'] as int);
+
+    ProductBatch? batch;
+    if (count == 0) {
+      final meta = (await db.query('product_metadata',
+              where: 'product_id = ?', whereArgs: [productId]))
+          .firstOrNull;
+      final metaNumber = (meta?['batch_number'] as String? ?? '').trim();
+      if (diff == 0 && metaNumber.isEmpty) return; // nothing worth a batch
+      final cost = (p['purchase_price'] as num?)?.toDouble() ?? 0;
+      batch = await upsertByNumber(
+        productId: productId,
+        batchNumber: metaNumber.isEmpty ? openingBatchNumber : metaNumber,
+        expiryDate: _nonEmpty(meta?['expiry_date']),
+        manufactureDate: _nonEmpty(meta?['manufacture_date']),
+        mrp: (meta?['mrp'] as num?)?.toDouble(),
+        purchaseCost: cost > 0 ? cost : null,
+        ex: db,
+      );
+    } else if (diff != 0) {
+      batch = await upsertByNumber(
+          productId: productId, batchNumber: openingBatchNumber, ex: db);
+    }
+    if (batch != null && diff != 0) await addStock(batch.id, diff, ex: db);
+  }
+
+  static String? _nonEmpty(Object? v) =>
+      (v is String && v.trim().isNotEmpty) ? v.trim() : null;
+
+  /// Turns batch-wise stock on: every stocked product's current stock moves
+  /// into its batches ([reconcileProduct]), in one transaction. Returns how
+  /// many products are batch-tracked.
+  static Future<int> enableMode() async {
+    final db = await dbHelper.database;
+    return db.transaction((txn) async {
+      final ids = (await txn.query('products',
+              columns: ['id'],
+              where: 'COALESCE(unlimited_stock, 0) = 0 AND COALESCE(batch_tracking, 1) = 1'))
+          .map((r) => r['id'] as String)
+          .toList();
+      for (final id in ids) {
+        await reconcileProduct(id, ex: txn);
+      }
+      await txn.insert('settings',
+          {'key': SettingKey.batchStockMode.key, 'value': 'true'},
+          conflictAlgorithm: ConflictAlgorithm.replace);
+      return ids.length;
+    });
+  }
+
+  /// Turns batch-wise stock off. Batches and history are kept;
+  /// products.stock already holds the total.
+  static Future<void> disableMode() async {
+    final db = await dbHelper.database;
+    await db.insert('settings',
+        {'key': SettingKey.batchStockMode.key, 'value': 'false'},
+        conflictAlgorithm: ConflictAlgorithm.replace);
   }
 }

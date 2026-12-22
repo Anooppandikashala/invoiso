@@ -6390,6 +6390,34 @@ class AppLocalizationsEn extends AppLocalizations {
       'Adds a Delivery Notes menu to record goods sent to customers, from an invoice or before billing, and convert them to invoices.';
 
   @override
+  String get accessibilityBatchStockLabel => 'Batch-wise Stock';
+
+  @override
+  String get accessibilityBatchStockSubtitle =>
+      'Keep stock per batch with its own expiry and MRP. Enter batches on purchases and pick the batch while billing (earliest expiry first).';
+
+  @override
+  String get batchStockEnableDialogTitle => 'Turn on batch-wise stock?';
+
+  @override
+  String get batchStockEnableDialogMessage =>
+      'Each product\'s current stock becomes its first batch (its batch number, or OPENING). Services and unlimited-stock products are not affected. You can turn this off later; batches are kept.';
+
+  @override
+  String get batchStockEnableButton => 'Turn on';
+
+  @override
+  String batchStockEnabledMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count products',
+      one: '1 product',
+    );
+    return 'Batch-wise stock is on for $_temp0';
+  }
+
+  @override
   String get deliveryNotePrefixLabel => 'Delivery note prefix';
 
   @override

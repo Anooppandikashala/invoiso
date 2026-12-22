@@ -6399,6 +6399,29 @@ class AppLocalizationsBo extends AppLocalizations {
       'ཚོང་ཉོ་མཁན་ལ་བསྐུར་བའི་ཅ་ལག་ཐོ་འགོད་བྱེད་པར་སྐྱེལ་འདྲེན་ཡིག་ཆའི་ཐོ་གཞུང་སྣོན། ཁྲལ་ཤོག་ལ་བསྒྱུར་ཆོག';
 
   @override
+  String get accessibilityBatchStockLabel => 'ཚན་ཁག་ལྟར་གྱི་ཅ་ལག་མཛོད།';
+
+  @override
+  String get accessibilityBatchStockSubtitle =>
+      'ཚན་ཁག་རེ་རེའི་ཅ་ལག་དེ་རང་གི་དུས་ཚོད་རྫོགས་ཚེས་དང་ MRP བཅས་ཉར་ཚགས་བྱེད། ཉོ་སྒྲུབ་ནང་ཚན་ཁག་འགོད་པ་དང་། ཁྲལ་ཤོག་འབྲི་སྐབས་ཚན་ཁག་འདེམས། (དུས་ཚོད་སྔ་ཤོས་རྫོགས་རྒྱུ་དེ་སྔོན་ལ།)';
+
+  @override
+  String get batchStockEnableDialogTitle =>
+      'ཚན་ཁག་ལྟར་གྱི་ཅ་ལག་མཛོད་འགོ་འཛུགས་སམ།';
+
+  @override
+  String get batchStockEnableDialogMessage =>
+      'ཐོན་རྫས་རེ་རེའི་ད་ལྟའི་ཅ་ལག་དེ་ཚན་ཁག་དང་པོ་ཆགས་ཡོང་། (དེའི་ཚན་ཁག་ཨང་། ཡང་ན་ OPENING) ཞབས་ཞུ་དང་ཚད་མེད་ཅ་ལག་ཐོན་རྫས་ལ་ཤུགས་རྐྱེན་མེད། རྗེས་སུ་སྒོ་རྒྱག་ཆོག ཚན་ཁག་ཉར་ཚགས་བྱེད།';
+
+  @override
+  String get batchStockEnableButton => 'འགོ་འཛུགས།';
+
+  @override
+  String batchStockEnabledMessage(int count) {
+    return 'ཐོན་རྫས་ $count ལ་ཚན་ཁག་ལྟར་གྱི་ཅ་ལག་མཛོད་འགོ་བཙུགས་ཟིན།';
+  }
+
+  @override
   String get deliveryNotePrefixLabel => 'སྐྱེལ་འདྲེན་ཡིག་ཆའི་སྔོན་སྦྱོར།';
 
   @override

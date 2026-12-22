@@ -8,6 +8,7 @@ import 'package:invoiso/repositories/sqlite/sqlite_invoice_item_repository.dart'
 import 'package:invoiso/repositories/sqlite/sqlite_invoice_repository.dart';
 import 'package:invoiso/repositories/sqlite/sqlite_payment_repository.dart';
 import 'package:invoiso/repositories/sqlite/sqlite_product_repository.dart';
+import 'package:invoiso/repositories/sqlite/sqlite_batch_repository.dart';
 import 'package:invoiso/repositories/sqlite/sqlite_purchase_bill_repository.dart';
 import 'package:invoiso/repositories/sqlite/sqlite_report_repository.dart';
 import 'package:invoiso/repositories/sqlite/sqlite_return_repository.dart';
@@ -24,6 +25,9 @@ final sqliteRepositoryOverrides = <Override>[
   ),
   productRepositoryProvider.overrideWith(
         (ref) => SqliteProductRepository(),
+  ),
+  batchRepositoryProvider.overrideWith(
+        (ref) => SqliteBatchRepository(),
   ),
   paymentRepositoryProvider.overrideWith(
         (ref) => SqlitePaymentRepository(),

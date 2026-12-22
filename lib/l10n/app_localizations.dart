@@ -10874,6 +10874,42 @@ abstract class AppLocalizations {
   /// **'Adds a Delivery Notes menu to record goods sent to customers, from an invoice or before billing, and convert them to invoices.'**
   String get deliveryNotesSettingSubtitle;
 
+  /// No description provided for @accessibilityBatchStockLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch-wise Stock'**
+  String get accessibilityBatchStockLabel;
+
+  /// No description provided for @accessibilityBatchStockSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep stock per batch with its own expiry and MRP. Enter batches on purchases and pick the batch while billing (earliest expiry first).'**
+  String get accessibilityBatchStockSubtitle;
+
+  /// No description provided for @batchStockEnableDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on batch-wise stock?'**
+  String get batchStockEnableDialogTitle;
+
+  /// No description provided for @batchStockEnableDialogMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Each product\'s current stock becomes its first batch (its batch number, or OPENING). Services and unlimited-stock products are not affected. You can turn this off later; batches are kept.'**
+  String get batchStockEnableDialogMessage;
+
+  /// No description provided for @batchStockEnableButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get batchStockEnableButton;
+
+  /// No description provided for @batchStockEnabledMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch-wise stock is on for {count, plural, =1{1 product} other{{count} products}}'**
+  String batchStockEnabledMessage(int count);
+
   /// No description provided for @deliveryNotePrefixLabel.
   ///
   /// In en, this message translates to:

@@ -169,4 +169,77 @@ void main() {
     ).toMap());
     expect(tx.batchId, 'b1');
   });
+
+  group('P2 mode toggle + seeding', () {
+    Future<void> product(String id, int stock,
+        {bool unlimited = false, String? batch, String? expiry, double? mrp}) async {
+      await ProductService.insertProduct(Product(
+          id: id, name: id, description: '', price: 10, stock: stock,
+          hsncode: '', tax_rate: 0, unlimitedStock: unlimited, purchasePrice: 6));
+      if (batch != null) {
+        await db.insert('product_metadata',
+            {'product_id': id, 'batch_number': batch, 'expiry_date': expiry, 'mrp': mrp});
+      }
+    }
+
+    Future<int> stockOf(String id) async => (await db.query('products',
+            columns: ['stock'], where: 'id = ?', whereArgs: [id]))
+        .single['stock'] as int;
+
+    test('turning on: stock moves into batches from metadata or OPENING', () async {
+      await product('meta', 50, batch: ' B-1 ', expiry: '2028-03-31', mrp: 300);
+      await product('plain', 7);
+      await product('negative', -3);
+      await product('unlimited', 0, unlimited: true);
+      await db.update('products', {'batch_tracking': 0}, where: "id = 'p1'");
+
+      final tracked = await BatchService.enableMode();
+
+      expect(tracked, 3); // meta, plain, negative (p1 opted out, unlimited skipped)
+      expect(await BatchService.isModeOn(), isTrue);
+      final metaBatch = (await BatchService.listForProduct('meta')).single;
+      expect([metaBatch.batchNumber, metaBatch.expiryDate, metaBatch.stock],
+          ['B-1', '2028-03-31', 50]);
+      expect(metaBatch.mrp, 300);
+      expect(metaBatch.purchaseCost, 6);
+      expect((await BatchService.listForProduct('plain')).single.batchNumber, 'OPENING');
+      expect((await BatchService.listForProduct('negative')).single.stock, -3);
+      expect(await BatchService.listForProduct('unlimited'), isEmpty);
+      expect(await BatchService.listForProduct('p1'), isEmpty);
+      for (final id in ['meta', 'plain', 'negative']) {
+        expect(await stockOf(id),
+            (await BatchService.listForProduct(id)).fold<int>(0, (a, b) => a + b.stock));
+      }
+    });
+
+    test('product with no stock and no batch number gets no empty batch', () async {
+      await product('empty', 0);
+      await BatchService.enableMode();
+      expect(await BatchService.listForProduct('empty'), isEmpty);
+    });
+
+    test('first batch into a product with stock keeps that stock', () async {
+      await product('old', 50);
+      await BatchService.reconcileProduct('old');
+      final fresh = await BatchService.upsertByNumber(productId: 'old', batchNumber: 'NEW');
+      await BatchService.addStock(fresh.id, 100);
+      expect(await stockOf('old'), 150);
+      expect((await BatchService.findByNumber('old', 'OPENING'))!.stock, 50);
+    });
+
+    test('turning on again: no duplicates; stock changed outside batches goes to OPENING', () async {
+      await product('meta', 50, batch: 'B-1');
+      await BatchService.enableMode();
+      await BatchService.disableMode();
+      expect(await BatchService.isModeOn(), isFalse);
+      expect(await BatchService.listForProduct('meta'), hasLength(1)); // kept
+
+      await db.update('products', {'stock': 60}, where: "id = 'meta'"); // product form while off
+      await BatchService.enableMode();
+
+      final batches = await BatchService.listForProduct('meta');
+      expect(batches.map((b) => '${b.batchNumber}:${b.stock}').toSet(), {'B-1:50', 'OPENING:10'});
+      expect(await stockOf('meta'), 60);
+    });
+  });
 }

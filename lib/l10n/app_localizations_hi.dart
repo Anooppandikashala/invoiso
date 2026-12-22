@@ -6411,6 +6411,28 @@ class AppLocalizationsHi extends AppLocalizations {
       'ग्राहकों को भेजे गए माल को दर्ज करने के लिए डिलीवरी नोट मेनू जोड़ता है, इनवॉइस से या बिलिंग से पहले, और उन्हें इनवॉइस में बदलता है।';
 
   @override
+  String get accessibilityBatchStockLabel => 'बैच-वार स्टॉक';
+
+  @override
+  String get accessibilityBatchStockSubtitle =>
+      'हर बैच का स्टॉक उसकी अपनी एक्सपायरी और MRP के साथ रखें। खरीद में बैच दर्ज करें और बिलिंग में बैच चुनें (सबसे पहले एक्सपायर होने वाला पहले)।';
+
+  @override
+  String get batchStockEnableDialogTitle => 'बैच-वार स्टॉक चालू करें?';
+
+  @override
+  String get batchStockEnableDialogMessage =>
+      'हर उत्पाद का मौजूदा स्टॉक उसका पहला बैच बन जाएगा (उसका बैच नंबर, या OPENING)। सेवाएँ और असीमित स्टॉक वाले उत्पाद प्रभावित नहीं होंगे। आप इसे बाद में बंद कर सकते हैं; बैच बने रहेंगे।';
+
+  @override
+  String get batchStockEnableButton => 'चालू करें';
+
+  @override
+  String batchStockEnabledMessage(int count) {
+    return '$count उत्पादों के लिए बैच-वार स्टॉक चालू है';
+  }
+
+  @override
   String get deliveryNotePrefixLabel => 'डिलीवरी नोट उपसर्ग';
 
   @override
