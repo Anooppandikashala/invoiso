@@ -9882,6 +9882,30 @@ abstract class AppLocalizations {
   /// **'Cost/unit includes tax'**
   String get purchaseBillMgmtCostIncludesTaxLabel;
 
+  /// No description provided for @purchaseBillMgmtDiscountPercentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount %'**
+  String get purchaseBillMgmtDiscountPercentLabel;
+
+  /// No description provided for @purchaseBillMgmtSaleRateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale rate (PTR)'**
+  String get purchaseBillMgmtSaleRateLabel;
+
+  /// No description provided for @purchaseBillMgmtBatchAutoTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate a batch number'**
+  String get purchaseBillMgmtBatchAutoTooltip;
+
+  /// No description provided for @purchaseBillMgmtBatchRequiredMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a batch number'**
+  String get purchaseBillMgmtBatchRequiredMessage;
+
   /// No description provided for @purchaseBillMgmtEnterItemNameMessage.
   ///
   /// In en, this message translates to:

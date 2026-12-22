@@ -5903,6 +5903,19 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le coût/unité inclut la taxe';
 
   @override
+  String get purchaseBillMgmtDiscountPercentLabel => 'Remise %';
+
+  @override
+  String get purchaseBillMgmtSaleRateLabel => 'Prix de vente (PTR)';
+
+  @override
+  String get purchaseBillMgmtBatchAutoTooltip => 'Générer un numéro de lot';
+
+  @override
+  String get purchaseBillMgmtBatchRequiredMessage =>
+      'Saisissez un numéro de lot';
+
+  @override
   String get purchaseBillMgmtEnterItemNameMessage =>
       'Saisissez un nom d\'article';
 

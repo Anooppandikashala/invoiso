@@ -1,9 +1,12 @@
 import 'package:invoiso/models/purchase_bill.dart';
+import 'package:invoiso/models/purchase_bill_item.dart';
 
 abstract class PurchaseBillRepository {
   Future<void> insertPurchaseBill(PurchaseBill bill);
   Future<void> updatePurchaseBill(PurchaseBill bill);
   Future<PurchaseBill?> getPurchaseBillById(String id);
+  /// The product's latest final purchase line (null if never purchased).
+  Future<PurchaseBillItem?> getLatestPurchaseLine(String productId);
   Future<List<PurchaseBill>> getAllPurchaseBills();
   Future<List<PurchaseBill>> getPurchaseBillsPaginated({
     int page = 0,

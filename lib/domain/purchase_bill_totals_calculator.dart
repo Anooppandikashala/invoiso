@@ -1,8 +1,9 @@
 // Purchase bill line/total math. Simpler than InvoiceTotalsCalculator on
-// purpose — no discount and no tax-mode branching (D... see plan doc).
+// purpose — only a % line discount (BatchStockPlan.md D14) and no tax-mode
+// branching.
 
 class PurchaseBillLineAmount {
-  final double lineTotal; // cost basis: costPerUnit × quantity
+  final double lineTotal; // cost basis: costPerUnit × quantity, less discount
   final double taxRatePercent;
 
   const PurchaseBillLineAmount({
@@ -41,8 +42,10 @@ class PurchaseBillTotalsCalculator {
     required double quantity,
     double taxRatePercent = 0,
     bool costIncludesTax = false,
+    double discountPercent = 0,
   }) {
-    final rawTotal = costPerUnit * quantity;
+    // % discount (supplier's scheme / cash discount) comes off before tax.
+    final rawTotal = costPerUnit * quantity * (1 - discountPercent / 100);
     // When the entered cost already includes tax, back it out so lineTotal
     // holds the taxable base — itemTax/displayTotal (lineTotal + itemTax)
     // then still resolve back to the original rawTotal, same technique as
@@ -61,6 +64,7 @@ class PurchaseBillTotalsCalculator {
       quantity: (row['quantity'] as num?)?.toDouble() ?? 0.0,
       taxRatePercent: (row['tax_rate'] as num?)?.toDouble() ?? 0.0,
       costIncludesTax: (row['cost_includes_tax'] as int?) == 1,
+      discountPercent: (row['discount_percent'] as num?)?.toDouble() ?? 0.0,
     );
   }
 

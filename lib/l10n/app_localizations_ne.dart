@@ -5821,6 +5821,19 @@ class AppLocalizationsNe extends AppLocalizations {
       'प्रति एकाइ लागतमा कर समावेश छ';
 
   @override
+  String get purchaseBillMgmtDiscountPercentLabel => 'छुट %';
+
+  @override
+  String get purchaseBillMgmtSaleRateLabel => 'बिक्री दर (PTR)';
+
+  @override
+  String get purchaseBillMgmtBatchAutoTooltip => 'ब्याच नम्बर बनाउनुहोस्';
+
+  @override
+  String get purchaseBillMgmtBatchRequiredMessage =>
+      'ब्याच नम्बर प्रविष्ट गर्नुहोस्';
+
+  @override
   String get purchaseBillMgmtEnterItemNameMessage =>
       'वस्तुको नाम प्रविष्ट गर्नुहोस्';
 

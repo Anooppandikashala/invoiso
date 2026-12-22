@@ -5794,6 +5794,18 @@ class AppLocalizationsHi extends AppLocalizations {
       'प्रति यूनिट लागत में टैक्स शामिल है';
 
   @override
+  String get purchaseBillMgmtDiscountPercentLabel => 'छूट %';
+
+  @override
+  String get purchaseBillMgmtSaleRateLabel => 'बिक्री दर (PTR)';
+
+  @override
+  String get purchaseBillMgmtBatchAutoTooltip => 'बैच नंबर बनाएँ';
+
+  @override
+  String get purchaseBillMgmtBatchRequiredMessage => 'बैच नंबर दर्ज करें';
+
+  @override
   String get purchaseBillMgmtEnterItemNameMessage => 'आइटम का नाम दर्ज करें';
 
   @override

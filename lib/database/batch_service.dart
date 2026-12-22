@@ -159,6 +159,40 @@ class BatchService {
     return rows.isNotEmpty && rows.first['value'] == 'true';
   }
 
+  /// Mode on and the product keeps batches (not unlimited stock, not opted
+  /// out). Batches are only written then — while the mode is off, stock
+  /// moves on products.stock alone and [reconcileProduct] catches up later.
+  static Future<bool> tracksProduct(String productId, {DatabaseExecutor? ex}) async {
+    final db = await _db(ex);
+    if (!await isModeOn(ex: db)) return false;
+    final rows = await db.query('products',
+        columns: ['unlimited_stock', 'batch_tracking', 'type'],
+        where: 'id = ?', whereArgs: [productId]);
+    return rows.isNotEmpty && _keepsBatches(rows.first);
+  }
+
+  // Services, unlimited stock and opted-out products never keep batches.
+  static bool _keepsBatches(Map<String, Object?> p) =>
+      (p['unlimited_stock'] as int? ?? 0) == 0 &&
+      (p['batch_tracking'] as int? ?? 1) == 1 &&
+      (p['type'] as String? ?? 'product') != 'service';
+
+  /// Batch for stock that has no batch of its own (a purchase line left
+  /// blank, a line from before batch mode): OPENING if the product has one,
+  /// else its oldest batch (where its stock was moved when the mode was
+  /// turned on), else a new OPENING.
+  static Future<ProductBatch> defaultBatch(String productId,
+      {DatabaseExecutor? ex}) async {
+    final db = await _db(ex);
+    final opening = await findByNumber(productId, openingBatchNumber, ex: db);
+    if (opening != null) return opening;
+    final rows = await db.query('product_batches',
+        where: 'product_id = ? AND deleted_at IS NULL',
+        whereArgs: [productId], orderBy: 'created_at ASC', limit: 1);
+    if (rows.isNotEmpty) return ProductBatch.fromMap(rows.first);
+    return upsertByNumber(productId: productId, batchNumber: openingBatchNumber, ex: db);
+  }
+
   /// Makes the product's batches hold its current stock. No batches yet →
   /// one batch from its metadata (batch number, else OPENING; expiry, mfg
   /// date, MRP) holding all of products.stock. Has batches but the total
@@ -169,14 +203,11 @@ class BatchService {
       {DatabaseExecutor? ex}) async {
     final db = await _db(ex);
     final products = await db.query('products',
-        columns: ['stock', 'unlimited_stock', 'batch_tracking', 'purchase_price'],
+        columns: ['stock', 'unlimited_stock', 'batch_tracking', 'type', 'purchase_price'],
         where: 'id = ?', whereArgs: [productId]);
     if (products.isEmpty) return;
     final p = products.first;
-    if ((p['unlimited_stock'] as int? ?? 0) == 1 ||
-        (p['batch_tracking'] as int? ?? 1) == 0) {
-      return;
-    }
+    if (!_keepsBatches(p)) return;
     final sums = await db.rawQuery(
         'SELECT COUNT(*) AS n, COALESCE(SUM(stock), 0) AS s FROM product_batches WHERE product_id = ?',
         [productId]);
@@ -218,7 +249,7 @@ class BatchService {
     return db.transaction((txn) async {
       final ids = (await txn.query('products',
               columns: ['id'],
-              where: 'COALESCE(unlimited_stock, 0) = 0 AND COALESCE(batch_tracking, 1) = 1'))
+              where: "COALESCE(unlimited_stock, 0) = 0 AND COALESCE(batch_tracking, 1) = 1 AND COALESCE(type, 'product') != 'service'"))
           .map((r) => r['id'] as String)
           .toList();
       for (final id in ids) {

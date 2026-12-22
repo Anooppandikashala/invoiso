@@ -5775,6 +5775,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get purchaseBillMgmtCostIncludesTaxLabel => 'Cost/unit includes tax';
 
   @override
+  String get purchaseBillMgmtDiscountPercentLabel => 'Discount %';
+
+  @override
+  String get purchaseBillMgmtSaleRateLabel => 'Sale rate (PTR)';
+
+  @override
+  String get purchaseBillMgmtBatchAutoTooltip => 'Generate a batch number';
+
+  @override
+  String get purchaseBillMgmtBatchRequiredMessage => 'Enter a batch number';
+
+  @override
   String get purchaseBillMgmtEnterItemNameMessage => 'Enter an item name';
 
   @override

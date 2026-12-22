@@ -5552,6 +5552,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get purchaseBillMgmtCostIncludesTaxLabel => '单位成本已含税';
 
   @override
+  String get purchaseBillMgmtDiscountPercentLabel => '折扣 %';
+
+  @override
+  String get purchaseBillMgmtSaleRateLabel => '销售价 (PTR)';
+
+  @override
+  String get purchaseBillMgmtBatchAutoTooltip => '生成批号';
+
+  @override
+  String get purchaseBillMgmtBatchRequiredMessage => '请输入批号';
+
+  @override
   String get purchaseBillMgmtEnterItemNameMessage => '请输入项目名称';
 
   @override

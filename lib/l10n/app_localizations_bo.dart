@@ -5783,6 +5783,18 @@ class AppLocalizationsBo extends AppLocalizations {
       'ཆ་རེའི་གོང་ཚད་ནང་ཁྲལ་ཚུད་ཡོད།';
 
   @override
+  String get purchaseBillMgmtDiscountPercentLabel => 'ཆག་ཡང་ %';
+
+  @override
+  String get purchaseBillMgmtSaleRateLabel => 'འཚོང་གོང་ (PTR)';
+
+  @override
+  String get purchaseBillMgmtBatchAutoTooltip => 'ཚན་ཁག་ཨང་གྲངས་བཟོ།';
+
+  @override
+  String get purchaseBillMgmtBatchRequiredMessage => 'ཚན་ཁག་ཨང་གྲངས་འགོད་རོགས།';
+
+  @override
   String get purchaseBillMgmtEnterItemNameMessage => 'རས་ཆས་ཀྱི་མིང་འཇུག་རོགས།';
 
   @override
