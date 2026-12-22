@@ -249,33 +249,40 @@ class PurchaseBillService {
             where: 'id = ?', whereArgs: [productId]);
         continue;
       }
+      // Price from the latest paid line: a free line (cost 0) never sets
+      // it to 0; no paid line at all → the price stays as it is.
+      final paid = await _latestLineRows(productId, paidOnly: true);
       await ProductService.updatePurchaseInfo(
         productId,
-        purchasePrice: PurchaseBillItem.fromMap(rows.first).netCostPerUnit,
+        purchasePrice: paid.isEmpty ? null : PurchaseBillItem.fromMap(paid.first).netCostPerUnit,
         lastPurchaseDate: DateTime.parse(rows.first['bill_date'] as String),
       );
     }
   }
 
   // The product's latest final, non-deleted purchase line (paid lines before
-  // free ones on the same bill), with its bill date.
-  static Future<List<Map<String, Object?>>> _latestLineRows(String productId) async {
+  // free ones on the same bill), with its bill date. [paidOnly]: skip free
+  // lines (cost 0).
+  static Future<List<Map<String, Object?>>> _latestLineRows(String productId,
+      {bool paidOnly = false}) async {
     final db = await dbHelper.database;
     return db.rawQuery(
       'SELECT pbi.*, pb.bill_date AS bill_date FROM purchase_bill_items pbi '
       'JOIN purchase_bills pb ON pb.id = pbi.bill_id '
       'WHERE pbi.product_id = ? AND pb.deleted_at IS NULL '
       'AND COALESCE(pb.is_draft, 0) = 0 '
+      '${paidOnly ? 'AND pbi.cost_per_unit > 0 ' : ''}'
       'ORDER BY pb.bill_date DESC, pb.created_at DESC, (pbi.cost_per_unit > 0) DESC, pbi.rowid DESC '
       'LIMIT 1',
       [productId],
     );
   }
 
-  /// The product's latest final purchase line, e.g. to prefill a new line's
-  /// cost and discount (product purchase price is already net of discount).
+  /// The product's latest final paid purchase line, e.g. to prefill a new
+  /// line's cost and discount (product purchase price is already net of
+  /// discount). Free lines are skipped so a new line never starts at 0.
   static Future<PurchaseBillItem?> getLatestPurchaseLine(String productId) async {
-    final rows = await _latestLineRows(productId);
+    final rows = await _latestLineRows(productId, paidOnly: true);
     return rows.isEmpty ? null : PurchaseBillItem.fromMap(rows.first);
   }
 

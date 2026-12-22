@@ -366,14 +366,14 @@ class ProductService {
 
   static Future<void> updatePurchaseInfo(
     String id, {
-    required double purchasePrice,
+    required double? purchasePrice, // null: keep the current price
     required DateTime lastPurchaseDate,
   }) async {
     final db = await dbHelper.database;
     await db.update(
       'products',
       {
-        'purchase_price': purchasePrice,
+        if (purchasePrice != null) 'purchase_price': purchasePrice,
         'last_purchase_date': lastPurchaseDate.toIso8601String(),
       },
       where: 'id = ?',

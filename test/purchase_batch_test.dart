@@ -140,6 +140,26 @@ void main() {
       expect(product.price, 232.8);
     });
 
+    test('a bill with only a free line keeps the product purchase price; prefill skips it', () async {
+      await db.update('products', {'purchase_price': 80.0}, where: 'id = ?', whereArgs: ['vac']);
+      await PurchaseBillService.insertPurchaseBill(_bill('b1', [
+        _line(batch: 'FREE-1', cost: 0, discount: 0, qty: 5, salePrice: null),
+      ]));
+      final product = (await ProductService.getProductById('vac'))!;
+      expect(product.purchasePrice, 80);
+      expect(product.lastPurchaseDate, isNotNull);
+      expect(await PurchaseBillService.getLatestPurchaseLine('vac'), isNull);
+
+      // A later paid bill still sets it; a newer free-only bill doesn't undo that.
+      await PurchaseBillService.insertPurchaseBill(_bill('b2', [_line()]));
+      expect((await ProductService.getProductById('vac'))!.purchasePrice, closeTo(167.422, 0.001));
+      await PurchaseBillService.insertPurchaseBill(_bill('b3', [
+        _line(batch: 'FREE-2', cost: 0, discount: 0, qty: 5, salePrice: null),
+      ]));
+      expect((await ProductService.getProductById('vac'))!.purchasePrice, closeTo(167.422, 0.001));
+      expect((await PurchaseBillService.getLatestPurchaseLine('vac'))!.costPerUnit, greaterThan(0));
+    });
+
     test('saved bill totals include the discount', () async {
       await PurchaseBillService.insertPurchaseBill(_bill('b1', [_line()]));
       final row = (await db.query('purchase_bills')).single;
