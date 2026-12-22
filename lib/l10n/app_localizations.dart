@@ -7386,6 +7386,30 @@ abstract class AppLocalizations {
   /// **'FSSAI Code'**
   String get companyInfoFssaiCodeLabel;
 
+  /// No description provided for @companyInfoRegistrationsSectionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Other registrations'**
+  String get companyInfoRegistrationsSectionLabel;
+
+  /// No description provided for @companyInfoRegistrationsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Licence or registration numbers printed under the tax ID, e.g. CIN, Udyam No., Drug Licence No. Up to 4.'**
+  String get companyInfoRegistrationsHint;
+
+  /// No description provided for @companyInfoRegistrationNumberLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Number'**
+  String get companyInfoRegistrationNumberLabel;
+
+  /// No description provided for @companyInfoAddRegistrationButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add registration'**
+  String get companyInfoAddRegistrationButton;
+
   /// No description provided for @companyInfoPhoneHelperText.
   ///
   /// In en, this message translates to:

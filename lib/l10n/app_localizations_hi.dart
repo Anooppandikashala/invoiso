@@ -4387,6 +4387,19 @@ class AppLocalizationsHi extends AppLocalizations {
   String get companyInfoFssaiCodeLabel => 'FSSAI कोड';
 
   @override
+  String get companyInfoRegistrationsSectionLabel => 'अन्य पंजीकरण';
+
+  @override
+  String get companyInfoRegistrationsHint =>
+      'टैक्स आईडी के नीचे छपने वाले लाइसेंस या पंजीकरण नंबर, जैसे CIN, उद्यम नंबर, ड्रग लाइसेंस नंबर। अधिकतम 4।';
+
+  @override
+  String get companyInfoRegistrationNumberLabel => 'नंबर';
+
+  @override
+  String get companyInfoAddRegistrationButton => 'पंजीकरण जोड़ें';
+
+  @override
   String get companyInfoPhoneHelperText => 'कई नंबर: अल्पविराम से अलग करें';
 
   @override

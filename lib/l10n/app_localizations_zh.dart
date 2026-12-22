@@ -4203,6 +4203,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get companyInfoFssaiCodeLabel => 'FSSAI 代码';
 
   @override
+  String get companyInfoRegistrationsSectionLabel => '其他登记';
+
+  @override
+  String get companyInfoRegistrationsHint =>
+      '打印在税号下方的许可证或登记号码，例如 CIN、Udyam 号、药品许可证号。最多 4 个。';
+
+  @override
+  String get companyInfoRegistrationNumberLabel => '号码';
+
+  @override
+  String get companyInfoAddRegistrationButton => '添加登记';
+
+  @override
   String get companyInfoPhoneHelperText => '多个号码请用逗号分隔';
 
   @override

@@ -4413,6 +4413,19 @@ class AppLocalizationsNe extends AppLocalizations {
   String get companyInfoFssaiCodeLabel => 'FSSAI कोड';
 
   @override
+  String get companyInfoRegistrationsSectionLabel => 'अन्य दर्ता';
+
+  @override
+  String get companyInfoRegistrationsHint =>
+      'कर परिचय नम्बरमुनि छापिने इजाजतपत्र वा दर्ता नम्बरहरू, जस्तै CIN, उद्यम नं., औषधि इजाजतपत्र नं.। बढीमा ४।';
+
+  @override
+  String get companyInfoRegistrationNumberLabel => 'नम्बर';
+
+  @override
+  String get companyInfoAddRegistrationButton => 'दर्ता थप्नुहोस्';
+
+  @override
   String get companyInfoPhoneHelperText =>
       'धेरै नम्बरहरू: अल्पविरामले छुट्याउनुहोस्';
 

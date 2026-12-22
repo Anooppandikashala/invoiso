@@ -4473,6 +4473,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get companyInfoFssaiCodeLabel => 'Code FSSAI';
 
   @override
+  String get companyInfoRegistrationsSectionLabel => 'Autres immatriculations';
+
+  @override
+  String get companyInfoRegistrationsHint =>
+      'Numéros de licence ou d\'immatriculation imprimés sous l\'identifiant fiscal, p. ex. CIN, Udyam No., licence pharmaceutique. Jusqu\'à 4.';
+
+  @override
+  String get companyInfoRegistrationNumberLabel => 'Numéro';
+
+  @override
+  String get companyInfoAddRegistrationButton => 'Ajouter une immatriculation';
+
+  @override
   String get companyInfoPhoneHelperText =>
       'Plusieurs numéros : séparez-les par une virgule';
 

@@ -4379,6 +4379,19 @@ class AppLocalizationsBo extends AppLocalizations {
   String get companyInfoFssaiCodeLabel => 'FSSAI ཨང་རྟགས།';
 
   @override
+  String get companyInfoRegistrationsSectionLabel => 'ཐོ་འགོད་གཞན།';
+
+  @override
+  String get companyInfoRegistrationsHint =>
+      'ཁྲལ་ཨང་གི་འོག་ཏུ་པར་འདེབས་བྱེད་པའི་ཆོག་མཆན་ནམ་ཐོ་འགོད་ཨང་རྟགས། དཔེར་ན། CIN, Udyam No., སྨན་ཆོག་མཆན་ཨང་། མང་མཐའ་ ༤།';
+
+  @override
+  String get companyInfoRegistrationNumberLabel => 'ཨང་རྟགས།';
+
+  @override
+  String get companyInfoAddRegistrationButton => 'ཐོ་འགོད་ཁ་སྣོན།';
+
+  @override
   String get companyInfoPhoneHelperText =>
       'ཨང་གྲངས་མང་པོ: ཚེག་ཤད་ཀྱིས་དབྱེ་རོགས།';
 

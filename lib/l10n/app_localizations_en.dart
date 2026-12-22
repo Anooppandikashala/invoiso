@@ -4372,6 +4372,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get companyInfoFssaiCodeLabel => 'FSSAI Code';
 
   @override
+  String get companyInfoRegistrationsSectionLabel => 'Other registrations';
+
+  @override
+  String get companyInfoRegistrationsHint =>
+      'Licence or registration numbers printed under the tax ID, e.g. CIN, Udyam No., Drug Licence No. Up to 4.';
+
+  @override
+  String get companyInfoRegistrationNumberLabel => 'Number';
+
+  @override
+  String get companyInfoAddRegistrationButton => 'Add registration';
+
+  @override
   String get companyInfoPhoneHelperText =>
       'Multiple numbers: separate with comma';
 
