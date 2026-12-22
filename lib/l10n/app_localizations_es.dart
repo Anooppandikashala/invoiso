@@ -5921,6 +5921,55 @@ class AppLocalizationsEs extends AppLocalizations {
   String get invoiceBatchChangeButton => 'Cambiar lote';
 
   @override
+  String get productBatchesTitle => 'Lotes';
+
+  @override
+  String get productBatchesAddButton => 'Añadir lote';
+
+  @override
+  String get productBatchesEditTitle => 'Editar lote';
+
+  @override
+  String get productBatchesAdjustTitle => 'Ajustar stock';
+
+  @override
+  String get productBatchesNewStockLabel => 'Nuevo stock';
+
+  @override
+  String get productBatchesReasonLabel => 'Motivo (opcional)';
+
+  @override
+  String get productBatchesOpeningStockLabel => 'Stock inicial';
+
+  @override
+  String get productBatchesNumberTakenMessage =>
+      'Este producto ya tiene un lote con este número';
+
+  @override
+  String get productBatchesTrackLabel => 'Llevar lotes para este producto';
+
+  @override
+  String get productBatchesEmptyMessage => 'Aún no hay lotes';
+
+  @override
+  String get productBatchesNegativeTooltip =>
+      'Bajo cero: salió más de lo que recibió este lote; revísalo o ajusta su stock';
+
+  @override
+  String get productBatchesManagedHelper =>
+      'Total de los lotes: cámbialo en Lotes';
+
+  @override
+  String get invoiceBatchNewButton => 'Nuevo lote';
+
+  @override
+  String get productMgmtExportBatchesButton => 'Exportar lotes';
+
+  @override
+  String get productMgmtCsvBatchStockNote =>
+      'El stock se ignora en productos existentes con lotes (se lleva por lote); el stock de un producto nuevo pasa a su primer lote.';
+
+  @override
   String get purchaseBillMgmtEnterItemNameMessage =>
       'Ingresa el nombre del artículo';
 

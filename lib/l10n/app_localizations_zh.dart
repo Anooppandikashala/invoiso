@@ -5583,6 +5583,52 @@ class AppLocalizationsZh extends AppLocalizations {
   String get invoiceBatchChangeButton => '更换批次';
 
   @override
+  String get productBatchesTitle => '批次';
+
+  @override
+  String get productBatchesAddButton => '添加批次';
+
+  @override
+  String get productBatchesEditTitle => '编辑批次';
+
+  @override
+  String get productBatchesAdjustTitle => '调整库存';
+
+  @override
+  String get productBatchesNewStockLabel => '新库存';
+
+  @override
+  String get productBatchesReasonLabel => '原因（可选）';
+
+  @override
+  String get productBatchesOpeningStockLabel => '期初库存';
+
+  @override
+  String get productBatchesNumberTakenMessage => '此产品已有该编号的批次';
+
+  @override
+  String get productBatchesTrackLabel => '为此产品记录批次';
+
+  @override
+  String get productBatchesEmptyMessage => '暂无批次';
+
+  @override
+  String get productBatchesNegativeTooltip => '低于零：此批次出库多于入库——请检查或调整库存';
+
+  @override
+  String get productBatchesManagedHelper => '各批次合计——请在“批次”中修改';
+
+  @override
+  String get invoiceBatchNewButton => '新批次';
+
+  @override
+  String get productMgmtExportBatchesButton => '导出批次';
+
+  @override
+  String get productMgmtCsvBatchStockNote =>
+      '已按批次管理的现有产品将忽略库存（按批次记录）；新产品的库存将成为其第一个批次。';
+
+  @override
   String get purchaseBillMgmtEnterItemNameMessage => '请输入项目名称';
 
   @override

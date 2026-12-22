@@ -5806,6 +5806,55 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invoiceBatchChangeButton => 'Change batch';
 
   @override
+  String get productBatchesTitle => 'Batches';
+
+  @override
+  String get productBatchesAddButton => 'Add batch';
+
+  @override
+  String get productBatchesEditTitle => 'Edit batch';
+
+  @override
+  String get productBatchesAdjustTitle => 'Adjust stock';
+
+  @override
+  String get productBatchesNewStockLabel => 'New stock';
+
+  @override
+  String get productBatchesReasonLabel => 'Reason (optional)';
+
+  @override
+  String get productBatchesOpeningStockLabel => 'Opening stock';
+
+  @override
+  String get productBatchesNumberTakenMessage =>
+      'This product already has a batch with this number';
+
+  @override
+  String get productBatchesTrackLabel => 'Keep batches for this product';
+
+  @override
+  String get productBatchesEmptyMessage => 'No batches yet';
+
+  @override
+  String get productBatchesNegativeTooltip =>
+      'Below zero: more went out than this batch received — check it or adjust its stock';
+
+  @override
+  String get productBatchesManagedHelper =>
+      'Total of the batches — change it in Batches';
+
+  @override
+  String get invoiceBatchNewButton => 'New batch';
+
+  @override
+  String get productMgmtExportBatchesButton => 'Export batches';
+
+  @override
+  String get productMgmtCsvBatchStockNote =>
+      'Stock is ignored for existing batch-tracked products (it is kept per batch); a new product\'s stock becomes its first batch.';
+
+  @override
   String get purchaseBillMgmtEnterItemNameMessage => 'Enter an item name';
 
   @override

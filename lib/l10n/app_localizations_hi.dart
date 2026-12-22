@@ -5825,6 +5825,54 @@ class AppLocalizationsHi extends AppLocalizations {
   String get invoiceBatchChangeButton => 'बैच बदलें';
 
   @override
+  String get productBatchesTitle => 'बैच';
+
+  @override
+  String get productBatchesAddButton => 'बैच जोड़ें';
+
+  @override
+  String get productBatchesEditTitle => 'बैच संपादित करें';
+
+  @override
+  String get productBatchesAdjustTitle => 'स्टॉक समायोजित करें';
+
+  @override
+  String get productBatchesNewStockLabel => 'नया स्टॉक';
+
+  @override
+  String get productBatchesReasonLabel => 'कारण (वैकल्पिक)';
+
+  @override
+  String get productBatchesOpeningStockLabel => 'शुरुआती स्टॉक';
+
+  @override
+  String get productBatchesNumberTakenMessage =>
+      'इस उत्पाद में इस नंबर का बैच पहले से है';
+
+  @override
+  String get productBatchesTrackLabel => 'इस उत्पाद के बैच रखें';
+
+  @override
+  String get productBatchesEmptyMessage => 'अभी कोई बैच नहीं';
+
+  @override
+  String get productBatchesNegativeTooltip =>
+      'शून्य से नीचे: इस बैच में जितना आया उससे ज़्यादा गया — जाँचें या स्टॉक समायोजित करें';
+
+  @override
+  String get productBatchesManagedHelper => 'बैचों का कुल — इसे बैच में बदलें';
+
+  @override
+  String get invoiceBatchNewButton => 'नया बैच';
+
+  @override
+  String get productMgmtExportBatchesButton => 'बैच निर्यात करें';
+
+  @override
+  String get productMgmtCsvBatchStockNote =>
+      'मौजूदा बैच वाले उत्पादों का स्टॉक अनदेखा किया जाता है (यह बैच के अनुसार रखा जाता है); नए उत्पाद का स्टॉक उसका पहला बैच बनता है।';
+
+  @override
   String get purchaseBillMgmtEnterItemNameMessage => 'आइटम का नाम दर्ज करें';
 
   @override

@@ -5935,6 +5935,55 @@ class AppLocalizationsFr extends AppLocalizations {
   String get invoiceBatchChangeButton => 'Changer de lot';
 
   @override
+  String get productBatchesTitle => 'Lots';
+
+  @override
+  String get productBatchesAddButton => 'Ajouter un lot';
+
+  @override
+  String get productBatchesEditTitle => 'Modifier le lot';
+
+  @override
+  String get productBatchesAdjustTitle => 'Ajuster le stock';
+
+  @override
+  String get productBatchesNewStockLabel => 'Nouveau stock';
+
+  @override
+  String get productBatchesReasonLabel => 'Motif (facultatif)';
+
+  @override
+  String get productBatchesOpeningStockLabel => 'Stock initial';
+
+  @override
+  String get productBatchesNumberTakenMessage =>
+      'Ce produit a déjà un lot avec ce numéro';
+
+  @override
+  String get productBatchesTrackLabel => 'Suivre les lots pour ce produit';
+
+  @override
+  String get productBatchesEmptyMessage => 'Aucun lot pour l\'instant';
+
+  @override
+  String get productBatchesNegativeTooltip =>
+      'Sous zéro : plus est sorti que ce lot n\'a reçu — vérifiez-le ou ajustez son stock';
+
+  @override
+  String get productBatchesManagedHelper =>
+      'Total des lots — modifiez-le dans Lots';
+
+  @override
+  String get invoiceBatchNewButton => 'Nouveau lot';
+
+  @override
+  String get productMgmtExportBatchesButton => 'Exporter les lots';
+
+  @override
+  String get productMgmtCsvBatchStockNote =>
+      'Le stock est ignoré pour les produits existants suivis par lot (il est tenu par lot) ; le stock d\'un nouveau produit devient son premier lot.';
+
+  @override
   String get purchaseBillMgmtEnterItemNameMessage =>
       'Saisissez un nom d\'article';
 

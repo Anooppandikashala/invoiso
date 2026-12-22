@@ -215,6 +215,14 @@ class BatchService {
       return (await dbHelper.database).transaction((txn) => moveForSale(
           batchId, delta, invoiceId: invoiceId, date: date, notes: notes, ex: txn));
     }
+    await _moveLogged(batchId, delta,
+        type: 'sale', referenceId: invoiceId, date: date, notes: notes, ex: ex);
+  }
+
+  // [delta] into the batch + one ledger row with the product totals.
+  static Future<void> _moveLogged(String batchId, int delta,
+      {required String type, String? referenceId, required DateTime date,
+      String? notes, required DatabaseExecutor ex}) async {
     final batch = await getById(batchId, ex: ex);
     if (batch == null) return;
     Future<double> total() async => ((await ex.query('products',
@@ -226,8 +234,8 @@ class BatchService {
     await ex.insert('stock_transactions', StockTransaction(
       id: const Uuid().v4(),
       productId: batch.productId,
-      transactionType: 'sale',
-      referenceId: invoiceId,
+      transactionType: type,
+      referenceId: referenceId,
       quantityChange: delta.toDouble(),
       stockBefore: before,
       stockAfter: await total(),
@@ -235,6 +243,78 @@ class BatchService {
       notes: notes,
       batchId: batchId,
     ).toMap());
+  }
+
+  /// Manual stock count of a batch (product Batches dialog, BatchStockPlan.md
+  /// P6): sets it to [newQty] and logs an 'adjustment' with no reference
+  /// (how StockLedgerPlan tells manual changes apart) and [reason].
+  static Future<void> adjustBatch(String batchId, int newQty, {String? reason}) async {
+    await (await dbHelper.database).transaction((txn) async {
+      final batch = await getById(batchId, ex: txn);
+      if (batch == null || batch.stock == newQty) return;
+      await _moveLogged(batchId, newQty - batch.stock,
+          type: 'adjustment', date: DateTime.now(), notes: reason, ex: txn);
+    });
+  }
+
+  /// Saves every detail of [batch] as given (blank clears). False when
+  /// another batch of the product already has its number. Purchase lines
+  /// keep the number typed on the bill (re-saving one keeps its batch_id).
+  static Future<bool> updateBatch(ProductBatch batch) async {
+    final number = batch.batchNumber.trim();
+    if (number.isEmpty) return false;
+    final db = await dbHelper.database;
+    return db.transaction((txn) async {
+      final same = await findByNumber(batch.productId, number, ex: txn);
+      if (same != null && same.id != batch.id) return false;
+      await txn.update('product_batches', {
+        'batch_number': number,
+        'expiry_date': batch.expiryDate,
+        'manufacture_date': batch.manufactureDate,
+        'mrp': batch.mrp,
+        'purchase_cost': batch.purchaseCost,
+        'sale_price': batch.salePrice,
+        'updated_at': DateTime.now().toIso8601String(),
+      }, where: 'id = ?', whereArgs: [batch.id]);
+      return true;
+    });
+  }
+
+  /// New batch from the Batches dialog with [openingQty] (an adjustment).
+  /// False when the number is taken by a live batch; a deleted one with
+  /// that number comes back.
+  static Future<bool> addBatch(ProductBatch batch, int openingQty) async {
+    final number = batch.batchNumber.trim();
+    final existing = await findByNumber(batch.productId, number);
+    if (number.isEmpty || (existing != null && existing.deletedAt == null)) return false;
+    await reconcileProduct(batch.productId);
+    final row = await upsertByNumber(productId: batch.productId, batchNumber: number);
+    await updateBatch(ProductBatch(
+      id: row.id, productId: batch.productId, batchNumber: number,
+      expiryDate: batch.expiryDate, manufactureDate: batch.manufactureDate,
+      mrp: batch.mrp, purchaseCost: batch.purchaseCost, salePrice: batch.salePrice,
+    ));
+    if (openingQty != 0) {
+      await adjustBatch(row.id, (await getById(row.id))!.stock + openingQty,
+          reason: 'opening stock');
+    }
+    return true;
+  }
+
+  /// The product keeps batches (D1 per-product opt-out; read by query, not
+  /// on the Product model, so product edits never reset it).
+  static Future<bool> isTrackingOn(String productId) async {
+    final rows = await (await dbHelper.database).query('products',
+        columns: ['batch_tracking'], where: 'id = ?', whereArgs: [productId]);
+    return rows.isNotEmpty && (rows.first['batch_tracking'] as int? ?? 1) == 1;
+  }
+
+  /// Opt the product in / out. Back in: stock sold meanwhile is caught up
+  /// (difference to OPENING).
+  static Future<void> setTracking(String productId, bool on) async {
+    await (await dbHelper.database).update('products', {'batch_tracking': on ? 1 : 0},
+        where: 'id = ?', whereArgs: [productId]);
+    if (on && await tracksProduct(productId)) await reconcileProduct(productId);
   }
 
   /// Batches a sale can pick from (stock moved in first), in [fefoSort]
@@ -315,19 +395,39 @@ class BatchService {
   static Future<int> enableMode() async {
     final db = await dbHelper.database;
     return db.transaction((txn) async {
-      final ids = (await txn.query('products',
-              columns: ['id'],
-              where: "COALESCE(unlimited_stock, 0) = 0 AND COALESCE(batch_tracking, 1) = 1 AND COALESCE(type, 'product') != 'service'"))
-          .map((r) => r['id'] as String)
-          .toList();
-      for (final id in ids) {
-        await reconcileProduct(id, ex: txn);
-      }
+      final count = await reconcileAll(ex: txn);
       await txn.insert('settings',
           {'key': SettingKey.batchStockMode.key, 'value': 'true'},
           conflictAlgorithm: ConflictAlgorithm.replace);
-      return ids.length;
+      return count;
     });
+  }
+
+  /// [reconcileProduct] for every product that keeps batches; how many.
+  static Future<int> reconcileAll({DatabaseExecutor? ex}) async {
+    final db = await _db(ex);
+    final ids = (await db.query('products',
+            columns: ['id'],
+            where: "COALESCE(unlimited_stock, 0) = 0 AND COALESCE(batch_tracking, 1) = 1 AND COALESCE(type, 'product') != 'service'"))
+        .map((r) => r['id'] as String)
+        .toList();
+    for (final id in ids) {
+      await reconcileProduct(id, ex: db);
+    }
+    return ids.length;
+  }
+
+  /// Every live batch of the products that keep batches (stock moved in
+  /// first), for the Batches CSV: (product name, batch), by product name.
+  static Future<List<(String, ProductBatch)>> allBatchesForExport() async {
+    await reconcileAll();
+    final rows = await (await dbHelper.database).rawQuery(
+        'SELECT b.*, p.name AS product_name FROM product_batches b '
+        'JOIN products p ON p.id = b.product_id '
+        "WHERE b.deleted_at IS NULL AND COALESCE(p.unlimited_stock, 0) = 0 "
+        "AND COALESCE(p.batch_tracking, 1) = 1 AND COALESCE(p.type, 'product') != 'service' "
+        'ORDER BY p.name COLLATE NOCASE, b.expiry_date IS NULL, b.expiry_date, b.created_at');
+    return [for (final r in rows) (r['product_name'] as String, ProductBatch.fromMap(r))];
   }
 
   /// Turns batch-wise stock off. Batches and history are kept;

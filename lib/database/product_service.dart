@@ -1,3 +1,4 @@
+import 'package:invoiso/database/batch_service.dart';
 import 'package:invoiso/models/product.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:invoiso/models/product_list_stats.dart';
@@ -73,6 +74,9 @@ class ProductService {
     // Create a map without the 'id' field
     final updateMap = product.toMap();
     updateMap.remove('id');
+    // Batch-wise stock: a batch-tracked product's stock is its batches' sum —
+    // an edit or CSV overwrite (maybe from a stale copy) never writes it.
+    if (await BatchService.tracksProduct(product.id)) updateMap.remove('stock');
 
     await db.update(
       'products',
@@ -80,6 +84,11 @@ class ProductService {
       where: 'id = ?',
       whereArgs: [product.id],
     );
+    // Unlimited → limited again: stock is what its batches still hold.
+    if (await BatchService.tracksProduct(product.id) &&
+        (await BatchService.listForProduct(product.id)).isNotEmpty) {
+      await BatchService.syncProductTotal(product.id);
+    }
   }
 
   static Future<List<Product>> searchProducts(String query, {String? type}) async {
@@ -342,6 +351,12 @@ class ProductService {
 
   static Future<void> updateProductStock(String id, int newStock) async {
     final db = await dbHelper.database;
+    // Batch-wise stock: the change lands in the product's batches.
+    if (await BatchService.tracksProduct(id)) {
+      await db.update('products', {'stock': newStock}, where: 'id = ?', whereArgs: [id]);
+      await BatchService.reconcileProduct(id);
+      return;
+    }
     await db.update('products', {'stock': newStock},
         where: 'id = ?', whereArgs: [id]);
   }

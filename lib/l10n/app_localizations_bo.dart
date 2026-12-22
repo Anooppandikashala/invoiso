@@ -5814,6 +5814,55 @@ class AppLocalizationsBo extends AppLocalizations {
   String get invoiceBatchChangeButton => 'ཚན་ཁག་བརྗེ';
 
   @override
+  String get productBatchesTitle => 'ཚན་ཁག';
+
+  @override
+  String get productBatchesAddButton => 'ཚན་ཁག་སྣོན།';
+
+  @override
+  String get productBatchesEditTitle => 'ཚན་ཁག་བཟོ་བཅོས།';
+
+  @override
+  String get productBatchesAdjustTitle => 'ཉར་ཚགས་སྙོམས་སྒྲིག';
+
+  @override
+  String get productBatchesNewStockLabel => 'ཉར་ཚགས་གསར་པ།';
+
+  @override
+  String get productBatchesReasonLabel => 'རྒྱུ་མཚན། (འདེམས་རུང་)';
+
+  @override
+  String get productBatchesOpeningStockLabel => 'ཐོག་མའི་ཉར་ཚགས།';
+
+  @override
+  String get productBatchesNumberTakenMessage =>
+      'ཐོན་རྫས་འདི་ལ་ཨང་གྲངས་འདིའི་ཚན་ཁག་ཡོད་ཟིན།';
+
+  @override
+  String get productBatchesTrackLabel => 'ཐོན་རྫས་འདིའི་ཚན་ཁག་ཉར་ཚགས།';
+
+  @override
+  String get productBatchesEmptyMessage => 'ད་དུང་ཚན་ཁག་མེད།';
+
+  @override
+  String get productBatchesNegativeTooltip =>
+      'ཀླད་ཀོར་ལས་ཉུང་། ཚན་ཁག་འདི་ལ་བརྟག་དཔྱད་བྱེད་པའམ་ཉར་ཚགས་སྙོམས་སྒྲིག་བྱོས།';
+
+  @override
+  String get productBatchesManagedHelper =>
+      'ཚན་ཁག་ཡོངས་བསྡོམས། — ཚན་ཁག་ནང་བཟོ་བཅོས་བྱོས།';
+
+  @override
+  String get invoiceBatchNewButton => 'ཚན་ཁག་གསར་པ།';
+
+  @override
+  String get productMgmtExportBatchesButton => 'ཚན་ཁག་ཕྱིར་འདོན།';
+
+  @override
+  String get productMgmtCsvBatchStockNote =>
+      'ཚན་ཁག་ལྟར་ཉར་བའི་ཐོན་རྫས་ཡོད་པའི་ཉར་ཚགས་དོ་སྣང་མི་བྱེད། ཐོན་རྫས་གསར་པའི་ཉར་ཚགས་ནི་དེའི་ཚན་ཁག་དང་པོ་ཡིན།';
+
+  @override
   String get purchaseBillMgmtEnterItemNameMessage => 'རས་ཆས་ཀྱི་མིང་འཇུག་རོགས།';
 
   @override

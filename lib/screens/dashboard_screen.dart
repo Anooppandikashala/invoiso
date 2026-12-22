@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:invoiso/l10n/app_localizations.dart';
+import 'package:invoiso/widgets/product_batches_dialog.dart';
 import 'package:invoiso/widgets/discovery_banner.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -3037,6 +3038,18 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
   }
 
   Future<void> _showUpdateStockDialog(Product product) async {
+    // Batch-wise stock: stock is changed per batch (cost not shown here).
+    if (await ref.read(batchRepositoryProvider).tracksProduct(product.id)) {
+      if (!mounted) return;
+      await showProductBatchesDialog(context,
+          product: product,
+          currencySymbol: _currencySymbol,
+          canEdit: !_stockLocked,
+          showCost: false);
+      _loadDashboardData();
+      return;
+    }
+    if (!mounted) return;
     final controller = TextEditingController(text: product.stock.toString());
     final l10n = AppLocalizations.of(context)!;
     await showDialog(

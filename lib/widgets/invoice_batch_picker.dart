@@ -48,14 +48,16 @@ Future<ProductBatch?> showInvoiceBatchPicker(BuildContext context,
     {required String productName,
     required List<ProductBatch> batches,
     required String currencySymbol,
-    bool confirmExpired = true}) {
+    bool confirmExpired = true,
+    Future<ProductBatch?> Function()? onNewBatch}) {
   return showDialog<ProductBatch>(
     context: context,
     builder: (ctx) => _BatchPickerDialog(
         productName: productName,
         batches: batches,
         currencySymbol: currencySymbol,
-        confirmExpired: confirmExpired),
+        confirmExpired: confirmExpired,
+        onNewBatch: onNewBatch),
   );
 }
 
@@ -64,12 +66,15 @@ class _BatchPickerDialog extends StatelessWidget {
   final List<ProductBatch> batches;
   final String currencySymbol;
   final bool confirmExpired;
+  // Credit note: a return may be of a batch never entered here.
+  final Future<ProductBatch?> Function()? onNewBatch;
 
   const _BatchPickerDialog(
       {required this.productName,
       required this.batches,
       required this.currencySymbol,
-      required this.confirmExpired});
+      required this.confirmExpired,
+      this.onNewBatch});
 
   Future<void> _pick(BuildContext context, ProductBatch b) async {
     final l10n = AppLocalizations.of(context)!;
@@ -131,6 +136,15 @@ class _BatchPickerDialog extends StatelessWidget {
             ),
           ),
           actions: [
+            if (onNewBatch != null)
+              TextButton.icon(
+                icon: const Icon(Icons.add, size: 18),
+                label: Text(l10n.invoiceBatchNewButton),
+                onPressed: () async {
+                  final b = await onNewBatch!();
+                  if (b != null && context.mounted) Navigator.pop(context, b);
+                },
+              ),
             TextButton(
                 onPressed: () => Navigator.pop(context), child: Text(l10n.actionCancel)),
           ],

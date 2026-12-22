@@ -43,7 +43,7 @@ import 'package:invoiso/common/gst_utils.dart';
 import 'package:invoiso/widgets/return_l10n.dart';
 import 'package:invoiso/widgets/product_form.dart';
 import 'package:invoiso/widgets/invoice_batch_picker.dart';
-import 'package:invoiso/widgets/purchase_batch_fields.dart' show formatMonthYear;
+import 'package:invoiso/widgets/purchase_batch_fields.dart';
 import 'package:invoiso/models/product_batch.dart';
 import 'package:invoiso/widgets/long_text_expand_button.dart';
 import 'package:invoiso/models/user.dart';
@@ -2208,8 +2208,12 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
     }
   }
 
-  void _editInvoiceItem(int index) {
+  Future<void> _editInvoiceItem(int index) async {
     final item = invoiceItems[index];
+    // Batch-wise stock: "Change batch" only for a product that keeps them.
+    final tracked = _batchesApply(item.product) &&
+        await ref.read(batchRepositoryProvider).tracksProduct(item.product.id);
+    if (!mounted) return;
     final quantityController = TextEditingController(
         text: item.quantity == 1.0
             ? ''
@@ -2237,7 +2241,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
     // Batch-wise stock: "Change batch" re-picks; the line then sells at the
     // new batch's rate and prints its details.
     ProductBatch? changedBatch;
-    final showBatch = _batchesApply(item.product);
+    final showBatch = tracked;
     showDialog(
       context: context,
       builder: (context) => StatefulBuilder(
@@ -5684,7 +5688,10 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
     final batches =
         await ref.read(batchRepositoryProvider).batchesForSale(product.id);
     if (!mounted) return;
-    if (batches == null || batches.isEmpty) {
+    // A credit note not tied to the invoice's batches may add a new one.
+    final canAddNew = invoiceType == 'Credit Note' &&
+        (_againstInvoice == null || !_soldByBatch(product.id));
+    if (batches == null || (batches.isEmpty && !canAddNew)) {
       addInvoiceProductPrompt(product);
       return;
     }
@@ -5692,9 +5699,59 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
         productName: product.name,
         batches: _pickableBatches(product.id, batches),
         currencySymbol: _currencySymbol,
-        confirmExpired: invoiceType != 'Credit Note');
+        confirmExpired: invoiceType != 'Credit Note',
+        onNewBatch: canAddNew ? () => _newBatchFor(product) : null);
     if (batch == null || !mounted) return;
     addInvoiceProductPrompt(product, batch: batch, batches: batches);
+  }
+
+  /// Credit note "New batch": number, dates, MRP, rate; created with no
+  /// stock (the return brings it). A number already in use → that batch.
+  Future<ProductBatch?> _newBatchFor(Product product) async {
+    final l10n = AppLocalizations.of(context)!;
+    final formKey = GlobalKey<FormState>();
+    final values = PurchaseBatchValues();
+    ProductBatch? created;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        scrollable: true,
+        title: Text(l10n.invoiceBatchNewButton),
+        content: SizedBox(
+          width: 420,
+          child: Form(
+            key: formKey,
+            child: PurchaseBatchFields(productId: product.id, values: values),
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.actionCancel)),
+          FilledButton(
+            onPressed: () async {
+              if (!formKey.currentState!.validate()) return;
+              final number = values.batchNumber.text.trim();
+              final repo = ref.read(batchRepositoryProvider);
+              await repo.addBatch(
+                  ProductBatch(
+                    productId: product.id,
+                    batchNumber: number,
+                    expiryDate: values.expiryDate,
+                    manufactureDate: values.manufactureDate,
+                    mrp: double.tryParse(values.mrp.text.trim()),
+                    salePrice: double.tryParse(values.salePrice.text.trim()),
+                  ),
+                  0);
+              created = (await repo.batchesForSale(product.id))
+                  ?.where((b) => b.batchNumber.toLowerCase() == number.toLowerCase())
+                  .firstOrNull;
+              if (ctx.mounted) Navigator.pop(ctx);
+            },
+            child: Text(l10n.actionSave),
+          ),
+        ],
+      ),
+    );
+    return created;
   }
 
   /// A credit note against an invoice sold from batches returns only to

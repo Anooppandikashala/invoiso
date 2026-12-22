@@ -344,4 +344,32 @@ void main() {
     expect(find.widgetWithText(TextField, '200.0'), findsOneWidget);
     await tester.pump(const Duration(seconds: 10)); // pending timers
   });
+
+  testWidgets('standalone credit note: New batch for a product with none, return goes there', (tester) async {
+    await seed(tester);
+    await tester.runAsync(() => ProductService.insertProduct(Product(
+        id: 'amx', name: 'Amoxy Bolus', description: '', price: 50, stock: 0,
+        hsncode: '', tax_rate: 0)));
+    await pumpForm(tester, CreateInvoiceScreenV2(
+        key: UniqueKey(), cloneFrom: source('s0', [], type: 'Credit Note')));
+    await tester.tap(search);
+    await tester.enterText(search, 'Amoxy');
+    await waitFor(tester, find.textContaining('Amoxy Bolus'));
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await waitFor(tester, find.text('New batch'));
+    await tester.tap(find.text('New batch'));
+    await waitFor(tester, find.widgetWithText(TextFormField, 'Batch Number'));
+    await tester.enterText(find.widgetWithText(TextFormField, 'Batch Number'), 'RET-1');
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+    await waitFor(tester, find.widgetWithText(ElevatedButton, 'Add'));
+    await tester.enterText(find.widgetWithText(TextField, 'Quantity'), '2');
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Add'));
+    await settle(tester);
+    expect(find.text('RET-1'), findsOneWidget); // line row shows the batch
+    await tester.tap(find.byIcon(Icons.save_outlined));
+    await saved(tester);
+    final batch = (await tester.runAsync(() => BatchService.findByNumber('amx', 'RET-1')))!;
+    expect(batch.stock, 2);
+    await tester.pump(const Duration(seconds: 10)); // snackbar timers
+  });
 }

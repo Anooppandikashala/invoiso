@@ -5853,6 +5853,55 @@ class AppLocalizationsNe extends AppLocalizations {
   String get invoiceBatchChangeButton => 'ब्याच बदल्नुहोस्';
 
   @override
+  String get productBatchesTitle => 'ब्याचहरू';
+
+  @override
+  String get productBatchesAddButton => 'ब्याच थप्नुहोस्';
+
+  @override
+  String get productBatchesEditTitle => 'ब्याच सम्पादन';
+
+  @override
+  String get productBatchesAdjustTitle => 'स्टक मिलाउनुहोस्';
+
+  @override
+  String get productBatchesNewStockLabel => 'नयाँ स्टक';
+
+  @override
+  String get productBatchesReasonLabel => 'कारण (ऐच्छिक)';
+
+  @override
+  String get productBatchesOpeningStockLabel => 'सुरुको स्टक';
+
+  @override
+  String get productBatchesNumberTakenMessage =>
+      'यो उत्पादनमा यो नम्बरको ब्याच पहिले नै छ';
+
+  @override
+  String get productBatchesTrackLabel => 'यो उत्पादनको ब्याच राख्नुहोस्';
+
+  @override
+  String get productBatchesEmptyMessage => 'अझै कुनै ब्याच छैन';
+
+  @override
+  String get productBatchesNegativeTooltip =>
+      'शून्यभन्दा कम: यो ब्याचमा आएभन्दा बढी गयो — जाँच्नुहोस् वा स्टक मिलाउनुहोस्';
+
+  @override
+  String get productBatchesManagedHelper =>
+      'ब्याचहरूको जम्मा — ब्याचमा बदल्नुहोस्';
+
+  @override
+  String get invoiceBatchNewButton => 'नयाँ ब्याच';
+
+  @override
+  String get productMgmtExportBatchesButton => 'ब्याच निर्यात';
+
+  @override
+  String get productMgmtCsvBatchStockNote =>
+      'भइरहेका ब्याच भएका उत्पादनको स्टक बेवास्ता गरिन्छ (ब्याच अनुसार राखिन्छ); नयाँ उत्पादनको स्टक यसको पहिलो ब्याच बन्छ।';
+
+  @override
   String get purchaseBillMgmtEnterItemNameMessage =>
       'वस्तुको नाम प्रविष्ट गर्नुहोस्';
 

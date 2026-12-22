@@ -5,6 +5,7 @@ import 'package:invoiso/database/batch_service.dart';
 import 'package:invoiso/database/product_service.dart';
 import 'package:invoiso/utils/app_date.dart';
 import 'package:invoiso/models/purchase_bill.dart';
+import 'package:invoiso/models/product_batch.dart';
 import 'package:invoiso/models/purchase_bill_item.dart';
 import 'package:invoiso/models/stock_transaction.dart';
 import 'package:invoiso/models/supplier_payment.dart';
@@ -125,8 +126,11 @@ class PurchaseBillService {
       );
     }
     if (!bill.isDraft) {
+      final saved = {
+        if (!wasDraft) for (final r in oldItems) r['id'] as String: r,
+      };
       for (var item in bill.items) {
-        await _applyPurchase(item, bill);
+        await _applyPurchase(item, bill, saved: saved[item.id]);
       }
     }
     await _refreshPurchaseInfo({
@@ -142,8 +146,13 @@ class PurchaseBillService {
   // Apply one purchased line item: stock addition + ledger row. Ad-hoc items
   // (product_id == null) and unlimited-stock products are skipped. Purchase
   // price / last purchase date are synced separately by _refreshPurchaseInfo.
+  // [saved]: the line as it was saved (edit / restore). Its batch is kept
+  // while the typed number is unchanged — even if renamed in Batches — and
+  // only details changed on the bill are written, so corrections made in
+  // the product's Batches dialog survive a re-save or restore.
   static Future<void> _applyPurchase(
-      PurchaseBillItem item, PurchaseBill bill, {String? notes}) async {
+      PurchaseBillItem item, PurchaseBill bill,
+      {String? notes, Map<String, Object?>? saved}) async {
     if (item.productId == null) return;
     final product = await ProductService.getProductById(item.productId!);
     if (product == null || product.unlimitedStock) return;
@@ -159,7 +168,17 @@ class PurchaseBillService {
       // product's current stock is in its batches (never wiped).
       await BatchService.reconcileProduct(product.id);
       final number = (item.batchNumber ?? '').trim();
-      final batch = number.isEmpty
+      final savedBatch = saved?['batch_id'] == null ||
+              ((saved!['batch_number'] as String?) ?? '').trim().toLowerCase() !=
+                  number.toLowerCase()
+          ? null
+          : await BatchService.getById(saved['batch_id'] as String);
+      // Blank number (OPENING / oldest batch): kept, details never written.
+      final batch = savedBatch != null && savedBatch.productId == product.id
+          ? (number.isEmpty
+              ? savedBatch
+              : await _keepSavedBatch(savedBatch, item, PurchaseBillItem.fromMap(saved!)))
+          : number.isEmpty
           ? await BatchService.defaultBatch(product.id)
           : await BatchService.upsertByNumber(
               productId: product.id,
@@ -193,6 +212,25 @@ class PurchaseBillService {
       notes: notes,
       batchId: batchId,
     );
+  }
+
+  // Writes to [batch] only the details changed on the line since [before].
+  static Future<ProductBatch> _keepSavedBatch(
+      ProductBatch batch, PurchaseBillItem item, PurchaseBillItem before) async {
+    final changes = <String, Object?>{
+      if (item.expiryDate != before.expiryDate) 'expiry_date': item.expiryDate,
+      if (item.manufactureDate != before.manufactureDate)
+        'manufacture_date': item.manufactureDate,
+      if (item.mrp != before.mrp) 'mrp': item.mrp,
+      if (item.salePrice != before.salePrice) 'sale_price': item.salePrice,
+      if (item.netCostPerUnit != before.netCostPerUnit && item.netCostPerUnit > 0)
+        'purchase_cost': item.netCostPerUnit,
+    };
+    if (changes.isNotEmpty) {
+      await (await dbHelper.database).update('product_batches', changes,
+          where: 'id = ?', whereArgs: [batch.id]);
+    }
+    return batch;
   }
 
   static Set<String> _productIds(List<PurchaseBillItem> items) =>
@@ -505,7 +543,7 @@ class PurchaseBillService {
     final bill = await getPurchaseBillById(id);
     if (bill == null || bill.isDraft) return;
     for (var item in bill.items) {
-      await _applyPurchase(item, bill, notes: 'bill restore');
+      await _applyPurchase(item, bill, notes: 'bill restore', saved: item.toMap());
     }
     await _refreshPurchaseInfo(_productIds(bill.items));
   }

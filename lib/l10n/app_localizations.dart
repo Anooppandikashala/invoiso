@@ -9936,6 +9936,96 @@ abstract class AppLocalizations {
   /// **'Change batch'**
   String get invoiceBatchChangeButton;
 
+  /// No description provided for @productBatchesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Batches'**
+  String get productBatchesTitle;
+
+  /// No description provided for @productBatchesAddButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add batch'**
+  String get productBatchesAddButton;
+
+  /// No description provided for @productBatchesEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit batch'**
+  String get productBatchesEditTitle;
+
+  /// No description provided for @productBatchesAdjustTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust stock'**
+  String get productBatchesAdjustTitle;
+
+  /// No description provided for @productBatchesNewStockLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'New stock'**
+  String get productBatchesNewStockLabel;
+
+  /// No description provided for @productBatchesReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason (optional)'**
+  String get productBatchesReasonLabel;
+
+  /// No description provided for @productBatchesOpeningStockLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening stock'**
+  String get productBatchesOpeningStockLabel;
+
+  /// No description provided for @productBatchesNumberTakenMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This product already has a batch with this number'**
+  String get productBatchesNumberTakenMessage;
+
+  /// No description provided for @productBatchesTrackLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep batches for this product'**
+  String get productBatchesTrackLabel;
+
+  /// No description provided for @productBatchesEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No batches yet'**
+  String get productBatchesEmptyMessage;
+
+  /// No description provided for @productBatchesNegativeTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Below zero: more went out than this batch received — check it or adjust its stock'**
+  String get productBatchesNegativeTooltip;
+
+  /// No description provided for @productBatchesManagedHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Total of the batches — change it in Batches'**
+  String get productBatchesManagedHelper;
+
+  /// No description provided for @invoiceBatchNewButton.
+  ///
+  /// In en, this message translates to:
+  /// **'New batch'**
+  String get invoiceBatchNewButton;
+
+  /// No description provided for @productMgmtExportBatchesButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Export batches'**
+  String get productMgmtExportBatchesButton;
+
+  /// No description provided for @productMgmtCsvBatchStockNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock is ignored for existing batch-tracked products (it is kept per batch); a new product\'s stock becomes its first batch.'**
+  String get productMgmtCsvBatchStockNote;
+
   /// No description provided for @purchaseBillMgmtEnterItemNameMessage.
   ///
   /// In en, this message translates to:
