@@ -5855,6 +5855,56 @@ class AppLocalizationsEn extends AppLocalizations {
       'Stock is ignored for existing batch-tracked products (it is kept per batch); a new product\'s stock becomes its first batch.';
 
   @override
+  String get reportsInventoryValuationTab => 'Valuation';
+
+  @override
+  String get reportsNearExpiryTab => 'Near expiry';
+
+  @override
+  String get reportsBatchStockTab => 'Batch stock';
+
+  @override
+  String reportsExpiringWithinDaysLabel(int days) {
+    return 'Expiring in $days days';
+  }
+
+  @override
+  String get reportsExpiredBatchesLabel => 'Expired';
+
+  @override
+  String reportsNearExpiryTitle(int days) {
+    return 'Batches expired or expiring within $days days';
+  }
+
+  @override
+  String reportsDaysOption(int days) {
+    return '$days days';
+  }
+
+  @override
+  String get reportsNoNearExpiryMessage =>
+      'No batch is expired or expiring in this period.';
+
+  @override
+  String get reportsBatchStockTitle => 'Stock by batch';
+
+  @override
+  String get reportsNoBatchStockMessage => 'No batch holds stock.';
+
+  @override
+  String get dashboardBatchExpiryTitle => 'Batch expiry';
+
+  @override
+  String dashboardBatchesExpiringLabel(int count) {
+    return '$count expiring in 30 days';
+  }
+
+  @override
+  String dashboardBatchesExpiredLabel(int count) {
+    return '$count expired';
+  }
+
+  @override
   String get purchaseBillMgmtEnterItemNameMessage => 'Enter an item name';
 
   @override

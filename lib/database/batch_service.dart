@@ -349,7 +349,13 @@ class BatchService {
   /// a product's first batch write, so existing stock is never wiped.
   static Future<void> reconcileProduct(String productId,
       {DatabaseExecutor? ex}) async {
-    final db = await _db(ex);
+    // One transaction: two loads at once (dashboard + reports) must not both
+    // read the same difference and add it twice.
+    if (ex == null) {
+      return (await dbHelper.database)
+          .transaction((txn) => reconcileProduct(productId, ex: txn));
+    }
+    final db = ex;
     final products = await db.query('products',
         columns: ['stock', 'unlimited_stock', 'batch_tracking', 'type', 'purchase_price'],
         where: 'id = ?', whereArgs: [productId]);
@@ -412,7 +418,7 @@ class BatchService {
         .map((r) => r['id'] as String)
         .toList();
     for (final id in ids) {
-      await reconcileProduct(id, ex: db);
+      await reconcileProduct(id, ex: ex);
     }
     return ids.length;
   }
@@ -428,6 +434,58 @@ class BatchService {
         "AND COALESCE(p.batch_tracking, 1) = 1 AND COALESCE(p.type, 'product') != 'service' "
         'ORDER BY p.name COLLATE NOCASE, b.expiry_date IS NULL, b.expiry_date, b.created_at');
     return [for (final r in rows) (r['product_name'] as String, ProductBatch.fromMap(r))];
+  }
+
+  /// Batch reports (P7): live batches holding stock (negative included) of
+  /// products that keep batches; none while the mode is off. Only products
+  /// whose stock differs from their batches are reconciled first, so the
+  /// dashboard can call this on every load. By product name, then expiry.
+  static Future<List<BatchStockRow>> batchStockRows() async {
+    final db = await dbHelper.database;
+    if (!await isModeOn(ex: db)) return const [];
+    const keeps = "COALESCE(p.unlimited_stock, 0) = 0 AND COALESCE(p.batch_tracking, 1) = 1 "
+        "AND COALESCE(p.type, 'product') != 'service'";
+    final stale = await db.rawQuery('SELECT p.id FROM products p WHERE $keeps AND '
+        'COALESCE(p.stock, 0) != (SELECT COALESCE(SUM(b.stock), 0) FROM product_batches b '
+        'WHERE b.product_id = p.id)');
+    for (final r in stale) {
+      await reconcileProduct(r['id'] as String);
+    }
+    final rows = await db.rawQuery(
+        'SELECT b.*, p.name AS product_name, p.unit AS product_unit, '
+        'p.purchase_price AS product_cost FROM product_batches b '
+        'JOIN products p ON p.id = b.product_id '
+        'WHERE b.deleted_at IS NULL AND b.stock != 0 AND $keeps '
+        'ORDER BY p.name COLLATE NOCASE, p.id, b.expiry_date IS NULL, b.expiry_date, b.created_at');
+    return [
+      for (final r in rows)
+        BatchStockRow(
+          batch: ProductBatch.fromMap(r),
+          productName: r['product_name'] as String? ?? '',
+          unit: r['product_unit'] as String? ?? '',
+          unitCost: (r['purchase_cost'] as num?)?.toDouble() ??
+              (r['product_cost'] as num?)?.toDouble() ??
+              0,
+        ),
+    ];
+  }
+
+  /// Near expiry: in-stock dated batches expiring by [today] + [days]
+  /// (already expired included — see [ProductBatch.isExpired]), earliest
+  /// expiry first.
+  static List<BatchStockRow> expiringWithin(
+      List<BatchStockRow> rows, int days, DateTime today) {
+    final limit = DateTime(today.year, today.month, today.day + days);
+    bool within(String? iso) {
+      final d = DateTime.tryParse(iso ?? '');
+      return d != null && !DateTime(d.year, d.month, d.day).isAfter(limit);
+    }
+    // Earliest expiry first (expired on top), then product name.
+    return [for (final r in rows) if (r.batch.stock > 0 && within(r.batch.expiryDate)) r]
+      ..sort((a, b) {
+        final c = a.batch.expiryDate!.compareTo(b.batch.expiryDate!);
+        return c != 0 ? c : a.productName.toLowerCase().compareTo(b.productName.toLowerCase());
+      });
   }
 
   /// Turns batch-wise stock off. Batches and history are kept;

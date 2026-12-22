@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:invoiso/services/pdf/pdf_font_assets.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -9,6 +10,11 @@ class PdfFontService {
   /// reuse them for every PDF. A failed load is not cached, so it retries.
   static Future<pw.ThemeData> loadTheme() async =>
       _cachedTheme ??= await _loadTheme();
+
+  /// Tests: flutter_test's asset bundle corrupts concurrent loads, so report
+  /// PDF tests prime the cache with TestPdfFontService's theme.
+  @visibleForTesting
+  static set cachedThemeForTest(pw.ThemeData theme) => _cachedTheme = theme;
 
   static pw.ThemeData? _cachedMonoTheme;
 

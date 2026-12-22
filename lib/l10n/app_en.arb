@@ -3174,6 +3174,54 @@
   "invoiceBatchNewButton": "New batch",
   "productMgmtExportBatchesButton": "Export batches",
   "productMgmtCsvBatchStockNote": "Stock is ignored for existing batch-tracked products (it is kept per batch); a new product's stock becomes its first batch.",
+  "reportsInventoryValuationTab": "Valuation",
+  "reportsNearExpiryTab": "Near expiry",
+  "reportsBatchStockTab": "Batch stock",
+  "reportsExpiringWithinDaysLabel": "Expiring in {days} days",
+  "@reportsExpiringWithinDaysLabel": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "reportsExpiredBatchesLabel": "Expired",
+  "reportsNearExpiryTitle": "Batches expired or expiring within {days} days",
+  "@reportsNearExpiryTitle": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "reportsDaysOption": "{days} days",
+  "@reportsDaysOption": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "reportsNoNearExpiryMessage": "No batch is expired or expiring in this period.",
+  "reportsBatchStockTitle": "Stock by batch",
+  "reportsNoBatchStockMessage": "No batch holds stock.",
+  "dashboardBatchExpiryTitle": "Batch expiry",
+  "dashboardBatchesExpiringLabel": "{count} expiring in 30 days",
+  "@dashboardBatchesExpiringLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardBatchesExpiredLabel": "{count} expired",
+  "@dashboardBatchesExpiredLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "purchaseBillMgmtEnterItemNameMessage": "Enter an item name",
   "purchaseBillMgmtInvalidValueMessage": "Invalid",
   "purchaseBillMgmtEditItemTitle": "Edit Item",

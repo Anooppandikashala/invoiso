@@ -20,6 +20,8 @@ abstract class BatchRepository {
   Future<void> setTracking(String productId, bool on);
   /// (product name, batch) for every live batch, for the Batches CSV.
   Future<List<(String, ProductBatch)>> allBatchesForExport();
+  /// Batch reports: live batches holding stock, with unit cost (P7).
+  Future<List<BatchStockRow>> batchStockRows();
   /// Mode on and the product keeps batches.
   Future<bool> tracksProduct(String productId);
   /// Turns the mode on, moving every stocked product's stock into batches.

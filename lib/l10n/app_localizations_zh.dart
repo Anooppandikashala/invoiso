@@ -5629,6 +5629,55 @@ class AppLocalizationsZh extends AppLocalizations {
       '已按批次管理的现有产品将忽略库存（按批次记录）；新产品的库存将成为其第一个批次。';
 
   @override
+  String get reportsInventoryValuationTab => '估值';
+
+  @override
+  String get reportsNearExpiryTab => '临近过期';
+
+  @override
+  String get reportsBatchStockTab => '批次库存';
+
+  @override
+  String reportsExpiringWithinDaysLabel(int days) {
+    return '$days 天内过期';
+  }
+
+  @override
+  String get reportsExpiredBatchesLabel => '已过期';
+
+  @override
+  String reportsNearExpiryTitle(int days) {
+    return '已过期或 $days 天内过期的批次';
+  }
+
+  @override
+  String reportsDaysOption(int days) {
+    return '$days 天';
+  }
+
+  @override
+  String get reportsNoNearExpiryMessage => '此期间没有已过期或临近过期的批次。';
+
+  @override
+  String get reportsBatchStockTitle => '按批次库存';
+
+  @override
+  String get reportsNoBatchStockMessage => '没有批次有库存。';
+
+  @override
+  String get dashboardBatchExpiryTitle => '批次过期';
+
+  @override
+  String dashboardBatchesExpiringLabel(int count) {
+    return '$count 个 30 天内过期';
+  }
+
+  @override
+  String dashboardBatchesExpiredLabel(int count) {
+    return '$count 个已过期';
+  }
+
+  @override
   String get purchaseBillMgmtEnterItemNameMessage => '请输入项目名称';
 
   @override

@@ -5902,6 +5902,56 @@ class AppLocalizationsNe extends AppLocalizations {
       'भइरहेका ब्याच भएका उत्पादनको स्टक बेवास्ता गरिन्छ (ब्याच अनुसार राखिन्छ); नयाँ उत्पादनको स्टक यसको पहिलो ब्याच बन्छ।';
 
   @override
+  String get reportsInventoryValuationTab => 'मूल्याङ्कन';
+
+  @override
+  String get reportsNearExpiryTab => 'म्याद नजिक';
+
+  @override
+  String get reportsBatchStockTab => 'ब्याच स्टक';
+
+  @override
+  String reportsExpiringWithinDaysLabel(int days) {
+    return '$days दिनमा म्याद सकिने';
+  }
+
+  @override
+  String get reportsExpiredBatchesLabel => 'म्याद सकिएको';
+
+  @override
+  String reportsNearExpiryTitle(int days) {
+    return '$days दिनभित्र म्याद सकिने वा सकिएका ब्याच';
+  }
+
+  @override
+  String reportsDaysOption(int days) {
+    return '$days दिन';
+  }
+
+  @override
+  String get reportsNoNearExpiryMessage =>
+      'यो अवधिमा कुनै ब्याचको म्याद सकिएको वा नजिक छैन।';
+
+  @override
+  String get reportsBatchStockTitle => 'ब्याच अनुसार स्टक';
+
+  @override
+  String get reportsNoBatchStockMessage => 'कुनै ब्याचमा स्टक छैन।';
+
+  @override
+  String get dashboardBatchExpiryTitle => 'ब्याच म्याद';
+
+  @override
+  String dashboardBatchesExpiringLabel(int count) {
+    return '$count ३० दिनमा म्याद सकिने';
+  }
+
+  @override
+  String dashboardBatchesExpiredLabel(int count) {
+    return '$count म्याद सकिएको';
+  }
+
+  @override
   String get purchaseBillMgmtEnterItemNameMessage =>
       'वस्तुको नाम प्रविष्ट गर्नुहोस्';
 

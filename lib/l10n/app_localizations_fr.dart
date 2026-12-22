@@ -5984,6 +5984,56 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le stock est ignoré pour les produits existants suivis par lot (il est tenu par lot) ; le stock d\'un nouveau produit devient son premier lot.';
 
   @override
+  String get reportsInventoryValuationTab => 'Valorisation';
+
+  @override
+  String get reportsNearExpiryTab => 'Péremption proche';
+
+  @override
+  String get reportsBatchStockTab => 'Stock par lot';
+
+  @override
+  String reportsExpiringWithinDaysLabel(int days) {
+    return 'Périment dans $days jours';
+  }
+
+  @override
+  String get reportsExpiredBatchesLabel => 'Périmés';
+
+  @override
+  String reportsNearExpiryTitle(int days) {
+    return 'Lots périmés ou périmant sous $days jours';
+  }
+
+  @override
+  String reportsDaysOption(int days) {
+    return '$days jours';
+  }
+
+  @override
+  String get reportsNoNearExpiryMessage =>
+      'Aucun lot périmé ou proche de la péremption sur cette période.';
+
+  @override
+  String get reportsBatchStockTitle => 'Stock par lot';
+
+  @override
+  String get reportsNoBatchStockMessage => 'Aucun lot n\'a de stock.';
+
+  @override
+  String get dashboardBatchExpiryTitle => 'Péremption des lots';
+
+  @override
+  String dashboardBatchesExpiringLabel(int count) {
+    return '$count périment sous 30 jours';
+  }
+
+  @override
+  String dashboardBatchesExpiredLabel(int count) {
+    return '$count périmés';
+  }
+
+  @override
   String get purchaseBillMgmtEnterItemNameMessage =>
       'Saisissez un nom d\'article';
 

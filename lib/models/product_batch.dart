@@ -92,3 +92,19 @@ class ProductBatch {
         'deleted_at': deletedAt?.toIso8601String(),
       };
 }
+
+/// Batch reports (BatchStockPlan.md P7): a batch with its product and unit
+/// cost (the batch's, else the product's purchase price).
+class BatchStockRow {
+  final ProductBatch batch;
+  final String productName;
+  final String unit;
+  final double unitCost;
+  const BatchStockRow(
+      {required this.batch,
+      required this.productName,
+      this.unit = '',
+      required this.unitCost});
+
+  double get value => unitCost * batch.stock;
+}

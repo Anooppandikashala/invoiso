@@ -22,6 +22,9 @@ import 'package:invoiso/providers/purchase_bills_settings_provider.dart';
 import 'package:invoiso/providers/repositories.dart';
 import 'package:invoiso/providers/delivery_notes_settings_provider.dart';
 import 'package:invoiso/providers/batch_stock_settings_provider.dart';
+import 'package:invoiso/database/batch_service.dart';
+import 'package:invoiso/database/report_service.dart';
+import 'package:invoiso/models/product_batch.dart';
 import 'package:invoiso/providers/returns_settings_provider.dart';
 import 'package:invoiso/services/update_service.dart';
 import 'package:invoiso/widgets/update_dialog.dart';
@@ -104,6 +107,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   bool _sidebarExpanded = true;
   late User _currentUser;
   String? _pendingReportsStatementCustomerKey;
+  bool _pendingReportsNearExpiry = false;
   String? _companyName;
   List<CompanyProfile> _companies = [];
   String? _activeCompanyId;
@@ -375,7 +379,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             user: _currentUser,
             showMarketplaceBanner: _marketplaceNew,
             onOpenMarketplace: () => _selectTab(14),
-            onDismissMarketplace: _markMarketplaceSeen);
+            onDismissMarketplace: _markMarketplaceSeen,
+            onOpenNearExpiry: _reportsLocked
+                ? null
+                : () => setState(() {
+                      _pendingReportsNearExpiry = true;
+                      _selectedIndex = 7;
+                    }));
       case 1:
         final isNewDoc = invoiceToEdit == null && _invoiceToClone == null;
         final createInvoiceKey = ValueKey(
@@ -446,8 +456,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       case 7 when !_reportsLocked:
         final statementCustomerKey = _pendingReportsStatementCustomerKey;
         _pendingReportsStatementCustomerKey = null;
+        final nearExpiry = _pendingReportsNearExpiry;
+        _pendingReportsNearExpiry = false;
         return ReportsScreen(
             initialStatementCustomerKey: statementCustomerKey,
+            openNearExpiry: nearExpiry,
             isAdmin: _currentUser.isAdmin());
       case 8:
         return SettingsScreen(
@@ -1559,6 +1572,8 @@ class DashboardHome extends ConsumerStatefulWidget {
   final bool showMarketplaceBanner;
   final VoidCallback? onOpenMarketplace;
   final VoidCallback? onDismissMarketplace;
+  // Batch expiry card → Reports → Inventory → Near expiry (null: locked).
+  final VoidCallback? onOpenNearExpiry;
   const DashboardHome({
     required this.onEditInvoice,
     required this.onCloneInvoice,
@@ -1566,6 +1581,7 @@ class DashboardHome extends ConsumerStatefulWidget {
     this.showMarketplaceBanner = false,
     this.onOpenMarketplace,
     this.onDismissMarketplace,
+    this.onOpenNearExpiry,
     super.key,
   });
 
@@ -1584,6 +1600,9 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
   List<Invoice> dueSoonInvoices = [];
   List<Product> outOfStockProducts = [];
   List<Product> lowStockProducts = [];
+  // Batch-wise stock: batches expired or expiring in 30 days (P7).
+  List<BatchStockRow> _expiringBatches = [];
+  bool _hideCost = false;
   // Hides "Update stock" when stock editing is admin-only.
   bool _stockLocked = false;
   List<Invoice> overdueInvoices = [];
@@ -1648,6 +1667,7 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
       ref
           .read(settingsRepositoryProvider)
           .getSetting(SettingKey.purchaseBillsBannerDismissed), // 18
+      ref.read(batchRepositoryProvider).batchStockRows(), // 19
     ]);
 
     final customerCount = results[0] as int;
@@ -1666,6 +1686,8 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
     final supportDismissed = results[12] as String?;
     final outOfStock = results[13] as List<Product>;
     final lowStock = results[16] as List<Product>;
+    final expiring = BatchService.expiringWithin(
+        results[19] as List<BatchStockRow>, 30, DateTime.now());
     final stockLocked =
         (results[17] as ProductColumnsConfig).stockEditAdminOnly &&
             !widget.user.isAdmin();
@@ -1685,6 +1707,10 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
       totalProducts = productCount;
       outOfStockProducts = outOfStock;
       lowStockProducts = lowStock;
+      _expiringBatches = expiring;
+      // Reports → Inventory is hidden when purchase price is restricted.
+      _hideCost = (results[17] as ProductColumnsConfig).purchasePriceAdminOnly &&
+          !widget.user.isAdmin();
       _stockLocked = stockLocked;
       totalInvoices = financials.count;
       totalRevenue = financials.revenue;
@@ -2129,6 +2155,10 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
               if (lowStockProducts.isNotEmpty) ...[
                 const SizedBox(height: 36),
                 _buildOutOfStockSection(low: true),
+              ],
+              if (_expiringBatches.isNotEmpty) ...[
+                const SizedBox(height: 36),
+                _buildBatchExpiryCard(),
               ],
 
               // ── Overdue Invoices ──────────────────────────────
@@ -3683,6 +3713,10 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
                           _buildOutOfStockCard(low: true),
                           const SizedBox(height: 14),
                         ],
+                        if (_expiringBatches.isNotEmpty) ...[
+                          _buildBatchExpiryCard(),
+                          const SizedBox(height: 14),
+                        ],
                         _buildQuickActionsCard(),
                       ],
                     ),
@@ -3795,6 +3829,10 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
                         if (lowStockProducts.isNotEmpty) ...[
                           const SizedBox(height: 14),
                           _buildOutOfStockCard(low: true),
+                        ],
+                        if (_expiringBatches.isNotEmpty) ...[
+                          const SizedBox(height: 14),
+                          _buildBatchExpiryCard(),
                         ],
                       ],
                     ),
@@ -4435,6 +4473,91 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
   // ── Shared: Out of Stock Card ────────────────────────────────────────────────
 
   // [low]: see _buildOutOfStockSection.
+  /// Batch-wise stock (P7): counts + first 5 batches by expiry; tap opens
+  /// Reports → Inventory → Near expiry.
+  Widget _buildBatchExpiryCard() {
+    final l10n = AppLocalizations.of(context)!;
+    final today = DateTime.now();
+    final expired = _expiringBatches.where((r) => r.batch.isExpired(today)).length;
+    final expiring = _expiringBatches.length - expired;
+    final onTap = _hideCost ? null : widget.onOpenNearExpiry;
+    return Material(
+      color: Theme.of(context).colorScheme.surfaceContainer,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        key: const ValueKey('dashboard_batch_expiry_card'),
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: Colors.red.withValues(alpha: 0.18), width: 1),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                        color: Colors.red.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(8)),
+                    child: const Icon(Icons.event_busy_outlined, color: Colors.red, size: 15),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(l10n.dashboardBatchExpiryTitle,
+                      style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: Theme.of(context).colorScheme.onSurface)),
+                  const Spacer(),
+                  if (onTap != null)
+                    Icon(Icons.chevron_right,
+                        size: 18, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 12,
+                children: [
+                  if (expiring > 0)
+                    Text(l10n.dashboardBatchesExpiringLabel(expiring),
+                        style: const TextStyle(
+                            fontSize: 12, color: Colors.orange, fontWeight: FontWeight.w600)),
+                  if (expired > 0)
+                    Text(l10n.dashboardBatchesExpiredLabel(expired),
+                        style: const TextStyle(
+                            fontSize: 12, color: Colors.red, fontWeight: FontWeight.w600)),
+                ],
+              ),
+              const SizedBox(height: 10),
+              ..._expiringBatches.take(5).map((r) => Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Row(
+                      children: [
+                        Expanded(
+                            child: Text('${r.productName} · ${r.batch.batchNumber}',
+                                style: const TextStyle(fontSize: 12),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis)),
+                        Text(ReportService.batchExpiryLabel(r.batch.expiryDate),
+                            style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: r.batch.isExpired(today) ? Colors.red : Colors.orange)),
+                      ],
+                    ),
+                  )),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildOutOfStockCard({bool low = false}) {
     final products = low ? lowStockProducts : outOfStockProducts;
     final MaterialColor alert = low ? Colors.orange : Colors.red;
@@ -4920,6 +5043,10 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
                         if (lowStockProducts.isNotEmpty) ...[
                           const SizedBox(height: 14),
                           _buildOutOfStockCard(low: true),
+                        ],
+                        if (_expiringBatches.isNotEmpty) ...[
+                          const SizedBox(height: 14),
+                          _buildBatchExpiryCard(),
                         ],
                       ],
                     ),

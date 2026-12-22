@@ -5873,6 +5873,56 @@ class AppLocalizationsHi extends AppLocalizations {
       'मौजूदा बैच वाले उत्पादों का स्टॉक अनदेखा किया जाता है (यह बैच के अनुसार रखा जाता है); नए उत्पाद का स्टॉक उसका पहला बैच बनता है।';
 
   @override
+  String get reportsInventoryValuationTab => 'मूल्यांकन';
+
+  @override
+  String get reportsNearExpiryTab => 'समाप्ति निकट';
+
+  @override
+  String get reportsBatchStockTab => 'बैच स्टॉक';
+
+  @override
+  String reportsExpiringWithinDaysLabel(int days) {
+    return '$days दिनों में समाप्त';
+  }
+
+  @override
+  String get reportsExpiredBatchesLabel => 'समाप्त';
+
+  @override
+  String reportsNearExpiryTitle(int days) {
+    return '$days दिनों में समाप्त या समाप्त हो चुके बैच';
+  }
+
+  @override
+  String reportsDaysOption(int days) {
+    return '$days दिन';
+  }
+
+  @override
+  String get reportsNoNearExpiryMessage =>
+      'इस अवधि में कोई बैच समाप्त या समाप्ति के निकट नहीं है।';
+
+  @override
+  String get reportsBatchStockTitle => 'बैच के अनुसार स्टॉक';
+
+  @override
+  String get reportsNoBatchStockMessage => 'किसी बैच में स्टॉक नहीं है।';
+
+  @override
+  String get dashboardBatchExpiryTitle => 'बैच समाप्ति';
+
+  @override
+  String dashboardBatchesExpiringLabel(int count) {
+    return '$count 30 दिनों में समाप्त';
+  }
+
+  @override
+  String dashboardBatchesExpiredLabel(int count) {
+    return '$count समाप्त';
+  }
+
+  @override
   String get purchaseBillMgmtEnterItemNameMessage => 'आइटम का नाम दर्ज करें';
 
   @override

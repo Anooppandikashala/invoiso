@@ -5970,6 +5970,56 @@ class AppLocalizationsEs extends AppLocalizations {
       'El stock se ignora en productos existentes con lotes (se lleva por lote); el stock de un producto nuevo pasa a su primer lote.';
 
   @override
+  String get reportsInventoryValuationTab => 'Valoración';
+
+  @override
+  String get reportsNearExpiryTab => 'Próximos a vencer';
+
+  @override
+  String get reportsBatchStockTab => 'Stock por lote';
+
+  @override
+  String reportsExpiringWithinDaysLabel(int days) {
+    return 'Vencen en $days días';
+  }
+
+  @override
+  String get reportsExpiredBatchesLabel => 'Vencidos';
+
+  @override
+  String reportsNearExpiryTitle(int days) {
+    return 'Lotes vencidos o que vencen en $days días';
+  }
+
+  @override
+  String reportsDaysOption(int days) {
+    return '$days días';
+  }
+
+  @override
+  String get reportsNoNearExpiryMessage =>
+      'Ningún lote vencido ni por vencer en este periodo.';
+
+  @override
+  String get reportsBatchStockTitle => 'Stock por lote';
+
+  @override
+  String get reportsNoBatchStockMessage => 'Ningún lote tiene stock.';
+
+  @override
+  String get dashboardBatchExpiryTitle => 'Vencimiento de lotes';
+
+  @override
+  String dashboardBatchesExpiringLabel(int count) {
+    return '$count vencen en 30 días';
+  }
+
+  @override
+  String dashboardBatchesExpiredLabel(int count) {
+    return '$count vencidos';
+  }
+
+  @override
   String get purchaseBillMgmtEnterItemNameMessage =>
       'Ingresa el nombre del artículo';
 

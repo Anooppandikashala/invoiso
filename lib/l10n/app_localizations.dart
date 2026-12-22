@@ -10026,6 +10026,84 @@ abstract class AppLocalizations {
   /// **'Stock is ignored for existing batch-tracked products (it is kept per batch); a new product\'s stock becomes its first batch.'**
   String get productMgmtCsvBatchStockNote;
 
+  /// No description provided for @reportsInventoryValuationTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Valuation'**
+  String get reportsInventoryValuationTab;
+
+  /// No description provided for @reportsNearExpiryTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Near expiry'**
+  String get reportsNearExpiryTab;
+
+  /// No description provided for @reportsBatchStockTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch stock'**
+  String get reportsBatchStockTab;
+
+  /// No description provided for @reportsExpiringWithinDaysLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiring in {days} days'**
+  String reportsExpiringWithinDaysLabel(int days);
+
+  /// No description provided for @reportsExpiredBatchesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get reportsExpiredBatchesLabel;
+
+  /// No description provided for @reportsNearExpiryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Batches expired or expiring within {days} days'**
+  String reportsNearExpiryTitle(int days);
+
+  /// No description provided for @reportsDaysOption.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days'**
+  String reportsDaysOption(int days);
+
+  /// No description provided for @reportsNoNearExpiryMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No batch is expired or expiring in this period.'**
+  String get reportsNoNearExpiryMessage;
+
+  /// No description provided for @reportsBatchStockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock by batch'**
+  String get reportsBatchStockTitle;
+
+  /// No description provided for @reportsNoBatchStockMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No batch holds stock.'**
+  String get reportsNoBatchStockMessage;
+
+  /// No description provided for @dashboardBatchExpiryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch expiry'**
+  String get dashboardBatchExpiryTitle;
+
+  /// No description provided for @dashboardBatchesExpiringLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} expiring in 30 days'**
+  String dashboardBatchesExpiringLabel(int count);
+
+  /// No description provided for @dashboardBatchesExpiredLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} expired'**
+  String dashboardBatchesExpiredLabel(int count);
+
   /// No description provided for @purchaseBillMgmtEnterItemNameMessage.
   ///
   /// In en, this message translates to:

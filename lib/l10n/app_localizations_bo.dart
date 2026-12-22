@@ -5863,6 +5863,56 @@ class AppLocalizationsBo extends AppLocalizations {
       'ཚན་ཁག་ལྟར་ཉར་བའི་ཐོན་རྫས་ཡོད་པའི་ཉར་ཚགས་དོ་སྣང་མི་བྱེད། ཐོན་རྫས་གསར་པའི་ཉར་ཚགས་ནི་དེའི་ཚན་ཁག་དང་པོ་ཡིན།';
 
   @override
+  String get reportsInventoryValuationTab => 'རིན་གཞལ།';
+
+  @override
+  String get reportsNearExpiryTab => 'དུས་ཚོད་རྫོགས་ཉེ།';
+
+  @override
+  String get reportsBatchStockTab => 'ཚན་ཁག་ཉར་ཚགས།';
+
+  @override
+  String reportsExpiringWithinDaysLabel(int days) {
+    return 'ཉིན་ $days ནང་དུས་ཚོད་རྫོགས།';
+  }
+
+  @override
+  String get reportsExpiredBatchesLabel => 'དུས་ཚོད་རྫོགས་ཟིན།';
+
+  @override
+  String reportsNearExpiryTitle(int days) {
+    return 'ཉིན་ $days ནང་དུས་ཚོད་རྫོགས་པའམ་རྫོགས་ཟིན་པའི་ཚན་ཁག';
+  }
+
+  @override
+  String reportsDaysOption(int days) {
+    return 'ཉིན་ $days';
+  }
+
+  @override
+  String get reportsNoNearExpiryMessage =>
+      'དུས་ཡུན་འདིའི་ནང་ཚན་ཁག་གང་ཡང་དུས་ཚོད་རྫོགས་མེད།';
+
+  @override
+  String get reportsBatchStockTitle => 'ཚན་ཁག་ལྟར་ཉར་ཚགས།';
+
+  @override
+  String get reportsNoBatchStockMessage => 'ཚན་ཁག་གང་ལའང་ཉར་ཚགས་མེད།';
+
+  @override
+  String get dashboardBatchExpiryTitle => 'ཚན་ཁག་དུས་ཚོད་རྫོགས་པ།';
+
+  @override
+  String dashboardBatchesExpiringLabel(int count) {
+    return '$count ཉིན་ ༣༠ ནང་དུས་ཚོད་རྫོགས།';
+  }
+
+  @override
+  String dashboardBatchesExpiredLabel(int count) {
+    return '$count དུས་ཚོད་རྫོགས་ཟིན།';
+  }
+
+  @override
   String get purchaseBillMgmtEnterItemNameMessage => 'རས་ཆས་ཀྱི་མིང་འཇུག་རོགས།';
 
   @override
