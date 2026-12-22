@@ -925,6 +925,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String createInvoiceSavedEarlierMessage(String number) {
+    return '$number a déjà été enregistrée lors de votre essai précédent (la connexion a été coupée avant la réponse). Les modifications faites ensuite n\'ont pas été enregistrées : modifiez-la pour les ajouter.';
+  }
+
+  @override
   String get createInvoiceDueShortLabel => 'Dû';
 
   @override
@@ -2465,6 +2470,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get productMgmtNotesLabel => 'Notes';
 
   @override
+  String get productMgmtMrpLabel => 'PVC';
+
+  @override
   String get fieldEnterValidPriceMessage => 'Saisissez un prix valide';
 
   @override
@@ -2563,6 +2571,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get productMgmtCsvDescNotes => 'Notes en texte libre';
+
+  @override
+  String get productMgmtCsvDescMrp =>
+      'Prix de vente maximum conseillé (numérique), vide = aucun';
 
   @override
   String get productMgmtCsvDuplicateNote =>
@@ -4264,7 +4276,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pdfSettingsMetadataColumnsWarning =>
-      'Metadata columns print on any A4 template (not A5/A6 or thermal receipts). Each one narrows the others — if the table looks cramped, turn a few off, or switch Grid Classic to Landscape above. Values are captured when an item is added; editing the product later won\'t change past invoices.';
+      'Metadata columns print on any A4 template (not A5/A6 or thermal receipts). Each one narrows the others — if the table looks cramped, turn a few off, or switch to Landscape in PDF Settings → Orientation. Values are captured when an item is added; editing the product later won\'t change past invoices.';
 
   @override
   String get pdfSettingsItemLayoutLabel => 'Disposition des articles';
@@ -4461,6 +4473,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get companyInfoFssaiCodeLabel => 'Code FSSAI';
 
   @override
+  String get companyInfoRegistrationsSectionLabel => 'Autres immatriculations';
+
+  @override
+  String get companyInfoRegistrationsHint =>
+      'Numéros de licence ou d\'immatriculation imprimés sous l\'identifiant fiscal, p. ex. CIN, Udyam No., licence pharmaceutique. Jusqu\'à 4.';
+
+  @override
+  String get companyInfoRegistrationNumberLabel => 'Numéro';
+
+  @override
+  String get companyInfoAddRegistrationButton => 'Ajouter une immatriculation';
+
+  @override
   String get companyInfoPhoneHelperText =>
       'Plusieurs numéros : séparez-les par une virgule';
 
@@ -4565,6 +4590,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get companyInfoInvalidImageMessage => 'Fichier image invalide.';
+
+  @override
+  String get companyInfoCmykImageMessage =>
+      'Cette image utilise des couleurs CMJN (CMYK), non prises en charge. Enregistrez-la en PNG et importez-la à nouveau.';
 
   @override
   String get companyInfoImageDimensionsMessage =>
@@ -4879,6 +4908,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get productColumnsMetaNotesLabel => 'Notes';
+
+  @override
+  String get productColumnsMetaMrpLabel => 'PVC';
 
   @override
   String get productColumnsExtraCostLabel => 'Coût supplémentaire';
@@ -7603,6 +7635,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'S\'applique à tous les modèles, y compris ceux du Marketplace, et aux tickets thermiques. Un modèle garde son propre en-tête pour chaque champ laissé vide.';
 
   @override
+  String get columnLabelsMetadataNote =>
+      'Colonnes produit supplémentaires activées dans Paramètres de facture → Colonnes de métadonnées produit. Imprimées uniquement sur les modèles A4.';
+
+  @override
   String get columnLabelsQtyNote =>
       'Le nom de la quantité est enregistré avec chaque nouvelle facture. Les autres noms s\'appliquent à tous les PDF, y compris les factures existantes.';
 
@@ -7922,4 +7958,38 @@ class AppLocalizationsFr extends AppLocalizations {
   String invoiceMgmtRestoreSourceDeclinedQuotation(String number) {
     return 'Le devis n°$number a été refusé après la mise à la corbeille de cette facture. La facture sera restaurée, mais le devis reste refusé et ne lui sera pas lié.';
   }
+
+  @override
+  String get cloudOfflineBanner =>
+      'Pas de connexion internet — impossible d\'enregistrer les modifications pour le moment';
+
+  @override
+  String get cloudNotSentMessage =>
+      'Pas de connexion internet — rien n\'a été envoyé. Réessayez une fois de nouveau en ligne.';
+
+  @override
+  String get cloudUnknownOutcomeMessage =>
+      'Connexion perdue avant la réponse du serveur. Si vous enregistriez quelque chose, vérifiez s\'il a été enregistré avant de réessayer.';
+
+  @override
+  String cloudImportStoppedMessage(int done, int total) {
+    return '$done sur $total importés avant la coupure de la connexion.';
+  }
+
+  @override
+  String cloudImportStoppedAtLeastMessage(int done, int total) {
+    return 'Au moins $done sur $total importés avant la coupure de la connexion.';
+  }
+
+  @override
+  String get cloudImportAgainMessage =>
+      'Importez à nouveau le même fichier une fois en ligne : les lignes déjà importées apparaissent comme doublons — choisissez Écraser pour qu\'elles soient enregistrées en entier.';
+
+  @override
+  String get cloudImportUnmatchedCustomersMessage =>
+      'Les clients sans e-mail ni téléphone ne peuvent pas être reconnus : vérifiez d\'abord la liste.';
+
+  @override
+  String get cloudImportUnmatchedSuppliersMessage =>
+      'Les fournisseurs sans GSTIN, téléphone ni e-mail ne peuvent pas être reconnus : vérifiez d\'abord la liste.';
 }

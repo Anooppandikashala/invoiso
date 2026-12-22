@@ -74,6 +74,11 @@ enum BackupType { database, json }
 enum PageSize { a4, a5, a6, thermal80, thermal58 }
 
 extension InvoiceTemplatePageSizeExtension on InvoiceTemplate {
+  /// Can print on a turned page (PDF Settings → Orientation); Compact (A6)
+  /// and thermal rolls can't.
+  bool get supportsLandscape =>
+      this != InvoiceTemplate.compact && this != InvoiceTemplate.thermal;
+
   bool supportsPageSize(PageSize pageSize) {
     switch (pageSize) {
       case PageSize.a6:
@@ -395,6 +400,55 @@ class BankAccount {
       label.trim().isNotEmpty ? label.trim() : bankName.trim();
 }
 
+/// A company registration the user names (CIN, D.L. No., Udyam No. ...):
+/// up to [max] on Company Info, printed under GSTIN / PAN / FSSAI.
+class CompanyRegistration {
+  final String label;
+  final String value;
+  final bool show; // print on PDFs / receipts
+
+  static const max = 4;
+  static const suggestions = [
+    'CIN',
+    'LLPIN',
+    'Udyam No.',
+    'IEC',
+    'D.L. No.',
+    'Trade Licence No.',
+    'Company Reg. No.',
+    'EORI',
+  ];
+
+  const CompanyRegistration(
+      {required this.label, required this.value, this.show = true});
+
+  bool get printable =>
+      show && label.trim().isNotEmpty && value.trim().isNotEmpty;
+
+  String get text => '${label.trim()}: ${value.trim()}';
+
+  Map<String, dynamic> toJson() =>
+      {'label': label, 'value': value, 'show': show};
+
+  factory CompanyRegistration.fromJson(Map<String, dynamic> json) =>
+      CompanyRegistration(
+        label: json['label'] as String? ?? '',
+        value: json['value'] as String? ?? '',
+        show: json['show'] as bool? ?? true,
+      );
+
+  static List<CompanyRegistration> listFromJson(String? json) {
+    if (json == null || json.isEmpty) return [];
+    return (jsonDecode(json) as List<dynamic>)
+        .map((e) => CompanyRegistration.fromJson(e as Map<String, dynamic>))
+        .take(max)
+        .toList();
+  }
+
+  static String listToJson(List<CompanyRegistration> entries) =>
+      jsonEncode(entries.map((e) => e.toJson()).toList());
+}
+
 class CurrencyOption {
   final String code;
   final String symbol;
@@ -586,6 +640,7 @@ class ProductColumnsConfig {
   final bool metaSupplierName;
   final bool metaSkuCode;
   final bool metaNotes;
+  final bool metaMrp;
   // Not a column: when true, purchase price is hidden from non-admin users
   // (product screen, CSV export, cost/profit reports). Default false.
   final bool purchasePriceAdminOnly;
@@ -614,6 +669,7 @@ class ProductColumnsConfig {
     this.metaSupplierName = true,
     this.metaSkuCode = true,
     this.metaNotes = true,
+    this.metaMrp = true,
     this.purchasePriceAdminOnly = false,
     this.stockEditAdminOnly = false,
   });
@@ -639,6 +695,7 @@ class ProductColumnsConfig {
         'metaSupplierName': metaSupplierName,
         'metaSkuCode': metaSkuCode,
         'metaNotes': metaNotes,
+        'metaMrp': metaMrp,
         'purchasePriceAdminOnly': purchasePriceAdminOnly,
         'stockEditAdminOnly': stockEditAdminOnly,
       };
@@ -665,6 +722,7 @@ class ProductColumnsConfig {
         metaSupplierName: json['metaSupplierName'] as bool? ?? true,
         metaSkuCode: json['metaSkuCode'] as bool? ?? true,
         metaNotes: json['metaNotes'] as bool? ?? true,
+        metaMrp: json['metaMrp'] as bool? ?? true,
         purchasePriceAdminOnly:
             json['purchasePriceAdminOnly'] as bool? ?? false,
         stockEditAdminOnly: json['stockEditAdminOnly'] as bool? ?? false,
@@ -691,6 +749,7 @@ class ProductColumnsConfig {
     bool? metaSupplierName,
     bool? metaSkuCode,
     bool? metaNotes,
+    bool? metaMrp,
     bool? purchasePriceAdminOnly,
     bool? stockEditAdminOnly,
   }) =>
@@ -715,6 +774,7 @@ class ProductColumnsConfig {
         metaSupplierName: metaSupplierName ?? this.metaSupplierName,
         metaSkuCode: metaSkuCode ?? this.metaSkuCode,
         metaNotes: metaNotes ?? this.metaNotes,
+        metaMrp: metaMrp ?? this.metaMrp,
         purchasePriceAdminOnly:
             purchasePriceAdminOnly ?? this.purchasePriceAdminOnly,
         stockEditAdminOnly: stockEditAdminOnly ?? this.stockEditAdminOnly,

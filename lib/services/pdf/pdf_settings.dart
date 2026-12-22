@@ -63,6 +63,8 @@ class PdfGenerationSettings {
   final bool showCompanyName;
   final bool showPan;
   final bool showFssai;
+  /// Other registrations to print (CIN, D.L. No. ...), printable ones only.
+  final List<CompanyRegistration> companyRegistrations;
   final bool showWebsite;
   final bool showAddress;
   final bool showLogo;
@@ -191,6 +193,7 @@ class PdfGenerationSettings {
     this.showCompanyName = true,
     this.showPan = true,
     this.showFssai = true,
+    this.companyRegistrations = const [],
     this.showWebsite = true,
     this.showAddress = true,
     this.showLogo = true,

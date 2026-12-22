@@ -72,6 +72,7 @@ pw.MultiPage buildCompactTemplate(
   bool showCompanyName = true,
   bool showPan = true,
   bool showFssai = true,
+  List<CompanyRegistration> companyRegistrations = const [],
   bool showAddress = true,
   bool showLogo = true,
   bool showCustomerBusinessName = true,
@@ -213,6 +214,12 @@ pw.MultiPage buildCompactTemplate(
                               in allCompanyIds ? [companyIdLine] : companyIdParts)
                             pw.Text(line,
                                 style: pw.TextStyle(
+                                    fontSize: addressFont,
+                                    color: PdfColors.grey700)),
+                          if (companyRegistrations.isNotEmpty)
+                            companyRegistrationsWrap(
+                                companyRegistrations,
+                                pw.TextStyle(
                                     fontSize: addressFont,
                                     color: PdfColors.grey700)),
                         ],

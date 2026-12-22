@@ -1668,6 +1668,12 @@ abstract class AppLocalizations {
   /// **'Invoice saved, but the payment was not recorded: {error}. Add it from the Invoices list.'**
   String createInvoicePaymentNotRecordedMessage(String error);
 
+  /// No description provided for @createInvoiceSavedEarlierMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{number} was already saved by your earlier try (the connection dropped before the app got the answer). Changes made after that weren\'t saved — edit it to add them.'**
+  String createInvoiceSavedEarlierMessage(String number);
+
   /// No description provided for @createInvoiceDueShortLabel.
   ///
   /// In en, this message translates to:
@@ -4044,6 +4050,12 @@ abstract class AppLocalizations {
   /// **'Notes'**
   String get productMgmtNotesLabel;
 
+  /// No description provided for @productMgmtMrpLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'MRP'**
+  String get productMgmtMrpLabel;
+
   /// No description provided for @fieldEnterValidPriceMessage.
   ///
   /// In en, this message translates to:
@@ -4217,6 +4229,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Free-text notes'**
   String get productMgmtCsvDescNotes;
+
+  /// No description provided for @productMgmtCsvDescMrp.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum retail price (numeric), blank = none'**
+  String get productMgmtCsvDescMrp;
 
   /// No description provided for @productMgmtCsvDuplicateNote.
   ///
@@ -7011,7 +7029,7 @@ abstract class AppLocalizations {
   /// No description provided for @pdfSettingsMetadataColumnsWarning.
   ///
   /// In en, this message translates to:
-  /// **'Metadata columns print on any A4 template (not A5/A6 or thermal receipts). Each one narrows the others — if the table looks cramped, turn a few off, or switch Grid Classic to Landscape above. Values are captured when an item is added; editing the product later won\'t change past invoices.'**
+  /// **'Metadata columns print on any A4 template (not A5/A6 or thermal receipts). Each one narrows the others — if the table looks cramped, turn a few off, or switch to Landscape in PDF Settings → Orientation. Values are captured when an item is added; editing the product later won\'t change past invoices.'**
   String get pdfSettingsMetadataColumnsWarning;
 
   /// No description provided for @pdfSettingsItemLayoutLabel.
@@ -7368,6 +7386,30 @@ abstract class AppLocalizations {
   /// **'FSSAI Code'**
   String get companyInfoFssaiCodeLabel;
 
+  /// No description provided for @companyInfoRegistrationsSectionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Other registrations'**
+  String get companyInfoRegistrationsSectionLabel;
+
+  /// No description provided for @companyInfoRegistrationsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Licence or registration numbers printed under the tax ID, e.g. CIN, Udyam No., Drug Licence No. Up to 4.'**
+  String get companyInfoRegistrationsHint;
+
+  /// No description provided for @companyInfoRegistrationNumberLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Number'**
+  String get companyInfoRegistrationNumberLabel;
+
+  /// No description provided for @companyInfoAddRegistrationButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add registration'**
+  String get companyInfoAddRegistrationButton;
+
   /// No description provided for @companyInfoPhoneHelperText.
   ///
   /// In en, this message translates to:
@@ -7559,6 +7601,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Invalid image file.'**
   String get companyInfoInvalidImageMessage;
+
+  /// No description provided for @companyInfoCmykImageMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This image uses CMYK colour, which is not supported. Please save it as PNG and upload again.'**
+  String get companyInfoCmykImageMessage;
 
   /// No description provided for @companyInfoImageDimensionsMessage.
   ///
@@ -8099,6 +8147,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Notes'**
   String get productColumnsMetaNotesLabel;
+
+  /// No description provided for @productColumnsMetaMrpLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'MRP'**
+  String get productColumnsMetaMrpLabel;
 
   /// No description provided for @productColumnsExtraCostLabel.
   ///
@@ -12698,6 +12752,12 @@ abstract class AppLocalizations {
   /// **'Applies to all templates, including Marketplace templates, and to thermal receipts. A template keeps its own heading for any field left blank.'**
   String get columnLabelsScopeNote;
 
+  /// No description provided for @columnLabelsMetadataNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra product columns switched on in Invoice Settings → Product metadata columns. They print on A4 templates only.'**
+  String get columnLabelsMetadataNote;
+
   /// No description provided for @columnLabelsQtyNote.
   ///
   /// In en, this message translates to:
@@ -13237,6 +13297,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Quotation #{number} was declined after this invoice went to trash. The invoice will be restored, but the quotation stays declined and won\'t be linked to it.'**
   String invoiceMgmtRestoreSourceDeclinedQuotation(String number);
+
+  /// No description provided for @cloudOfflineBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection — changes can\'t be saved right now'**
+  String get cloudOfflineBanner;
+
+  /// No description provided for @cloudNotSentMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection — nothing was sent. Try again when you are back online.'**
+  String get cloudNotSentMessage;
+
+  /// No description provided for @cloudUnknownOutcomeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection lost before the server replied. If you were saving something, check whether it was saved before trying again.'**
+  String get cloudUnknownOutcomeMessage;
+
+  /// No description provided for @cloudImportStoppedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported {done} of {total} before the connection dropped.'**
+  String cloudImportStoppedMessage(int done, int total);
+
+  /// No description provided for @cloudImportStoppedAtLeastMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported at least {done} of {total} before the connection dropped.'**
+  String cloudImportStoppedAtLeastMessage(int done, int total);
+
+  /// No description provided for @cloudImportAgainMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Import the same file again when you are back online: rows already in are listed as duplicates — choose Overwrite for them so all their details are saved.'**
+  String get cloudImportAgainMessage;
+
+  /// No description provided for @cloudImportUnmatchedCustomersMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers without email or phone can\'t be matched, so check the list first.'**
+  String get cloudImportUnmatchedCustomersMessage;
+
+  /// No description provided for @cloudImportUnmatchedSuppliersMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Suppliers without GSTIN, phone or email can\'t be matched, so check the list first.'**
+  String get cloudImportUnmatchedSuppliersMessage;
 }
 
 class _AppLocalizationsDelegate

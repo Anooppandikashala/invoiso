@@ -72,6 +72,7 @@ pw.MultiPage buildExecutiveTemplate(
   bool showCompanyName = true,
   bool showPan = true,
   bool showFssai = true,
+  List<CompanyRegistration> companyRegistrations = const [],
   bool showWebsite = true,
   bool showAddress = true,
   bool showLogo = true,
@@ -253,6 +254,9 @@ pw.MultiPage buildExecutiveTemplate(
                 for (final line
                     in allCompanyIds ? [companyIdLine] : companyIdParts)
                   pw.Text(line, style: pw.TextStyle(fontSize: style.subtitleFontSize)),
+                if (companyRegistrations.isNotEmpty)
+                  companyRegistrationsWrap(companyRegistrations,
+                      pw.TextStyle(fontSize: style.subtitleFontSize)),
               ],
             ),
           ),

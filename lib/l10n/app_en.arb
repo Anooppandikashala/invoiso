@@ -527,6 +527,14 @@
       }
     }
   },
+  "createInvoiceSavedEarlierMessage": "{number} was already saved by your earlier try (the connection dropped before the app got the answer). Changes made after that weren't saved — edit it to add them.",
+  "@createInvoiceSavedEarlierMessage": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
   "createInvoiceDueShortLabel": "Due",
   "createInvoiceTotalDueLabel": "Total Due",
   "createInvoiceUpdatedSuccessMessage": "{invoiceTypeLabel} updated successfully!",
@@ -1574,6 +1582,7 @@
   "productMgmtSupplierNameLabel": "Supplier Name",
   "productMgmtSkuCodeLabel": "SKU Code",
   "productMgmtNotesLabel": "Notes",
+  "productMgmtMrpLabel": "MRP",
   "fieldEnterValidPriceMessage": "Enter valid price",
   "fieldEnterValidStockMessage": "Enter valid stock",
   "fieldTaxRangeMessage": "Tax must be between 0-100",
@@ -1603,6 +1612,7 @@
   "productMgmtCsvDescSupplierName": "Supplier name",
   "productMgmtCsvDescSkuCode": "SKU code",
   "productMgmtCsvDescNotes": "Free-text notes",
+  "productMgmtCsvDescMrp": "Maximum retail price (numeric), blank = none",
   "productMgmtCsvDuplicateNote": "Duplicates are detected by product name (case-insensitive). You will be asked to overwrite or skip each one.",
   "productMgmtCsvMissingRequiredNote": "Rows missing name or price are skipped and reported.",
   "productMgmtSelectCsvDialogTitle": "Select Product CSV",
@@ -2382,7 +2392,7 @@
   "pdfSettingsOrientationLandscape": "Landscape",
   "pdfSettingsMetadataColumnsLabel": "Product metadata columns",
   "pdfSettingsMetadataColumnsHint": "Print product metadata as extra columns in the items table.",
-  "pdfSettingsMetadataColumnsWarning": "Metadata columns print on any A4 template (not A5/A6 or thermal receipts). Each one narrows the others — if the table looks cramped, turn a few off, or switch Grid Classic to Landscape above. Values are captured when an item is added; editing the product later won't change past invoices.",
+  "pdfSettingsMetadataColumnsWarning": "Metadata columns print on any A4 template (not A5/A6 or thermal receipts). Each one narrows the others — if the table looks cramped, turn a few off, or switch to Landscape in PDF Settings → Orientation. Values are captured when an item is added; editing the product later won't change past invoices.",
   "pdfSettingsItemLayoutLabel": "Item layout",
   "pdfSettingsItemLayoutTableLabel": "Table",
   "pdfSettingsItemLayoutDetailedLabel": "Detailed",
@@ -2443,6 +2453,10 @@
   "fieldTinLabel": "TIN",
   "fieldVatRegNoLabel": "VAT Registration Number",
   "companyInfoFssaiCodeLabel": "FSSAI Code",
+  "companyInfoRegistrationsSectionLabel": "Other registrations",
+  "companyInfoRegistrationsHint": "Licence or registration numbers printed under the tax ID, e.g. CIN, Udyam No., Drug Licence No. Up to 4.",
+  "companyInfoRegistrationNumberLabel": "Number",
+  "companyInfoAddRegistrationButton": "Add registration",
   "companyInfoPhoneHelperText": "Multiple numbers: separate with comma",
   "fieldWebsiteLabel": "Website",
   "companyInfoBusinessTypeTitle": "Business Type",
@@ -2475,6 +2489,7 @@
   "companyInfoSavedSuccessMessage": "Company info saved successfully",
   "companyInfoImageTooLargeMessage": "Image file must be less than 2 MB.",
   "companyInfoInvalidImageMessage": "Invalid image file.",
+  "companyInfoCmykImageMessage": "This image uses CMYK colour, which is not supported. Please save it as PNG and upload again.",
   "companyInfoImageDimensionsMessage": "Image must be max 1080x1080 pixels.",
   "companyInfoHintExampleBankName": "e.g. HDFC Bank",
   "companyInfoHintExampleAccountLabel": "e.g. Main Account",
@@ -2641,6 +2656,7 @@
   "productColumnsMetaSupplierNameLabel": "Supplier Name",
   "productColumnsMetaSkuCodeLabel": "SKU Code",
   "productColumnsMetaNotesLabel": "Notes",
+  "productColumnsMetaMrpLabel": "MRP",
   "productColumnsExtraCostLabel": "Extra Cost",
   "productColumnsExtraCostSubtitle": "Optional flat extra charge on an invoice line item.",
   "settingsOptionsComingSoonMessage": "Options coming soon...",
@@ -4039,6 +4055,7 @@
   "columnLabelsIntro": "Rename the item table column headings on invoices, quotations, receipts and credit/debit notes. Leave a field blank to keep the default.",
   "columnLabelsWarning": "Keep names short (max 20 characters). Long names may not fit the column and can break the invoice layout, especially on A5, A6 and thermal receipts.",
   "columnLabelsScopeNote": "Applies to all templates, including Marketplace templates, and to thermal receipts. A template keeps its own heading for any field left blank.",
+  "columnLabelsMetadataNote": "Extra product columns switched on in Invoice Settings → Product metadata columns. They print on A4 templates only.",
   "columnLabelsQtyNote": "The quantity label is saved with each new invoice. The other labels apply to every PDF, including existing invoices.",
   "columnLabelsSavedMessage": "Column labels saved.",
   "columnLabelsSuggestionsTooltip": "Suggestions",
@@ -4152,5 +4169,33 @@
         "type": "String"
       }
     }
-  }
+  },
+  "cloudOfflineBanner": "No internet connection — changes can't be saved right now",
+  "cloudNotSentMessage": "No internet connection — nothing was sent. Try again when you are back online.",
+  "cloudUnknownOutcomeMessage": "Connection lost before the server replied. If you were saving something, check whether it was saved before trying again.",
+  "cloudImportStoppedMessage": "Imported {done} of {total} before the connection dropped.",
+  "@cloudImportStoppedMessage": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "cloudImportStoppedAtLeastMessage": "Imported at least {done} of {total} before the connection dropped.",
+  "@cloudImportStoppedAtLeastMessage": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "cloudImportAgainMessage": "Import the same file again when you are back online: rows already in are listed as duplicates — choose Overwrite for them so all their details are saved.",
+  "cloudImportUnmatchedCustomersMessage": "Customers without email or phone can't be matched, so check the list first.",
+  "cloudImportUnmatchedSuppliersMessage": "Suppliers without GSTIN, phone or email can't be matched, so check the list first."
 }

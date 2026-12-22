@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
 import 'package:invoiso/common/common.dart';
 import 'package:invoiso/common/constants.dart';
 import 'package:invoiso/domain/invoice_calculator.dart';
@@ -32,6 +33,7 @@ import 'package:invoiso/models/user.dart';
 import 'package:invoiso/widgets/customer_info_button.dart';
 import 'package:invoiso/utils/formatters.dart';
 import 'package:invoiso/widgets/discovery_banner.dart';
+import 'package:uuid/uuid.dart';
 
 // An invoice with an active delivery note can't be voided or deleted (the
 // service refuses); names the note to cancel first. True = blocked.
@@ -118,6 +120,11 @@ class _InvoiceManagementScreenV2State
   bool _isLoadingPage = false;
   bool _showReturnsBanner = false;
   bool _isBulkLoading = false;
+  // Mark as Paid pressed again after a lost connection (cloud) reuses it, so
+  // the payments aren't recorded twice.
+  String? _markPaidRequestId;
+  // Apply credit pressed again after a lost connection, per invoice.
+  final _creditRequestIds = <String, String>{};
   bool _hidePaid = false;
   bool _hideDeclined = false;
   String _dueDateFilter =
@@ -1377,13 +1384,16 @@ class _InvoiceManagementScreenV2State
       final count = await ref.read(paymentRepositoryProvider).addPaymentBatch(
         invoices: unpaid,
         datePaid: DateTime.now(),
+        requestId: _markPaidRequestId ??= const Uuid().v4(),
       );
+      _markPaidRequestId = null;
       await _loadPage();
       if (mounted) {
         AppError.showSuccess(
             context, AppLocalizations.of(context)!.invoiceMgmtMarkedAsPaidMessage(count));
       }
     } catch (e) {
+      if (e is! http.ClientException) _markPaidRequestId = null; // nothing was saved
       if (mounted) {
         AppError.show(context, AppLocalizations.of(context)!.invoiceMgmtMarkAsPaidFailedMessage(e.toString()));
       }
@@ -3169,13 +3179,16 @@ class _InvoiceManagementScreenV2State
     if (confirmed != true) return;
     try {
       await returns.applyCustomerCreditToInvoice(
-          invoice: invoice, amount: amount);
+          invoice: invoice, amount: amount,
+          requestId: _creditRequestIds.putIfAbsent(invoice.id, () => const Uuid().v4()));
+      _creditRequestIds.remove(invoice.id);
       _loadPage();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(l10n.returnCreditAppliedMessage)));
       }
     } catch (e) {
+      if (e is! http.ClientException) _creditRequestIds.remove(invoice.id);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text(

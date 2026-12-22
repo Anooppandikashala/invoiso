@@ -18,12 +18,16 @@ abstract class ReturnRepository {
     bool replaceDraft = false,
   });
 
+  /// [requestId] (cloud): kept when Save is pressed again after a lost
+  /// connection — it becomes the refund's id, so a refund the server already
+  /// made is returned, not paid out twice. Null = a new refund.
   Future<Refund> recordRefund({
     required Invoice creditNote,
     required double amount,
     required DateTime date,
     String? method,
     String? notes,
+    String? requestId,
   });
 
   Future<Refund> convertCreditToRefund({
@@ -32,13 +36,16 @@ abstract class ReturnRepository {
     required DateTime date,
     String? method,
     String? notes,
+    String? requestId,
   });
 
   /// Applies a customer's stored credit against [invoice]; returns the amount
   /// actually consumed.
+  /// [requestId]: as [recordRefund]; a repeat returns the amount applied.
   Future<double> applyCustomerCreditToInvoice({
     required Invoice invoice,
     required double amount,
+    String? requestId,
   });
 
   Future<void> voidCreditNote(String creditNoteId);

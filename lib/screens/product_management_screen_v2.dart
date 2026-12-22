@@ -109,6 +109,7 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
     'supplier_name',
     'sku_code',
     'notes',
+    'mrp',
   ];
 
   @override
@@ -178,6 +179,7 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
     'supplierName': false,
     'skuCode': false,
     'notes': false,
+    'mrp': false,
   };
   Map<String, bool> _listColumnsV2 = Map.of(_listColumnDefaults);
 
@@ -240,6 +242,8 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
         return c.productMetadata && c.metaSkuCode;
       case 'notes':
         return c.productMetadata && c.metaNotes;
+      case 'mrp':
+        return c.productMetadata && c.metaMrp;
       default:
         return false;
     }
@@ -609,10 +613,10 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
 
   Future<void> _downloadSampleCSV() async {
     const sample =
-        '"name","hsn_code","description","price","tax_rate","stock","type","default_discount","purchase_price","alias_name","unit","unlimited_stock","price_includes_tax","low_stock_limit","uqc","gst_category","storage_location","container_number","batch_number","expiry_date","manufacture_date","manufacture_name","supplier_name","sku_code","notes"\n'
-        '"Wireless Mouse","84716010","Ergonomic wireless mouse","599.00","18","50","product","5.00","400.00","","pcs","0","0","10","PCS","","Rack A1","","","","","","","",""\n'
-        '"USB Hub","84734000","4-port USB 3.0 hub","299.00","18","100","product","0","180.00","","pcs","0","0","5","PCS","","","CNT-1023","","","","","","",""\n'
-        '"Annual Support","998314","Annual technical support plan","4999.00","18","0","service","10.00","0","","unit","1","1","","NA","","","","","","","","","",""\n';
+        '"name","hsn_code","description","price","tax_rate","stock","type","default_discount","purchase_price","alias_name","unit","unlimited_stock","price_includes_tax","low_stock_limit","uqc","gst_category","storage_location","container_number","batch_number","expiry_date","manufacture_date","manufacture_name","supplier_name","sku_code","notes","mrp"\n'
+        '"Wireless Mouse","84716010","Ergonomic wireless mouse","599.00","18","50","product","5.00","400.00","","pcs","0","0","10","PCS","","Rack A1","","","","","","","","",""\n'
+        '"USB Hub","84734000","4-port USB 3.0 hub","299.00","18","100","product","0","180.00","","pcs","0","0","5","PCS","","","CNT-1023","","","","","","","",""\n'
+        '"Annual Support","998314","Annual technical support plan","4999.00","18","0","service","10.00","0","","unit","1","1","","NA","","","","","","","","","","",""\n';
 
     final l10n = AppLocalizations.of(context)!;
     try {
@@ -693,6 +697,7 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
                     _csvRuleRow(context, 'supplier_name', false, l10n.productMgmtCsvDescSupplierName),
                     _csvRuleRow(context, 'sku_code', false, l10n.productMgmtCsvDescSkuCode),
                     _csvRuleRow(context, 'notes', false, l10n.productMgmtCsvDescNotes),
+                    _csvRuleRow(context, 'mrp', false, l10n.productMgmtCsvDescMrp),
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -843,7 +848,7 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
 
       const metaCols = ['storage_location', 'container_number', 'batch_number',
         'expiry_date', 'manufacture_date', 'manufacture_name', 'supplier_name',
-        'sku_code', 'notes'];
+        'sku_code', 'notes', 'mrp'];
       final missingMetaCol = metaCols.any((c) => !headers.contains(c));
 
       final List<Product> valid = [];
@@ -900,11 +905,18 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
           continue;
         }
         // Same 10-digit cap as the number fields (#119).
-        final tooLarge = const ['price', 'purchase_price', 'default_discount', 'stock', 'low_stock_limit']
+        final tooLarge = const ['price', 'purchase_price', 'default_discount', 'stock', 'low_stock_limit', 'mrp']
             .where((c) => (double.tryParse(getField(row, c)) ?? 0).abs() >= 1e10)
             .firstOrNull;
         if (tooLarge != null) {
           errors.add(l10n.productMgmtRowValueTooLargeMessage(i + 2, tooLarge, getField(row, tooLarge)));
+          continue;
+        }
+        // MRP: blank = none; anything else must be a number >= 0.
+        final mrpStr = getField(row, 'mrp');
+        final mrp = double.tryParse(mrpStr);
+        if (mrpStr.isNotEmpty && (mrp == null || mrp < 0)) {
+          errors.add(l10n.productMgmtRowInvalidPriceMessage(i + 2, mrpStr));
           continue;
         }
         final firstRow = seenInFile[name.toLowerCase()];
@@ -995,6 +1007,7 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
           supplierName: metaField('supplier_name', oldMeta?.supplierName),
           skuCode: metaField('sku_code', oldMeta?.skuCode),
           notes: metaField('notes', oldMeta?.notes),
+          mrp: headers.contains('mrp') ? mrp : oldMeta?.mrp,
         );
 
         if (existing != null) {
@@ -1291,7 +1304,7 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
       // Hidden purchase price: column left out (not blank), so re-importing
       // this file keeps the stored purchase prices.
       final List<List<dynamic>> rows = [
-        ['name', 'hsn_code', 'description', 'price', 'tax_rate', 'stock', 'type', 'default_discount', if (!_hidePurchasePrice) 'purchase_price', 'alias_name', 'unit', 'unlimited_stock', 'price_includes_tax', 'low_stock_limit', 'uqc', 'gst_category', 'storage_location', 'container_number', 'batch_number', 'expiry_date', 'manufacture_date', 'manufacture_name', 'supplier_name', 'sku_code', 'notes'],
+        ['name', 'hsn_code', 'description', 'price', 'tax_rate', 'stock', 'type', 'default_discount', if (!_hidePurchasePrice) 'purchase_price', 'alias_name', 'unit', 'unlimited_stock', 'price_includes_tax', 'low_stock_limit', 'uqc', 'gst_category', 'storage_location', 'container_number', 'batch_number', 'expiry_date', 'manufacture_date', 'manufacture_name', 'supplier_name', 'sku_code', 'notes', 'mrp'],
         ...allProducts.map((p) {
           final meta = allMetadata[p.id];
           return [
@@ -1320,6 +1333,7 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
               meta?.supplierName ?? '',
               meta?.skuCode ?? '',
               meta?.notes ?? '',
+              meta?.mrp ?? '',
             ];
         }),
       ];
@@ -1626,6 +1640,8 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
         return l10n.productColumnsMetaSkuCodeLabel;
       case 'notes':
         return l10n.productColumnsMetaNotesLabel;
+      case 'mrp':
+        return l10n.productColumnsMetaMrpLabel;
       default:
         return key;
     }
@@ -1730,6 +1746,9 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
           break;
         case 'notes':
           child = text(meta?.notes ?? '');
+          break;
+        case 'mrp':
+          child = text(meta?.mrp == null ? '' : AmountFormat.money(meta!.mrp!));
           break;
         default:
           continue;
@@ -2618,6 +2637,7 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
     final supplierCtrl = TextEditingController(text: metadata?.supplierName ?? '');
     final skuCtrl = TextEditingController(text: metadata?.skuCode ?? '');
     final notesCtrl = TextEditingController(text: metadata?.notes ?? '');
+    final mrpCtrl = TextEditingController(text: metadata?.mrp?.toString() ?? '');
     final formKey = GlobalKey<FormState>();
 
     String itemType = product.type;
@@ -2650,6 +2670,7 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
       supplierCtrl.dispose();
       skuCtrl.dispose();
       notesCtrl.dispose();
+      mrpCtrl.dispose();
     }
 
     await showDialog(
@@ -2758,6 +2779,7 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
                       supplierName: supplierCtrl.text.trim(),
                       skuCode: skuCtrl.text.trim(),
                       notes: notesCtrl.text.trim(),
+                      mrp: double.tryParse(mrpCtrl.text.trim()),
                     ),
                   );
               await _loadStatsV2();
@@ -2913,6 +2935,14 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
                             if (_columnsConfig.defaultDiscount) ...[
                               const SizedBox(height: 16),
                               field(discountCtrl, l10n.productMgmtDefaultDiscountLabel, Icons.discount,
+                                  keyboardType:
+                                      const TextInputType.numberWithOptions(decimal: true),
+                                  isPrice: true,
+                                  prefixText: '$_currencySymbol '),
+                            ],
+                            if (_columnsConfig.productMetadata && _columnsConfig.metaMrp) ...[
+                              const SizedBox(height: 16),
+                              field(mrpCtrl, l10n.productMgmtMrpLabel, Icons.sell_outlined,
                                   keyboardType:
                                       const TextInputType.numberWithOptions(decimal: true),
                                   isPrice: true,

@@ -258,6 +258,16 @@ class SettingsService {
     await setSetting(SettingKey.bankAccounts, encoded);
   }
 
+  static Future<List<CompanyRegistration>> getCompanyRegistrations() async =>
+      CompanyRegistration.listFromJson(
+          await getSetting(SettingKey.companyRegistrations));
+
+  static Future<void> setCompanyRegistrations(
+      List<CompanyRegistration> entries) async {
+    await setSetting(SettingKey.companyRegistrations,
+        CompanyRegistration.listToJson(entries));
+  }
+
   static Future<ProductColumnsConfig> getProductColumnsConfig() async {
     final json = await getSetting(SettingKey.productColumnsConfig);
     if (json != null && json.isNotEmpty) {
@@ -466,7 +476,7 @@ class SettingsService {
     await setSetting(SettingKey.showSlNoInPdf, show.toString());
   }
 
-  /// Whether the Grid Classic invoice PDF renders in landscape. Defaults to false.
+  /// Whether the invoice PDF renders in landscape (not Compact / thermal). Defaults to false.
   static Future<bool> getPdfLandscape() async {
     final val = await getSetting(SettingKey.pdfLandscape);
     return val == 'true';

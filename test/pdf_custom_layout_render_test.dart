@@ -239,6 +239,34 @@ void main() {
         reason: 'imported layout rendered a blank page');
   });
 
+  test('landscape setting turns a block layout page, keeping its paper size',
+      () async {
+    final doc = PDFService.generateInvoicePDFWithSettings(
+      PdfPreviewSample.createSampleInvoice(),
+      settingsFor(CustomInvoiceLayout(
+        id: 'block-landscape',
+        name: 'Block Landscape',
+        description: 'Store template printed landscape',
+        baseTemplate: InvoiceTemplate.classic,
+        pageSize: PageSize.a4,
+        landscape: true,
+        blockLayout: {
+          'page': {'size': 'letter', 'margin': 12},
+          'layout': [
+            {'type': 'table'},
+          ],
+        },
+        createdAt: DateTime(2026, 12, 21),
+      )),
+    );
+
+    final page = doc.document.pdfPageList.pages.first;
+    expect(page.pageFormat.width, closeTo(PdfPageFormat.letter.height, 0.01));
+    expect(page.pageFormat.height, closeTo(PdfPageFormat.letter.width, 0.01));
+    expect(await doc.save(), isNotEmpty);
+    expect(_textOperatorCount(doc), greaterThan(0));
+  });
+
   test('"font": "mono" layouts print in the monospace font', () async {
     final mono = await TestPdfFontService.loadMonoTheme();
     Future<String> fonts(String? font) async {

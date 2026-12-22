@@ -913,6 +913,11 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String createInvoiceSavedEarlierMessage(String number) {
+    return '$number आपके पिछले प्रयास में पहले ही सहेजा जा चुका है (जवाब मिलने से पहले कनेक्शन टूट गया)। उसके बाद किए गए बदलाव सहेजे नहीं गए — उन्हें जोड़ने के लिए इसे संपादित करें।';
+  }
+
+  @override
   String get createInvoiceDueShortLabel => 'बकाया';
 
   @override
@@ -2433,6 +2438,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get productMgmtNotesLabel => 'नोट्स';
 
   @override
+  String get productMgmtMrpLabel => 'एमआरपी';
+
+  @override
   String get fieldEnterValidPriceMessage => 'मान्य मूल्य दर्ज करें';
 
   @override
@@ -2528,6 +2536,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get productMgmtCsvDescNotes => 'स्वतंत्र-पाठ टिप्पणियां';
+
+  @override
+  String get productMgmtCsvDescMrp =>
+      'अधिकतम खुदरा मूल्य (संख्या), खाली = कोई नहीं';
 
   @override
   String get productMgmtCsvDuplicateNote =>
@@ -4183,7 +4195,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get pdfSettingsMetadataColumnsWarning =>
-      'Metadata columns print on any A4 template (not A5/A6 or thermal receipts). Each one narrows the others — if the table looks cramped, turn a few off, or switch Grid Classic to Landscape above. Values are captured when an item is added; editing the product later won\'t change past invoices.';
+      'Metadata columns print on any A4 template (not A5/A6 or thermal receipts). Each one narrows the others — if the table looks cramped, turn a few off, or switch to Landscape in PDF Settings → Orientation. Values are captured when an item is added; editing the product later won\'t change past invoices.';
 
   @override
   String get pdfSettingsItemLayoutLabel => 'आइटम लेआउट';
@@ -4375,6 +4387,19 @@ class AppLocalizationsHi extends AppLocalizations {
   String get companyInfoFssaiCodeLabel => 'FSSAI कोड';
 
   @override
+  String get companyInfoRegistrationsSectionLabel => 'अन्य पंजीकरण';
+
+  @override
+  String get companyInfoRegistrationsHint =>
+      'टैक्स आईडी के नीचे छपने वाले लाइसेंस या पंजीकरण नंबर, जैसे CIN, उद्यम नंबर, ड्रग लाइसेंस नंबर। अधिकतम 4।';
+
+  @override
+  String get companyInfoRegistrationNumberLabel => 'नंबर';
+
+  @override
+  String get companyInfoAddRegistrationButton => 'पंजीकरण जोड़ें';
+
+  @override
   String get companyInfoPhoneHelperText => 'कई नंबर: अल्पविराम से अलग करें';
 
   @override
@@ -4477,6 +4502,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get companyInfoInvalidImageMessage => 'अमान्य छवि फ़ाइल।';
+
+  @override
+  String get companyInfoCmykImageMessage =>
+      'यह छवि CMYK रंग में है, जो समर्थित नहीं है। कृपया इसे PNG के रूप में सहेजें और फिर से अपलोड करें।';
 
   @override
   String get companyInfoImageDimensionsMessage =>
@@ -4785,6 +4814,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get productColumnsMetaNotesLabel => 'नोट्स';
+
+  @override
+  String get productColumnsMetaMrpLabel => 'एमआरपी';
 
   @override
   String get productColumnsExtraCostLabel => 'अतिरिक्त लागत';
@@ -7480,6 +7512,10 @@ class AppLocalizationsHi extends AppLocalizations {
       'सभी टेम्पलेट (मार्केटप्लेस टेम्पलेट सहित) और थर्मल रसीद पर लागू होता है। खाली छोड़े गए फ़ील्ड के लिए टेम्पलेट अपना शीर्षक रखता है।';
 
   @override
+  String get columnLabelsMetadataNote =>
+      'इनवॉइस सेटिंग्स → उत्पाद मेटाडेटा कॉलम में चालू किए गए अतिरिक्त उत्पाद कॉलम। ये केवल A4 टेम्पलेट पर छपते हैं।';
+
+  @override
   String get columnLabelsQtyNote =>
       'मात्रा का नाम हर नए इनवॉइस के साथ सेव होता है। बाकी नाम हर PDF पर लागू होते हैं, पुराने इनवॉइस पर भी।';
 
@@ -7793,4 +7829,38 @@ class AppLocalizationsHi extends AppLocalizations {
   String invoiceMgmtRestoreSourceDeclinedQuotation(String number) {
     return 'इस इनवॉइस को ट्रैश में डालने के बाद कोटेशन #$number अस्वीकार किया गया। इनवॉइस वापस आ जाएगा, पर कोटेशन अस्वीकृत ही रहेगा और उससे जुड़ा नहीं रहेगा।';
   }
+
+  @override
+  String get cloudOfflineBanner =>
+      'इंटरनेट कनेक्शन नहीं है — अभी बदलाव सहेजे नहीं जा सकते';
+
+  @override
+  String get cloudNotSentMessage =>
+      'इंटरनेट कनेक्शन नहीं है — कुछ भी नहीं भेजा गया। ऑनलाइन होने पर फिर से कोशिश करें।';
+
+  @override
+  String get cloudUnknownOutcomeMessage =>
+      'सर्वर का जवाब आने से पहले कनेक्शन टूट गया। अगर आप कुछ सहेज रहे थे, तो दोबारा कोशिश करने से पहले जाँच लें कि वह सहेजा गया या नहीं।';
+
+  @override
+  String cloudImportStoppedMessage(int done, int total) {
+    return 'कनेक्शन टूटने से पहले $total में से $done आयात हुए।';
+  }
+
+  @override
+  String cloudImportStoppedAtLeastMessage(int done, int total) {
+    return 'कनेक्शन टूटने से पहले $total में से कम से कम $done आयात हुए।';
+  }
+
+  @override
+  String get cloudImportAgainMessage =>
+      'ऑनलाइन होने पर वही फ़ाइल फिर से आयात करें: पहले से आयात हुई पंक्तियाँ डुप्लिकेट के रूप में दिखेंगी — उनके लिए अधिलेखित करें चुनें ताकि उनका पूरा विवरण सहेजा जाए।';
+
+  @override
+  String get cloudImportUnmatchedCustomersMessage =>
+      'बिना ईमेल या फ़ोन वाले ग्राहकों का मिलान नहीं हो सकता, इसलिए पहले सूची जाँच लें।';
+
+  @override
+  String get cloudImportUnmatchedSuppliersMessage =>
+      'बिना GSTIN, फ़ोन या ईमेल वाले आपूर्तिकर्ताओं का मिलान नहीं हो सकता, इसलिए पहले सूची जाँच लें।';
 }

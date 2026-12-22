@@ -309,6 +309,8 @@ void main() {
     await db.execute('CREATE TABLE invoice_items (id TEXT PRIMARY KEY)');
     // Later blocks (v53 purchase bills, v54) also run and alter products.
     await db.execute('CREATE TABLE products (id TEXT PRIMARY KEY)');
+    // v63 adds mrp to product_metadata.
+    await db.execute('CREATE TABLE product_metadata (product_id TEXT PRIMARY KEY)');
     // v55 adds customer columns to customers + invoices.
     await db.execute('CREATE TABLE customers (id TEXT PRIMARY KEY)');
     await db.execute('CREATE TABLE invoices (id TEXT PRIMARY KEY)');
@@ -423,5 +425,47 @@ void main() {
     expect(indexes, containsAll(['idx_inv_type_del_id', 'idx_customers_phone']));
 
     await db.close();
+  });
+
+  test('v63 adds product_metadata.mrp; existing metadata rows keep values',
+      () async {
+    final db = await _openV4WithSampleData();
+    final helper = DatabaseHelper();
+    await helper.upgradeDbForTest(db, 4, 62);
+    await db.insert('product_metadata',
+        {'product_id': 'p1', 'batch_number': 'B-1'});
+
+    await helper.upgradeDbForTest(db, 62, helper.dbVersion);
+
+    final row = (await db.query('product_metadata')).single;
+    expect(row['batch_number'], 'B-1');
+    expect(row.containsKey('mrp'), isTrue);
+    expect(row['mrp'], isNull);
+
+    await db.close();
+  });
+
+  test('v63 resets PDF landscape unless the template is Grid Classic', () async {
+    Future<String?> landscapeAfter(String? template) async {
+      final db = await _openV4WithSampleData();
+      final helper = DatabaseHelper();
+      await helper.upgradeDbForTest(db, 4, 62);
+      await db.insert('settings', {'key': 'pdf_landscape', 'value': 'true'},
+          conflictAlgorithm: ConflictAlgorithm.replace);
+      await db.delete('settings', where: "key = 'invoice_template'");
+      if (template != null) {
+        await db.insert('settings', {'key': 'invoice_template', 'value': template});
+      }
+      await helper.upgradeDbForTest(db, 62, helper.dbVersion);
+      final value = (await db.query('settings',
+              where: "key = 'pdf_landscape'"))
+          .single['value'] as String?;
+      await db.close();
+      return value;
+    }
+
+    expect(await landscapeAfter('gridClassic'), 'true');
+    expect(await landscapeAfter('classic'), 'false');
+    expect(await landscapeAfter(null), 'false');
   });
 }

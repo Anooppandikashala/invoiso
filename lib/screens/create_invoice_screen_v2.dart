@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'package:invoiso/common/common.dart';
 import 'package:invoiso/domain/invoice_calculator.dart';
@@ -200,6 +201,11 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
   bool isEditing = false;
   bool isLoading = false;
   bool _finalizing = false;
+  // Id + number reserved by a Save that didn't finish: pressing Save again
+  // reuses them, so a save whose reply was lost (cloud) isn't made twice.
+  String? _pendingId;
+  String? _pendingNumber;
+  String? _pendingNumberType;
   // V2: inline product search dropdown (replaces click-to-open popup;
   // the popup dialog is now reserved for the Ctrl+F shortcut only).
   bool _showProductDropdownV2 = false;
@@ -1212,8 +1218,12 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                       expiryDate != null && expiryDate.isBefore(DateTime.now());
                   final storageLocation =
                       _columnsConfig.metaStorageLocation ? meta?.storageLocation : null;
+                  // MRP is read-only here: set on the product (MrpColumnPlan.md).
+                  final mrp = _columnsConfig.metaMrp && meta?.mrp != null
+                      ? '$_currencySymbol${AmountFormat.money(meta!.mrp!)}'
+                      : null;
                   if ((storageLocation == null || storageLocation.isEmpty) &&
-                      expiryDate == null) {
+                      expiryDate == null && mrp == null) {
                     return const SizedBox.shrink();
                   }
                   return Padding(
@@ -1246,6 +1256,17 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                             visualDensity: VisualDensity.compact,
                             materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                             backgroundColor: isExpired ? Colors.red[50] : Colors.orange[50],
+                          ),
+                        if (mrp != null)
+                          Chip(
+                            avatar: const Icon(Icons.sell_outlined,
+                                size: 14, color: Colors.indigo),
+                            label: Text(
+                                '${AppLocalizations.of(context)!.productMgmtMrpLabel} $mrp',
+                                style: const TextStyle(fontSize: AppFontSize.xsmall)),
+                            visualDensity: VisualDensity.compact,
+                            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            backgroundColor: Colors.indigo[50],
                           ),
                       ],
                     ),
@@ -1609,11 +1630,21 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
       // for the final note when it's created below.
       final draftNoteId =
           _isReturnDoc && (_invoice?.isDraft ?? false) ? _invoice!.id : null;
-      final invoiceId =
-          draftNoteId ?? await InvoicePdfServices.generateNextId();
-      final invoiceNumber =
+      final retry = _pendingId != null;
+      final invoiceId = draftNoteId ??
+          (_pendingId ??= await InvoicePdfServices.generateNextId());
+      _pendingId = invoiceId;
+      if (_pendingNumberType != invoiceType) _pendingNumber = null; // per type
+      final invoiceNumber = _pendingNumber ??=
           await InvoicePdfServices.generateNextInvoiceNumber(invoiceType);
-      final invoice = Invoice(
+      _pendingNumberType = invoiceType;
+      // The earlier Save went through but its reply was lost: keep what was
+      // saved (edits made since aren't in it) instead of saving it twice.
+      final earlier = retry
+          ? await ref.read(invoiceRepositoryProvider).getInvoiceById(invoiceId)
+          : null;
+      final savedEarlier = earlier != null && !earlier.isDraft;
+      var invoice = Invoice(
         id: invoiceId,
         invoiceNumber: invoiceNumber,
         customer: _linksToInvoice && _againstInvoice != null
@@ -1667,12 +1698,15 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
             invoiceType == 'Credit Note' ? _creditSettlement : null,
         convertedFromInvoiceId: widget.convertFromQuotationId,
       );
+      if (savedEarlier) invoice = earlier;
 
       final payAmount = _paymentChoiceAmount(invoice.total);
       if (payAmount == null) return false;
 
       SnackBarAction? voucherAction;
-      if (invoiceType == 'Credit Note') {
+      if (savedEarlier) {
+        // Nothing to send: it's saved.
+      } else if (invoiceType == 'Credit Note') {
         final returnRepo = ref.read(returnRepositoryProvider);
         await returnRepo.createCreditNote(
               creditNote: invoice,
@@ -1711,6 +1745,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
       } else {
         await ref.read(invoiceRepositoryProvider).insertInvoice(invoice);
       }
+      _pendingId = _pendingNumber = _pendingNumberType = null;
       await _syncAttachments(invoice.id);
 
       final (:payError, :creditToApply) =
@@ -1739,7 +1774,10 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
               const Icon(Icons.check_circle, color: Colors.white),
               const SizedBox(width: 12),
               Expanded(
-                child: Text(convertedFromId != null
+                child: Text(savedEarlier
+                    ? l10n.createInvoiceSavedEarlierMessage(
+                        invoice.invoiceNumber ?? invoice.id)
+                    : convertedFromId != null
                     ? l10n.createInvoiceConvertedSuccessMessage(
                         invoice.invoiceNumber ?? invoice.id)
                     : l10n.createInvoiceCreatedSuccessMessage(
@@ -1747,10 +1785,10 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
               ),
             ],
           ),
-          backgroundColor: Colors.green,
+          backgroundColor: savedEarlier ? Colors.orange.shade800 : Colors.green,
           behavior: SnackBarBehavior.floating,
           showCloseIcon: true,
-          duration: convertedFromId != null
+          duration: savedEarlier || convertedFromId != null
               ? const Duration(seconds: 8)
               : const Duration(seconds: 4),
           action: convertedFromId == null
@@ -1787,6 +1825,11 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
       }
       return true;
     } catch (e) {
+      // Only a lost connection (cloud) can have saved it: keep the id for
+      // Save again. Any other failure saved nothing — start fresh.
+      if (e is! http.ClientException) {
+        _pendingId = _pendingNumber = _pendingNumberType = null;
+      }
       if (!mounted) return false;
       setState(() => isLoading = false);
       if (kDebugMode)  print(e);
@@ -1931,6 +1974,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
   /// _updateInvoice(finalize: true) assigns one). Handles both the first
   /// save (insert) and re-saving an already-existing draft (update).
   Future<bool> _saveDraft() async {
+    _pendingId = _pendingNumber = _pendingNumberType = null; // a new document
     await _ensureDraftLinkLoaded();
     if (!mounted) return false;
     if (nameController.text.isEmpty) {
@@ -2215,8 +2259,10 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                       expiryDate != null && expiryDate.isBefore(DateTime.now());
                   final storageLocation =
                       _columnsConfig.metaStorageLocation ? meta?.storageLocation : null;
+                  // MRP is read-only here: set on the product (MrpColumnPlan.md).
+                  final mrp = _lineMrp(item);
                   if ((storageLocation == null || storageLocation.isEmpty) &&
-                      expiryDate == null) {
+                      expiryDate == null && mrp == null) {
                     return const SizedBox.shrink();
                   }
                   return Padding(
@@ -2249,6 +2295,17 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                             visualDensity: VisualDensity.compact,
                             materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                             backgroundColor: isExpired ? Colors.red[50] : Colors.orange[50],
+                          ),
+                        if (mrp != null)
+                          Chip(
+                            avatar: const Icon(Icons.sell_outlined,
+                                size: 14, color: Colors.indigo),
+                            label: Text(
+                                '${AppLocalizations.of(context)!.productMgmtMrpLabel} $mrp',
+                                style: const TextStyle(fontSize: AppFontSize.xsmall)),
+                            visualDensity: VisualDensity.compact,
+                            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            backgroundColor: Colors.indigo[50],
                           ),
                       ],
                     ),
@@ -2971,6 +3028,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
   }
 
   Future<void> resetValues(String invoiceType_) async {
+    _pendingId = _pendingNumber = _pendingNumberType = null;
     if(!mounted) return;
     final invType = await InvoicePdfServices.peekNextInvoiceNumber(invoiceType_);
     if(!mounted) return;
@@ -4039,6 +4097,16 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
       customController: customController,
       onUnitChanged: onUnitChanged,
     );
+  }
+
+  /// The line's MRP (from its product metadata snapshot) for display, or
+  /// null when the MRP field is off or unset.
+  String? _lineMrp(InvoiceItem item) {
+    final mrp = item.metadata?.mrp;
+    if (mrp == null || !_columnsConfig.productMetadata || !_columnsConfig.metaMrp) {
+      return null;
+    }
+    return '$_currencySymbol${AmountFormat.money(mrp)}';
   }
 
   Widget _buildItemDetail(String label, String value, {Color? color}) {
@@ -6496,6 +6564,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                       _columnsConfig.metaStorageLocation ? meta?.storageLocation : null;
                   final hasStorage = storageLocation != null && storageLocation.isNotEmpty;
                   final sku = _columnsConfig.metaSkuCode ? meta?.skuCode?.trim() ?? '' : '';
+                  final mrp = _columnsConfig.metaMrp ? meta?.mrp : null;
 
                   return Container(
                     color: isHighlighted
@@ -6521,7 +6590,9 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                           children: [
                             TextSpan(
                                 text:
-                                    '$_currencySymbol${AmountFormat.money(product.price)}  ·  Stock: ${product.stock}'
+                                    '$_currencySymbol${AmountFormat.money(product.price)}'
+                                    '${mrp == null ? '' : '  ·  ${AppLocalizations.of(context)!.productMgmtMrpLabel} $_currencySymbol${AmountFormat.money(mrp)}'}'
+                                    '  ·  Stock: ${product.stock}'
                                     '${product.hsncode.trim().isEmpty ? '' : '  ·  HSN ${product.hsncode}'}'
                                     '${sku.isEmpty ? '' : '  ·  SKU $sku'}'),
                             if (hasStorage) ...[
@@ -6728,6 +6799,10 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                       else
                         _buildItemDetail('Price',
                             '$_currencySymbol${AmountFormat.money(item.product.price)}'),
+                      if (_lineMrp(item) != null)
+                        _buildItemDetail(
+                            AppLocalizations.of(context)!.productMgmtMrpLabel,
+                            _lineMrp(item)!),
                       if (_taxMode == TaxMode.perItem)
                         _buildItemDetail(
                             'Tax', '${AppFormatters.formatTaxRate(item.product.tax_rate)}%'),

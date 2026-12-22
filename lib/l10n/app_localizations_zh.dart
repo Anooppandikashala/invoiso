@@ -887,6 +887,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String createInvoiceSavedEarlierMessage(String number) {
+    return '$number 已在您上次尝试时保存（收到回复前连接中断）。之后所做的更改未保存——请编辑它以添加这些更改。';
+  }
+
+  @override
   String get createInvoiceDueShortLabel => '应付';
 
   @override
@@ -2346,6 +2351,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get productMgmtNotesLabel => '备注';
 
   @override
+  String get productMgmtMrpLabel => '建议零售价';
+
+  @override
   String get fieldEnterValidPriceMessage => '请输入有效价格';
 
   @override
@@ -2433,6 +2441,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get productMgmtCsvDescNotes => '自由文本备注';
+
+  @override
+  String get productMgmtCsvDescMrp => '建议零售价（数字），留空 = 无';
 
   @override
   String get productMgmtCsvDuplicateNote =>
@@ -4008,7 +4019,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pdfSettingsMetadataColumnsWarning =>
-      'Metadata columns print on any A4 template (not A5/A6 or thermal receipts). Each one narrows the others — if the table looks cramped, turn a few off, or switch Grid Classic to Landscape above. Values are captured when an item is added; editing the product later won\'t change past invoices.';
+      'Metadata columns print on any A4 template (not A5/A6 or thermal receipts). Each one narrows the others — if the table looks cramped, turn a few off, or switch to Landscape in PDF Settings → Orientation. Values are captured when an item is added; editing the product later won\'t change past invoices.';
 
   @override
   String get pdfSettingsItemLayoutLabel => '项目布局';
@@ -4192,6 +4203,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get companyInfoFssaiCodeLabel => 'FSSAI 代码';
 
   @override
+  String get companyInfoRegistrationsSectionLabel => '其他登记';
+
+  @override
+  String get companyInfoRegistrationsHint =>
+      '打印在税号下方的许可证或登记号码，例如 CIN、Udyam 号、药品许可证号。最多 4 个。';
+
+  @override
+  String get companyInfoRegistrationNumberLabel => '号码';
+
+  @override
+  String get companyInfoAddRegistrationButton => '添加登记';
+
+  @override
   String get companyInfoPhoneHelperText => '多个号码请用逗号分隔';
 
   @override
@@ -4288,6 +4312,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get companyInfoInvalidImageMessage => '图片文件无效。';
+
+  @override
+  String get companyInfoCmykImageMessage =>
+      '此图片使用 CMYK 颜色，不受支持。请另存为 PNG 后重新上传。';
 
   @override
   String get companyInfoImageDimensionsMessage => '图片最大尺寸必须为1080x1080像素。';
@@ -4583,6 +4611,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get productColumnsMetaNotesLabel => '备注';
+
+  @override
+  String get productColumnsMetaMrpLabel => '建议零售价';
 
   @override
   String get productColumnsExtraCostLabel => '额外费用';
@@ -7192,6 +7223,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get columnLabelsScopeNote => '适用于所有模板（包括市场模板）和热敏小票。留空的项目，模板保留其自己的标题。';
 
   @override
+  String get columnLabelsMetadataNote => '在发票设置 → 产品元数据列中开启的额外产品列。仅在 A4 模板上打印。';
+
+  @override
   String get columnLabelsQtyNote => '数量名称会随每张新发票保存。其他名称适用于所有 PDF，包括已有发票。';
 
   @override
@@ -7484,4 +7518,35 @@ class AppLocalizationsZh extends AppLocalizations {
   String invoiceMgmtRestoreSourceDeclinedQuotation(String number) {
     return '此发票移入回收站后，报价单 #$number 已被拒绝。发票将被恢复，但报价单仍为已拒绝状态，且不会与其关联。';
   }
+
+  @override
+  String get cloudOfflineBanner => '无网络连接——目前无法保存更改';
+
+  @override
+  String get cloudNotSentMessage => '无网络连接——未发送任何内容。恢复联网后请重试。';
+
+  @override
+  String get cloudUnknownOutcomeMessage =>
+      '服务器回复前连接已断开。如果您正在保存内容，请先确认是否已保存，再重试。';
+
+  @override
+  String cloudImportStoppedMessage(int done, int total) {
+    return '连接断开前已导入 $done/$total 条。';
+  }
+
+  @override
+  String cloudImportStoppedAtLeastMessage(int done, int total) {
+    return '连接断开前至少已导入 $done/$total 条。';
+  }
+
+  @override
+  String get cloudImportAgainMessage =>
+      '恢复联网后请再次导入同一文件：已导入的行会显示为重复项——请为它们选择“覆盖”，以保存其全部信息。';
+
+  @override
+  String get cloudImportUnmatchedCustomersMessage => '没有邮箱或电话的客户无法匹配，请先检查列表。';
+
+  @override
+  String get cloudImportUnmatchedSuppliersMessage =>
+      '没有 GSTIN、电话或邮箱的供应商无法匹配，请先检查列表。';
 }

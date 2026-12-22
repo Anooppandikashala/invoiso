@@ -72,6 +72,7 @@ pw.MultiPage buildClassicTemplate(
   bool showCompanyName = true,
   bool showPan = true,
   bool showFssai = true,
+  List<CompanyRegistration> companyRegistrations = const [],
   bool showWebsite = true,
   bool showAddress = true,
   bool showLogo = true,
@@ -189,6 +190,14 @@ pw.MultiPage buildClassicTemplate(
               style: pw.TextStyle(
                   fontSize: style.subtitleFontSize,
                   color: PdfColors.grey700))),
+      if (companyRegistrations.isNotEmpty)
+        pw.Center(
+            child: companyRegistrationsWrap(
+                companyRegistrations,
+                pw.TextStyle(
+                    fontSize: style.subtitleFontSize,
+                    color: PdfColors.grey700),
+                alignment: pw.WrapAlignment.center)),
       pw.Divider(thickness: 1, color: accentColor),
       //pw.SizedBox(height: classicPdfStyle.headerGap),
       pw.Center(child: pw.Text(title,

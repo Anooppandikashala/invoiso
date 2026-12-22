@@ -16,6 +16,7 @@ import 'package:invoiso/common/invoiso_colors.dart';
 import 'package:invoiso/services/backend_services.dart';
 import 'package:invoiso/models/company_info.dart';
 import 'package:invoiso/utils/window_title.dart';
+import 'package:invoiso/utils/cmyk_jpeg.dart';
 
 import 'package:invoiso/common/app_countries.dart';
 import 'package:uuid/uuid.dart';
@@ -42,6 +43,9 @@ class _CompanyInfoScreenState extends ConsumerState<CompanyInfoScreen> {
       0; // incremented once when DB data arrives; forces Autocomplete reinit
   final List<({TextEditingController label, TextEditingController id})>
       _upiControllers = [];
+  // Other registrations (CIN, D.L. No. ...), max CompanyRegistration.max.
+  final List<({TextEditingController label, TextEditingController value, bool show})>
+      _registrationRows = [];
   int? _defaultUpiIndex;
   // 'upi' = QR generated from UPI ID, 'image' = uploaded QR images below.
   String _paymentQrSource = 'upi';
@@ -107,6 +111,7 @@ class _CompanyInfoScreenState extends ConsumerState<CompanyInfoScreen> {
       settingsRepo.getSetting(SettingKey.paymentQrEntries),
       settingsRepo.getSetting(SettingKey.showTaxIdInPdf), // 17
       settingsRepo.getShowGstFields(), // 18
+      settingsRepo.getCompanyRegistrations(), // 19
     ]);
 
     if (!mounted) return;
@@ -130,6 +135,7 @@ class _CompanyInfoScreenState extends ConsumerState<CompanyInfoScreen> {
     final qrEntries = PaymentQrEntry.listFromJson(results[16] as String?);
     final taxIdSetting = results[17] as String?;
     final showTaxId = taxIdSetting == null ? results[18] as bool : taxIdSetting == 'true';
+    final registrations = results[19] as List<CompanyRegistration>;
 
     if (info == null) return;
 
@@ -160,6 +166,18 @@ class _CompanyInfoScreenState extends ConsumerState<CompanyInfoScreen> {
       _showWebsite = showWebsite;
       _showAddress = showAddress;
       _showLogo = showLogo;
+
+      for (final row in _registrationRows) {
+        row.label.dispose();
+        row.value.dispose();
+      }
+      _registrationRows
+        ..clear()
+        ..addAll(registrations.map((r) => (
+              label: TextEditingController(text: r.label),
+              value: TextEditingController(text: r.value),
+              show: r.show,
+            )));
 
       if (base64Logo != null && base64Logo.isNotEmpty) {
         _base64Logo = base64Logo;
@@ -288,6 +306,17 @@ class _CompanyInfoScreenState extends ConsumerState<CompanyInfoScreen> {
           ),
       ];
 
+      final registrations = [
+        for (final row in _registrationRows)
+          if (row.label.text.trim().isNotEmpty ||
+              row.value.text.trim().isNotEmpty)
+            CompanyRegistration(
+              label: row.label.text.trim(),
+              value: row.value.text.trim(),
+              show: row.show,
+            ),
+      ];
+
       final companyInfoRepo = ref.read(companyInfoRepositoryProvider);
       final settingsRepo = ref.read(settingsRepositoryProvider);
       await Future.wait([
@@ -312,6 +341,7 @@ class _CompanyInfoScreenState extends ConsumerState<CompanyInfoScreen> {
         settingsRepo.setShowWebsite(_showWebsite),
         settingsRepo.setShowAddress(_showAddress),
         settingsRepo.setShowLogo(_showLogo),
+        settingsRepo.setCompanyRegistrations(registrations),
       ]);
 
       // Keep the device-level company registry's label in sync too — it's
@@ -349,6 +379,10 @@ class _CompanyInfoScreenState extends ConsumerState<CompanyInfoScreen> {
     gstinController.dispose();
     panController.dispose();
     fssaiController.dispose();
+    for (final row in _registrationRows) {
+      row.label.dispose();
+      row.value.dispose();
+    }
     for (final row in _upiControllers) {
       row.label.dispose();
       row.id.dispose();
@@ -438,6 +472,15 @@ class _CompanyInfoScreenState extends ConsumerState<CompanyInfoScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.companyInfoInvalidImageMessage)),
+      );
+      return;
+    }
+
+    // pdf package renders CMYK JPEGs as garbled gray
+    if (isCmykJpeg(bytes)) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.companyInfoCmykImageMessage)),
       );
       return;
     }
@@ -780,6 +823,105 @@ class _CompanyInfoScreenState extends ConsumerState<CompanyInfoScreen> {
                             ],
                           ],
                         ),
+                        const SizedBox(height: 16),
+                        _sectionLabel(l10n.companyInfoRegistrationsSectionLabel),
+                        const SizedBox(height: 4),
+                        Text(
+                          l10n.companyInfoRegistrationsHint,
+                          style: TextStyle(
+                              fontSize: AppFontSize.small,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant),
+                        ),
+                        const SizedBox(height: 10),
+                        ..._registrationRows.asMap().entries.map((entry) {
+                          final index = entry.key;
+                          final row = entry.value;
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: Row(
+                              children: [
+                                SizedBox(
+                                  width: 220,
+                                  child: _buildField(
+                                    controller: row.label,
+                                    label: l10n.fieldLabelLabel,
+                                    icon: Icons.label_outline_rounded,
+                                    hint: 'CIN',
+                                    maxLength: 20,
+                                    trailing: PopupMenuButton<String>(
+                                      tooltip:
+                                          l10n.columnLabelsSuggestionsTooltip,
+                                      icon: const Icon(
+                                          Icons.arrow_drop_down_rounded),
+                                      onSelected: (v) =>
+                                          setState(() => row.label.text = v),
+                                      itemBuilder: (_) => [
+                                        for (final s
+                                            in CompanyRegistration.suggestions)
+                                          PopupMenuItem(
+                                              value: s, child: Text(s)),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: _buildField(
+                                    controller: row.value,
+                                    label:
+                                        l10n.companyInfoRegistrationNumberLabel,
+                                    icon: Icons.badge_outlined,
+                                    maxLength: 40,
+                                    trailing: _pdfVisibilityToggle(
+                                        row.show,
+                                        (val) => setState(() =>
+                                            _registrationRows[index] = (
+                                              label: row.label,
+                                              value: row.value,
+                                              show: val,
+                                            ))),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                IconButton(
+                                  tooltip: l10n.tooltipRemove,
+                                  icon: const Icon(Icons.remove_circle_outline,
+                                      color: Colors.redAccent),
+                                  onPressed: () {
+                                    setState(() {
+                                      row.label.dispose();
+                                      row.value.dispose();
+                                      _registrationRows.removeAt(index);
+                                    });
+                                  },
+                                ),
+                              ],
+                            ),
+                          );
+                        }),
+                        if (_registrationRows.length < CompanyRegistration.max)
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: TextButton.icon(
+                              onPressed: () {
+                                setState(() {
+                                  _registrationRows.add((
+                                    label: TextEditingController(),
+                                    value: TextEditingController(),
+                                    show: true,
+                                  ));
+                                });
+                              },
+                              icon: Icon(Icons.add_circle_outline,
+                                  color: Theme.of(context).primaryColor,
+                                  size: 18),
+                              label: Text(l10n.companyInfoAddRegistrationButton,
+                                  style: TextStyle(
+                                      color: Theme.of(context).primaryColor)),
+                            ),
+                          ),
                         const SizedBox(height: 16),
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,

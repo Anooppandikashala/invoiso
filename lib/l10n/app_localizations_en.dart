@@ -915,6 +915,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String createInvoiceSavedEarlierMessage(String number) {
+    return '$number was already saved by your earlier try (the connection dropped before the app got the answer). Changes made after that weren\'t saved — edit it to add them.';
+  }
+
+  @override
   String get createInvoiceDueShortLabel => 'Due';
 
   @override
@@ -2422,6 +2427,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get productMgmtNotesLabel => 'Notes';
 
   @override
+  String get productMgmtMrpLabel => 'MRP';
+
+  @override
   String get fieldEnterValidPriceMessage => 'Enter valid price';
 
   @override
@@ -2517,6 +2525,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get productMgmtCsvDescNotes => 'Free-text notes';
+
+  @override
+  String get productMgmtCsvDescMrp =>
+      'Maximum retail price (numeric), blank = none';
 
   @override
   String get productMgmtCsvDuplicateNote =>
@@ -4168,7 +4180,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pdfSettingsMetadataColumnsWarning =>
-      'Metadata columns print on any A4 template (not A5/A6 or thermal receipts). Each one narrows the others — if the table looks cramped, turn a few off, or switch Grid Classic to Landscape above. Values are captured when an item is added; editing the product later won\'t change past invoices.';
+      'Metadata columns print on any A4 template (not A5/A6 or thermal receipts). Each one narrows the others — if the table looks cramped, turn a few off, or switch to Landscape in PDF Settings → Orientation. Values are captured when an item is added; editing the product later won\'t change past invoices.';
 
   @override
   String get pdfSettingsItemLayoutLabel => 'Item layout';
@@ -4360,6 +4372,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get companyInfoFssaiCodeLabel => 'FSSAI Code';
 
   @override
+  String get companyInfoRegistrationsSectionLabel => 'Other registrations';
+
+  @override
+  String get companyInfoRegistrationsHint =>
+      'Licence or registration numbers printed under the tax ID, e.g. CIN, Udyam No., Drug Licence No. Up to 4.';
+
+  @override
+  String get companyInfoRegistrationNumberLabel => 'Number';
+
+  @override
+  String get companyInfoAddRegistrationButton => 'Add registration';
+
+  @override
   String get companyInfoPhoneHelperText =>
       'Multiple numbers: separate with comma';
 
@@ -4463,6 +4488,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get companyInfoInvalidImageMessage => 'Invalid image file.';
+
+  @override
+  String get companyInfoCmykImageMessage =>
+      'This image uses CMYK colour, which is not supported. Please save it as PNG and upload again.';
 
   @override
   String get companyInfoImageDimensionsMessage =>
@@ -4770,6 +4799,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get productColumnsMetaNotesLabel => 'Notes';
+
+  @override
+  String get productColumnsMetaMrpLabel => 'MRP';
 
   @override
   String get productColumnsExtraCostLabel => 'Extra Cost';
@@ -7459,6 +7491,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Applies to all templates, including Marketplace templates, and to thermal receipts. A template keeps its own heading for any field left blank.';
 
   @override
+  String get columnLabelsMetadataNote =>
+      'Extra product columns switched on in Invoice Settings → Product metadata columns. They print on A4 templates only.';
+
+  @override
   String get columnLabelsQtyNote =>
       'The quantity label is saved with each new invoice. The other labels apply to every PDF, including existing invoices.';
 
@@ -7771,4 +7807,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String invoiceMgmtRestoreSourceDeclinedQuotation(String number) {
     return 'Quotation #$number was declined after this invoice went to trash. The invoice will be restored, but the quotation stays declined and won\'t be linked to it.';
   }
+
+  @override
+  String get cloudOfflineBanner =>
+      'No internet connection — changes can\'t be saved right now';
+
+  @override
+  String get cloudNotSentMessage =>
+      'No internet connection — nothing was sent. Try again when you are back online.';
+
+  @override
+  String get cloudUnknownOutcomeMessage =>
+      'Connection lost before the server replied. If you were saving something, check whether it was saved before trying again.';
+
+  @override
+  String cloudImportStoppedMessage(int done, int total) {
+    return 'Imported $done of $total before the connection dropped.';
+  }
+
+  @override
+  String cloudImportStoppedAtLeastMessage(int done, int total) {
+    return 'Imported at least $done of $total before the connection dropped.';
+  }
+
+  @override
+  String get cloudImportAgainMessage =>
+      'Import the same file again when you are back online: rows already in are listed as duplicates — choose Overwrite for them so all their details are saved.';
+
+  @override
+  String get cloudImportUnmatchedCustomersMessage =>
+      'Customers without email or phone can\'t be matched, so check the list first.';
+
+  @override
+  String get cloudImportUnmatchedSuppliersMessage =>
+      'Suppliers without GSTIN, phone or email can\'t be matched, so check the list first.';
 }

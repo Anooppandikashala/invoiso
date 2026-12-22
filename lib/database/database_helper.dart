@@ -23,7 +23,7 @@ class DatabaseHelper {
   static String? get path => _path;
   static Database? _database;
   static String _dbFileName = 'invoice_manager.db';
-  final dbVersion = 62;
+  final dbVersion = 63;
 
   /// Startup only, before anything has opened a connection yet — just points
   /// at the right file for the first `_initDB()` call. No close/reopen, so
@@ -127,7 +127,8 @@ class DatabaseHelper {
         manufacture_name TEXT,
         supplier_name TEXT,
         sku_code TEXT,
-        notes TEXT
+        notes TEXT,
+        mrp REAL
       )
     ''');
 
@@ -1417,6 +1418,19 @@ class DatabaseHelper {
     }
 
     if (oldVersion < 62) await _upgradeTo62(db);
+
+    // MRP for a product (MrpColumnPlan.md). NULL on every pre-v63 row.
+    if (oldVersion < 63) {
+      await _runMigrationStep(db, 63, 'add_mrp_to_product_metadata',
+          () => db.execute('ALTER TABLE product_metadata ADD COLUMN mrp REAL'));
+      // Landscape now applies to every template, not only Grid Classic: an
+      // old "on" left over from Grid Classic would turn other templates.
+      await _runMigrationStep(db, 63, 'reset_pdf_landscape_unless_grid_classic',
+          () => db.execute('''
+            UPDATE settings SET value = 'false' WHERE key = 'pdf_landscape'
+              AND COALESCE((SELECT value FROM settings WHERE key = 'invoice_template'), 'classic') != 'gridClassic'
+          '''));
+    }
   }
 
   /// v62 body (purchase GST reports, PurchaseGstReportsPlan.md P0).

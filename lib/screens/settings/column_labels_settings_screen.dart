@@ -7,6 +7,8 @@ import 'package:invoiso/common/constants.dart';
 import 'package:invoiso/l10n/app_localizations.dart';
 import 'package:invoiso/providers/repositories.dart';
 import 'package:invoiso/services/pdf/pdf_settings.dart';
+import 'package:invoiso/services/pdf/pdf_widgets.dart'
+    show pdfMetadataColumnKeys, pdfMetaHeaderText;
 
 /// Settings → Column Labels: custom item-table headings for the built-in PDF
 /// templates and thermal receipts. Qty keeps its own setting (saved into each
@@ -31,10 +33,15 @@ class _ColumnLabelsSettingsScreenState
     'tax': ['Tax', 'Sales Tax', 'VAT', 'GST'],
     'discount': ['Discount', 'Disc.', 'Less'],
     'total': ['Total', 'Amount', 'Line Total'],
+    'batchNumber': ['Batch', 'Batch No.', 'Lot No.'],
+    'expiryDate': ['Exp', 'Exp. Date', 'Expiry'],
+    'mrp': ['MRP', 'M.R.P'],
+    'manufactureName': ['Company', 'Mfr.', 'Manufacturer', 'Brand'],
   };
 
   final Map<String, TextEditingController> _controllers = {
-    for (final k in [...kColumnLabelKeys, _qtyKey]) k: TextEditingController(),
+    for (final k in [...kColumnLabelKeys, ...pdfMetadataColumnKeys, _qtyKey])
+      k: TextEditingController(),
   };
   bool _isLoading = true;
   bool _isSaving = false;
@@ -63,7 +70,7 @@ class _ColumnLabelsSettingsScreenState
         await ref.read(companyInfoRepositoryProvider).getCompanyInfo();
     if (!mounted) return;
     setState(() {
-      for (final k in kColumnLabelKeys) {
+      for (final k in [...kColumnLabelKeys, ...pdfMetadataColumnKeys]) {
         _controllers[k]!.text = labels[k] ?? '';
       }
       _controllers[_qtyKey]!.text = qty;
@@ -79,7 +86,7 @@ class _ColumnLabelsSettingsScreenState
     try {
       final settingsRepo = ref.read(settingsRepositoryProvider);
       final labels = {
-        for (final k in kColumnLabelKeys)
+        for (final k in [...kColumnLabelKeys, ...pdfMetadataColumnKeys])
           if (_controllers[k]!.text.trim().isNotEmpty)
             k: _controllers[k]!.text.trim(),
       };
@@ -94,6 +101,34 @@ class _ColumnLabelsSettingsScreenState
       );
     } finally {
       if (mounted) setState(() => _isSaving = false);
+    }
+  }
+
+  // Same names as Invoice Settings → Product metadata columns.
+  String _metaLabel(AppLocalizations l10n, String key) {
+    switch (key) {
+      case 'storageLocation':
+        return l10n.productColumnsMetaStorageLocationLabel;
+      case 'containerNumber':
+        return l10n.productColumnsMetaContainerNumberLabel;
+      case 'batchNumber':
+        return l10n.productColumnsMetaBatchNumberLabel;
+      case 'expiryDate':
+        return l10n.productColumnsMetaExpiryDateLabel;
+      case 'mrp':
+        return l10n.productColumnsMetaMrpLabel;
+      case 'manufactureDate':
+        return l10n.productColumnsMetaManufactureDateLabel;
+      case 'manufactureName':
+        return l10n.productColumnsMetaManufactureNameLabel;
+      case 'supplierName':
+        return l10n.productColumnsMetaSupplierNameLabel;
+      case 'skuCode':
+        return l10n.productColumnsMetaSkuCodeLabel;
+      case 'notes':
+        return l10n.productColumnsMetaNotesLabel;
+      default:
+        return key;
     }
   }
 
@@ -112,7 +147,7 @@ class _ColumnLabelsSettingsScreenState
           helperMaxLines: 3,
           isDense: true,
           prefixIcon: Icon(icon),
-          suffixIcon: PopupMenuButton<String>(
+          suffixIcon: _suggestions[key] == null ? null : PopupMenuButton<String>(
             tooltip: l10n.columnLabelsSuggestionsTooltip,
             icon: const Icon(Icons.arrow_drop_down),
             onSelected: (v) => setState(() => _controllers[key]!.text = v),
@@ -260,6 +295,15 @@ class _ColumnLabelsSettingsScreenState
                               'Discount', Icons.discount_outlined),
                           _field('total', l10n.columnLabelsTotalLabel, 'Total',
                               Icons.functions),
+                          const SizedBox(height: 12),
+                          Text(l10n.pdfSettingsMetadataColumnsLabel,
+                              style: const TextStyle(fontWeight: FontWeight.bold)),
+                          const SizedBox(height: 4),
+                          Text(l10n.columnLabelsMetadataNote, style: mutedStyle),
+                          const SizedBox(height: 12),
+                          for (final k in pdfMetadataColumnKeys)
+                            _field(k, _metaLabel(l10n, k), pdfMetaHeaderText(k),
+                                Icons.view_column_outlined),
                         ],
                       ),
                     ),

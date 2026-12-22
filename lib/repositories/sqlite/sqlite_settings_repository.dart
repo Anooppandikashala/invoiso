@@ -50,6 +50,10 @@ class SqliteSettingsRepository implements SettingsRepository {
   @override
   Future<void> setBankAccounts(List<BankAccount> accounts) => SettingsService.setBankAccounts(accounts);
   @override
+  Future<List<CompanyRegistration>> getCompanyRegistrations() => SettingsService.getCompanyRegistrations();
+  @override
+  Future<void> setCompanyRegistrations(List<CompanyRegistration> entries) => SettingsService.setCompanyRegistrations(entries);
+  @override
   Future<ProductColumnsConfig> getProductColumnsConfig() => SettingsService.getProductColumnsConfig();
   @override
   Future<void> setProductColumnsConfig(ProductColumnsConfig config) => SettingsService.setProductColumnsConfig(config);

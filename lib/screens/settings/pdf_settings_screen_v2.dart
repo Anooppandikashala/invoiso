@@ -345,6 +345,13 @@ class _PdfSettingsScreenV2State extends ConsumerState<PdfSettingsScreenV2> {
     });
   }
 
+  // Orientation switch: store / custom layouts and every built-in but
+  // Compact (A6) and thermal.
+  bool get _orientationAvailable =>
+      _previewedPack != null ||
+      _previewedBlockLayout != null ||
+      _previewedTemplate.supportsLandscape;
+
   ActiveTemplatePack? get _previewedPack =>
       _selectedPackId == null ? null : _packInfo[_selectedPackId];
 
@@ -551,10 +558,7 @@ class _PdfSettingsScreenV2State extends ConsumerState<PdfSettingsScreenV2> {
 
       final pageSize = _previewedPageSize;
       final pageFmt = PDFService.pageSizeToFormat(pageSize);
-      final isLandscape = _previewedLandscape &&
-          (_previewedTemplate == InvoiceTemplate.gridClassic ||
-              _previewedBlockLayout != null);
-      final effectiveFormat = isLandscape ? pageFmt.landscape : pageFmt;
+      final isLandscape = _previewedLandscape && _orientationAvailable;
 
       final fontSizeScale = pdfFontSizeFromKey(_previewedPdfFontSize).scale;
 
@@ -592,7 +596,8 @@ class _PdfSettingsScreenV2State extends ConsumerState<PdfSettingsScreenV2> {
         signaturePosition: base.signaturePosition,
         signatureSizePx: base.signatureSizePx,
         showPreviousBalance: base.showPreviousBalance,
-        pageFormat: effectiveFormat,
+        // Portrait size + landscape flag: PDFService turns the page, as when printing.
+        pageFormat: pageFmt,
         pageSize: pageSize,
         showTotalQuantity: _previewedShowTotalQuantity,
         pdfTheme: base.pdfTheme,
@@ -608,6 +613,7 @@ class _PdfSettingsScreenV2State extends ConsumerState<PdfSettingsScreenV2> {
         showCompanyName: base.showCompanyName,
         showPan: base.showPan,
         showFssai: base.showFssai,
+        companyRegistrations: base.companyRegistrations,
         showWebsite: base.showWebsite,
         showAddress: base.showAddress,
         showLogo: base.showLogo,
@@ -894,9 +900,7 @@ class _PdfSettingsScreenV2State extends ConsumerState<PdfSettingsScreenV2> {
         await ThermalPrinterService.printInvoice(context, sampleInvoice);
       } else {
         final pageFmt = PDFService.pageSizeToFormat(_previewedPageSize);
-        final isLandscape = _previewedLandscape &&
-            (_previewedTemplate == InvoiceTemplate.gridClassic ||
-                _previewedBlockLayout != null);
+        final isLandscape = _previewedLandscape && _orientationAvailable;
         final effectiveFormat = isLandscape ? pageFmt.landscape : pageFmt;
 
         await Printing.layoutPdf(
@@ -2054,7 +2058,7 @@ class _PdfSettingsScreenV2State extends ConsumerState<PdfSettingsScreenV2> {
                 _previewedTemplate == InvoiceTemplate.gridClassic ||
                 _previewedTemplate == InvoiceTemplate.thermal)
               _buildTotalQuantityToggle(),
-            if (_previewedTemplate == InvoiceTemplate.gridClassic) ...[
+            if (_orientationAvailable) ...[
               const SizedBox(height: 8),
               _buildOrientationField(),
             ],

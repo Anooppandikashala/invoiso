@@ -169,6 +169,7 @@ class PDFService {
       BackendServices.settings.getSetting(SettingKey.deliveryNotePrefix), // 76
       BackendServices.settings.getSetting(SettingKey.deliveryNoteLayout), // 77
       BackendServices.settings.getSetting(SettingKey.showComputerGeneratedNote), // 78
+      BackendServices.settings.getSetting(SettingKey.companyRegistrations), // 79
     ]);
     // Installed .invoiso template, decoded in memory only; replaces a custom layout.
     final pack = await loadActiveTemplatePack(results[70] as String?);
@@ -244,6 +245,10 @@ class PDFService {
       showCompanyName: results[32] as bool,
       showPan: results[33] as bool,
       showFssai: results[34] as bool,
+      companyRegistrations: [
+        for (final r in CompanyRegistration.listFromJson(results[79] as String?))
+          if (r.printable) r,
+      ],
       showWebsite: results[35] as bool,
       showAddress: results[36] as bool,
       showLogo: results[37] as bool,
@@ -366,6 +371,14 @@ class PDFService {
           s.bankAccounts.firstOrNull;
     }
 
+    // Landscape (PDF Settings → Orientation): turned page for the A4
+    // templates. Grid Classic turns its own page; Compact / thermal can't.
+    final turnedFormat = s.landscape &&
+            s.template.supportsLandscape &&
+            s.template != InvoiceTemplate.gridClassic
+        ? s.pageFormat.landscape
+        : s.pageFormat;
+
     // Simple challan for delivery notes: replaces the invoice template,
     // marketplace ones too. Thermal paper keeps the thermal template, which
     // hides prices itself in the no-price layout.
@@ -401,7 +414,9 @@ class PDFService {
         showFooterBranding: s.showFooterBranding,
         computerGeneratedNote: cgNote,
         themeColor: s.themeColor,
-        pageFormat: s.pageFormat,
+        pageFormat: s.landscape && s.template.supportsLandscape
+            ? s.pageFormat.landscape
+            : s.pageFormat,
         columnLabels: s.columnLabels,
         fontSizeScale: s.fontSizeScale,
         attachmentsAsList: s.attachmentsAsList,
@@ -415,6 +430,7 @@ class PDFService {
         showCompanyName: s.showCompanyName,
         showPan: s.showPan,
         showFssai: s.showFssai,
+        companyRegistrations: s.companyRegistrations,
         showCustomerBusinessName: s.showCustomerBusinessName,
         showCustomerAddress: s.showCustomerAddress,
         showCustomerPhone: s.showCustomerPhone,
@@ -426,7 +442,15 @@ class PDFService {
     }
 
     // Imported block layouts replace the built-in templates entirely.
-    final blockLayout = s.blockLayout;
+    // Landscape turns any store / custom layout (the engine reads
+    // page.orientation; the layout's own paper size is kept).
+    final layoutPage = s.blockLayout?['page'] ?? s.blockLayout?['paper'];
+    final blockLayout = s.landscape && s.blockLayout != null
+        ? {
+            ...s.blockLayout!,
+            'page': {if (layoutPage is Map) ...layoutPage, 'orientation': 'landscape'},
+          }
+        : s.blockLayout;
     final blocks = blockLayout?['layout'];
     if (blockLayout != null && blocks is List && blocks.isNotEmpty) {
       // A broken imported layout must never stop invoices from printing: build
@@ -558,7 +582,7 @@ class PDFService {
           signaturePosition: s.signaturePosition,
           signatureSizePx: s.signatureSizePx,
           previousBalanceDue: effectivePreviousBalance,
-          pageFormat: s.pageFormat,
+          pageFormat: turnedFormat,
           metadataColumns: s.metadataColumns,
           columnLabels: s.columnLabels,
           fontSizeScale: s.fontSizeScale,
@@ -583,6 +607,7 @@ class PDFService {
           showCompanyName: s.showCompanyName,
           showPan: s.showPan,
           showFssai: s.showFssai,
+          companyRegistrations: s.companyRegistrations,
           showWebsite: s.showWebsite,
           showAddress: s.showAddress,
           showLogo: s.showLogo,
@@ -630,7 +655,7 @@ class PDFService {
           signaturePosition: s.signaturePosition,
           signatureSizePx: s.signatureSizePx,
           previousBalanceDue: effectivePreviousBalance,
-          pageFormat: s.pageFormat,
+          pageFormat: turnedFormat,
           metadataColumns: s.metadataColumns,
           columnLabels: s.columnLabels,
           fontSizeScale: s.fontSizeScale,
@@ -655,6 +680,7 @@ class PDFService {
           showCompanyName: s.showCompanyName,
           showPan: s.showPan,
           showFssai: s.showFssai,
+          companyRegistrations: s.companyRegistrations,
           showWebsite: s.showWebsite,
           showAddress: s.showAddress,
           showLogo: s.showLogo,
@@ -702,7 +728,7 @@ class PDFService {
           signaturePosition: s.signaturePosition,
           signatureSizePx: s.signatureSizePx,
           previousBalanceDue: effectivePreviousBalance,
-          pageFormat: s.pageFormat,
+          pageFormat: turnedFormat,
           metadataColumns: s.metadataColumns,
           columnLabels: s.columnLabels,
           fontSizeScale: s.fontSizeScale,
@@ -727,6 +753,7 @@ class PDFService {
           showCompanyName: s.showCompanyName,
           showPan: s.showPan,
           showFssai: s.showFssai,
+          companyRegistrations: s.companyRegistrations,
           showWebsite: s.showWebsite,
           showAddress: s.showAddress,
           showLogo: s.showLogo,
@@ -774,7 +801,7 @@ class PDFService {
           signaturePosition: s.signaturePosition,
           signatureSizePx: s.signatureSizePx,
           previousBalanceDue: effectivePreviousBalance,
-          pageFormat: s.pageFormat,
+          pageFormat: turnedFormat,
           metadataColumns: s.metadataColumns,
           columnLabels: s.columnLabels,
           fontSizeScale: s.fontSizeScale,
@@ -799,6 +826,7 @@ class PDFService {
           showCompanyName: s.showCompanyName,
           showPan: s.showPan,
           showFssai: s.showFssai,
+          companyRegistrations: s.companyRegistrations,
           showWebsite: s.showWebsite,
           showAddress: s.showAddress,
           showLogo: s.showLogo,
@@ -869,6 +897,7 @@ class PDFService {
           showCompanyName: s.showCompanyName,
           showPan: s.showPan,
           showFssai: s.showFssai,
+          companyRegistrations: s.companyRegistrations,
           showAddress: s.showAddress,
           showLogo: s.showLogo,
         ));
@@ -913,6 +942,7 @@ class PDFService {
           showCustomerEmail: s.showCustomerEmail,
           showPan: s.showPan,
           showFssai: s.showFssai,
+          companyRegistrations: s.companyRegistrations,
           showRoundOff: s.showRoundOff,
           showLeadingZeros: s.showLeadingZeros,
           showPhone: s.showPhone,
@@ -993,6 +1023,7 @@ class PDFService {
           showCompanyName: s.showCompanyName,
           showPan: s.showPan,
           showFssai: s.showFssai,
+          companyRegistrations: s.companyRegistrations,
           showAddress: s.showAddress,
           showLogo: s.showLogo,
           brandingInFrame: brandingInFrame,
@@ -1163,8 +1194,11 @@ class PDFService {
                       } else {
                         final pageSize =
                             await BackendServices.settings.getPageSize();
+                        final landscape = template.supportsLandscape &&
+                            await BackendServices.settings.getPdfLandscape();
+                        final pageFmt = pageSizeToFormat(pageSize);
                         await Printing.layoutPdf(
-                            format: pageSizeToFormat(pageSize),
+                            format: landscape ? pageFmt.landscape : pageFmt,
                             onLayout: (_) async => pdfBytes);
                       }
                     },

@@ -72,6 +72,7 @@ pw.MultiPage buildMinimalTemplate(
   bool showCompanyName = true,
   bool showPan = true,
   bool showFssai = true,
+  List<CompanyRegistration> companyRegistrations = const [],
   bool showWebsite = true,
   bool showAddress = true,
   bool showLogo = true,
@@ -263,6 +264,12 @@ pw.MultiPage buildMinimalTemplate(
                 pw.Text(line,
                     style: pw.TextStyle(
                         fontStyle: pw.FontStyle.italic, fontSize: style.bodyFontSize)),
+              if (companyRegistrations.isNotEmpty)
+                companyRegistrationsWrap(
+                    companyRegistrations,
+                    pw.TextStyle(
+                        fontStyle: pw.FontStyle.italic,
+                        fontSize: style.bodyFontSize)),
             ],
           ),
           // Same row as Bill To: FROM | SHIP TO (centred block, left-aligned

@@ -138,6 +138,7 @@ const pdfMetadataColumnKeys = [
   'manufactureName',
   'manufactureDate',
   'expiryDate',
+  'mrp',
   'supplierName',
   'skuCode',
   'notes',
@@ -147,6 +148,15 @@ double pdfMetaColFlex(String key) =>
     (key == 'expiryDate' || key == 'manufactureDate') ? 1.6
         : (key == 'notes') ? 2.2
         : 1.4;
+
+/// Other registrations (CIN, D.L. No. ...) in a template header: a line
+/// breaks between entries, never inside one.
+pw.Widget companyRegistrationsWrap(
+        List<CompanyRegistration> registrations, pw.TextStyle style,
+        {pw.WrapAlignment alignment = pw.WrapAlignment.start}) =>
+    pw.Wrap(alignment: alignment, spacing: 12, children: [
+      for (final r in registrations) pw.Text(r.text, style: style),
+    ]);
 
 String pdfMetaHeaderText(String key, {bool short = false}) {
   switch (key) {
@@ -168,6 +178,8 @@ String pdfMetaHeaderText(String key, {bool short = false}) {
       return 'SKU';
     case 'notes':
       return 'Notes';
+    case 'mrp':
+      return 'MRP';
     default:
       return key;
   }
@@ -201,6 +213,8 @@ String pdfMetaCellValue(InvoiceItem item, String key, String datePattern) {
       return m.skuCode ?? '';
     case 'notes':
       return m.notes ?? '';
+    case 'mrp':
+      return m.mrp == null ? '' : AmountFormat.money(m.mrp!);
     default:
       return '';
   }
@@ -850,14 +864,17 @@ pw.Widget buildInvoiceTable(Invoice invoice,
     Map<String, bool> metadataColumns = const {},
     Map<String, String> columnLabels = const {},
     String metadataDatePattern = 'dd/MM/yyyy'}) {
+  // A turned page (landscape) is still the same paper size.
+  final bool landscape = isLandscape || pageFormat.width > pageFormat.height;
+  final PdfPageFormat paper = pageFormat.portrait;
   // Optional product-metadata snapshot columns — any A4 template. Order is
   // fixed; only the keys the user enabled are kept.
-  final List<String> metaKeys = (pageFormat == PdfPageFormat.a4)
+  final List<String> metaKeys = (paper == PdfPageFormat.a4)
       ? pdfMetadataColumnKeys.where((k) => metadataColumns[k] == true).toList()
       : const <String>[];
   // Metadata columns eat into table width in portrait. Shorten the Discount
   // header to claw back space whenever any are on.
-  final bool shortDiscountHeader = !isLandscape && metaKeys.isNotEmpty;
+  final bool shortDiscountHeader = !landscape && metaKeys.isNotEmpty;
   final bool isGlobalTaxMode = invoice.taxMode == TaxMode.global;
   final double itemsTotal = invoice.items.fold(0.0, (s, i) => s + i.total);
   final bool taxColumnOn = showTaxColumn && invoice.taxMode != TaxMode.none;
@@ -878,7 +895,7 @@ pw.Widget buildInvoiceTable(Invoice invoice,
 
   int col = 0;
   final Map<int, pw.TableColumnWidth> colWidths = {
-    if (showSlNo) col++: pw.FlexColumnWidth(getSlNumberFlex(pageFormat,template,isLandscape)),
+    if (showSlNo) col++: pw.FlexColumnWidth(getSlNumberFlex(paper,template,landscape)),
     col++: showHsn ? const pw.FlexColumnWidth(3) : const pw.FlexColumnWidth(4),
     if (showHsn) col: const pw.FlexColumnWidth(1.4),
   };
@@ -1014,7 +1031,7 @@ pw.Widget buildInvoiceTable(Invoice invoice,
             cellPaddingH: cellPaddingH,
             cellPaddingV: cellPaddingV),
       for (final k in metaKeys)
-        buildTableCell(pdfMetaHeaderText(k, short: !isLandscape),
+        buildTableCell(columnLabels[k] ?? pdfMetaHeaderText(k, short: !landscape),
             isHeader: true,
             textColor: textColor,
             fontSize: headerFontSize,
@@ -1088,7 +1105,9 @@ pw.Widget buildInvoiceTable(Invoice invoice,
   );
 
   final itemWidgets = <pw.Widget>[];
+  int? firstItemEnd; // widgets of item 1 (row + its description row)
   invoice.items.asMap().forEach((index, item) {
+    if (index == 1) firstItemEnd = itemWidgets.length;
     final rowColor = (template == InvoiceTemplate.gridClassic)
         ? null
         : (index % 2 == 0 ? PdfColors.white : PdfColors.grey100);
@@ -1283,8 +1302,17 @@ pw.Widget buildInvoiceTable(Invoice invoice,
   return pw.Column(
     crossAxisAlignment: pw.CrossAxisAlignment.stretch,
     children: [
-      rowTable(headerRow),
-      ...itemWidgets,
+      // Heading kept with the first item: never alone at a page bottom.
+      pw.Container(
+        child: pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+          children: [
+            rowTable(headerRow),
+            ...itemWidgets.take(firstItemEnd ?? itemWidgets.length),
+          ],
+        ),
+      ),
+      ...itemWidgets.skip(firstItemEnd ?? itemWidgets.length),
       if (template != InvoiceTemplate.gridClassic)
         dividerLine(isCompact: template == InvoiceTemplate.compact),
       if (totalQuantityText != null)

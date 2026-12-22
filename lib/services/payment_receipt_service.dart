@@ -48,6 +48,10 @@ class PaymentReceiptService {
     final pdf = pw.Document(theme: pdfTheme);
     final company = await BackendServices.companyInfo.getCompanyInfo();
     final base64Logo = await BackendServices.settings.getCompanyLogo();
+    final registrations = [
+      for (final r in await BackendServices.settings.getCompanyRegistrations())
+        if (r.printable) r.text,
+    ];
     final logoImage =
         base64Logo != null ? pw.MemoryImage(base64Decode(base64Logo)) : null;
     final sym = invoice.currencySymbol;
@@ -69,6 +73,7 @@ class PaymentReceiptService {
           logoImage: logoImage,
           dateFmt: dateFmt,
           showLeadingZeros: showLeadingZeros,
+          registrations: registrations,
         ),
       ),
     );
@@ -84,6 +89,7 @@ class PaymentReceiptService {
     required pw.MemoryImage? logoImage,
     required String dateFmt,
     required bool showLeadingZeros,
+    required List<String> registrations,
   }) {
     const accentColor = PdfColors.indigo800;
     final isPaidInFull = payment.balanceAfter <= 0;
@@ -131,6 +137,10 @@ class PaymentReceiptService {
                             fontSize: 9, color: PdfColors.grey700)),
                   if ((company?.fssaiCode ?? '').isNotEmpty)
                     pw.Text('FSSAI: ${company!.fssaiCode}',
+                        style: const pw.TextStyle(
+                            fontSize: 9, color: PdfColors.grey700)),
+                  for (final r in registrations)
+                    pw.Text(r,
                         style: const pw.TextStyle(
                             fontSize: 9, color: PdfColors.grey700)),
                 ],

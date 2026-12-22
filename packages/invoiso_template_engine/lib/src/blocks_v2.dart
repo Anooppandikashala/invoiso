@@ -689,7 +689,20 @@ extension _BlocksV2 on _BlockLayoutRenderer {
     final fit = ColumnFit(
         [for (final c in columns) _BlockLayoutRenderer._columnWidth(c['width'])],
         cellTexts,
-        padding.horizontal);
+        padding.horizontal,
+        headers: [
+          for (final column in columns)
+            if (header == null)
+              const <FitCellText>[]
+            else
+              [
+                (
+                  text: heading(_resolve((column['label'] ?? '').toString()), column['id']?.toString()),
+                  size: _fs(_BlockLayoutRenderer._double(header['size'], fallback: size), 'tableHeader'),
+                  bold: header['bold'] != false,
+                )
+              ],
+        ]);
     final columnWidths = {
       for (var i = 0; i < columns.length; i++) i: fit.widthOf(i),
     };
@@ -794,7 +807,8 @@ extension _BlocksV2 on _BlockLayoutRenderer {
     if (groupedHeader == null && !bodyRows.any((r) => r.detail.isNotEmpty)) {
       return [
         ...titleWidgets,
-        pw.Table(
+        KeepHeaderTable(
+          headerRows: headerRow != null ? 1 : 0,
           border: tableBorder,
           columnWidths: columnWidths,
           children: [
@@ -808,7 +822,8 @@ extension _BlocksV2 on _BlockLayoutRenderer {
 
     return [
       ...titleWidgets,
-      pw.Table(
+      KeepHeaderTable(
+        headerRows: headerRow != null ? 1 : 0,
         columnWidths: const {0: pw.FlexColumnWidth()},
         children: [
           if (headerRow != null)
@@ -938,11 +953,12 @@ typedef FitCellText = ({String text, double size, bool bold});
 /// be helped, keeps the template's widths exactly. Also used by the app's
 /// built-in templates.
 class ColumnFit {
-  ColumnFit(this.base, this.texts, this.padding);
+  ColumnFit(this.base, this.texts, this.padding, {this.headers});
 
   final List<pw.TableColumnWidth> base;
   final List<List<FitCellText>> texts; // per column
   final double padding; // left + right cell padding
+  final List<List<FitCellText>>? headers; // per column: words must fit, never wrap mid-word
   List<double>? _flex;
 
   /// Column [i]'s width for the table (fixed widths stay as they are).
@@ -967,33 +983,61 @@ class ColumnFit {
       return font.getFont(context).stringMetrics(word).advanceWidth * t.size;
     }
 
-    // Widest word of a column + padding (+1 pt so it never just touches).
-    double widestWord(int i) => texts[i].fold(0.0, (m, t) {
+    // Widest word of a column, heading included, + padding (+1 pt so it
+    // never just touches).
+    double widest(List<FitCellText> ts) => ts.fold(0.0, (m, t) {
           for (final w in t.text.split(RegExp(r'\s+'))) {
             m = math.max(m, measure(t, w));
           }
           return m;
-        }) + padding + 1;
+        });
+    double cellWord(int i) => widest(texts[i]) + padding + 1;
+    double widestWord(int i) =>
+        math.max(widest(texts[i]), widest(headers?[i] ?? const [])) + padding + 1;
+    // Longest cell on one line (headings may wrap between words).
+    double longestLine(int i) =>
+        texts[i].fold(0.0, (m, t) => math.max(m, measure(t, t.text.trim()))) + padding + 1;
     final width = [for (final f in flex) f / total * room];
-    final need = <int, double>{}; // single-word column → missing points
-    final spare = <int, double>{}; // wrapping column → points it can give
+    // Column narrower than its widest word → missing points: cell words
+    // (dates, amounts) first, then heading words with what is left.
+    final need = <int, double>{};
+    final headerNeed = <int, double>{};
+    final spare = <int, double>{}; // column → points it can give
     for (var i = 0; i < base.length; i++) {
       if (flex[i] == 0 || texts[i].every((t) => t.text.trim().isEmpty)) continue;
-      if (texts[i].any((t) => t.text.trim().contains(RegExp(r'\s')))) {
-        spare[i] = math.max(0, width[i] - math.max(widestWord(i), width[i] / 2));
-      } else {
-        final missing = widestWord(i) - width[i];
-        if (missing > 0) need[i] = missing;
+      final word = widestWord(i);
+      if (word > width[i]) {
+        final cell = cellWord(i);
+        if (cell > width[i]) need[i] = cell - width[i];
+        if (word > math.max(cell, width[i])) {
+          headerNeed[i] = word - math.max(cell, width[i]);
+        }
+        continue;
+      }
+      // Short cells (Qty "1 pcs", amounts) give what their longest line
+      // doesn't use; longer text that wraps anyway, down to a third.
+      final line = longestLine(i);
+      spare[i] = width[i] - math.max(word, line <= width[i] ? line : width[i] / 3);
+    }
+    final available = spare.values.fold(0.0, (a, b) => a + b);
+    // Not enough room for all: fix the smallest shortfalls first, each in
+    // full (a column still short of its word wraps anyway).
+    var given = 0.0;
+    final short = <int>{}; // cell words still not fitting
+    for (final needs in [need, headerNeed]) {
+      for (final e in needs.entries.toList()..sort((a, b) => a.value.compareTo(b.value))) {
+        if (short.contains(e.key)) continue;
+        if (given + e.value > available) {
+          short.add(e.key);
+          continue;
+        }
+        width[e.key] += e.value;
+        given += e.value;
       }
     }
-    final missing = need.values.fold(0.0, (a, b) => a + b);
-    final available = spare.values.fold(0.0, (a, b) => a + b);
-    if (missing == 0 || available < missing) return flex;
-    for (final e in need.entries) {
-      width[e.key] += e.value;
-    }
+    if (given == 0) return flex;
     for (final e in spare.entries) {
-      width[e.key] -= missing * e.value / available;
+      width[e.key] -= given * e.value / available;
     }
     return [for (final w in width) w / room * total];
   }
@@ -1001,6 +1045,76 @@ class ColumnFit {
 
 /// A [ColumnFit] column, or several (a header group spanning them). [flex]
 /// is the template's own (before fitting).
+/// Table whose heading row never sits alone at the bottom of a page: when
+/// only the heading fits, the whole table starts on the next page instead.
+/// Once only — a first row taller than a page splits as before. The flag
+/// lives in the page context, so the paint pass replays the same layout.
+class KeepHeaderTable extends pw.Table {
+  KeepHeaderTable({
+    required this.headerRows,
+    super.children,
+    super.border,
+    super.columnWidths,
+  });
+
+  final int headerRows;
+  bool _moved = false; // already pushed to a new page once
+  bool _moveNow = false; // this layout pushes it
+
+  pw.TableContext get _table => super.saveContext() as pw.TableContext;
+
+  @override
+  pw.WidgetContext saveContext() => _KeepHeaderContext()
+    ..apply(_table)
+    ..moved = _moved
+    ..moveNow = _moveNow;
+
+  @override
+  void restoreContext(covariant _KeepHeaderContext context) {
+    super.restoreContext(context);
+    _moved = context.moved || context.moveNow;
+  }
+
+  @override
+  void applyContext(covariant _KeepHeaderContext context) {
+    _table.apply(context);
+    _moved = context.moved;
+  }
+
+  @override
+  void layout(pw.Context context, pw.BoxConstraints constraints,
+      {bool parentUsesSize = false}) {
+    super.layout(context, constraints, parentUsesSize: parentUsesSize);
+    final table = _table;
+    _moveNow = !_moved &&
+        headerRows > 0 &&
+        table.firstLine == 0 &&
+        table.lastLine == headerRows &&
+        children.length > headerRows;
+    if (_moveNow) {
+      table.lastLine = 0; // nothing printed here (Table.paint skips it)
+      box = PdfRect(box!.x, box!.y, box!.width, 0);
+    }
+  }
+}
+
+class _KeepHeaderContext extends pw.TableContext {
+  bool moved = false;
+  bool moveNow = false;
+
+  @override
+  void apply(pw.TableContext other) {
+    super.apply(other);
+    if (other is _KeepHeaderContext) {
+      moved = other.moved;
+      moveNow = other.moveNow;
+    }
+  }
+
+  @override
+  pw.WidgetContext clone() => _KeepHeaderContext()..apply(this);
+}
+
 class FitColumnWidth extends pw.FlexColumnWidth {
   FitColumnWidth(this.fit, this.cols)
       : super(cols.fold(0.0, (t, i) => t + (fit.base[i] as pw.FlexColumnWidth).flex));
