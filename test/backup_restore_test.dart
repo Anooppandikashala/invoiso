@@ -11,6 +11,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:invoiso/backup/backup_manager.dart';
+import 'package:invoiso/database/batch_service.dart';
+import 'package:invoiso/database/product_service.dart';
+import 'package:invoiso/common/common.dart';
+import 'package:invoiso/models/product.dart';
 import 'package:invoiso/database/database_helper.dart';
 import 'package:invoiso/database/invoice_attachment_service.dart';
 import 'package:invoiso/models/invoice_attachment.dart';
@@ -176,6 +180,56 @@ void main() {
       expect(result.message, contains('newer version'));
     }
     expect(await db.query('customers', where: "id = 'keep'"), hasLength(1));
+  });
+
+  // ── Batch-wise stock (BatchStockPlan.md P8) ──
+
+  Future<void> seedBatches() async {
+    await ProductService.insertProduct(Product(
+        id: 'vac', name: 'PPR Vaccine', description: '', price: 230, stock: 0,
+        hsncode: '', tax_rate: 0));
+    await BatchService.enableMode();
+    final b = await BatchService.upsertByNumber(
+        productId: 'vac', batchNumber: 'B-1', expiryDate: '2027-06-30',
+        manufactureDate: '2026-01-31', mrp: 280, purchaseCost: 167.42, salePrice: 210);
+    await BatchService.addStock(b.id, 12);
+  }
+
+  for (final type in [BackupType.json, BackupType.database]) {
+    test('${type.name} backup round-trips batches, their details and the mode', () async {
+      await seedBatches();
+      final before = await (await DatabaseHelper().database).query('product_batches');
+      final r = await BackupManager().createBackup(
+          companyId: 'default', companyName: 'Test', type: type,
+          customPath: join(tmp.path, 'out_${type.name}'));
+      expect(r.success, isTrue, reason: r.message);
+
+      await DatabaseHelper().switchToFile('live_${n++}.db'); // empty company
+      final result = await BackupManager().restoreBackup(backupPath: r.filePath!);
+      expect(result.success, isTrue, reason: result.message);
+
+      final db = await DatabaseHelper().database;
+      expect(await db.query('product_batches'), before);
+      expect(await BatchService.isModeOn(), isTrue);
+      expect((await ProductService.getProductById('vac'))!.stock, 12);
+    });
+  }
+
+  test('restoring an old JSON backup (no batches) clears batches and turns the mode off', () async {
+    await seedBatches();
+    final path = writeJson('pre_batch.json', {
+      'products': [
+        {'id': 'old', 'name': 'Old Item', 'price': 10, 'stock': 3}
+      ],
+      'settings': [
+        {'key': 'currency', 'value': 'INR'}
+      ],
+    });
+    final result = await BackupManager().restoreBackup(backupPath: path);
+    expect(result.success, isTrue, reason: result.message);
+    final db = await DatabaseHelper().database;
+    expect(await db.query('product_batches'), isEmpty);
+    expect(await BatchService.isModeOn(), isFalse);
   });
 
   // ── Invoice photos in .invoicedb backups ──

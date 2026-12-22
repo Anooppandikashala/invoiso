@@ -292,6 +292,9 @@ class ProductService {
     final db = await dbHelper.database;
     await db.delete('products', where: 'id = ?', whereArgs: [id]);
     await db.delete('product_metadata', where: 'product_id = ?', whereArgs: [id]);
+    // Batch-wise stock: its batches go with it (lines keep their printed
+    // batch details; batch_id just no longer resolves).
+    await db.delete('product_batches', where: 'product_id = ?', whereArgs: [id]);
   }
 
   // ─────────────────────────────────────────────
@@ -426,6 +429,7 @@ class ProductService {
   static Future<void> deleteAllProducts() async {
     final db = await dbHelper.database;
     await db.delete('products');
+    await db.delete('product_batches');
   }
 
   /// Insert products in batches of [batchSize] rows per transaction.

@@ -213,4 +213,31 @@ void main() {
       ['PPR Vaccine', 'SOON', 10],
     ]);
   });
+
+  test('deleting a product (or all products) removes its batches', () async {
+    await ProductService.insertProduct(Product(
+        id: 'amx', name: 'Amoxy', description: '', price: 50, stock: 4, hsncode: '', tax_rate: 0));
+    await BatchService.reconcileAll();
+    await ProductService.deleteProduct('vac');
+    expect(await BatchService.listForProduct('vac', includeDeleted: true), isEmpty);
+    expect(await BatchService.listForProduct('amx'), isNotEmpty);
+    await ProductService.deleteAllProducts();
+    expect(await db.query('product_batches'), isEmpty);
+  });
+
+  test('product deleted after a sale and a purchase: void and bill delete leave no batch behind', () async {
+    await PurchaseBillService.insertPurchaseBill(PurchaseBill(
+        id: 'b1', billDate: DateTime(2026, 12, 20), items: [
+      PurchaseBillItem(productId: 'vac', productName: 'PPR Vaccine', quantity: 5,
+          costPerUnit: 100, batchNumber: 'P1'),
+    ]));
+    await InvoiceService.insertInvoice(Invoice(
+        id: 'i1', date: DateTime(2026, 12, 22), type: 'Invoice',
+        customer: Customer(id: 'c1', name: 'C1', email: '', phone: '', address: '', gstin: ''),
+        items: [InvoiceItem(product: _p(stock: 15), quantity: 3)]));
+    await ProductService.deleteProduct('vac');
+    await InvoiceService.declineInvoice('i1');
+    await PurchaseBillService.softDeletePurchaseBill('b1');
+    expect(await db.query('product_batches'), isEmpty);
+  });
 }
