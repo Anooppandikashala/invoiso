@@ -100,4 +100,26 @@ void main() {
     expect(find.text('Total of the batches — change it in Batches'), findsNothing);
     expect(await tester.runAsync(() => BatchService.tracksProduct('vac')), isFalse);
   });
+
+  testWidgets('row Batches button opens the product\'s batches', (tester) async {
+    tester.view.physicalSize = const Size(2400, 1400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        ...sqliteRepositoryOverrides,
+        batchStockModeProvider.overrideWith((ref) => true),
+      ],
+      child: MaterialApp(
+        theme: ThemeData(materialTapTargetSize: MaterialTapTargetSize.shrinkWrap),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: ProductManagementScreenV2(user: admin)),
+      ),
+    ));
+    await settle(tester);
+    await tester.tap(find.byTooltip('Batches').first);
+    await waitFor(tester, find.text('Keep batches for this product'));
+    expect(find.text('Keep batches for this product'), findsOneWidget);
+  });
 }

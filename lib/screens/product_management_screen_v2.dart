@@ -1586,6 +1586,19 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
     await _showDetailDialogV2(product, startInEdit: true);
   }
 
+  // Room for the Batches row button while batch-wise stock is on.
+  double get _actionsWidthV2 => ref.watch(batchStockModeProvider) ? 154 : 116;
+
+  Future<void> _openBatchesV2(Product product) async {
+    await showProductBatchesDialog(context,
+        product: product,
+        currencySymbol: _currencySymbol,
+        canEdit: !_stockLocked,
+        showCost: !_hidePurchasePrice);
+    await _loadProducts();
+    await _loadStatsV2();
+  }
+
   Future<void> _viewProductV2(Product product) async {
     await _showDetailDialogV2(product, startInEdit: false);
   }
@@ -2311,9 +2324,21 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
           ),
           ..._optionalRowCellsV2(p),
           SizedBox(
-            width: 116,
+            width: _actionsWidthV2,
             child: Row(
               children: [
+                // Batch-wise stock: open the product's batches from the row.
+                if (ref.watch(batchStockModeProvider) &&
+                    !p.unlimitedStock &&
+                    p.type != 'service')
+                  IconButton(
+                    icon: const Icon(Icons.inventory_2_outlined, size: 18),
+                    visualDensity: VisualDensity.compact,
+                    onPressed: () => _openBatchesV2(p),
+                    tooltip: AppLocalizations.of(context)!.productBatchesTitle,
+                  )
+                else if (ref.watch(batchStockModeProvider))
+                  const SizedBox(width: 38),
                 IconButton(
                   icon: const Icon(Icons.visibility_outlined, size: 18),
                   visualDensity: VisualDensity.compact,
@@ -2362,7 +2387,7 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
           Expanded(flex: 3, child: Text(l10n.productMgmtColNameAlias, style: style)),
           Expanded(flex: 2, child: Text(l10n.productMgmtColPrice, style: style)),
           ..._optionalHeaderCellsV2(style),
-          SizedBox(width: 116, child: Text('', style: style)),
+          SizedBox(width: _actionsWidthV2, child: Text('', style: style)),
         ],
       ),
     );
