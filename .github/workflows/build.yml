@@ -64,7 +64,7 @@ jobs:
         run: |
           VERSION="${GITHUB_REF#refs/tags/}"
           IS_TEST_BUILD="false"
-          if [[ "$VERSION" == test-v* ]]; then IS_TEST_BUILD="true"; fi
+          if [[ "$VERSION" == test-v* && "${{ vars.PRERELEASE }}" != "true" ]]; then IS_TEST_BUILD="true"; fi
           VERSION="${VERSION#test-v}"
           VERSION="${VERSION#v}"
           sed -i "s/^version: .*/version: $VERSION/" pubspec.yaml
@@ -180,7 +180,7 @@ jobs:
         run: |
           VERSION="${GITHUB_REF#refs/tags/}"
           IS_TEST_BUILD="false"
-          if [[ "$VERSION" == test-v* ]]; then IS_TEST_BUILD="true"; fi
+          if [[ "$VERSION" == test-v* && "${{ vars.PRERELEASE }}" != "true" ]]; then IS_TEST_BUILD="true"; fi
           VERSION="${VERSION#test-v}"
           VERSION="${VERSION#v}"
           sed -i "s/^version: .*/version: $VERSION/" pubspec.yaml
@@ -268,7 +268,7 @@ jobs:
         run: |
           VERSION="${GITHUB_REF#refs/tags/}"
           IS_TEST_BUILD="false"
-          if [[ "$VERSION" == test-v* ]]; then IS_TEST_BUILD="true"; fi
+          if [[ "$VERSION" == test-v* && "${{ vars.PRERELEASE }}" != "true" ]]; then IS_TEST_BUILD="true"; fi
           VERSION="${VERSION#test-v}"
           VERSION="${VERSION#v}"
           sed -i "s/^version: .*/version: $VERSION/" pubspec.yaml
@@ -475,7 +475,7 @@ jobs:
         run: |
           VERSION="${GITHUB_REF#refs/tags/}"
           IS_TEST_BUILD="false"
-          if [[ "$VERSION" == test-v* ]]; then IS_TEST_BUILD="true"; fi
+          if [[ "$VERSION" == test-v* && "${{ vars.PRERELEASE }}" != "true" ]]; then IS_TEST_BUILD="true"; fi
           VERSION="${VERSION#test-v}"
           VERSION="${VERSION#v}"
           sed -i "s/^version: .*/version: $VERSION/" pubspec.yaml
@@ -616,7 +616,7 @@ jobs:
         run: |
           VERSION="${GITHUB_REF#refs/tags/}"
           IS_TEST_BUILD="false"
-          if [[ "$VERSION" == test-v* ]]; then IS_TEST_BUILD="true"; fi
+          if [[ "$VERSION" == test-v* && "${{ vars.PRERELEASE }}" != "true" ]]; then IS_TEST_BUILD="true"; fi
           VERSION="${VERSION#test-v}"
           VERSION="${VERSION#v}"
           sed -i "s/^version: .*/version: $VERSION/" pubspec.yaml
@@ -749,7 +749,7 @@ jobs:
         run: |
           VERSION="${GITHUB_REF#refs/tags/}"
           IS_TEST_BUILD="false"
-          if [[ "$VERSION" == test-v* ]]; then IS_TEST_BUILD="true"; fi
+          if [[ "$VERSION" == test-v* && "${{ vars.PRERELEASE }}" != "true" ]]; then IS_TEST_BUILD="true"; fi
           VERSION="${VERSION#test-v}"
           VERSION="${VERSION#v}"
           sed -i '' "s/^version: .*/version: $VERSION/" pubspec.yaml
@@ -882,8 +882,9 @@ jobs:
           tag_name: ${{ github.ref_name }}
           name: Invoiso ${{ github.ref_name }}
           # test-v* tags = draft (only repo collaborators see it) + prerelease: the app's
-          # update check (releases/latest) skips them.
-          draft: ${{ startsWith(github.ref_name, 'test-v') }}
+          # update check (releases/latest) skips them. Repo variable PRERELEASE=true
+          # publishes test-v* as a public prerelease instead of a draft.
+          draft: ${{ startsWith(github.ref_name, 'test-v') && vars.PRERELEASE != 'true' }}
           prerelease: ${{ startsWith(github.ref_name, 'test-v') }}
           files: release-assets/**
         env:
