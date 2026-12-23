@@ -145,8 +145,11 @@ class _ProductBatchesDialogState extends ConsumerState<_ProductBatchesDialog> {
           reason: reason.text.trim().isEmpty ? null : reason.text.trim());
       await _load();
     }
-    qty.dispose();
-    reason.dispose();
+    // Past the dialog's close animation, which still builds the fields.
+    Future.delayed(const Duration(milliseconds: 300), () {
+      qty.dispose();
+      reason.dispose();
+    });
   }
 
   /// Add ([b] null) or edit a batch's details.
@@ -253,8 +256,11 @@ class _ProductBatchesDialogState extends ConsumerState<_ProductBatchesDialog> {
         ),
       ),
     );
-    cost.dispose();
-    opening.dispose();
+    // Past the dialog's close animation, which still builds the fields.
+    Future.delayed(const Duration(milliseconds: 300), () {
+      cost.dispose();
+      opening.dispose();
+    });
     await _load();
   }
 

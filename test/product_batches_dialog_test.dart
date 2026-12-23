@@ -98,6 +98,7 @@ void main() {
       expect([row['transaction_type'], row['notes']], ['adjustment', 'damaged']);
     });
     expect(find.text('Stock: 7'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 1)); // delayed field disposal
   });
 
   testWidgets('add batch with opening stock', (tester) async {
@@ -113,6 +114,7 @@ void main() {
       expect((await ProductService.getProductById('vac'))!.stock, 14);
     });
     expect(find.text('NEW-1'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 1)); // delayed field disposal
   });
 
   testWidgets('stock-locked user: view only; restricted cost hidden', (tester) async {
@@ -156,6 +158,7 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Save'));
     await waitFor(tester, inList('ZERO-1'));
     expect(inList('ZERO-1'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 1)); // delayed field disposal
   });
 
   testWidgets('Keep batches is in the menu; turning it off asks first', (tester) async {
