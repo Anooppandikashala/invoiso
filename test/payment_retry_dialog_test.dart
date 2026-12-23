@@ -17,6 +17,7 @@ import 'package:invoiso/models/invoice.dart';
 import 'package:invoiso/models/invoice_item.dart';
 import 'package:invoiso/models/invoice_payment.dart';
 import 'package:invoiso/models/product.dart';
+import 'package:invoiso/models/user.dart';
 import 'package:invoiso/providers/repositories.dart';
 import 'package:invoiso/providers/sqlite_repository_overrides.dart';
 import 'package:invoiso/repositories/sqlite/sqlite_payment_repository.dart';
@@ -107,7 +108,15 @@ void main() {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
-            body: ApplyPaymentDialog(invoice: inv, onPaymentRecorded: () {})),
+            body: ApplyPaymentDialog(
+                invoice: inv,
+                // M2: the dialog needs the acting user for write-offs.
+                currentUser: User(
+                    id: 'admin-1',
+                    username: 'admin',
+                    password: '',
+                    userType: 'admin'),
+                onPaymentRecorded: () {})),
       ),
     ));
     await settle(tester);
