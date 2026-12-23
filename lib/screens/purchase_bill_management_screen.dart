@@ -2537,13 +2537,19 @@ class _PurchaseBillFormScreenState extends ConsumerState<_PurchaseBillFormScreen
           ),
           if (_showGstFields) ...[
             const SizedBox(height: 8),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              value: _reverseCharge,
-              onChanged: (v) => setState(() => _reverseCharge = v),
-              title: Text(l10n.purchaseBillReverseChargeLabel),
-              subtitle: Text(l10n.purchaseBillReverseChargeHint,
-                  style: const TextStyle(fontSize: 12)),
+            // Transparent Material between the tile and the card's
+            // DecoratedBox, so the tile's ink splash is not hidden
+            // (same assertion the settings tiles hit).
+            Material(
+              type: MaterialType.transparency,
+              child: SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                value: _reverseCharge,
+                onChanged: (v) => setState(() => _reverseCharge = v),
+                title: Text(l10n.purchaseBillReverseChargeLabel),
+                subtitle: Text(l10n.purchaseBillReverseChargeHint,
+                    style: const TextStyle(fontSize: 12)),
+              ),
             ),
           ],
           const SizedBox(height: 16),
