@@ -1578,6 +1578,7 @@
   "productBatchesEmptyMessage": "अझै कुनै ब्याच छैन",
   "productBatchesNegativeTooltip": "शून्यभन्दा कम: यो ब्याचमा आएभन्दा बढी गयो — जाँच्नुहोस् वा स्टक मिलाउनुहोस्",
   "productBatchesManagedHelper": "ब्याचहरूको जम्मा — ब्याचमा बदल्नुहोस्",
+  "productBatchesMrpHelper": "स्टक भएको सबैभन्दा पहिले म्याद सकिने ब्याचबाट — यहाँ बदल्न मिल्दैन। 0 वा खाली देखियो? ब्याचमा त्यो ब्याचको MRP राख्नुहोस्।",
   "productBatchesFilterWithStock": "स्टक भएका ({count})",
   "productBatchesFilterExpired": "म्याद सकिएका ({count})",
   "productBatchesFilterAll": "सबै ({count})",

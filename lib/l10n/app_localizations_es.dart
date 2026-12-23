@@ -5960,6 +5960,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Total de los lotes: cámbialo en Lotes';
 
   @override
+  String get productBatchesMrpHelper =>
+      'Del lote con stock que vence primero; no se puede editar aquí. ¿Muestra 0 o vacío? Pon el PVP en ese lote en Lotes.';
+
+  @override
   String productBatchesFilterWithStock(int count) {
     return 'Con stock ($count)';
   }

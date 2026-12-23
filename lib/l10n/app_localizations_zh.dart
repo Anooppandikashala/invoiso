@@ -5619,6 +5619,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get productBatchesManagedHelper => '各批次合计——请在“批次”中修改';
 
   @override
+  String get productBatchesMrpHelper =>
+      '取自最先到期且有库存的批次——此处不可编辑。显示 0 或空白？请在“批次”中为该批次设置 MRP。';
+
+  @override
   String productBatchesFilterWithStock(int count) {
     return '有库存 ($count)';
   }

@@ -5845,6 +5845,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Total of the batches — change it in Batches';
 
   @override
+  String get productBatchesMrpHelper =>
+      'From the first-expiring batch with stock — can\'t be edited here. Shows 0 or blank? Set the MRP on that batch in Batches.';
+
+  @override
   String productBatchesFilterWithStock(int count) {
     return 'With stock ($count)';
   }

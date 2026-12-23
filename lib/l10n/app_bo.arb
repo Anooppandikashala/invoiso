@@ -1556,6 +1556,7 @@
   "productBatchesEmptyMessage": "ད་དུང་ཚན་ཁག་མེད།",
   "productBatchesNegativeTooltip": "ཀླད་ཀོར་ལས་ཉུང་། ཚན་ཁག་འདི་ལ་བརྟག་དཔྱད་བྱེད་པའམ་ཉར་ཚགས་སྙོམས་སྒྲིག་བྱོས།",
   "productBatchesManagedHelper": "ཚན་ཁག་ཡོངས་བསྡོམས། — ཚན་ཁག་ནང་བཟོ་བཅོས་བྱོས།",
+  "productBatchesMrpHelper": "ཉར་ཚགས་ཡོད་པའི་དུས་ཚོད་སྔོན་ལ་རྫོགས་པའི་ཚན་ཁག་ནས། — འདིར་བཟོ་བཅོས་བྱེད་མི་ཐུབ། 0 ཡང་ན་སྟོང་པ་སྟོན་ན། ཚན་ཁག་ནང་ཚན་ཁག་དེའི་ MRP འཇུག་རོགས།",
   "productBatchesFilterWithStock": "ཉར་ཚགས་ཡོད་པ། ({count})",
   "productBatchesFilterExpired": "དུས་ཚོད་རྫོགས་ཟིན། ({count})",
   "productBatchesFilterAll": "ཡོངས་རྫོགས། ({count})",

@@ -5974,6 +5974,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Total des lots — modifiez-le dans Lots';
 
   @override
+  String get productBatchesMrpHelper =>
+      'Du lot en stock qui expire en premier — non modifiable ici. Affiche 0 ou vide ? Saisissez le PVC de ce lot dans Lots.';
+
+  @override
   String productBatchesFilterWithStock(int count) {
     return 'En stock ($count)';
   }

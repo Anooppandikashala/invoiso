@@ -1578,6 +1578,7 @@
   "productBatchesEmptyMessage": "暂无批次",
   "productBatchesNegativeTooltip": "低于零：此批次出库多于入库——请检查或调整库存",
   "productBatchesManagedHelper": "各批次合计——请在“批次”中修改",
+  "productBatchesMrpHelper": "取自最先到期且有库存的批次——此处不可编辑。显示 0 或空白？请在“批次”中为该批次设置 MRP。",
   "productBatchesFilterWithStock": "有库存 ({count})",
   "productBatchesFilterExpired": "已过期 ({count})",
   "productBatchesFilterAll": "全部 ({count})",

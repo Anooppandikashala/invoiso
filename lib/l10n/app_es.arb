@@ -1578,6 +1578,7 @@
   "productBatchesEmptyMessage": "Aún no hay lotes",
   "productBatchesNegativeTooltip": "Bajo cero: salió más de lo que recibió este lote; revísalo o ajusta su stock",
   "productBatchesManagedHelper": "Total de los lotes: cámbialo en Lotes",
+  "productBatchesMrpHelper": "Del lote con stock que vence primero; no se puede editar aquí. ¿Muestra 0 o vacío? Pon el PVP en ese lote en Lotes.",
   "productBatchesFilterWithStock": "Con stock ({count})",
   "productBatchesFilterExpired": "Vencidos ({count})",
   "productBatchesFilterAll": "Todos ({count})",

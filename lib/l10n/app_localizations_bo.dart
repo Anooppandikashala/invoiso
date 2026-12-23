@@ -5853,6 +5853,10 @@ class AppLocalizationsBo extends AppLocalizations {
       'ཚན་ཁག་ཡོངས་བསྡོམས། — ཚན་ཁག་ནང་བཟོ་བཅོས་བྱོས།';
 
   @override
+  String get productBatchesMrpHelper =>
+      'ཉར་ཚགས་ཡོད་པའི་དུས་ཚོད་སྔོན་ལ་རྫོགས་པའི་ཚན་ཁག་ནས། — འདིར་བཟོ་བཅོས་བྱེད་མི་ཐུབ། 0 ཡང་ན་སྟོང་པ་སྟོན་ན། ཚན་ཁག་ནང་ཚན་ཁག་དེའི་ MRP འཇུག་རོགས།';
+
+  @override
   String productBatchesFilterWithStock(int count) {
     return 'ཉར་ཚགས་ཡོད་པ། ($count)';
   }

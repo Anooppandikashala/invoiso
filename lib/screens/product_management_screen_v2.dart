@@ -1588,7 +1588,7 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
   }
 
   // Room for the Batches row button while batch-wise stock is on.
-  double get _actionsWidthV2 => ref.watch(batchStockModeProvider) ? 154 : 116;
+  double get _actionsWidthV2 => ref.watch(batchStockModeProvider) ? 160 : 116;
 
   Future<void> _openBatchesV2(Product product) async {
     await showProductBatchesDialog(context,
@@ -3020,12 +3020,56 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
                             ],
                             if (_columnsConfig.productMetadata && _columnsConfig.metaMrp) ...[
                               const SizedBox(height: 16),
-                              field(mrpCtrl, l10n.productMgmtMrpLabel, Icons.sell_outlined,
-                                  keyboardType:
-                                      const TextInputType.numberWithOptions(decimal: true),
-                                  isPrice: true,
-                                  prefixText: '$_currencySymbol ',
-                                  locked: tracked),
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(
+                                    child: field(mrpCtrl, l10n.productMgmtMrpLabel,
+                                        Icons.sell_outlined,
+                                        keyboardType: const TextInputType.numberWithOptions(
+                                            decimal: true),
+                                        isPrice: true,
+                                        prefixText: '$_currencySymbol ',
+                                        locked: tracked),
+                                  ),
+                                  // Batch-wise stock: where MRP comes from, beside it.
+                                  if (tracked) ...[
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Container(
+                                        padding: const EdgeInsets.all(8),
+                                        decoration: BoxDecoration(
+                                          color: Theme.of(dialogContext)
+                                              .colorScheme
+                                              .primary
+                                              .withValues(alpha: 0.06),
+                                          borderRadius: BorderRadius.circular(
+                                              AppBorderRadius.xsmall),
+                                        ),
+                                        child: Row(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Icon(Icons.info_outline,
+                                                size: 16,
+                                                color: Theme.of(dialogContext)
+                                                    .colorScheme
+                                                    .primary),
+                                            const SizedBox(width: 6),
+                                            Expanded(
+                                              child: Text(l10n.productBatchesMrpHelper,
+                                                  style: TextStyle(
+                                                      fontSize: 11.5,
+                                                      color: Theme.of(dialogContext)
+                                                          .colorScheme
+                                                          .onSurfaceVariant)),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
                             ],
                             if (_columnsConfig.taxRate) ...[
                               const SizedBox(height: 16),

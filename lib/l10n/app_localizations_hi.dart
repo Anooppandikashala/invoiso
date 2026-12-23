@@ -5863,6 +5863,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get productBatchesManagedHelper => 'बैचों का कुल — इसे बैच में बदलें';
 
   @override
+  String get productBatchesMrpHelper =>
+      'स्टॉक वाले सबसे पहले समाप्त होने वाले बैच से — यहाँ बदला नहीं जा सकता। 0 या खाली दिखे? बैच में उस बैच का MRP डालें।';
+
+  @override
   String productBatchesFilterWithStock(int count) {
     return 'स्टॉक वाले ($count)';
   }

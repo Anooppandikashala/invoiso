@@ -5892,6 +5892,10 @@ class AppLocalizationsNe extends AppLocalizations {
       'ब्याचहरूको जम्मा — ब्याचमा बदल्नुहोस्';
 
   @override
+  String get productBatchesMrpHelper =>
+      'स्टक भएको सबैभन्दा पहिले म्याद सकिने ब्याचबाट — यहाँ बदल्न मिल्दैन। 0 वा खाली देखियो? ब्याचमा त्यो ब्याचको MRP राख्नुहोस्।';
+
+  @override
   String productBatchesFilterWithStock(int count) {
     return 'स्टक भएका ($count)';
   }

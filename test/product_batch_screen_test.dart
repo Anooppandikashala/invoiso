@@ -176,6 +176,7 @@ void main() {
     String mrpText() => tester.widget<TextField>(find.descendant(
         of: find.widgetWithText(TextFormField, 'MRP'), matching: find.byType(TextField))).controller!.text;
     expect(mrpText(), '');
+    expect(find.textContaining('From the first-expiring batch with stock'), findsOneWidget);
 
     // As if edited in the Batches dialog: OPENING gets MRP 150.
     await tester.runAsync(() async {

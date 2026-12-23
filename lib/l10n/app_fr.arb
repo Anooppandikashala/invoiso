@@ -1578,6 +1578,7 @@
   "productBatchesEmptyMessage": "Aucun lot pour l'instant",
   "productBatchesNegativeTooltip": "Sous zéro : plus est sorti que ce lot n'a reçu — vérifiez-le ou ajustez son stock",
   "productBatchesManagedHelper": "Total des lots — modifiez-le dans Lots",
+  "productBatchesMrpHelper": "Du lot en stock qui expire en premier — non modifiable ici. Affiche 0 ou vide ? Saisissez le PVC de ce lot dans Lots.",
   "productBatchesFilterWithStock": "En stock ({count})",
   "productBatchesFilterExpired": "Périmés ({count})",
   "productBatchesFilterAll": "Tous ({count})",
