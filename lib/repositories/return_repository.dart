@@ -57,6 +57,8 @@ abstract class ReturnRepository {
       List<String> invoiceIds);
 
   Future<Map<String, double>> getReturnedQtyByLine(String originalInvoiceId);
+  /// Returned qty keyed `productId|batchId` (batch-wise stock prefill).
+  Future<Map<String, double>> getReturnedQtyByBatch(String originalInvoiceId);
 
   Future<double> getRemainingCustomerCredit({
     required String customerId,

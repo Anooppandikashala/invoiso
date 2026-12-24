@@ -10,6 +10,7 @@ import 'package:invoiso/domain/invoice_calculator.dart';
 import 'package:invoiso/domain/invoice_totals_calculator.dart';
 import 'package:invoiso/models/additional_cost.dart';
 import 'package:invoiso/models/cash_ledger_entry.dart';
+import 'package:invoiso/models/product_batch.dart';
 import 'package:invoiso/utils/app_date.dart';
 import 'package:invoiso/utils/formatters.dart';
 import 'package:invoiso/models/report_models.dart';
@@ -1754,6 +1755,189 @@ class ReportService {
             cellHeight: 22,
             oddRowDecoration:
                 const pw.BoxDecoration(color: PdfColor.fromInt(0xFFF8FAFC)),
+          ),
+        ],
+      ),
+    );
+    return doc.save();
+  }
+
+  // ── 7b. Batch reports (BatchStockPlan.md P7) ──────────────────────────────
+  // Rows from BatchService.batchStockRows; month-end expiry printed MMM/YYYY (D16), exact dates in full.
+
+  /// Month-end (month + year entry) → MMM/YYYY like the invoice PDF; an
+  /// exact date (e.g. seeded from product details) keeps its day.
+  static String batchExpiryLabel(String? iso) {
+    final d = DateTime.tryParse(iso ?? '');
+    if (d == null) return '';
+    final monthEnd = d.add(const Duration(days: 1)).day == 1;
+    return DateFormat(monthEnd ? 'MMM/yyyy' : 'dd/MMM/yyyy').format(d).toUpperCase();
+  }
+
+  static String exportNearExpiryCsv(List<BatchStockRow> rows, DateTime today) =>
+      buildQuotedCsv([
+        ['SL', 'Product', 'Batch', 'Expiry', 'Status', 'Stock', 'Unit Cost', 'Stock Value'],
+        for (var i = 0; i < rows.length; i++)
+          [
+            i + 1,
+            rows[i].productName,
+            rows[i].batch.batchNumber,
+            batchExpiryLabel(rows[i].batch.expiryDate),
+            rows[i].batch.isExpired(today) ? 'Expired' : '',
+            rows[i].batch.stock,
+            rows[i].unitCost.toStringAsFixed(2),
+            rows[i].value.toStringAsFixed(2),
+          ],
+        ['', 'Total', '', '', '', rows.fold<int>(0, (s, r) => s + r.batch.stock), '',
+          rows.fold<double>(0, (s, r) => s + r.value).toStringAsFixed(2)],
+      ]);
+
+  static String exportBatchStockCsv(List<BatchStockRow> rows) => buildQuotedCsv([
+        ['SL', 'Product', 'Batch', 'Expiry', 'MRP', 'Stock', 'Unit Cost', 'Stock Value'],
+        for (var i = 0; i < rows.length; i++)
+          [
+            i + 1,
+            rows[i].productName,
+            rows[i].batch.batchNumber,
+            batchExpiryLabel(rows[i].batch.expiryDate),
+            rows[i].batch.mrp?.toStringAsFixed(2) ?? '',
+            rows[i].batch.stock,
+            rows[i].unitCost.toStringAsFixed(2),
+            rows[i].value.toStringAsFixed(2),
+          ],
+        ['', 'Total', '', '', '', rows.fold<int>(0, (s, r) => s + r.batch.stock), '',
+          rows.fold<double>(0, (s, r) => s + r.value).toStringAsFixed(2)],
+      ]);
+
+  static Future<Uint8List> exportNearExpiryPdf(
+    List<BatchStockRow> rows, {
+    required DateTime today,
+    required int days,
+    required String currencySymbol,
+    bool showFooterBranding = true,
+  }) {
+    String money(double v) => '$currencySymbol ${v.toStringAsFixed(2)}';
+    final expired = rows.where((r) => r.batch.isExpired(today)).length;
+    return _batchTablePdf(
+      title: 'NEAR EXPIRY STOCK',
+      subtitle: 'Expired or expiring within $days days   •   '
+          '${rows.length} batch(es), $expired expired   •   '
+          'Value: ${money(rows.fold<double>(0, (s, r) => s + r.value))}',
+      headers: ['SL', 'Product', 'Batch', 'Expiry', 'Status', 'Stock', 'Unit Cost', 'Stock Value'],
+      data: [
+        for (var i = 0; i < rows.length; i++)
+          [
+            '${i + 1}',
+            rows[i].productName,
+            rows[i].batch.batchNumber,
+            batchExpiryLabel(rows[i].batch.expiryDate),
+            rows[i].batch.isExpired(today) ? 'EXPIRED' : '',
+            '${rows[i].batch.stock}',
+            money(rows[i].unitCost),
+            money(rows[i].value),
+          ],
+      ],
+      showFooterBranding: showFooterBranding,
+    );
+  }
+
+  static Future<Uint8List> exportBatchStockPdf(
+    List<BatchStockRow> rows, {
+    required String currencySymbol,
+    bool showFooterBranding = true,
+  }) {
+    String money(double v) => '$currencySymbol ${v.toStringAsFixed(2)}';
+    return _batchTablePdf(
+      title: 'BATCH-WISE STOCK',
+      subtitle: '${rows.length} batch(es)   •   '
+          'Value: ${money(rows.fold<double>(0, (s, r) => s + r.value))}',
+      headers: ['SL', 'Product', 'Batch', 'Expiry', 'MRP', 'Stock', 'Unit Cost', 'Stock Value'],
+      data: [
+        for (var i = 0; i < rows.length; i++)
+          [
+            '${i + 1}',
+            rows[i].productName,
+            rows[i].batch.batchNumber,
+            batchExpiryLabel(rows[i].batch.expiryDate),
+            rows[i].batch.mrp == null ? '' : money(rows[i].batch.mrp!),
+            '${rows[i].batch.stock}',
+            money(rows[i].unitCost),
+            money(rows[i].value),
+          ],
+        ['', 'Total', '', '', '', '${rows.fold<int>(0, (s, r) => s + r.batch.stock)}', '',
+          money(rows.fold<double>(0, (s, r) => s + r.value))],
+      ],
+      showFooterBranding: showFooterBranding,
+    );
+  }
+
+  // Both batch reports: SL, Product, Batch, Expiry, text, then 3 numbers.
+  static Future<Uint8List> _batchTablePdf({
+    required String title,
+    required String subtitle,
+    required List<String> headers,
+    required List<List<String>> data,
+    required bool showFooterBranding,
+  }) async {
+    final theme = await PdfFontService.loadTheme();
+    final doc = pw.Document(theme: theme);
+    final company = await BackendServices.companyInfo.getCompanyInfo();
+    final dateFmt = (await BackendServices.settings.getDateFormat()).key;
+    final generatedOn = DateFormat(dateFmt).format(DateTime.now());
+    doc.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a4,
+        margin: const pw.EdgeInsets.all(24),
+        header: (context) => pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [
+            PdfReportHeader.build(company: company, title: title, generatedOn: generatedOn),
+            pw.Text(subtitle,
+                style: const pw.TextStyle(fontSize: 10, color: PdfColors.grey700)),
+            pw.SizedBox(height: 12),
+          ],
+        ),
+        footer: (context) => pw.Container(
+          alignment: pw.Alignment.centerRight,
+          margin: const pw.EdgeInsets.only(top: 16),
+          child: pw.Text(
+            showFooterBranding
+                ? "Page ${context.pageNumber} of ${context.pagesCount}  -  Generated by Invoiso"
+                : "Page ${context.pageNumber} of ${context.pagesCount}",
+            style: pw.TextStyle(
+                fontSize: PdfLayout.footerBrandingFontSize, color: PdfColors.grey600),
+          ),
+        ),
+        build: (context) => [
+          pw.TableHelper.fromTextArray(
+            headers: headers,
+            data: data,
+            headerStyle: pw.TextStyle(
+                fontWeight: pw.FontWeight.bold, fontSize: 9, color: PdfColors.white),
+            cellStyle: const pw.TextStyle(fontSize: 9),
+            headerDecoration: const pw.BoxDecoration(color: PdfReportHeader.accentColor),
+            columnWidths: {
+              0: const pw.FixedColumnWidth(24),
+              1: const pw.FlexColumnWidth(3),
+              2: const pw.FlexColumnWidth(1.4),
+              3: const pw.FlexColumnWidth(1.2),
+              4: const pw.FlexColumnWidth(1.2),
+              5: const pw.FlexColumnWidth(0.9),
+              6: const pw.FlexColumnWidth(1.4),
+              7: const pw.FlexColumnWidth(1.6),
+            },
+            cellAlignments: {
+              0: pw.Alignment.centerRight,
+              1: pw.Alignment.centerLeft,
+              2: pw.Alignment.centerLeft,
+              3: pw.Alignment.centerLeft,
+              4: pw.Alignment.center,
+              5: pw.Alignment.centerRight,
+              6: pw.Alignment.centerRight,
+              7: pw.Alignment.centerRight,
+            },
+            cellHeight: 22,
+            oddRowDecoration: const pw.BoxDecoration(color: PdfColor.fromInt(0xFFF8FAFC)),
           ),
         ],
       ),

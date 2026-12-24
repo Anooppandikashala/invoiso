@@ -11,6 +11,9 @@ import 'package:invoiso/common/constants.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:invoiso/database/report_service.dart';
 import 'package:invoiso/models/cash_ledger_entry.dart';
+import 'package:invoiso/database/batch_service.dart';
+import 'package:invoiso/models/product_batch.dart';
+import 'package:invoiso/providers/batch_stock_settings_provider.dart';
 import 'package:invoiso/l10n/app_localizations.dart';
 import 'package:invoiso/services/customer_statement_pdf_service.dart';
 import 'package:invoiso/providers/app_config_provider.dart';
@@ -63,8 +66,11 @@ enum _DailyMode { today, last30, monthYear, custom }
 class ReportsScreen extends ConsumerStatefulWidget {
   final String? initialStatementCustomerKey;
   final bool isAdmin;
+  // Dashboard batch expiry card: open Inventory → Near expiry.
+  final bool openNearExpiry;
   const ReportsScreen(
-      {super.key, this.initialStatementCustomerKey, this.isAdmin = true});
+      {super.key, this.initialStatementCustomerKey, this.isAdmin = true,
+      this.openNearExpiry = false});
 
   @override
   ConsumerState<ReportsScreen> createState() => _ReportsScreenState();
@@ -190,6 +196,13 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   List<InventoryValuationRow> _inventoryRows = [];
   int _inventoryPage = 0;
   int _inventoryPageSize = 25;
+  // Batch-wise stock (BatchStockPlan.md P7): 0 valuation, 1 near expiry,
+  // 2 batch stock — sub-tabs only while batch mode is on.
+  int _inventorySection = 0;
+  List<BatchStockRow> _batchRows = [];
+  int _expiryDays = 30;
+  int _batchPage = 0;
+  int _batchPageSize = 25;
 
   bool _showFooterBranding = true;
   bool _showGstFields = false;
@@ -328,11 +341,17 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       _customerMode = _CustomerReportMode.statements;
       _statementCustomerKey = initialKey;
     }
+    if (widget.openNearExpiry) {
+      _selectedIndex = 8;
+      _inventorySection = 1;
+    }
     _init();
   }
 
   Future<void> _init() async {
     await _loadReportSettings();
+    // Inventory is hidden when purchase price is restricted.
+    if (_hideCost && _selectedIndex == 8 && mounted) setState(() => _selectedIndex = 0);
     _loadTab(_selectedIndex);
   }
 
@@ -672,12 +691,15 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           final r = await Future.wait([
             ref.read(reportRepositoryProvider).getInventoryValuationSummary(),
             ref.read(reportRepositoryProvider).getInventoryValuationRows(),
+            ref.read(batchRepositoryProvider).batchStockRows(),
           ]);
           if (!mounted) return;
           setState(() {
             _inventorySummary = r[0] as InventoryValuationSummary;
             _inventoryRows = (r[1] as List).cast<InventoryValuationRow>();
             _inventoryPage = 0;
+            _batchRows = (r[2] as List).cast<BatchStockRow>();
+            _batchPage = 0;
           });
       }
       if (mounted) {
@@ -4988,6 +5010,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   Widget _buildInventoryValuation() {
     final ts = DateTime.now().millisecondsSinceEpoch;
     final l10n = AppLocalizations.of(context)!;
+    final batchMode = ref.watch(batchStockModeProvider);
     return SingleChildScrollView(
       padding: const EdgeInsets.only(bottom: 24),
       child: Align(
@@ -4997,6 +5020,10 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (batchMode) _inventorySectionTabs(),
+              if (batchMode && _inventorySection == 1) _nearExpirySection(ts),
+              if (batchMode && _inventorySection == 2) _batchStockSection(ts),
+              if (!batchMode || _inventorySection == 0) ...[
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
                 child: Column(
@@ -5130,9 +5157,257 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                   ],
                 ),
               ),
+              ],
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _inventorySectionTabs() {
+    final l10n = AppLocalizations.of(context)!;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      child: SegmentedButton<int>(
+        showSelectedIcon: false,
+        segments: [
+          ButtonSegment(
+              value: 0,
+              icon: const Icon(Icons.warehouse_outlined, size: 16),
+              label: Text(l10n.reportsInventoryValuationTab)),
+          ButtonSegment(
+              value: 1,
+              icon: const Icon(Icons.event_busy_outlined, size: 16),
+              label: Text(l10n.reportsNearExpiryTab)),
+          ButtonSegment(
+              value: 2,
+              icon: const Icon(Icons.inventory_2_outlined, size: 16),
+              label: Text(l10n.reportsBatchStockTab)),
+        ],
+        selected: {_inventorySection},
+        onSelectionChanged: (s) {
+          if (!mounted) return;
+          setState(() {
+            _inventorySection = s.first;
+            _batchPage = 0;
+          });
+        },
+      ),
+    );
+  }
+
+  // Shared batch table (near expiry / batch stock): Product, Batch, Expiry,
+  // [MRP], Stock, Unit cost, Value. Expired expiry and negative stock red.
+  Widget _batchTable(List<BatchStockRow> rows, {required bool mrp}) {
+    final l10n = AppLocalizations.of(context)!;
+    final today = DateTime.now();
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    const red = Color(0xFFDC2626);
+    Widget cell(String text, int flex,
+            {bool right = false, Color? color, FontWeight? weight}) =>
+        Expanded(
+            flex: flex,
+            child: Text(text,
+                textAlign: right ? TextAlign.right : null,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 13, color: color ?? muted, fontWeight: weight)));
+    return Column(
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+          color: Theme.of(context).colorScheme.surfaceContainerHighest,
+          child: Row(
+            children: [
+              Expanded(flex: 4, child: _TableHead(l10n.reportsInventoryProductColumnLabel)),
+              Expanded(flex: 2, child: _TableHead(l10n.productMgmtBatchNumberLabel)),
+              Expanded(flex: 2, child: _TableHead(l10n.productMgmtExpiryDateLabel)),
+              if (mrp) Expanded(flex: 2, child: _TableHead(l10n.productMgmtMrpLabel, right: true)),
+              Expanded(flex: 1, child: _TableHead(l10n.reportsInventoryStockColumnLabel, right: true)),
+              Expanded(
+                  flex: 2,
+                  child: _TableHead(l10n.reportsInventoryPurchasePriceColumnLabel, right: true)),
+              Expanded(
+                  flex: 2,
+                  child: _TableHead(l10n.reportsInventoryStockValueColumnLabel, right: true)),
+            ],
+          ),
+        ),
+        for (final r in rows.skip(_batchPage * _batchPageSize).take(_batchPageSize))
+          Container(
+            decoration: BoxDecoration(
+                border: Border(
+                    top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant))),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            child: Row(
+              children: [
+                cell(r.productName, 4, color: Theme.of(context).colorScheme.onSurface),
+                cell(r.batch.batchNumber, 2),
+                cell(ReportService.batchExpiryLabel(r.batch.expiryDate), 2,
+                    color: r.batch.isExpired(today) ? red : null,
+                    weight: r.batch.isExpired(today) ? FontWeight.w600 : null),
+                if (mrp) cell(r.batch.mrp == null ? '' : _money(r.batch.mrp!), 2, right: true),
+                cell(_fmtInt.format(r.batch.stock), 1,
+                    right: true, color: r.batch.stock < 0 ? red : null),
+                cell(_money(r.unitCost), 2, right: true),
+                cell(_money(r.value), 2,
+                    right: true,
+                    color: Theme.of(context).primaryColor,
+                    weight: FontWeight.w600),
+              ],
+            ),
+          ),
+        _buildReportPagination(
+          currentPage: _batchPage,
+          pageSize: _batchPageSize,
+          total: rows.length,
+          onPageChange: (p) {
+            if (!mounted) return;
+            setState(() => _batchPage = p);
+          },
+          onSizeChange: (s) {
+            if (!mounted) return;
+            setState(() {
+              _batchPageSize = s;
+              _batchPage = 0;
+            });
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _nearExpirySection(int ts) {
+    final l10n = AppLocalizations.of(context)!;
+    final today = DateTime.now();
+    final rows = BatchService.expiringWithin(_batchRows, _expiryDays, today);
+    final expired = rows.where((r) => r.batch.isExpired(today)).length;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                    child: _kpiCard(
+                        l10n.reportsExpiringWithinDaysLabel(_expiryDays),
+                        _fmtInt.format(rows.length - expired),
+                        const Color(0xFFD97706),
+                        Icons.event_outlined)),
+                const SizedBox(width: 12),
+                Expanded(
+                    child: _kpiCard(l10n.reportsExpiredBatchesLabel, _fmtInt.format(expired),
+                        const Color(0xFFDC2626), Icons.event_busy_outlined)),
+                const SizedBox(width: 12),
+                Expanded(
+                    child: _kpiCard(
+                        l10n.reportsInventoryStockValueColumnLabel,
+                        _money(rows.fold<double>(0, (s, r) => s + r.value)),
+                        Theme.of(context).primaryColor,
+                        Icons.warehouse_outlined)),
+              ],
+            ),
+          ),
+        ),
+        _sectionCard(
+          padding: EdgeInsets.zero,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+                child: _cardTitle(
+                  l10n.reportsNearExpiryTitle(_expiryDays),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SegmentedButton<int>(
+                        showSelectedIcon: false,
+                        style: const ButtonStyle(visualDensity: VisualDensity.compact),
+                        segments: [
+                          for (final d in const [30, 60, 90])
+                            ButtonSegment(value: d, label: Text(l10n.reportsDaysOption(d))),
+                        ],
+                        selected: {_expiryDays},
+                        onSelectionChanged: (s) {
+                          if (!mounted) return;
+                          setState(() {
+                            _expiryDays = s.first;
+                            _batchPage = 0;
+                          });
+                        },
+                      ),
+                      const SizedBox(width: 8),
+                      _exportBtn(l10n.reportsExportCsvLabel, () async {
+                        await _saveCsv(ReportService.exportNearExpiryCsv(rows, today),
+                            'near_expiry_$ts.csv');
+                      }),
+                      const SizedBox(width: 4),
+                      _exportBtn(l10n.customerMgmtExportPdfMenuLabel, () async {
+                        final bytes = await ReportService.exportNearExpiryPdf(rows,
+                            today: today,
+                            days: _expiryDays,
+                            currencySymbol: _sym,
+                            showFooterBranding: _showFooterBranding);
+                        await _savePdf(bytes, 'near_expiry_$ts.pdf');
+                      }),
+                    ],
+                  ),
+                ),
+              ),
+              if (rows.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 20),
+                  child: _emptyState(l10n.reportsNoNearExpiryMessage),
+                )
+              else
+                _batchTable(rows, mrp: false),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _batchStockSection(int ts) {
+    final l10n = AppLocalizations.of(context)!;
+    final rows = _batchRows;
+    return _sectionCard(
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+            child: _cardTitle(
+              l10n.reportsBatchStockTitle,
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _exportBtn(l10n.reportsExportCsvLabel, () async {
+                    await _saveCsv(ReportService.exportBatchStockCsv(rows), 'batch_stock_$ts.csv');
+                  }),
+                  const SizedBox(width: 4),
+                  _exportBtn(l10n.customerMgmtExportPdfMenuLabel, () async {
+                    final bytes = await ReportService.exportBatchStockPdf(rows,
+                        currencySymbol: _sym, showFooterBranding: _showFooterBranding);
+                    await _savePdf(bytes, 'batch_stock_$ts.pdf');
+                  }),
+                ],
+              ),
+            ),
+          ),
+          if (rows.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 20),
+              child: _emptyState(l10n.reportsNoBatchStockMessage),
+            )
+          else
+            _batchTable(rows, mrp: true),
+        ],
       ),
     );
   }

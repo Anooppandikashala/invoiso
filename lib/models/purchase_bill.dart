@@ -43,6 +43,7 @@ class PurchaseBill {
               quantity: item.quantity,
               taxRatePercent: item.taxRate,
               costIncludesTax: item.costIncludesTax,
+              discountPercent: item.discountPercent,
             )),
         reverseCharge: reverseCharge,
       );

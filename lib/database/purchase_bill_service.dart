@@ -1,8 +1,10 @@
 import 'package:uuid/uuid.dart';
 
+import 'package:invoiso/database/batch_service.dart';
 import 'package:invoiso/database/product_service.dart';
 import 'package:invoiso/utils/app_date.dart';
 import 'package:invoiso/models/purchase_bill.dart';
+import 'package:invoiso/models/product_batch.dart';
 import 'package:invoiso/models/purchase_bill_item.dart';
 import 'package:invoiso/models/stock_transaction.dart';
 import 'package:invoiso/models/supplier_payment.dart';
@@ -49,6 +51,7 @@ class PurchaseBillService {
       await _applyPurchase(item, bill);
     }
     await _refreshPurchaseInfo(_productIds(bill.items));
+    await _applyLatestBatchDetails(bill);
   }
 
   static Future<void> updatePurchaseBill(PurchaseBill bill) async {
@@ -118,25 +121,37 @@ class PurchaseBillService {
         referenceDate: bill.billDate,
         billId: bill.id,
         notes: 'bill update reversal',
+        batchId: oldItem['batch_id'] as String?,
       );
     }
     if (!bill.isDraft) {
+      final saved = {
+        if (!wasDraft) for (final r in oldItems) r['id'] as String: r,
+      };
       for (var item in bill.items) {
-        await _applyPurchase(item, bill);
+        await _applyPurchase(item, bill, saved: saved[item.id]);
       }
     }
     await _refreshPurchaseInfo({
       ...oldItems.map((r) => r['product_id'] as String?).whereType<String>(),
       ..._productIds(bill.items),
     });
+    // A draft being finalised had no effect yet → all its lines count as new.
+    await _applyLatestBatchDetails(bill,
+        oldRows: wasDraft ? const {} : {for (final r in oldItems) r['id'] as String: r});
   }
 
   // ─────────────────────────────────────────────
   // Apply one purchased line item: stock addition + ledger row. Ad-hoc items
   // (product_id == null) and unlimited-stock products are skipped. Purchase
   // price / last purchase date are synced separately by _refreshPurchaseInfo.
+  // [saved]: the line as it was saved (edit / restore). Its batch is kept
+  // while the typed number is unchanged — even if renamed in Batches — and
+  // only details changed on the bill are written, so corrections made in
+  // the product's Batches dialog survive a re-save or restore.
   static Future<void> _applyPurchase(
-      PurchaseBillItem item, PurchaseBill bill, {String? notes}) async {
+      PurchaseBillItem item, PurchaseBill bill,
+      {String? notes, Map<String, Object?>? saved}) async {
     if (item.productId == null) return;
     final product = await ProductService.getProductById(item.productId!);
     if (product == null || product.unlimitedStock) return;
@@ -145,8 +160,45 @@ class PurchaseBillService {
     // .quantity / stock_transactions.quantity_change stay REAL so the audit
     // trail keeps full precision even though the stock counter rounds.
     final stockBefore = product.stock;
-    final stockAfter = stockBefore + item.quantity.round();
-    await ProductService.updateProductStock(product.id, stockAfter);
+    String? batchId;
+    int stockAfter;
+    if (await BatchService.tracksProduct(product.id)) {
+      // Batch-wise stock: into the typed batch (blank → OPENING), after the
+      // product's current stock is in its batches (never wiped).
+      await BatchService.reconcileProduct(product.id);
+      final number = (item.batchNumber ?? '').trim();
+      final savedBatch = saved?['batch_id'] == null ||
+              ((saved!['batch_number'] as String?) ?? '').trim().toLowerCase() !=
+                  number.toLowerCase()
+          ? null
+          : await BatchService.getById(saved['batch_id'] as String);
+      // Blank number (OPENING / oldest batch): kept, details never written.
+      final batch = savedBatch != null && savedBatch.productId == product.id
+          ? (number.isEmpty
+              ? savedBatch
+              : await _keepSavedBatch(savedBatch, item, PurchaseBillItem.fromMap(saved!)))
+          : number.isEmpty
+          ? await BatchService.defaultBatch(product.id)
+          : await BatchService.upsertByNumber(
+              productId: product.id,
+              batchNumber: number,
+              expiryDate: item.expiryDate,
+              manufactureDate: item.manufactureDate,
+              mrp: item.mrp,
+              // A free line (cost 0) keeps the batch's paid cost.
+              purchaseCost: item.netCostPerUnit > 0 ? item.netCostPerUnit : null,
+              salePrice: item.salePrice,
+            );
+      await BatchService.addStock(batch.id, item.quantity.round());
+      batchId = item.batchId = batch.id;
+      final db = await dbHelper.database;
+      await db.update('purchase_bill_items', {'batch_id': batch.id},
+          where: 'id = ?', whereArgs: [item.id]);
+      stockAfter = (await ProductService.getProductById(product.id))!.stock;
+    } else {
+      stockAfter = stockBefore + item.quantity.round();
+      await ProductService.updateProductStock(product.id, stockAfter);
+    }
     await _writeStockTransaction(
       productId: product.id,
       transactionType: 'purchase',
@@ -157,7 +209,27 @@ class PurchaseBillService {
       unitCost: item.netCostPerUnit,
       transactionDate: bill.billDate,
       notes: notes,
+      batchId: batchId,
     );
+  }
+
+  // Writes to [batch] only the details changed on the line since [before].
+  static Future<ProductBatch> _keepSavedBatch(
+      ProductBatch batch, PurchaseBillItem item, PurchaseBillItem before) async {
+    final changes = <String, Object?>{
+      if (item.expiryDate != before.expiryDate) 'expiry_date': item.expiryDate,
+      if (item.manufactureDate != before.manufactureDate)
+        'manufacture_date': item.manufactureDate,
+      if (item.mrp != before.mrp) 'mrp': item.mrp,
+      if (item.salePrice != before.salePrice) 'sale_price': item.salePrice,
+      if (item.netCostPerUnit != before.netCostPerUnit && item.netCostPerUnit > 0)
+        'purchase_cost': item.netCostPerUnit,
+    };
+    if (changes.isNotEmpty) {
+      await (await dbHelper.database).update('product_batches', changes,
+          where: 'id = ?', whereArgs: [batch.id]);
+    }
+    return batch;
   }
 
   static Set<String> _productIds(List<PurchaseBillItem> items) =>
@@ -170,25 +242,84 @@ class PurchaseBillService {
   static Future<void> _refreshPurchaseInfo(Set<String> productIds) async {
     final db = await dbHelper.database;
     for (final productId in productIds) {
-      final rows = await db.rawQuery(
-        'SELECT pbi.*, pb.bill_date AS bill_date FROM purchase_bill_items pbi '
-        'JOIN purchase_bills pb ON pb.id = pbi.bill_id '
-        'WHERE pbi.product_id = ? AND pb.deleted_at IS NULL '
-        'AND COALESCE(pb.is_draft, 0) = 0 '
-        'ORDER BY pb.bill_date DESC, pb.created_at DESC, pbi.rowid DESC '
-        'LIMIT 1',
-        [productId],
-      );
+      final rows = await _latestLineRows(productId);
       if (rows.isEmpty) {
         await db.update('products', {'last_purchase_date': null},
             where: 'id = ?', whereArgs: [productId]);
         continue;
       }
+      // Price from the latest paid line: a free line (cost 0) never sets
+      // it to 0; no paid line at all → the price stays as it is.
+      final paid = await _latestLineRows(productId, paidOnly: true);
       await ProductService.updatePurchaseInfo(
         productId,
-        purchasePrice: PurchaseBillItem.fromMap(rows.first).netCostPerUnit,
+        purchasePrice: paid.isEmpty ? null : PurchaseBillItem.fromMap(paid.first).netCostPerUnit,
         lastPurchaseDate: DateTime.parse(rows.first['bill_date'] as String),
       );
+    }
+  }
+
+  // The product's latest final, non-deleted purchase line (paid lines before
+  // free ones on the same bill), with its bill date. [paidOnly]: skip free
+  // lines (cost 0).
+  static Future<List<Map<String, Object?>>> _latestLineRows(String productId,
+      {bool paidOnly = false}) async {
+    final db = await dbHelper.database;
+    return db.rawQuery(
+      'SELECT pbi.*, pb.bill_date AS bill_date FROM purchase_bill_items pbi '
+      'JOIN purchase_bills pb ON pb.id = pbi.bill_id '
+      'WHERE pbi.product_id = ? AND pb.deleted_at IS NULL '
+      'AND COALESCE(pb.is_draft, 0) = 0 '
+      '${paidOnly ? 'AND pbi.cost_per_unit > 0 ' : ''}'
+      'ORDER BY pb.bill_date DESC, pb.created_at DESC, (pbi.cost_per_unit > 0) DESC, pbi.rowid DESC '
+      'LIMIT 1',
+      [productId],
+    );
+  }
+
+  /// The product's latest final paid purchase line, e.g. to prefill a new
+  /// line's cost and discount (product purchase price is already net of
+  /// discount). Free lines are skipped so a new line never starts at 0.
+  static Future<PurchaseBillItem?> getLatestPurchaseLine(String productId) async {
+    final rows = await _latestLineRows(productId, paidOnly: true);
+    return rows.isEmpty ? null : PurchaseBillItem.fromMap(rows.first);
+  }
+
+  // Batch-wise stock (BatchStockPlan.md D6), on save / finalise / edit only —
+  // never on delete or restore, so a price set by hand is not reverted. The
+  // product's batch / dates / MRP follow the next batch to sell
+  // ([BatchService.syncProductDetails]). For each batch-tracked product
+  // whose latest purchase line is on [bill] and whose sale rate / batch
+  // details are new or changed, the sale rate becomes the selling price
+  // (blank keeps the product's).
+  static Future<void> _applyLatestBatchDetails(PurchaseBill bill,
+      {Map<String, Map<String, Object?>> oldRows = const {}}) async {
+    if (bill.isDraft) return;
+    for (final productId in _productIds(bill.items)) {
+      if (!await BatchService.tracksProduct(productId)) continue;
+      await BatchService.syncProductDetails(productId); // a detail-only edit moves no stock
+      final rows = await _latestLineRows(productId);
+      if (rows.isEmpty || rows.first['bill_id'] != bill.id) continue;
+      final latest = PurchaseBillItem.fromMap(rows.first);
+      final old = oldRows[latest.id];
+      if (old != null &&
+          old['sale_price'] == rows.first['sale_price'] &&
+          old['batch_number'] == rows.first['batch_number'] &&
+          old['expiry_date'] == rows.first['expiry_date'] &&
+          old['manufacture_date'] == rows.first['manufacture_date'] &&
+          old['mrp'] == rows.first['mrp']) {
+        continue;
+      }
+      await _writeLatestBatchDetails(productId, latest);
+    }
+  }
+
+  static Future<void> _writeLatestBatchDetails(
+      String productId, PurchaseBillItem latest) async {
+    final db = await dbHelper.database;
+    if (latest.salePrice != null) {
+      await db.update('products', {'price': latest.salePrice},
+          where: 'id = ?', whereArgs: [productId]);
     }
   }
 
@@ -200,14 +331,28 @@ class PurchaseBillService {
     required DateTime referenceDate,
     required String billId,
     required String notes,
+    String? batchId,
   }) async {
     if (productId == null) return;
     final product = await ProductService.getProductById(productId);
     if (product == null || product.unlimitedStock) return;
 
     final stockBefore = product.stock;
-    final stockAfter = stockBefore - quantity.round();
-    await ProductService.updateProductStock(product.id, stockAfter);
+    int stockAfter;
+    if (await BatchService.tracksProduct(product.id)) {
+      // Out of the batch it went into; a line from before batch mode → the
+      // product's default batch (where its stock was moved at turn-on).
+      await BatchService.reconcileProduct(product.id);
+      if (batchId == null || await BatchService.getById(batchId) == null) {
+        batchId = (await BatchService.defaultBatch(product.id)).id;
+      }
+      await BatchService.addStock(batchId, -quantity.round());
+      stockAfter = (await ProductService.getProductById(product.id))!.stock;
+    } else {
+      batchId = null;
+      stockAfter = stockBefore - quantity.round();
+      await ProductService.updateProductStock(product.id, stockAfter);
+    }
     await _writeStockTransaction(
       productId: product.id,
       transactionType: 'adjustment',
@@ -217,6 +362,7 @@ class PurchaseBillService {
       stockAfter: stockAfter.toDouble(),
       transactionDate: referenceDate,
       notes: notes,
+      batchId: batchId,
     );
   }
 
@@ -230,6 +376,7 @@ class PurchaseBillService {
     double? unitCost,
     required DateTime transactionDate,
     String? notes,
+    String? batchId,
   }) async {
     final db = await dbHelper.database;
     final tx = StockTransaction(
@@ -243,6 +390,7 @@ class PurchaseBillService {
       unitCost: unitCost,
       transactionDate: transactionDate,
       notes: notes,
+      batchId: batchId,
     );
     await db.insert('stock_transactions', tx.toMap());
   }
@@ -365,6 +513,7 @@ class PurchaseBillService {
         referenceDate: DateTime.now(),
         billId: id,
         notes: 'bill soft-delete reversal',
+        batchId: item.batchId,
       );
     }
     await _refreshPurchaseInfo(_productIds(bill.items));
@@ -387,7 +536,7 @@ class PurchaseBillService {
     final bill = await getPurchaseBillById(id);
     if (bill == null || bill.isDraft) return;
     for (var item in bill.items) {
-      await _applyPurchase(item, bill, notes: 'bill restore');
+      await _applyPurchase(item, bill, notes: 'bill restore', saved: item.toMap());
     }
     await _refreshPurchaseInfo(_productIds(bill.items));
   }

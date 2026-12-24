@@ -37,6 +37,7 @@ class BackupManager {
     'customers',
     'products',
     'product_metadata',
+    'product_batches',
     'company_info',
     'settings',
     'invoices',

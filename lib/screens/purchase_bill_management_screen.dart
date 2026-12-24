@@ -22,6 +22,7 @@ import 'package:invoiso/providers/supplier_provider.dart';
 import 'package:invoiso/utils/app_date.dart';
 import 'package:invoiso/utils/error_handler.dart';
 import 'package:invoiso/widgets/product_form.dart';
+import 'package:invoiso/widgets/purchase_batch_fields.dart';
 import 'package:uuid/uuid.dart';
 import 'package:invoiso/utils/formatters.dart';
 
@@ -1323,7 +1324,27 @@ class _BillDetailDialogState extends ConsumerState<_BillDetailDialog> {
                 decoration: BoxDecoration(border: Border(top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant))),
                 child: Row(
                   children: [
-                    Expanded(flex: 3, child: Text(item.productName, style: const TextStyle(fontSize: 13))),
+                    Expanded(
+                      flex: 3,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(item.productName, style: const TextStyle(fontSize: 13)),
+                          if (item.batchNumber != null || item.discountPercent > 0)
+                            Text(
+                                [
+                                  if (item.batchNumber != null) item.batchNumber!,
+                                  if (item.expiryDate != null)
+                                    '${l10n.productMgmtExpiryDateLabel}: ${formatMonthYear(item.expiryDate)}',
+                                  if (item.discountPercent > 0)
+                                    '${l10n.fieldDiscountLabel}: ${AppFormatters.formatTaxRate(item.discountPercent)}%',
+                                ].join(' · '),
+                                style: TextStyle(
+                                    fontSize: 11,
+                                    color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                        ],
+                      ),
+                    ),
                     Expanded(child: Text(item.quantity.toString(), style: const TextStyle(fontSize: 13))),
                     Expanded(child: Text(AmountFormat.money(item.costPerUnit), style: const TextStyle(fontSize: 13))),
                     Expanded(child: Text(AppFormatters.formatTaxRate(item.taxRate), style: const TextStyle(fontSize: 13))),
@@ -1669,6 +1690,7 @@ class _PurchaseBillFormScreenState extends ConsumerState<_PurchaseBillFormScreen
               quantity: i.quantity,
               taxRatePercent: i.taxRate,
               costIncludesTax: i.costIncludesTax,
+              discountPercent: i.discountPercent,
             )),
         reverseCharge: _showGstFields && _reverseCharge,
       );
@@ -1728,21 +1750,52 @@ class _PurchaseBillFormScreenState extends ConsumerState<_PurchaseBillFormScreen
     );
   }
 
-  void _editItemDialog(int index, PurchaseBillItem item) {
+  // % discount on the line (supplier's scheme / cash discount), 0–100.
+  Widget _discountField(AppLocalizations l10n, TextEditingController controller) {
+    return TextFormField(
+      controller: controller,
+      decoration: InputDecoration(
+          labelText: l10n.purchaseBillMgmtDiscountPercentLabel,
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8))),
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
+      validator: (v) {
+        if ((v ?? '').trim().isEmpty) return null;
+        final d = double.tryParse(v!);
+        return d == null || d > 100 ? l10n.purchaseBillMgmtInvalidValueMessage : null;
+      },
+    );
+  }
+
+  Future<void> _editItemDialog(int index, PurchaseBillItem item) async {
+    final isCustom = item.productId == null;
+    final tracks = !isCustom &&
+        await ref.read(batchRepositoryProvider).tracksProduct(item.productId!);
+    if (!mounted) return;
     final l10n = AppLocalizations.of(context)!;
     final nameController = TextEditingController(text: item.productName);
     final descController = TextEditingController(text: item.productDescription);
     final quantityController = TextEditingController(text: item.quantity.toString());
     final costController = TextEditingController(text: item.costPerUnit.toString());
     final taxController = TextEditingController(text: AppFormatters.formatTaxRate(item.taxRate));
+    final discountController = TextEditingController(
+        text: item.discountPercent == 0 ? '' : AppFormatters.formatTaxRate(item.discountPercent));
     final formKey = GlobalKey<FormState>();
-    final isCustom = item.productId == null;
     bool costIncludesTax = item.costIncludesTax;
+    final batchValues = tracks
+        ? PurchaseBatchValues(
+            batchNumber: item.batchNumber,
+            mrp: item.mrp,
+            salePrice: item.salePrice,
+            manufactureDate: item.manufactureDate,
+            expiryDate: item.expiryDate)
+        : null;
 
     showDialog(
       context: context,
       builder: (ctx) => StatefulBuilder(builder: (ctx, setDialogState) {
         return AlertDialog(
+          scrollable: batchValues != null,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           // Catalog items have no name field below, so name them here
           // (same title as the add dialog).
@@ -1793,12 +1846,24 @@ class _PurchaseBillFormScreenState extends ConsumerState<_PurchaseBillFormScreen
                       ),
                     ],
                   ),
+                  if (batchValues != null) ...[
+                    const SizedBox(height: 12),
+                    PurchaseBatchFields(productId: item.productId!, values: batchValues),
+                  ],
                   const SizedBox(height: 12),
-                  TextFormField(
-                    controller: taxController,
-                    decoration: InputDecoration(labelText: l10n.fieldTaxRateLabel, border: OutlineInputBorder(borderRadius: BorderRadius.circular(8))),
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextFormField(
+                          controller: taxController,
+                          decoration: InputDecoration(labelText: l10n.fieldTaxRateLabel, border: OutlineInputBorder(borderRadius: BorderRadius.circular(8))),
+                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(child: _discountField(l10n, discountController)),
+                    ],
                   ),
                   CheckboxListTile(
                     contentPadding: EdgeInsets.zero,
@@ -1825,6 +1890,14 @@ class _PurchaseBillFormScreenState extends ConsumerState<_PurchaseBillFormScreen
                   item.costPerUnit = double.tryParse(costController.text) ?? item.costPerUnit;
                   item.taxRate = double.tryParse(taxController.text) ?? item.taxRate;
                   item.costIncludesTax = costIncludesTax;
+                  item.discountPercent = double.tryParse(discountController.text) ?? 0.0;
+                  if (batchValues != null) {
+                    item.batchNumber = batchValues.batchNumberValue;
+                    item.manufactureDate = batchValues.manufactureDate;
+                    item.expiryDate = batchValues.expiryDate;
+                    item.mrp = batchValues.mrpValue;
+                    item.salePrice = batchValues.salePriceValue;
+                  }
                 });
                 Navigator.pop(ctx);
               },
@@ -1995,6 +2068,7 @@ class _PurchaseBillFormScreenState extends ConsumerState<_PurchaseBillFormScreen
     final quantityController = TextEditingController(text: '1');
     final costController = TextEditingController();
     final taxController = TextEditingController(text: '0');
+    final discountController = TextEditingController();
     final formKey = GlobalKey<FormState>();
     bool costIncludesTax = false;
 
@@ -2053,11 +2127,19 @@ class _PurchaseBillFormScreenState extends ConsumerState<_PurchaseBillFormScreen
                     ],
                   ),
                   const SizedBox(height: 12),
-                  TextFormField(
-                    controller: taxController,
-                    decoration: InputDecoration(labelText: l10n.fieldTaxRateLabel, border: OutlineInputBorder(borderRadius: BorderRadius.circular(8))),
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextFormField(
+                          controller: taxController,
+                          decoration: InputDecoration(labelText: l10n.fieldTaxRateLabel, border: OutlineInputBorder(borderRadius: BorderRadius.circular(8))),
+                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(child: _discountField(l10n, discountController)),
+                    ],
                   ),
                   CheckboxListTile(
                     contentPadding: EdgeInsets.zero,
@@ -2084,6 +2166,7 @@ class _PurchaseBillFormScreenState extends ConsumerState<_PurchaseBillFormScreen
                   costPerUnit: double.tryParse(costController.text) ?? 0.0,
                   taxRate: double.tryParse(taxController.text) ?? 0.0,
                   costIncludesTax: costIncludesTax,
+                  discountPercent: double.tryParse(discountController.text) ?? 0.0,
                 ));
                 Navigator.pop(ctx);
               },
@@ -2095,19 +2178,29 @@ class _PurchaseBillFormScreenState extends ConsumerState<_PurchaseBillFormScreen
     );
   }
 
-  void _addProductItemDialog(Product product) {
+  Future<void> _addProductItemDialog(Product product) async {
+    // The last purchase's rate and discount, so a discount is not applied
+    // twice (purchasePrice is already net of it).
+    final last = await ref.read(purchaseBillRepositoryProvider).getLatestPurchaseLine(product.id);
+    final tracks = await ref.read(batchRepositoryProvider).tracksProduct(product.id);
+    if (!mounted) return;
     final l10n = AppLocalizations.of(context)!;
     final quantityController = TextEditingController(text: '1');
     final costController = TextEditingController(
-        text: (product.purchasePrice > 0 ? product.purchasePrice : product.price).toStringAsFixed(2));
+        text: (last?.costPerUnit ?? (product.purchasePrice > 0 ? product.purchasePrice : product.price))
+            .toStringAsFixed(2));
     final taxController = TextEditingController(text: AppFormatters.formatTaxRate(product.tax_rate));
+    final discountController = TextEditingController(
+        text: (last?.discountPercent ?? 0) == 0 ? '' : AppFormatters.formatTaxRate(last!.discountPercent));
     final formKey = GlobalKey<FormState>();
-    bool costIncludesTax = false;
+    bool costIncludesTax = last?.costIncludesTax ?? false;
+    final batchValues = tracks ? PurchaseBatchValues() : null;
 
     showDialog(
       context: context,
       builder: (ctx) => StatefulBuilder(builder: (ctx, setDialogState) {
         return AlertDialog(
+          scrollable: batchValues != null,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           title: Text(product.name, style: const TextStyle(fontSize: 18)),
           content: SizedBox(
@@ -2141,12 +2234,24 @@ class _PurchaseBillFormScreenState extends ConsumerState<_PurchaseBillFormScreen
                       ),
                     ],
                   ),
+                  if (batchValues != null) ...[
+                    const SizedBox(height: 12),
+                    PurchaseBatchFields(productId: product.id, values: batchValues),
+                  ],
                   const SizedBox(height: 12),
-                  TextFormField(
-                    controller: taxController,
-                    decoration: InputDecoration(labelText: l10n.fieldTaxRateLabel, border: OutlineInputBorder(borderRadius: BorderRadius.circular(8))),
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextFormField(
+                          controller: taxController,
+                          decoration: InputDecoration(labelText: l10n.fieldTaxRateLabel, border: OutlineInputBorder(borderRadius: BorderRadius.circular(8))),
+                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(child: _discountField(l10n, discountController)),
+                    ],
                   ),
                   CheckboxListTile(
                     contentPadding: EdgeInsets.zero,
@@ -2172,6 +2277,12 @@ class _PurchaseBillFormScreenState extends ConsumerState<_PurchaseBillFormScreen
                   costPerUnit: double.tryParse(costController.text) ?? 0.0,
                   taxRate: double.tryParse(taxController.text) ?? 0.0,
                   costIncludesTax: costIncludesTax,
+                  discountPercent: double.tryParse(discountController.text) ?? 0.0,
+                  batchNumber: batchValues?.batchNumberValue,
+                  manufactureDate: batchValues?.manufactureDate,
+                  expiryDate: batchValues?.expiryDate,
+                  mrp: batchValues?.mrpValue,
+                  salePrice: batchValues?.salePriceValue,
                 ));
                 Navigator.pop(ctx);
               },
@@ -2864,6 +2975,18 @@ class _PurchaseBillFormScreenState extends ConsumerState<_PurchaseBillFormScreen
                               : item.quantity.toString()),
                       _buildItemDetail(l10n.purchaseBillMgmtUnitCostDetailLabel,
                           '$_currencySymbol${AmountFormat.money(item.costPerUnit)}'),
+                      if (item.discountPercent > 0) ...[
+                        _buildItemDetail(l10n.fieldDiscountLabel,
+                            '${AppFormatters.formatTaxRate(item.discountPercent)}%'),
+                        _buildItemDetail(l10n.purchaseBillMgmtNetCostDetailLabel,
+                            '$_currencySymbol${AmountFormat.money(item.netCostPerUnit)}',
+                            color: Colors.teal[700]),
+                      ],
+                      if (item.batchNumber != null)
+                        _buildItemDetail(l10n.productMgmtBatchNumberLabel, item.batchNumber!),
+                      if (item.expiryDate != null)
+                        _buildItemDetail(l10n.productMgmtExpiryDateLabel,
+                            formatMonthYear(item.expiryDate)),
                       if (item.taxRate > 0) ...[
                         item.costIncludesTax
                             ? _buildItemDetail(
@@ -2873,7 +2996,7 @@ class _PurchaseBillFormScreenState extends ConsumerState<_PurchaseBillFormScreen
                                 color: Colors.teal[700])
                             : _buildItemDetail(l10n.fieldTaxLabel,
                                 '${AppFormatters.formatTaxRate(item.taxRate)}%'),
-                        if (item.costIncludesTax)
+                        if (item.costIncludesTax && item.discountPercent == 0)
                           _buildItemDetail(l10n.purchaseBillMgmtNetCostDetailLabel,
                               '$_currencySymbol${AmountFormat.money(item.netCostPerUnit)}',
                               color: Colors.teal[700]),

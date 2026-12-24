@@ -5903,6 +5903,180 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le coût/unité inclut la taxe';
 
   @override
+  String get purchaseBillMgmtDiscountPercentLabel => 'Remise %';
+
+  @override
+  String get purchaseBillMgmtSaleRateLabel => 'Prix de vente (PTR)';
+
+  @override
+  String get purchaseBillMgmtBatchAutoTooltip => 'Générer un numéro de lot';
+
+  @override
+  String get purchaseBillMgmtBatchRequiredMessage =>
+      'Saisissez un numéro de lot';
+
+  @override
+  String get invoiceBatchPickerTitle => 'Choisir le lot';
+
+  @override
+  String invoiceBatchExpiredConfirm(String batch, String expiry) {
+    return 'Le lot $batch est expiré ($expiry). Le vendre quand même ?';
+  }
+
+  @override
+  String invoiceBatchShortMessage(String batch, int stock, int qty) {
+    return 'Le lot $batch n\'a plus que $stock pour $qty. Répartir le reste sur les lots suivants (expiration la plus proche d\'abord) ou ajouter quand même ?';
+  }
+
+  @override
+  String get invoiceBatchSplitButton => 'Répartir sur les lots';
+
+  @override
+  String get invoiceBatchChangeButton => 'Changer de lot';
+
+  @override
+  String get productBatchesTitle => 'Lots';
+
+  @override
+  String get productBatchesAddButton => 'Ajouter un lot';
+
+  @override
+  String get productBatchesEditTitle => 'Modifier le lot';
+
+  @override
+  String get productBatchesAdjustTitle => 'Ajuster le stock';
+
+  @override
+  String get productBatchesNewStockLabel => 'Nouveau stock';
+
+  @override
+  String get productBatchesReasonLabel => 'Motif (facultatif)';
+
+  @override
+  String get productBatchesOpeningStockLabel => 'Stock initial';
+
+  @override
+  String get productBatchesNumberTakenMessage =>
+      'Ce produit a déjà un lot avec ce numéro';
+
+  @override
+  String get productBatchesTrackLabel => 'Suivre les lots pour ce produit';
+
+  @override
+  String get productBatchesEmptyMessage => 'Aucun lot pour l\'instant';
+
+  @override
+  String get productBatchesNegativeTooltip =>
+      'Sous zéro : plus est sorti que ce lot n\'a reçu — vérifiez-le ou ajustez son stock';
+
+  @override
+  String get productBatchesManagedHelper =>
+      'Total des lots — modifiez-le dans Lots';
+
+  @override
+  String get productBatchesMrpHelper =>
+      'Du lot en stock qui expire en premier — non modifiable ici. Affiche 0 ou vide ? Saisissez le PVC de ce lot dans Lots.';
+
+  @override
+  String productBatchesFilterWithStock(int count) {
+    return 'En stock ($count)';
+  }
+
+  @override
+  String productBatchesFilterExpired(int count) {
+    return 'Périmés ($count)';
+  }
+
+  @override
+  String productBatchesFilterAll(int count) {
+    return 'Tous ($count)';
+  }
+
+  @override
+  String get productBatchesSearchHint => 'Rechercher un n° de lot';
+
+  @override
+  String get productBatchesNoMatchMessage => 'Aucun lot ne correspond.';
+
+  @override
+  String get productBatchesTrackOffTitle =>
+      'Ne plus suivre les lots de ce produit ?';
+
+  @override
+  String get productBatchesTrackOffBody =>
+      'Son stock devient un seul nombre modifiable sur le produit. Les lots sont conservés ; en le réactivant, l\'écart va dans OPENING.';
+
+  @override
+  String get productBatchesTrackOffButton => 'Ne plus suivre les lots';
+
+  @override
+  String get productBatchesNotTrackedMessage =>
+      'Ce produit n\'est pas suivi par lot : son stock est un seul nombre.';
+
+  @override
+  String get productBatchesTrackOnButton => 'Suivre les lots';
+
+  @override
+  String get invoiceBatchNewButton => 'Nouveau lot';
+
+  @override
+  String get productMgmtExportBatchesButton => 'Exporter les lots';
+
+  @override
+  String get productMgmtCsvBatchStockNote =>
+      'Le stock est ignoré pour les produits existants suivis par lot (il est tenu par lot) ; le stock d\'un nouveau produit devient son premier lot.';
+
+  @override
+  String get reportsInventoryValuationTab => 'Valorisation';
+
+  @override
+  String get reportsNearExpiryTab => 'Péremption proche';
+
+  @override
+  String get reportsBatchStockTab => 'Stock par lot';
+
+  @override
+  String reportsExpiringWithinDaysLabel(int days) {
+    return 'Périment dans $days jours';
+  }
+
+  @override
+  String get reportsExpiredBatchesLabel => 'Périmés';
+
+  @override
+  String reportsNearExpiryTitle(int days) {
+    return 'Lots périmés ou périmant sous $days jours';
+  }
+
+  @override
+  String reportsDaysOption(int days) {
+    return '$days jours';
+  }
+
+  @override
+  String get reportsNoNearExpiryMessage =>
+      'Aucun lot périmé ou proche de la péremption sur cette période.';
+
+  @override
+  String get reportsBatchStockTitle => 'Stock par lot';
+
+  @override
+  String get reportsNoBatchStockMessage => 'Aucun lot n\'a de stock.';
+
+  @override
+  String get dashboardBatchExpiryTitle => 'Péremption des lots';
+
+  @override
+  String dashboardBatchesExpiringLabel(int count) {
+    return '$count périment sous 30 jours';
+  }
+
+  @override
+  String dashboardBatchesExpiredLabel(int count) {
+    return '$count périmés';
+  }
+
+  @override
   String get purchaseBillMgmtEnterItemNameMessage =>
       'Saisissez un nom d\'article';
 
@@ -6522,6 +6696,28 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get deliveryNotesSettingSubtitle =>
       'Ajoute un menu Bons de livraison pour enregistrer les marchandises envoyées aux clients, depuis une facture ou avant facturation, et les convertir en factures.';
+
+  @override
+  String get accessibilityBatchStockLabel => 'Stock par lot';
+
+  @override
+  String get accessibilityBatchStockSubtitle =>
+      'Gérez le stock par lot, chacun avec sa date d\'expiration et son PVC. Saisissez les lots dans les achats et choisissez le lot à la facturation (expiration la plus proche d\'abord).';
+
+  @override
+  String get batchStockEnableDialogTitle => 'Activer le stock par lot ?';
+
+  @override
+  String get batchStockEnableDialogMessage =>
+      'Le stock actuel de chaque produit devient son premier lot (son numéro de lot, ou OPENING). Les services et les produits à stock illimité ne changent pas. Vous pourrez le désactiver plus tard ; les lots sont conservés.';
+
+  @override
+  String get batchStockEnableButton => 'Activer';
+
+  @override
+  String batchStockEnabledMessage(int count) {
+    return 'Stock par lot activé pour $count produits';
+  }
 
   @override
   String get deliveryNotePrefixLabel => 'Préfixe des bons de livraison';

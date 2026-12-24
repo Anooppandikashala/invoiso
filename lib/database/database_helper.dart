@@ -23,7 +23,7 @@ class DatabaseHelper {
   static String? get path => _path;
   static Database? _database;
   static String _dbFileName = 'invoice_manager.db';
-  final dbVersion = 63;
+  final dbVersion = 64;
 
   /// Startup only, before anything has opened a connection yet — just points
   /// at the right file for the first `_initDB()` call. No close/reopen, so
@@ -112,7 +112,8 @@ class DatabaseHelper {
         last_purchase_date TEXT,
         low_stock_limit INTEGER,
         uqc TEXT DEFAULT '',
-        gst_category TEXT DEFAULT ''
+        gst_category TEXT DEFAULT '',
+        batch_tracking INTEGER DEFAULT 1
       )
     ''');
 
@@ -215,7 +216,8 @@ class DatabaseHelper {
         line_metadata TEXT,
         restocked INTEGER DEFAULT 1,
         product_uqc TEXT DEFAULT '',
-        product_gst_category TEXT DEFAULT ''
+        product_gst_category TEXT DEFAULT '',
+        batch_id TEXT
       )
     ''');
 
@@ -329,7 +331,14 @@ class DatabaseHelper {
         cost_per_unit REAL,
         tax_rate REAL DEFAULT 0,
         cost_includes_tax INTEGER DEFAULT 0,
-        line_total REAL
+        line_total REAL,
+        batch_id TEXT,
+        batch_number TEXT,
+        manufacture_date TEXT,
+        expiry_date TEXT,
+        mrp REAL,
+        sale_price REAL,
+        discount_percent REAL DEFAULT 0
       )
     ''');
 
@@ -344,7 +353,8 @@ class DatabaseHelper {
         stock_after REAL NOT NULL,
         unit_cost REAL,
         transaction_date TEXT NOT NULL,
-        notes TEXT
+        notes TEXT,
+        batch_id TEXT
       )
     ''');
 
@@ -399,6 +409,11 @@ class DatabaseHelper {
     // <invoice id>/<file_name> (InvoiceAttachmentService).
     await db.execute(_invoiceAttachmentsTableSql);
     await db.execute(_invoiceAttachmentsIndexSql);
+
+    // Batch-wise stock (BatchStockPlan.md)
+    for (final sql in _productBatchesSql) {
+      await db.execute(sql);
+    }
 
     // Indexes
     await db.execute('CREATE INDEX idx_invoices_customer ON invoices(customer_name)');
@@ -1431,6 +1446,43 @@ class DatabaseHelper {
               AND COALESCE((SELECT value FROM settings WHERE key = 'invoice_template'), 'classic') != 'gridClassic'
           '''));
     }
+
+    // Batch-wise stock (BatchStockPlan.md). Schema only: batches are created
+    // when the user turns the mode on, never here.
+    if (oldVersion < 64) await _upgradeTo64(db);
+  }
+
+  /// v64 body (batch-wise stock, BatchStockPlan.md P1).
+  Future<void> _upgradeTo64(Database db) async {
+    await _runMigrationStep(db, 64, 'create_product_batches_table', () async {
+      for (final sql in _productBatchesSql) {
+        await db.execute(sql);
+      }
+    });
+    for (final (step, sql) in const [
+      ('add_batch_tracking_to_products',
+          'ALTER TABLE products ADD COLUMN batch_tracking INTEGER DEFAULT 1'),
+      ('add_batch_id_to_invoice_items',
+          'ALTER TABLE invoice_items ADD COLUMN batch_id TEXT'),
+      ('add_batch_id_to_purchase_bill_items',
+          'ALTER TABLE purchase_bill_items ADD COLUMN batch_id TEXT'),
+      ('add_batch_number_to_purchase_bill_items',
+          'ALTER TABLE purchase_bill_items ADD COLUMN batch_number TEXT'),
+      ('add_manufacture_date_to_purchase_bill_items',
+          'ALTER TABLE purchase_bill_items ADD COLUMN manufacture_date TEXT'),
+      ('add_expiry_date_to_purchase_bill_items',
+          'ALTER TABLE purchase_bill_items ADD COLUMN expiry_date TEXT'),
+      ('add_mrp_to_purchase_bill_items',
+          'ALTER TABLE purchase_bill_items ADD COLUMN mrp REAL'),
+      ('add_sale_price_to_purchase_bill_items',
+          'ALTER TABLE purchase_bill_items ADD COLUMN sale_price REAL'),
+      ('add_discount_percent_to_purchase_bill_items',
+          'ALTER TABLE purchase_bill_items ADD COLUMN discount_percent REAL DEFAULT 0'),
+      ('add_batch_id_to_stock_transactions',
+          'ALTER TABLE stock_transactions ADD COLUMN batch_id TEXT'),
+    ]) {
+      await _runMigrationStep(db, 64, step, () => db.execute(sql));
+    }
   }
 
   /// v62 body (purchase GST reports, PurchaseGstReportsPlan.md P0).
@@ -1474,6 +1526,30 @@ class DatabaseHelper {
     ''';
   static const _invoiceAttachmentsIndexSql =
       'CREATE INDEX IF NOT EXISTS idx_invoice_attachments_invoice ON invoice_attachments(invoice_id)';
+
+  // One row per product + batch number (deleted rows included, so a deleted
+  // batch is revived instead of duplicated). stock is INTEGER like
+  // products.stock; products.stock = SUM(stock) for batch-tracked products.
+  static const _productBatchesSql = [
+    '''
+      CREATE TABLE IF NOT EXISTS product_batches (
+        id               TEXT PRIMARY KEY,
+        product_id       TEXT NOT NULL,
+        batch_number     TEXT NOT NULL,
+        expiry_date      TEXT,
+        manufacture_date TEXT,
+        mrp              REAL,
+        purchase_cost    REAL,
+        sale_price       REAL,
+        stock            INTEGER NOT NULL DEFAULT 0,
+        created_at       TEXT NOT NULL,
+        updated_at       TEXT,
+        deleted_at       TEXT
+      )
+    ''',
+    'CREATE UNIQUE INDEX IF NOT EXISTS idx_batches_product_number ON product_batches(product_id, batch_number COLLATE NOCASE)',
+    'CREATE INDEX IF NOT EXISTS idx_batches_expiry ON product_batches(expiry_date)',
+  ];
 
   // v48 performance indexes (Issues.md #37); re-run idempotently by v57.
   static const _performanceIndexes = [

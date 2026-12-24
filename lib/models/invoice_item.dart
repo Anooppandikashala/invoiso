@@ -24,6 +24,7 @@ class InvoiceItem {
       isProductSaved; // true → custom item was saved to product list; hides the save button
   bool
       restocked; // credit note line: returned qty went back to sellable stock (default true; ignored for other types)
+  String? batchId; // batch-wise stock: batch the line sells from / returns to
 
   InvoiceItem({
     String? id,
@@ -39,6 +40,7 @@ class InvoiceItem {
     this.discountIsPercent = false,
     this.isProductSaved = false,
     this.restocked = true,
+    this.batchId,
   }) : id = id ?? const Uuid().v4();
 
   double get effectivePrice => unitPrice ?? product.price;

@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:invoiso/common/constants.dart';
 import 'package:invoiso/common/gst_utils.dart';
 import 'package:invoiso/providers/repositories.dart';
+import 'package:invoiso/providers/batch_stock_settings_provider.dart';
 import 'package:uuid/uuid.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -26,6 +27,7 @@ import 'package:invoiso/widgets/copyable_text.dart';
 import 'package:invoiso/widgets/gst_product_fields.dart';
 import 'package:invoiso/widgets/long_text_expand_button.dart';
 import 'package:invoiso/widgets/product_form.dart';
+import 'package:invoiso/widgets/product_batches_dialog.dart';
 
 class ProductManagementScreenV2 extends ConsumerStatefulWidget {
   final User user;
@@ -474,8 +476,10 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
     required ValueChanged<DateTime?> onExpiryChanged,
     required ValueChanged<DateTime?> onManufactureChanged,
     bool readOnly = false,
+    bool batchFieldsLocked = false,
   }) {
     return ProductMetadataSection(
+      batchFieldsLocked: batchFieldsLocked,
       config: _columnsConfig,
       storageLocationCtrl: storageLocationCtrl,
       containerNumberCtrl: containerNumberCtrl,
@@ -556,17 +560,18 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
       validator: (value) {
         if (value == null || value.trim().isEmpty) {
           if (isRequired) return l10n.fieldRequiredMessage(label);
+          return null; // optional and blank, e.g. MRP
         }
         if (isPrice) {
-          final price = double.tryParse(value!);
+          final price = double.tryParse(value);
           if (price == null || price < 0) return l10n.fieldEnterValidPriceMessage;
         }
         if (isStock) {
-          final stock = int.tryParse(value!);
+          final stock = int.tryParse(value);
           if (stock == null || stock < 0) return l10n.fieldEnterValidStockMessage;
         }
         if (isTaxRate) {
-          final tax = double.tryParse(value!);
+          final tax = double.tryParse(value);
           if (tax == null || tax < 0 || tax > 100) return l10n.fieldTaxRangeMessage;
         }
         return null;
@@ -677,7 +682,10 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
                     _csvRuleRow(context, 'hsn_code', false, l10n.productMgmtCsvDescHsnCode),
                     _csvRuleRow(context, 'description', false, l10n.productMgmtCsvDescDescription),
                     _csvRuleRow(context, 'tax_rate', false, l10n.productMgmtCsvDescTaxRate),
-                    _csvRuleRow(context, 'stock', false, l10n.productMgmtCsvDescStock),
+                    _csvRuleRow(context, 'stock', false,
+                      ref.read(batchStockModeProvider)
+                          ? '${l10n.productMgmtCsvDescStock} ${l10n.productMgmtCsvBatchStockNote}'
+                          : l10n.productMgmtCsvDescStock),
                     _csvRuleRow(context, 'type', false, l10n.productMgmtCsvDescType),
                     _csvRuleRow(context, 'default_discount', false, l10n.productMgmtCsvDescDefaultDiscount),
                     _csvRuleRow(context, 'purchase_price', false, l10n.productMgmtCsvDescPurchasePrice),
@@ -1349,6 +1357,31 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
     }
   }
 
+  /// Batch-wise stock: every batch with its stock (ISO dates, so a later
+  /// batches import can read them back; cost left out when hidden).
+  Future<void> _exportBatchesCsv() async {
+    final l10n = AppLocalizations.of(context)!;
+    try {
+      final batches = await ref.read(batchRepositoryProvider).allBatchesForExport();
+      final rows = <List<dynamic>>[
+        ['product', 'batch_number', 'expiry_date', 'manufacture_date', 'mrp',
+          if (!_hidePurchasePrice) 'purchase_cost', 'sale_price', 'stock'],
+        for (final (name, b) in batches)
+          [name, b.batchNumber, b.expiryDate ?? '', b.manufactureDate ?? '', b.mrp ?? '',
+            if (!_hidePurchasePrice) b.purchaseCost ?? '', b.salePrice ?? '', b.stock],
+      ];
+      final savePath = await saveBytesAs(
+          Uint8List.fromList(utf8.encode('\uFEFF${buildQuotedCsv(rows)}')),
+          dialogTitle: l10n.productMgmtExportBatchesButton,
+          fileName: 'batches.csv',
+          extension: 'csv');
+      if (savePath == null) return;
+      _showSnackBar(l10n.customerMgmtCsvExportedMessage);
+    } catch (e) {
+      _showSnackBar(l10n.customerMgmtCsvExportErrorMessage(e.toString()), isError: true);
+    }
+  }
+
   Future<void> _exportToPDF() async {
     final l10n = AppLocalizations.of(context)!;
     // Ask user: current page or all products
@@ -1552,6 +1585,19 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
 
   Future<void> _editProductV2(Product product) async {
     await _showDetailDialogV2(product, startInEdit: true);
+  }
+
+  // Room for the Batches row button while batch-wise stock is on.
+  double get _actionsWidthV2 => ref.watch(batchStockModeProvider) ? 160 : 116;
+
+  Future<void> _openBatchesV2(Product product) async {
+    await showProductBatchesDialog(context,
+        product: product,
+        currencySymbol: _currencySymbol,
+        canEdit: !_stockLocked,
+        showCost: !_hidePurchasePrice);
+    await _loadProducts();
+    await _loadStatsV2();
   }
 
   Future<void> _viewProductV2(Product product) async {
@@ -1954,6 +2000,12 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
               icon: const Icon(Icons.file_download_outlined, size: 16),
               label: Text(AppLocalizations.of(context)!.actionExport),
             ),
+            if (ref.watch(batchStockModeProvider))
+              OutlinedButton.icon(
+                onPressed: _exportBatchesCsv,
+                icon: const Icon(Icons.inventory_2_outlined, size: 16),
+                label: Text(AppLocalizations.of(context)!.productMgmtExportBatchesButton),
+              ),
             if (widget.user.isAdmin())
               PopupMenuButton<String>(
                 tooltip: AppLocalizations.of(context)!.invoiceMgmtMoreActionsTooltip,
@@ -2273,9 +2325,21 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
           ),
           ..._optionalRowCellsV2(p),
           SizedBox(
-            width: 116,
+            width: _actionsWidthV2,
             child: Row(
               children: [
+                // Batch-wise stock: open the product's batches from the row.
+                if (ref.watch(batchStockModeProvider) &&
+                    !p.unlimitedStock &&
+                    p.type != 'service')
+                  IconButton(
+                    icon: const Icon(Icons.inventory_2_outlined, size: 18),
+                    visualDensity: VisualDensity.compact,
+                    onPressed: () => _openBatchesV2(p),
+                    tooltip: AppLocalizations.of(context)!.productBatchesTitle,
+                  )
+                else if (ref.watch(batchStockModeProvider))
+                  const SizedBox(width: 38),
                 IconButton(
                   icon: const Icon(Icons.visibility_outlined, size: 18),
                   visualDensity: VisualDensity.compact,
@@ -2324,7 +2388,7 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
           Expanded(flex: 3, child: Text(l10n.productMgmtColNameAlias, style: style)),
           Expanded(flex: 2, child: Text(l10n.productMgmtColPrice, style: style)),
           ..._optionalHeaderCellsV2(style),
-          SizedBox(width: 116, child: Text('', style: style)),
+          SizedBox(width: _actionsWidthV2, child: Text('', style: style)),
         ],
       ),
     );
@@ -2611,6 +2675,20 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
   Future<void> _showDetailDialogV2(Product product, {required bool startInEdit}) async {
     final metadata =
         await ref.read(productRepositoryProvider).getProductMetadata(product.id);
+    // Batch-wise stock: stock is the batches' total, changed in Batches.
+    final batchRepo = ref.read(batchRepositoryProvider);
+    var tracked = await batchRepo.tracksProduct(product.id);
+    // Unlimited with batches left: unticking Unlimited brings their total
+    // back, so typed stock wouldn't stick — keep it locked then too.
+    Future<bool> keepsBatches() async =>
+        ref.read(batchStockModeProvider) &&
+        await batchRepo.isTrackingOn(product.id) &&
+        (await batchRepo.listForProduct(product.id)).isNotEmpty;
+    var hasBatches = await keepsBatches();
+    // Batches button also for an opted-out product, to opt it back in.
+    final canKeepBatches = ref.read(batchStockModeProvider) &&
+        !product.unlimitedStock &&
+        product.type != 'service';
     if (!mounted) return;
     final l10n = AppLocalizations.of(context)!;
 
@@ -2942,11 +3020,56 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
                             ],
                             if (_columnsConfig.productMetadata && _columnsConfig.metaMrp) ...[
                               const SizedBox(height: 16),
-                              field(mrpCtrl, l10n.productMgmtMrpLabel, Icons.sell_outlined,
-                                  keyboardType:
-                                      const TextInputType.numberWithOptions(decimal: true),
-                                  isPrice: true,
-                                  prefixText: '$_currencySymbol '),
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(
+                                    child: field(mrpCtrl, l10n.productMgmtMrpLabel,
+                                        Icons.sell_outlined,
+                                        keyboardType: const TextInputType.numberWithOptions(
+                                            decimal: true),
+                                        isPrice: true,
+                                        prefixText: '$_currencySymbol ',
+                                        locked: tracked),
+                                  ),
+                                  // Batch-wise stock: where MRP comes from, beside it.
+                                  if (tracked) ...[
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Container(
+                                        padding: const EdgeInsets.all(8),
+                                        decoration: BoxDecoration(
+                                          color: Theme.of(dialogContext)
+                                              .colorScheme
+                                              .primary
+                                              .withValues(alpha: 0.06),
+                                          borderRadius: BorderRadius.circular(
+                                              AppBorderRadius.xsmall),
+                                        ),
+                                        child: Row(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Icon(Icons.info_outline,
+                                                size: 16,
+                                                color: Theme.of(dialogContext)
+                                                    .colorScheme
+                                                    .primary),
+                                            const SizedBox(width: 6),
+                                            Expanded(
+                                              child: Text(l10n.productBatchesMrpHelper,
+                                                  style: TextStyle(
+                                                      fontSize: 11.5,
+                                                      color: Theme.of(dialogContext)
+                                                          .colorScheme
+                                                          .onSurfaceVariant)),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
                             ],
                             if (_columnsConfig.taxRate) ...[
                               const SizedBox(height: 16),
@@ -3025,7 +3148,9 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
                                           keyboardType: TextInputType.number,
                                           isStock: !unlimitedStock,
                                           isRequired: !unlimitedStock,
-                                          locked: _stockLocked),
+                                          locked: _stockLocked ||
+                                              tracked ||
+                                              (hasBatches && !unlimitedStock)),
                                     ),
                                     const SizedBox(width: 12),
                                     Expanded(
@@ -3041,6 +3166,58 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
                                         subtitle:
                                             Text(l10n.productMgmtTrackInfiniteStockSubtitle),
                                       ),
+                                    ),
+                                  ],
+                                ),
+                              if (_columnsConfig.stock && canKeepBatches)
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(tracked ? l10n.productBatchesManagedHelper : '',
+                                          style: TextStyle(
+                                              fontSize: 11.5,
+                                              color: Theme.of(dialogContext)
+                                                  .colorScheme
+                                                  .onSurfaceVariant)),
+                                    ),
+                                    TextButton.icon(
+                                      icon: const Icon(Icons.inventory_2_outlined, size: 18),
+                                      label: Text(l10n.productBatchesTitle),
+                                      onPressed: () async {
+                                        await showProductBatchesDialog(dialogContext,
+                                            product: product,
+                                            currencySymbol: _currencySymbol,
+                                            canEdit: !_stockLocked,
+                                            showCost: !_hidePurchasePrice);
+                                        // Changes apply at once: show the new total.
+                                        final fresh = await ref
+                                            .read(productRepositoryProvider)
+                                            .getProductById(product.id);
+                                        // "Keep batches" may have changed.
+                                        final nowTracked =
+                                            await batchRepo.tracksProduct(product.id);
+                                        final nowHasBatches = await keepsBatches();
+                                        // Batch / dates / MRP follow the next batch to sell.
+                                        final freshMeta = await ref
+                                            .read(productRepositoryProvider)
+                                            .getProductMetadata(product.id);
+                                        setDialogState(() {
+                                          tracked = nowTracked;
+                                          hasBatches = nowHasBatches;
+                                          if (fresh != null) {
+                                            stockCtrl.text = fresh.stock.toString();
+                                          }
+                                          if (nowTracked && freshMeta != null) {
+                                            batchCtrl.text = freshMeta.batchNumber ?? '';
+                                            mrpCtrl.text = freshMeta.mrp?.toString() ?? '';
+                                            expiryDate = _parseIsoDate(freshMeta.expiryDate);
+                                            manufactureDate =
+                                                _parseIsoDate(freshMeta.manufactureDate);
+                                          }
+                                        });
+                                        await _loadProducts();
+                                        await _loadStatsV2();
+                                      },
                                     ),
                                   ],
                                 ),
@@ -3104,6 +3281,7 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
                                 manufactureDate: manufactureDate,
                                 datePattern: _datePattern,
                                 readOnly: !isEdit,
+                                batchFieldsLocked: tracked,
                                 onExpiryChanged: (d) =>
                                     setDialogState(() => expiryDate = d),
                                 onManufactureChanged: (d) =>

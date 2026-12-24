@@ -5783,6 +5783,179 @@ class AppLocalizationsBo extends AppLocalizations {
       'ཆ་རེའི་གོང་ཚད་ནང་ཁྲལ་ཚུད་ཡོད།';
 
   @override
+  String get purchaseBillMgmtDiscountPercentLabel => 'ཆག་ཡང་ %';
+
+  @override
+  String get purchaseBillMgmtSaleRateLabel => 'འཚོང་གོང་ (PTR)';
+
+  @override
+  String get purchaseBillMgmtBatchAutoTooltip => 'ཚན་ཁག་ཨང་གྲངས་བཟོ།';
+
+  @override
+  String get purchaseBillMgmtBatchRequiredMessage => 'ཚན་ཁག་ཨང་གྲངས་འགོད་རོགས།';
+
+  @override
+  String get invoiceBatchPickerTitle => 'ཚན་ཁག་འདེམས།';
+
+  @override
+  String invoiceBatchExpiredConfirm(String batch, String expiry) {
+    return 'ཚན་ཁག $batch དུས་ཚོད་རྫོགས་ཟིན། ($expiry)། ད་དུང་འཚོང་ངམ།';
+  }
+
+  @override
+  String invoiceBatchShortMessage(String batch, int stock, int qty) {
+    return 'ཚན་ཁག $batch ནང་ $qty ཡི་ཆེད་དུ་ $stock ཁོ་ན་ལྷག་ཡོད། ལྷག་མ་ཚན་ཁག་རྗེས་མར་བགོ་བའམ། ཡང་ན་ཇི་ལྟར་ཡང་སྣོན་ནམ།';
+  }
+
+  @override
+  String get invoiceBatchSplitButton => 'ཚན་ཁག་ཁག་ཏུ་བགོ';
+
+  @override
+  String get invoiceBatchChangeButton => 'ཚན་ཁག་བརྗེ';
+
+  @override
+  String get productBatchesTitle => 'ཚན་ཁག';
+
+  @override
+  String get productBatchesAddButton => 'ཚན་ཁག་སྣོན།';
+
+  @override
+  String get productBatchesEditTitle => 'ཚན་ཁག་བཟོ་བཅོས།';
+
+  @override
+  String get productBatchesAdjustTitle => 'ཉར་ཚགས་སྙོམས་སྒྲིག';
+
+  @override
+  String get productBatchesNewStockLabel => 'ཉར་ཚགས་གསར་པ།';
+
+  @override
+  String get productBatchesReasonLabel => 'རྒྱུ་མཚན། (འདེམས་རུང་)';
+
+  @override
+  String get productBatchesOpeningStockLabel => 'ཐོག་མའི་ཉར་ཚགས།';
+
+  @override
+  String get productBatchesNumberTakenMessage =>
+      'ཐོན་རྫས་འདི་ལ་ཨང་གྲངས་འདིའི་ཚན་ཁག་ཡོད་ཟིན།';
+
+  @override
+  String get productBatchesTrackLabel => 'ཐོན་རྫས་འདིའི་ཚན་ཁག་ཉར་ཚགས།';
+
+  @override
+  String get productBatchesEmptyMessage => 'ད་དུང་ཚན་ཁག་མེད།';
+
+  @override
+  String get productBatchesNegativeTooltip =>
+      'ཀླད་ཀོར་ལས་ཉུང་། ཚན་ཁག་འདི་ལ་བརྟག་དཔྱད་བྱེད་པའམ་ཉར་ཚགས་སྙོམས་སྒྲིག་བྱོས།';
+
+  @override
+  String get productBatchesManagedHelper =>
+      'ཚན་ཁག་ཡོངས་བསྡོམས། — ཚན་ཁག་ནང་བཟོ་བཅོས་བྱོས།';
+
+  @override
+  String get productBatchesMrpHelper =>
+      'ཉར་ཚགས་ཡོད་པའི་དུས་ཚོད་སྔོན་ལ་རྫོགས་པའི་ཚན་ཁག་ནས། — འདིར་བཟོ་བཅོས་བྱེད་མི་ཐུབ། 0 ཡང་ན་སྟོང་པ་སྟོན་ན། ཚན་ཁག་ནང་ཚན་ཁག་དེའི་ MRP འཇུག་རོགས།';
+
+  @override
+  String productBatchesFilterWithStock(int count) {
+    return 'ཉར་ཚགས་ཡོད་པ། ($count)';
+  }
+
+  @override
+  String productBatchesFilterExpired(int count) {
+    return 'དུས་ཚོད་རྫོགས་ཟིན། ($count)';
+  }
+
+  @override
+  String productBatchesFilterAll(int count) {
+    return 'ཡོངས་རྫོགས། ($count)';
+  }
+
+  @override
+  String get productBatchesSearchHint => 'ཚན་ཁག་ཨང་གྲངས་འཚོལ།';
+
+  @override
+  String get productBatchesNoMatchMessage => 'ཚན་ཁག་མཐུན་པ་མེད།';
+
+  @override
+  String get productBatchesTrackOffTitle =>
+      'ཐོན་རྫས་འདིའི་ཚན་ཁག་ཉར་བ་མཚམས་འཇོག་གམ།';
+
+  @override
+  String get productBatchesTrackOffBody =>
+      'དེའི་ཉར་ཚགས་ཨང་གྲངས་གཅིག་ཏུ་འགྱུར། ཚན་ཁག་ཉར་ཡོད། བསྐྱར་དུ་ཁ་ཕྱེ་ན་ཁྱད་པར་ OPENING ནང་འགྲོ།';
+
+  @override
+  String get productBatchesTrackOffButton => 'ཚན་ཁག་ཉར་བ་མཚམས་འཇོག';
+
+  @override
+  String get productBatchesNotTrackedMessage =>
+      'ཐོན་རྫས་འདིའི་ཚན་ཁག་མི་ཉར། ཉར་ཚགས་ཨང་གྲངས་གཅིག་རེད།';
+
+  @override
+  String get productBatchesTrackOnButton => 'ཚན་ཁག་ཉར།';
+
+  @override
+  String get invoiceBatchNewButton => 'ཚན་ཁག་གསར་པ།';
+
+  @override
+  String get productMgmtExportBatchesButton => 'ཚན་ཁག་ཕྱིར་འདོན།';
+
+  @override
+  String get productMgmtCsvBatchStockNote =>
+      'ཚན་ཁག་ལྟར་ཉར་བའི་ཐོན་རྫས་ཡོད་པའི་ཉར་ཚགས་དོ་སྣང་མི་བྱེད། ཐོན་རྫས་གསར་པའི་ཉར་ཚགས་ནི་དེའི་ཚན་ཁག་དང་པོ་ཡིན།';
+
+  @override
+  String get reportsInventoryValuationTab => 'རིན་གཞལ།';
+
+  @override
+  String get reportsNearExpiryTab => 'དུས་ཚོད་རྫོགས་ཉེ།';
+
+  @override
+  String get reportsBatchStockTab => 'ཚན་ཁག་ཉར་ཚགས།';
+
+  @override
+  String reportsExpiringWithinDaysLabel(int days) {
+    return 'ཉིན་ $days ནང་དུས་ཚོད་རྫོགས།';
+  }
+
+  @override
+  String get reportsExpiredBatchesLabel => 'དུས་ཚོད་རྫོགས་ཟིན།';
+
+  @override
+  String reportsNearExpiryTitle(int days) {
+    return 'ཉིན་ $days ནང་དུས་ཚོད་རྫོགས་པའམ་རྫོགས་ཟིན་པའི་ཚན་ཁག';
+  }
+
+  @override
+  String reportsDaysOption(int days) {
+    return 'ཉིན་ $days';
+  }
+
+  @override
+  String get reportsNoNearExpiryMessage =>
+      'དུས་ཡུན་འདིའི་ནང་ཚན་ཁག་གང་ཡང་དུས་ཚོད་རྫོགས་མེད།';
+
+  @override
+  String get reportsBatchStockTitle => 'ཚན་ཁག་ལྟར་ཉར་ཚགས།';
+
+  @override
+  String get reportsNoBatchStockMessage => 'ཚན་ཁག་གང་ལའང་ཉར་ཚགས་མེད།';
+
+  @override
+  String get dashboardBatchExpiryTitle => 'ཚན་ཁག་དུས་ཚོད་རྫོགས་པ།';
+
+  @override
+  String dashboardBatchesExpiringLabel(int count) {
+    return '$count ཉིན་ ༣༠ ནང་དུས་ཚོད་རྫོགས།';
+  }
+
+  @override
+  String dashboardBatchesExpiredLabel(int count) {
+    return '$count དུས་ཚོད་རྫོགས་ཟིན།';
+  }
+
+  @override
   String get purchaseBillMgmtEnterItemNameMessage => 'རས་ཆས་ཀྱི་མིང་འཇུག་རོགས།';
 
   @override
@@ -6397,6 +6570,29 @@ class AppLocalizationsBo extends AppLocalizations {
   @override
   String get deliveryNotesSettingSubtitle =>
       'ཚོང་ཉོ་མཁན་ལ་བསྐུར་བའི་ཅ་ལག་ཐོ་འགོད་བྱེད་པར་སྐྱེལ་འདྲེན་ཡིག་ཆའི་ཐོ་གཞུང་སྣོན། ཁྲལ་ཤོག་ལ་བསྒྱུར་ཆོག';
+
+  @override
+  String get accessibilityBatchStockLabel => 'ཚན་ཁག་ལྟར་གྱི་ཅ་ལག་མཛོད།';
+
+  @override
+  String get accessibilityBatchStockSubtitle =>
+      'ཚན་ཁག་རེ་རེའི་ཅ་ལག་དེ་རང་གི་དུས་ཚོད་རྫོགས་ཚེས་དང་ MRP བཅས་ཉར་ཚགས་བྱེད། ཉོ་སྒྲུབ་ནང་ཚན་ཁག་འགོད་པ་དང་། ཁྲལ་ཤོག་འབྲི་སྐབས་ཚན་ཁག་འདེམས། (དུས་ཚོད་སྔ་ཤོས་རྫོགས་རྒྱུ་དེ་སྔོན་ལ།)';
+
+  @override
+  String get batchStockEnableDialogTitle =>
+      'ཚན་ཁག་ལྟར་གྱི་ཅ་ལག་མཛོད་འགོ་འཛུགས་སམ།';
+
+  @override
+  String get batchStockEnableDialogMessage =>
+      'ཐོན་རྫས་རེ་རེའི་ད་ལྟའི་ཅ་ལག་དེ་ཚན་ཁག་དང་པོ་ཆགས་ཡོང་། (དེའི་ཚན་ཁག་ཨང་། ཡང་ན་ OPENING) ཞབས་ཞུ་དང་ཚད་མེད་ཅ་ལག་ཐོན་རྫས་ལ་ཤུགས་རྐྱེན་མེད། རྗེས་སུ་སྒོ་རྒྱག་ཆོག ཚན་ཁག་ཉར་ཚགས་བྱེད།';
+
+  @override
+  String get batchStockEnableButton => 'འགོ་འཛུགས།';
+
+  @override
+  String batchStockEnabledMessage(int count) {
+    return 'ཐོན་རྫས་ $count ལ་ཚན་ཁག་ལྟར་གྱི་ཅ་ལག་མཛོད་འགོ་བཙུགས་ཟིན།';
+  }
 
   @override
   String get deliveryNotePrefixLabel => 'སྐྱེལ་འདྲེན་ཡིག་ཆའི་སྔོན་སྦྱོར།';

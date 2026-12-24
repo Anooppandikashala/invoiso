@@ -11,6 +11,14 @@ class PurchaseBillItem {
   double costPerUnit;
   double taxRate; // percent
   bool costIncludesTax; // whether costPerUnit already includes taxRate
+  double discountPercent; // % off costPerUnit × quantity, before tax
+  // Batch-wise stock (BatchStockPlan.md): what was typed on the bill.
+  String? batchId;
+  String? batchNumber;
+  String? manufactureDate;
+  String? expiryDate;
+  double? mrp;
+  double? salePrice;
 
   PurchaseBillItem({
     String? id,
@@ -21,6 +29,13 @@ class PurchaseBillItem {
     required this.costPerUnit,
     this.taxRate = 0.0,
     this.costIncludesTax = false,
+    this.discountPercent = 0.0,
+    this.batchId,
+    this.batchNumber,
+    this.manufactureDate,
+    this.expiryDate,
+    this.mrp,
+    this.salePrice,
   }) : id = id ?? const Uuid().v4();
 
   PurchaseBillLineAmount get _amounts => PurchaseBillTotalsCalculator.line(
@@ -28,6 +43,7 @@ class PurchaseBillItem {
         quantity: quantity,
         taxRatePercent: taxRate,
         costIncludesTax: costIncludesTax,
+        discountPercent: discountPercent,
       );
 
   double get lineTotal => _amounts.lineTotal;
@@ -51,6 +67,13 @@ class PurchaseBillItem {
         costPerUnit: (map['cost_per_unit'] as num?)?.toDouble() ?? 0.0,
         taxRate: (map['tax_rate'] as num?)?.toDouble() ?? 0.0,
         costIncludesTax: (map['cost_includes_tax'] as int?) == 1,
+        discountPercent: (map['discount_percent'] as num?)?.toDouble() ?? 0.0,
+        batchId: map['batch_id'] as String?,
+        batchNumber: map['batch_number'] as String?,
+        manufactureDate: map['manufacture_date'] as String?,
+        expiryDate: map['expiry_date'] as String?,
+        mrp: (map['mrp'] as num?)?.toDouble(),
+        salePrice: (map['sale_price'] as num?)?.toDouble(),
       );
 
   Map<String, dynamic> toMap() => {
@@ -63,5 +86,12 @@ class PurchaseBillItem {
         'tax_rate': taxRate,
         'cost_includes_tax': costIncludesTax ? 1 : 0,
         'line_total': lineTotal,
+        'discount_percent': discountPercent,
+        'batch_id': batchId,
+        'batch_number': batchNumber,
+        'manufacture_date': manufactureDate,
+        'expiry_date': expiryDate,
+        'mrp': mrp,
+        'sale_price': salePrice,
       };
 }

@@ -1,6 +1,6 @@
 {
-  "version": 21,
-  "updated_at": "2026-12-18",
+  "version": 22,
+  "updated_at": "2026-12-22",
   "categories": [
     { "id": "general", "label": "General" },
     { "id": "data-privacy", "label": "Data & Privacy" },
@@ -484,6 +484,20 @@
       "question": "Does the delivery challan show the values GST asks for?",
       "answer": "Yes. In **Invoice Settings → Titles & Layouts → Delivery note layout** pick:\n\n- **Simple challan (with values, GST)** — HSN, quantity, rate, taxable value, tax and total, as GST Rule 55 asks for a challan, plus a receiver's signature box.\n- **Simple challan (no prices)** — quantities only, for a packing slip.\n- **Same as invoice** — your normal invoice template, without bank or UPI payment details.\n\nThe title can be **Delivery Note** or **Delivery Challan** (default in the same panel, or per note).",
       "keywords": ["rule 55", "delivery challan gst", "challan values", "taxable value", "without price", "packing slip"]
+    },
+    {
+      "id": "faq_batch_stock",
+      "category": "features",
+      "question": "Can I keep stock batch-wise with expiry and MRP (pharma, FMCG)?",
+      "answer": "Yes. Turn on **Settings → Accessibility → Batch-wise Stock**. Each product's current stock moves into one batch: its own Batch No., expiry and MRP if it has them, else **OPENING**.\n\n- **Purchase:** each line takes a **Batch No.**, **Mfg** and **Expiry** (month/year), **MRP**, **Sale rate** and **Discount %**.\n- **Billing:** pick the batch when you add the product, earliest expiry first (Enter takes the first). The line uses that batch's sale rate, and expiry prints as MMM/YYYY. If a batch is short, **Split across batches**.\n- **Credit notes** return stock to the batch it was sold from.\n\nIt's free. Correct a batch from the product's **Batches** button.",
+      "keywords": ["batch", "batch wise", "batch number", "expiry", "mrp", "fefo", "pharma", "medical", "lot", "ptr"]
+    },
+    {
+      "id": "faq_near_expiry",
+      "category": "features",
+      "question": "How do I see expired and near-expiry stock?",
+      "answer": "With Batch-wise Stock on, open **Reports → Inventory → Near expiry**. Choose 30, 60 or 90 days. Expired batches always show (in red), earliest expiry first, with their stock value at cost. Export CSV or PDF.\n\n**Batch stock** next to it lists every batch with MRP, cost and value. The dashboard **Batch expiry** card shows how many batches expire within 30 days and opens the report.",
+      "keywords": ["near expiry", "expired stock", "expiry report", "expiring medicines", "batch stock report", "dead stock"]
     },
     {
       "id": "faq_quotation_title",

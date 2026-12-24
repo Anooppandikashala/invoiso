@@ -1,5 +1,6 @@
 import 'package:invoiso/database/purchase_bill_service.dart';
 import 'package:invoiso/models/purchase_bill.dart';
+import 'package:invoiso/models/purchase_bill_item.dart';
 import 'package:invoiso/repositories/purchase_bill_repository.dart';
 
 class SqlitePurchaseBillRepository implements PurchaseBillRepository {
@@ -9,6 +10,9 @@ class SqlitePurchaseBillRepository implements PurchaseBillRepository {
   Future<void> updatePurchaseBill(PurchaseBill bill) => PurchaseBillService.updatePurchaseBill(bill);
   @override
   Future<PurchaseBill?> getPurchaseBillById(String id) => PurchaseBillService.getPurchaseBillById(id);
+  @override
+  Future<PurchaseBillItem?> getLatestPurchaseLine(String productId) =>
+      PurchaseBillService.getLatestPurchaseLine(productId);
   @override
   Future<List<PurchaseBill>> getAllPurchaseBills() => PurchaseBillService.getAllPurchaseBills();
   @override

@@ -3127,6 +3127,133 @@
   "purchaseBillMgmtQuantityLabel": "Quantity",
   "purchaseBillMgmtCostPerUnitLabel": "Cost/unit",
   "purchaseBillMgmtCostIncludesTaxLabel": "Cost/unit includes tax",
+  "purchaseBillMgmtDiscountPercentLabel": "Discount %",
+  "purchaseBillMgmtSaleRateLabel": "Sale rate (PTR)",
+  "purchaseBillMgmtBatchAutoTooltip": "Generate a batch number",
+  "purchaseBillMgmtBatchRequiredMessage": "Enter a batch number",
+  "invoiceBatchPickerTitle": "Select batch",
+  "invoiceBatchExpiredConfirm": "Batch {batch} expired ({expiry}). Sell from it anyway?",
+  "@invoiceBatchExpiredConfirm": {
+    "placeholders": {
+      "batch": {
+        "type": "String"
+      },
+      "expiry": {
+        "type": "String"
+      }
+    }
+  },
+  "invoiceBatchShortMessage": "Batch {batch} has only {stock} left for {qty}. Split the rest across the next batches (earliest expiry first), or add anyway?",
+  "@invoiceBatchShortMessage": {
+    "placeholders": {
+      "batch": {
+        "type": "String"
+      },
+      "stock": {
+        "type": "int"
+      },
+      "qty": {
+        "type": "int"
+      }
+    }
+  },
+  "invoiceBatchSplitButton": "Split across batches",
+  "invoiceBatchChangeButton": "Change batch",
+  "productBatchesTitle": "Batches",
+  "productBatchesAddButton": "Add batch",
+  "productBatchesEditTitle": "Edit batch",
+  "productBatchesAdjustTitle": "Adjust stock",
+  "productBatchesNewStockLabel": "New stock",
+  "productBatchesReasonLabel": "Reason (optional)",
+  "productBatchesOpeningStockLabel": "Opening stock",
+  "productBatchesNumberTakenMessage": "This product already has a batch with this number",
+  "productBatchesTrackLabel": "Keep batches for this product",
+  "productBatchesEmptyMessage": "No batches yet",
+  "productBatchesNegativeTooltip": "Below zero: more went out than this batch received — check it or adjust its stock",
+  "productBatchesManagedHelper": "Total of the batches — change it in Batches",
+  "productBatchesMrpHelper": "From the first-expiring batch with stock — can't be edited here. Shows 0 or blank? Set the MRP on that batch in Batches.",
+  "productBatchesFilterWithStock": "With stock ({count})",
+  "@productBatchesFilterWithStock": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "productBatchesFilterExpired": "Expired ({count})",
+  "@productBatchesFilterExpired": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "productBatchesFilterAll": "All ({count})",
+  "@productBatchesFilterAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "productBatchesSearchHint": "Search batch number",
+  "productBatchesNoMatchMessage": "No batch matches.",
+  "productBatchesTrackOffTitle": "Stop keeping batches for this product?",
+  "productBatchesTrackOffBody": "Its stock becomes one number you can edit on the product. The batches are kept; turning this back on puts any difference into OPENING.",
+  "productBatchesTrackOffButton": "Stop keeping batches",
+  "productBatchesNotTrackedMessage": "Batches aren't kept for this product — its stock is one number.",
+  "productBatchesTrackOnButton": "Keep batches",
+  "invoiceBatchNewButton": "New batch",
+  "productMgmtExportBatchesButton": "Export batches",
+  "productMgmtCsvBatchStockNote": "Stock is ignored for existing batch-tracked products (it is kept per batch); a new product's stock becomes its first batch.",
+  "reportsInventoryValuationTab": "Valuation",
+  "reportsNearExpiryTab": "Near expiry",
+  "reportsBatchStockTab": "Batch stock",
+  "reportsExpiringWithinDaysLabel": "Expiring in {days} days",
+  "@reportsExpiringWithinDaysLabel": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "reportsExpiredBatchesLabel": "Expired",
+  "reportsNearExpiryTitle": "Batches expired or expiring within {days} days",
+  "@reportsNearExpiryTitle": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "reportsDaysOption": "{days} days",
+  "@reportsDaysOption": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "reportsNoNearExpiryMessage": "No batch is expired or expiring in this period.",
+  "reportsBatchStockTitle": "Stock by batch",
+  "reportsNoBatchStockMessage": "No batch holds stock.",
+  "dashboardBatchExpiryTitle": "Batch expiry",
+  "dashboardBatchesExpiringLabel": "{count} expiring in 30 days",
+  "@dashboardBatchesExpiringLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardBatchesExpiredLabel": "{count} expired",
+  "@dashboardBatchesExpiredLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "purchaseBillMgmtEnterItemNameMessage": "Enter an item name",
   "purchaseBillMgmtInvalidValueMessage": "Invalid",
   "purchaseBillMgmtEditItemTitle": "Edit Item",
@@ -3649,6 +3776,19 @@
   "debitNotePrefixLabel": "Debit note prefix",
   "deliveryNotesSettingTitle": "Delivery Notes / Challans",
   "deliveryNotesSettingSubtitle": "Adds a Delivery Notes menu to record goods sent to customers, from an invoice or before billing, and convert them to invoices.",
+  "accessibilityBatchStockLabel": "Batch-wise Stock",
+  "accessibilityBatchStockSubtitle": "Keep stock per batch with its own expiry and MRP. Enter batches on purchases and pick the batch while billing (earliest expiry first).",
+  "batchStockEnableDialogTitle": "Turn on batch-wise stock?",
+  "batchStockEnableDialogMessage": "Each product's current stock becomes its first batch (its batch number, or OPENING). Services and unlimited-stock products are not affected. You can turn this off later; batches are kept.",
+  "batchStockEnableButton": "Turn on",
+  "batchStockEnabledMessage": "Batch-wise stock is on for {count, plural, =1{1 product} other{{count} products}}",
+  "@batchStockEnabledMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "deliveryNotePrefixLabel": "Delivery note prefix",
   "quotationPrefixLabel": "Quotation prefix",
   "receiptPrefixLabel": "Receipt prefix",

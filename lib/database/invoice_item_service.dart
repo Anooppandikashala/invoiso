@@ -38,6 +38,7 @@ class InvoiceItemService {
       'line_metadata':
           item.metadata == null ? null : jsonEncode(item.metadata!.toMap()),
       'restocked': item.restocked ? 1 : 0,
+      'batch_id': item.batchId,
     });
   }
 
@@ -99,6 +100,7 @@ class InvoiceItemService {
         discountIsPercent: (map['discount_is_percent'] as int? ?? 0) == 1,
         isProductSaved: (map['is_product_saved'] as int? ?? 0) == 1,
         restocked: (map['restocked'] as int? ?? 1) == 1,
+        batchId: map['batch_id'] as String?,
       );
     } catch (e, stackTrace) {
       AppLogger.e(_tag, 'Error parsing invoice item row', e, stackTrace);

@@ -5552,6 +5552,173 @@ class AppLocalizationsZh extends AppLocalizations {
   String get purchaseBillMgmtCostIncludesTaxLabel => '单位成本已含税';
 
   @override
+  String get purchaseBillMgmtDiscountPercentLabel => '折扣 %';
+
+  @override
+  String get purchaseBillMgmtSaleRateLabel => '销售价 (PTR)';
+
+  @override
+  String get purchaseBillMgmtBatchAutoTooltip => '生成批号';
+
+  @override
+  String get purchaseBillMgmtBatchRequiredMessage => '请输入批号';
+
+  @override
+  String get invoiceBatchPickerTitle => '选择批次';
+
+  @override
+  String invoiceBatchExpiredConfirm(String batch, String expiry) {
+    return '批次 $batch 已过期（$expiry）。仍要销售吗？';
+  }
+
+  @override
+  String invoiceBatchShortMessage(String batch, int stock, int qty) {
+    return '批次 $batch 仅剩 $stock，需要 $qty。将其余数量分配到后续批次（先到期的优先），还是仍然添加？';
+  }
+
+  @override
+  String get invoiceBatchSplitButton => '分配到多个批次';
+
+  @override
+  String get invoiceBatchChangeButton => '更换批次';
+
+  @override
+  String get productBatchesTitle => '批次';
+
+  @override
+  String get productBatchesAddButton => '添加批次';
+
+  @override
+  String get productBatchesEditTitle => '编辑批次';
+
+  @override
+  String get productBatchesAdjustTitle => '调整库存';
+
+  @override
+  String get productBatchesNewStockLabel => '新库存';
+
+  @override
+  String get productBatchesReasonLabel => '原因（可选）';
+
+  @override
+  String get productBatchesOpeningStockLabel => '期初库存';
+
+  @override
+  String get productBatchesNumberTakenMessage => '此产品已有该编号的批次';
+
+  @override
+  String get productBatchesTrackLabel => '为此产品记录批次';
+
+  @override
+  String get productBatchesEmptyMessage => '暂无批次';
+
+  @override
+  String get productBatchesNegativeTooltip => '低于零：此批次出库多于入库——请检查或调整库存';
+
+  @override
+  String get productBatchesManagedHelper => '各批次合计——请在“批次”中修改';
+
+  @override
+  String get productBatchesMrpHelper =>
+      '取自最先到期且有库存的批次——此处不可编辑。显示 0 或空白？请在“批次”中为该批次设置 MRP。';
+
+  @override
+  String productBatchesFilterWithStock(int count) {
+    return '有库存 ($count)';
+  }
+
+  @override
+  String productBatchesFilterExpired(int count) {
+    return '已过期 ($count)';
+  }
+
+  @override
+  String productBatchesFilterAll(int count) {
+    return '全部 ($count)';
+  }
+
+  @override
+  String get productBatchesSearchHint => '搜索批号';
+
+  @override
+  String get productBatchesNoMatchMessage => '没有匹配的批次。';
+
+  @override
+  String get productBatchesTrackOffTitle => '停止为此产品按批次管理？';
+
+  @override
+  String get productBatchesTrackOffBody =>
+      '其库存将变为可在产品上编辑的单个数字。批次会保留；重新开启时差额计入 OPENING。';
+
+  @override
+  String get productBatchesTrackOffButton => '停止按批次管理';
+
+  @override
+  String get productBatchesNotTrackedMessage => '此产品不按批次管理——库存为单个数字。';
+
+  @override
+  String get productBatchesTrackOnButton => '按批次管理';
+
+  @override
+  String get invoiceBatchNewButton => '新批次';
+
+  @override
+  String get productMgmtExportBatchesButton => '导出批次';
+
+  @override
+  String get productMgmtCsvBatchStockNote =>
+      '已按批次管理的现有产品将忽略库存（按批次记录）；新产品的库存将成为其第一个批次。';
+
+  @override
+  String get reportsInventoryValuationTab => '估值';
+
+  @override
+  String get reportsNearExpiryTab => '临近过期';
+
+  @override
+  String get reportsBatchStockTab => '批次库存';
+
+  @override
+  String reportsExpiringWithinDaysLabel(int days) {
+    return '$days 天内过期';
+  }
+
+  @override
+  String get reportsExpiredBatchesLabel => '已过期';
+
+  @override
+  String reportsNearExpiryTitle(int days) {
+    return '已过期或 $days 天内过期的批次';
+  }
+
+  @override
+  String reportsDaysOption(int days) {
+    return '$days 天';
+  }
+
+  @override
+  String get reportsNoNearExpiryMessage => '此期间没有已过期或临近过期的批次。';
+
+  @override
+  String get reportsBatchStockTitle => '按批次库存';
+
+  @override
+  String get reportsNoBatchStockMessage => '没有批次有库存。';
+
+  @override
+  String get dashboardBatchExpiryTitle => '批次过期';
+
+  @override
+  String dashboardBatchesExpiringLabel(int count) {
+    return '$count 个 30 天内过期';
+  }
+
+  @override
+  String dashboardBatchesExpiredLabel(int count) {
+    return '$count 个已过期';
+  }
+
+  @override
   String get purchaseBillMgmtEnterItemNameMessage => '请输入项目名称';
 
   @override
@@ -6163,6 +6330,28 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get deliveryNotesSettingSubtitle =>
       '添加送货单菜单，用于记录发给客户的货物（可从发票创建或在开票前创建），并可转换为发票。';
+
+  @override
+  String get accessibilityBatchStockLabel => '按批次管理库存';
+
+  @override
+  String get accessibilityBatchStockSubtitle =>
+      '按批次记录库存，每个批次有自己的有效期和 MRP。采购时录入批次，开票时选择批次（最早到期的优先）。';
+
+  @override
+  String get batchStockEnableDialogTitle => '开启按批次管理库存？';
+
+  @override
+  String get batchStockEnableDialogMessage =>
+      '每个产品的当前库存将成为它的第一个批次（使用其批号，或 OPENING）。服务和无限库存产品不受影响。之后可以关闭；批次会保留。';
+
+  @override
+  String get batchStockEnableButton => '开启';
+
+  @override
+  String batchStockEnabledMessage(int count) {
+    return '已为 $count 个产品开启按批次管理库存';
+  }
 
   @override
   String get deliveryNotePrefixLabel => '送货单前缀';

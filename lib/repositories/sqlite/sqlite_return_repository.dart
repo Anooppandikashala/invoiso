@@ -92,6 +92,9 @@ class SqliteReturnRepository implements ReturnRepository {
   @override
   Future<Map<String, double>> getReturnedQtyByLine(String originalInvoiceId) =>
       ReturnService.getReturnedQtyByLine(originalInvoiceId);
+  @override
+  Future<Map<String, double>> getReturnedQtyByBatch(String originalInvoiceId) =>
+      ReturnService.getReturnedQtyByBatch(originalInvoiceId);
 
   @override
   Future<double> getRemainingCustomerCredit({

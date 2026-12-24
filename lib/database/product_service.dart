@@ -1,3 +1,4 @@
+import 'package:invoiso/database/batch_service.dart';
 import 'package:invoiso/models/product.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:invoiso/models/product_list_stats.dart';
@@ -73,6 +74,9 @@ class ProductService {
     // Create a map without the 'id' field
     final updateMap = product.toMap();
     updateMap.remove('id');
+    // Batch-wise stock: a batch-tracked product's stock is its batches' sum —
+    // an edit or CSV overwrite (maybe from a stale copy) never writes it.
+    if (await BatchService.tracksProduct(product.id)) updateMap.remove('stock');
 
     await db.update(
       'products',
@@ -80,6 +84,11 @@ class ProductService {
       where: 'id = ?',
       whereArgs: [product.id],
     );
+    // Unlimited → limited again: stock is what its batches still hold.
+    if (await BatchService.tracksProduct(product.id) &&
+        (await BatchService.listForProduct(product.id)).isNotEmpty) {
+      await BatchService.syncProductTotal(product.id);
+    }
   }
 
   static Future<List<Product>> searchProducts(String query, {String? type}) async {
@@ -283,6 +292,9 @@ class ProductService {
     final db = await dbHelper.database;
     await db.delete('products', where: 'id = ?', whereArgs: [id]);
     await db.delete('product_metadata', where: 'product_id = ?', whereArgs: [id]);
+    // Batch-wise stock: its batches go with it (lines keep their printed
+    // batch details; batch_id just no longer resolves).
+    await db.delete('product_batches', where: 'product_id = ?', whereArgs: [id]);
   }
 
   // ─────────────────────────────────────────────
@@ -333,6 +345,10 @@ class ProductService {
       metadata.toMap(),
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
+    // Batch-wise stock: batch / dates / MRP stay those of the next batch to sell.
+    if (await BatchService.tracksProduct(metadata.productId)) {
+      await BatchService.syncProductDetails(metadata.productId);
+    }
   }
 
   static Future<void> deleteProductMetadata(String productId) async {
@@ -342,20 +358,26 @@ class ProductService {
 
   static Future<void> updateProductStock(String id, int newStock) async {
     final db = await dbHelper.database;
+    // Batch-wise stock: the change lands in the product's batches.
+    if (await BatchService.tracksProduct(id)) {
+      await db.update('products', {'stock': newStock}, where: 'id = ?', whereArgs: [id]);
+      await BatchService.reconcileProduct(id);
+      return;
+    }
     await db.update('products', {'stock': newStock},
         where: 'id = ?', whereArgs: [id]);
   }
 
   static Future<void> updatePurchaseInfo(
     String id, {
-    required double purchasePrice,
+    required double? purchasePrice, // null: keep the current price
     required DateTime lastPurchaseDate,
   }) async {
     final db = await dbHelper.database;
     await db.update(
       'products',
       {
-        'purchase_price': purchasePrice,
+        if (purchasePrice != null) 'purchase_price': purchasePrice,
         'last_purchase_date': lastPurchaseDate.toIso8601String(),
       },
       where: 'id = ?',
@@ -411,6 +433,7 @@ class ProductService {
   static Future<void> deleteAllProducts() async {
     final db = await dbHelper.database;
     await db.delete('products');
+    await db.delete('product_batches');
   }
 
   /// Insert products in batches of [batchSize] rows per transaction.

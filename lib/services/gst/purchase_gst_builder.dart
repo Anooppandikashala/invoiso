@@ -48,6 +48,7 @@ class PurchaseGstBuilder {
           quantity: item.quantity,
           taxRatePercent: item.taxRate,
           costIncludesTax: item.costIncludesTax,
+          discountPercent: item.discountPercent,
         );
         taxable += l.lineTotal;
         tax += l.itemTax;

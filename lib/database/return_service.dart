@@ -5,6 +5,7 @@ import 'package:sqflite/sqflite.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:invoiso/common/common.dart';
+import 'package:invoiso/database/batch_service.dart';
 import 'package:invoiso/database/database_helper.dart';
 import 'package:invoiso/database/invoice_service.dart';
 import 'package:invoiso/database/payment_service.dart';
@@ -353,6 +354,28 @@ class ReturnService {
 
   /// Cumulative returned quantity per product across every credit note raised
   /// against [originalInvoiceId] — caps how much more a line can be returned.
+  /// Like [getReturnedQtyByLine], keyed `productId|batchId` (batch empty for
+  /// lines without one) — credit-note prefill per batch line.
+  static Future<Map<String, double>> getReturnedQtyByBatch(
+      String originalInvoiceId) async {
+    final db = await _dbHelper.database;
+    final rows = await db.rawQuery('''
+      SELECT ii.product_id AS pid, ii.batch_id AS bid,
+             COALESCE(SUM(ii.quantity), 0.0) AS q
+      FROM invoice_items ii
+      JOIN invoices i ON i.id = ii.invoice_id
+      WHERE i.original_invoice_id = ?
+        AND i.type = 'Credit Note'
+        AND i.deleted_at IS NULL
+        AND i.is_draft = 0
+      GROUP BY ii.product_id, ii.batch_id
+    ''', [originalInvoiceId]);
+    return {
+      for (final r in rows)
+        '${r['pid'] ?? ''}|${r['bid'] ?? ''}': (r['q'] as num).toDouble()
+    };
+  }
+
   static Future<Map<String, double>> getReturnedQtyByLine(
       String originalInvoiceId) async {
     final db = await _dbHelper.database;
@@ -503,11 +526,22 @@ class ReturnService {
 
   /// Add ([direction] 1) or remove ([direction] -1) returned quantity from
   /// sellable stock for every restocked line. Skips unlimited-stock products.
+  /// Batch-wise stock (BatchStockPlan.md P5): into / out of the line's batch
+  /// (the one it was sold from), else the product's default batch — where a
+  /// pre-batch sale's stock went; ledger row per move.
   static Future<void> _restock(Invoice cn, {required int direction}) async {
     for (final item in cn.items) {
       if (!item.restocked) continue;
       final p = await ProductService.getProductById(item.product.id);
       if (p == null || p.unlimitedStock) continue;
+      if (await BatchService.tracksProduct(p.id)) {
+        await BatchService.reconcileProduct(p.id);
+        final batch = await BatchService.pickForReturn(p.id, batchId: item.batchId);
+        await BatchService.moveForSale(batch.id, direction * item.quantity.round(),
+            invoiceId: cn.id, date: direction > 0 ? cn.date : DateTime.now(),
+            notes: direction > 0 ? 'credit note' : 'credit note void');
+        continue;
+      }
       await ProductService.updateProductStock(
           p.id, p.stock + direction * item.quantity.round());
     }
@@ -599,5 +633,6 @@ class ReturnService {
             ? null
             : jsonEncode(item.metadata!.toMap()),
         'restocked': item.restocked ? 1 : 0,
+        'batch_id': item.batchId,
       };
 }

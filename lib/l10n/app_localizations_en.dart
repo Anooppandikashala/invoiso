@@ -5775,6 +5775,179 @@ class AppLocalizationsEn extends AppLocalizations {
   String get purchaseBillMgmtCostIncludesTaxLabel => 'Cost/unit includes tax';
 
   @override
+  String get purchaseBillMgmtDiscountPercentLabel => 'Discount %';
+
+  @override
+  String get purchaseBillMgmtSaleRateLabel => 'Sale rate (PTR)';
+
+  @override
+  String get purchaseBillMgmtBatchAutoTooltip => 'Generate a batch number';
+
+  @override
+  String get purchaseBillMgmtBatchRequiredMessage => 'Enter a batch number';
+
+  @override
+  String get invoiceBatchPickerTitle => 'Select batch';
+
+  @override
+  String invoiceBatchExpiredConfirm(String batch, String expiry) {
+    return 'Batch $batch expired ($expiry). Sell from it anyway?';
+  }
+
+  @override
+  String invoiceBatchShortMessage(String batch, int stock, int qty) {
+    return 'Batch $batch has only $stock left for $qty. Split the rest across the next batches (earliest expiry first), or add anyway?';
+  }
+
+  @override
+  String get invoiceBatchSplitButton => 'Split across batches';
+
+  @override
+  String get invoiceBatchChangeButton => 'Change batch';
+
+  @override
+  String get productBatchesTitle => 'Batches';
+
+  @override
+  String get productBatchesAddButton => 'Add batch';
+
+  @override
+  String get productBatchesEditTitle => 'Edit batch';
+
+  @override
+  String get productBatchesAdjustTitle => 'Adjust stock';
+
+  @override
+  String get productBatchesNewStockLabel => 'New stock';
+
+  @override
+  String get productBatchesReasonLabel => 'Reason (optional)';
+
+  @override
+  String get productBatchesOpeningStockLabel => 'Opening stock';
+
+  @override
+  String get productBatchesNumberTakenMessage =>
+      'This product already has a batch with this number';
+
+  @override
+  String get productBatchesTrackLabel => 'Keep batches for this product';
+
+  @override
+  String get productBatchesEmptyMessage => 'No batches yet';
+
+  @override
+  String get productBatchesNegativeTooltip =>
+      'Below zero: more went out than this batch received — check it or adjust its stock';
+
+  @override
+  String get productBatchesManagedHelper =>
+      'Total of the batches — change it in Batches';
+
+  @override
+  String get productBatchesMrpHelper =>
+      'From the first-expiring batch with stock — can\'t be edited here. Shows 0 or blank? Set the MRP on that batch in Batches.';
+
+  @override
+  String productBatchesFilterWithStock(int count) {
+    return 'With stock ($count)';
+  }
+
+  @override
+  String productBatchesFilterExpired(int count) {
+    return 'Expired ($count)';
+  }
+
+  @override
+  String productBatchesFilterAll(int count) {
+    return 'All ($count)';
+  }
+
+  @override
+  String get productBatchesSearchHint => 'Search batch number';
+
+  @override
+  String get productBatchesNoMatchMessage => 'No batch matches.';
+
+  @override
+  String get productBatchesTrackOffTitle =>
+      'Stop keeping batches for this product?';
+
+  @override
+  String get productBatchesTrackOffBody =>
+      'Its stock becomes one number you can edit on the product. The batches are kept; turning this back on puts any difference into OPENING.';
+
+  @override
+  String get productBatchesTrackOffButton => 'Stop keeping batches';
+
+  @override
+  String get productBatchesNotTrackedMessage =>
+      'Batches aren\'t kept for this product — its stock is one number.';
+
+  @override
+  String get productBatchesTrackOnButton => 'Keep batches';
+
+  @override
+  String get invoiceBatchNewButton => 'New batch';
+
+  @override
+  String get productMgmtExportBatchesButton => 'Export batches';
+
+  @override
+  String get productMgmtCsvBatchStockNote =>
+      'Stock is ignored for existing batch-tracked products (it is kept per batch); a new product\'s stock becomes its first batch.';
+
+  @override
+  String get reportsInventoryValuationTab => 'Valuation';
+
+  @override
+  String get reportsNearExpiryTab => 'Near expiry';
+
+  @override
+  String get reportsBatchStockTab => 'Batch stock';
+
+  @override
+  String reportsExpiringWithinDaysLabel(int days) {
+    return 'Expiring in $days days';
+  }
+
+  @override
+  String get reportsExpiredBatchesLabel => 'Expired';
+
+  @override
+  String reportsNearExpiryTitle(int days) {
+    return 'Batches expired or expiring within $days days';
+  }
+
+  @override
+  String reportsDaysOption(int days) {
+    return '$days days';
+  }
+
+  @override
+  String get reportsNoNearExpiryMessage =>
+      'No batch is expired or expiring in this period.';
+
+  @override
+  String get reportsBatchStockTitle => 'Stock by batch';
+
+  @override
+  String get reportsNoBatchStockMessage => 'No batch holds stock.';
+
+  @override
+  String get dashboardBatchExpiryTitle => 'Batch expiry';
+
+  @override
+  String dashboardBatchesExpiringLabel(int count) {
+    return '$count expiring in 30 days';
+  }
+
+  @override
+  String dashboardBatchesExpiredLabel(int count) {
+    return '$count expired';
+  }
+
+  @override
   String get purchaseBillMgmtEnterItemNameMessage => 'Enter an item name';
 
   @override
@@ -6388,6 +6561,34 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get deliveryNotesSettingSubtitle =>
       'Adds a Delivery Notes menu to record goods sent to customers, from an invoice or before billing, and convert them to invoices.';
+
+  @override
+  String get accessibilityBatchStockLabel => 'Batch-wise Stock';
+
+  @override
+  String get accessibilityBatchStockSubtitle =>
+      'Keep stock per batch with its own expiry and MRP. Enter batches on purchases and pick the batch while billing (earliest expiry first).';
+
+  @override
+  String get batchStockEnableDialogTitle => 'Turn on batch-wise stock?';
+
+  @override
+  String get batchStockEnableDialogMessage =>
+      'Each product\'s current stock becomes its first batch (its batch number, or OPENING). Services and unlimited-stock products are not affected. You can turn this off later; batches are kept.';
+
+  @override
+  String get batchStockEnableButton => 'Turn on';
+
+  @override
+  String batchStockEnabledMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count products',
+      one: '1 product',
+    );
+    return 'Batch-wise stock is on for $_temp0';
+  }
 
   @override
   String get deliveryNotePrefixLabel => 'Delivery note prefix';

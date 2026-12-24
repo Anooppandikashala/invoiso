@@ -9882,6 +9882,294 @@ abstract class AppLocalizations {
   /// **'Cost/unit includes tax'**
   String get purchaseBillMgmtCostIncludesTaxLabel;
 
+  /// No description provided for @purchaseBillMgmtDiscountPercentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount %'**
+  String get purchaseBillMgmtDiscountPercentLabel;
+
+  /// No description provided for @purchaseBillMgmtSaleRateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale rate (PTR)'**
+  String get purchaseBillMgmtSaleRateLabel;
+
+  /// No description provided for @purchaseBillMgmtBatchAutoTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate a batch number'**
+  String get purchaseBillMgmtBatchAutoTooltip;
+
+  /// No description provided for @purchaseBillMgmtBatchRequiredMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a batch number'**
+  String get purchaseBillMgmtBatchRequiredMessage;
+
+  /// No description provided for @invoiceBatchPickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select batch'**
+  String get invoiceBatchPickerTitle;
+
+  /// No description provided for @invoiceBatchExpiredConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch {batch} expired ({expiry}). Sell from it anyway?'**
+  String invoiceBatchExpiredConfirm(String batch, String expiry);
+
+  /// No description provided for @invoiceBatchShortMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch {batch} has only {stock} left for {qty}. Split the rest across the next batches (earliest expiry first), or add anyway?'**
+  String invoiceBatchShortMessage(String batch, int stock, int qty);
+
+  /// No description provided for @invoiceBatchSplitButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Split across batches'**
+  String get invoiceBatchSplitButton;
+
+  /// No description provided for @invoiceBatchChangeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Change batch'**
+  String get invoiceBatchChangeButton;
+
+  /// No description provided for @productBatchesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Batches'**
+  String get productBatchesTitle;
+
+  /// No description provided for @productBatchesAddButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add batch'**
+  String get productBatchesAddButton;
+
+  /// No description provided for @productBatchesEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit batch'**
+  String get productBatchesEditTitle;
+
+  /// No description provided for @productBatchesAdjustTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust stock'**
+  String get productBatchesAdjustTitle;
+
+  /// No description provided for @productBatchesNewStockLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'New stock'**
+  String get productBatchesNewStockLabel;
+
+  /// No description provided for @productBatchesReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason (optional)'**
+  String get productBatchesReasonLabel;
+
+  /// No description provided for @productBatchesOpeningStockLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening stock'**
+  String get productBatchesOpeningStockLabel;
+
+  /// No description provided for @productBatchesNumberTakenMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This product already has a batch with this number'**
+  String get productBatchesNumberTakenMessage;
+
+  /// No description provided for @productBatchesTrackLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep batches for this product'**
+  String get productBatchesTrackLabel;
+
+  /// No description provided for @productBatchesEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No batches yet'**
+  String get productBatchesEmptyMessage;
+
+  /// No description provided for @productBatchesNegativeTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Below zero: more went out than this batch received — check it or adjust its stock'**
+  String get productBatchesNegativeTooltip;
+
+  /// No description provided for @productBatchesManagedHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Total of the batches — change it in Batches'**
+  String get productBatchesManagedHelper;
+
+  /// No description provided for @productBatchesMrpHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'From the first-expiring batch with stock — can\'t be edited here. Shows 0 or blank? Set the MRP on that batch in Batches.'**
+  String get productBatchesMrpHelper;
+
+  /// No description provided for @productBatchesFilterWithStock.
+  ///
+  /// In en, this message translates to:
+  /// **'With stock ({count})'**
+  String productBatchesFilterWithStock(int count);
+
+  /// No description provided for @productBatchesFilterExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired ({count})'**
+  String productBatchesFilterExpired(int count);
+
+  /// No description provided for @productBatchesFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All ({count})'**
+  String productBatchesFilterAll(int count);
+
+  /// No description provided for @productBatchesSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search batch number'**
+  String get productBatchesSearchHint;
+
+  /// No description provided for @productBatchesNoMatchMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No batch matches.'**
+  String get productBatchesNoMatchMessage;
+
+  /// No description provided for @productBatchesTrackOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop keeping batches for this product?'**
+  String get productBatchesTrackOffTitle;
+
+  /// No description provided for @productBatchesTrackOffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Its stock becomes one number you can edit on the product. The batches are kept; turning this back on puts any difference into OPENING.'**
+  String get productBatchesTrackOffBody;
+
+  /// No description provided for @productBatchesTrackOffButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop keeping batches'**
+  String get productBatchesTrackOffButton;
+
+  /// No description provided for @productBatchesNotTrackedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Batches aren\'t kept for this product — its stock is one number.'**
+  String get productBatchesNotTrackedMessage;
+
+  /// No description provided for @productBatchesTrackOnButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep batches'**
+  String get productBatchesTrackOnButton;
+
+  /// No description provided for @invoiceBatchNewButton.
+  ///
+  /// In en, this message translates to:
+  /// **'New batch'**
+  String get invoiceBatchNewButton;
+
+  /// No description provided for @productMgmtExportBatchesButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Export batches'**
+  String get productMgmtExportBatchesButton;
+
+  /// No description provided for @productMgmtCsvBatchStockNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock is ignored for existing batch-tracked products (it is kept per batch); a new product\'s stock becomes its first batch.'**
+  String get productMgmtCsvBatchStockNote;
+
+  /// No description provided for @reportsInventoryValuationTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Valuation'**
+  String get reportsInventoryValuationTab;
+
+  /// No description provided for @reportsNearExpiryTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Near expiry'**
+  String get reportsNearExpiryTab;
+
+  /// No description provided for @reportsBatchStockTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch stock'**
+  String get reportsBatchStockTab;
+
+  /// No description provided for @reportsExpiringWithinDaysLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiring in {days} days'**
+  String reportsExpiringWithinDaysLabel(int days);
+
+  /// No description provided for @reportsExpiredBatchesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get reportsExpiredBatchesLabel;
+
+  /// No description provided for @reportsNearExpiryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Batches expired or expiring within {days} days'**
+  String reportsNearExpiryTitle(int days);
+
+  /// No description provided for @reportsDaysOption.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days'**
+  String reportsDaysOption(int days);
+
+  /// No description provided for @reportsNoNearExpiryMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No batch is expired or expiring in this period.'**
+  String get reportsNoNearExpiryMessage;
+
+  /// No description provided for @reportsBatchStockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock by batch'**
+  String get reportsBatchStockTitle;
+
+  /// No description provided for @reportsNoBatchStockMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No batch holds stock.'**
+  String get reportsNoBatchStockMessage;
+
+  /// No description provided for @dashboardBatchExpiryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch expiry'**
+  String get dashboardBatchExpiryTitle;
+
+  /// No description provided for @dashboardBatchesExpiringLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} expiring in 30 days'**
+  String dashboardBatchesExpiringLabel(int count);
+
+  /// No description provided for @dashboardBatchesExpiredLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} expired'**
+  String dashboardBatchesExpiredLabel(int count);
+
   /// No description provided for @purchaseBillMgmtEnterItemNameMessage.
   ///
   /// In en, this message translates to:
@@ -10873,6 +11161,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Adds a Delivery Notes menu to record goods sent to customers, from an invoice or before billing, and convert them to invoices.'**
   String get deliveryNotesSettingSubtitle;
+
+  /// No description provided for @accessibilityBatchStockLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch-wise Stock'**
+  String get accessibilityBatchStockLabel;
+
+  /// No description provided for @accessibilityBatchStockSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep stock per batch with its own expiry and MRP. Enter batches on purchases and pick the batch while billing (earliest expiry first).'**
+  String get accessibilityBatchStockSubtitle;
+
+  /// No description provided for @batchStockEnableDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on batch-wise stock?'**
+  String get batchStockEnableDialogTitle;
+
+  /// No description provided for @batchStockEnableDialogMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Each product\'s current stock becomes its first batch (its batch number, or OPENING). Services and unlimited-stock products are not affected. You can turn this off later; batches are kept.'**
+  String get batchStockEnableDialogMessage;
+
+  /// No description provided for @batchStockEnableButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get batchStockEnableButton;
+
+  /// No description provided for @batchStockEnabledMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch-wise stock is on for {count, plural, =1{1 product} other{{count} products}}'**
+  String batchStockEnabledMessage(int count);
 
   /// No description provided for @deliveryNotePrefixLabel.
   ///

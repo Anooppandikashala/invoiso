@@ -5794,6 +5794,177 @@ class AppLocalizationsHi extends AppLocalizations {
       'प्रति यूनिट लागत में टैक्स शामिल है';
 
   @override
+  String get purchaseBillMgmtDiscountPercentLabel => 'छूट %';
+
+  @override
+  String get purchaseBillMgmtSaleRateLabel => 'बिक्री दर (PTR)';
+
+  @override
+  String get purchaseBillMgmtBatchAutoTooltip => 'बैच नंबर बनाएँ';
+
+  @override
+  String get purchaseBillMgmtBatchRequiredMessage => 'बैच नंबर दर्ज करें';
+
+  @override
+  String get invoiceBatchPickerTitle => 'बैच चुनें';
+
+  @override
+  String invoiceBatchExpiredConfirm(String batch, String expiry) {
+    return 'बैच $batch की समय-सीमा समाप्त ($expiry)। फिर भी बेचें?';
+  }
+
+  @override
+  String invoiceBatchShortMessage(String batch, int stock, int qty) {
+    return 'बैच $batch में $qty के लिए केवल $stock बचा है। बाकी को अगले बैचों में बाँटें (पहले जल्दी समाप्त होने वाला), या फिर भी जोड़ें?';
+  }
+
+  @override
+  String get invoiceBatchSplitButton => 'बैचों में बाँटें';
+
+  @override
+  String get invoiceBatchChangeButton => 'बैच बदलें';
+
+  @override
+  String get productBatchesTitle => 'बैच';
+
+  @override
+  String get productBatchesAddButton => 'बैच जोड़ें';
+
+  @override
+  String get productBatchesEditTitle => 'बैच संपादित करें';
+
+  @override
+  String get productBatchesAdjustTitle => 'स्टॉक समायोजित करें';
+
+  @override
+  String get productBatchesNewStockLabel => 'नया स्टॉक';
+
+  @override
+  String get productBatchesReasonLabel => 'कारण (वैकल्पिक)';
+
+  @override
+  String get productBatchesOpeningStockLabel => 'शुरुआती स्टॉक';
+
+  @override
+  String get productBatchesNumberTakenMessage =>
+      'इस उत्पाद में इस नंबर का बैच पहले से है';
+
+  @override
+  String get productBatchesTrackLabel => 'इस उत्पाद के बैच रखें';
+
+  @override
+  String get productBatchesEmptyMessage => 'अभी कोई बैच नहीं';
+
+  @override
+  String get productBatchesNegativeTooltip =>
+      'शून्य से नीचे: इस बैच में जितना आया उससे ज़्यादा गया — जाँचें या स्टॉक समायोजित करें';
+
+  @override
+  String get productBatchesManagedHelper => 'बैचों का कुल — इसे बैच में बदलें';
+
+  @override
+  String get productBatchesMrpHelper =>
+      'स्टॉक वाले सबसे पहले समाप्त होने वाले बैच से — यहाँ बदला नहीं जा सकता। 0 या खाली दिखे? बैच में उस बैच का MRP डालें।';
+
+  @override
+  String productBatchesFilterWithStock(int count) {
+    return 'स्टॉक वाले ($count)';
+  }
+
+  @override
+  String productBatchesFilterExpired(int count) {
+    return 'समाप्त ($count)';
+  }
+
+  @override
+  String productBatchesFilterAll(int count) {
+    return 'सभी ($count)';
+  }
+
+  @override
+  String get productBatchesSearchHint => 'बैच नंबर खोजें';
+
+  @override
+  String get productBatchesNoMatchMessage => 'कोई बैच मेल नहीं खाता।';
+
+  @override
+  String get productBatchesTrackOffTitle => 'इस उत्पाद के बैच रखना बंद करें?';
+
+  @override
+  String get productBatchesTrackOffBody =>
+      'इसका स्टॉक एक संख्या बन जाएगा जिसे आप उत्पाद पर बदल सकते हैं। बैच बने रहेंगे; फिर से चालू करने पर अंतर OPENING में जाएगा।';
+
+  @override
+  String get productBatchesTrackOffButton => 'बैच रखना बंद करें';
+
+  @override
+  String get productBatchesNotTrackedMessage =>
+      'इस उत्पाद के बैच नहीं रखे जाते — इसका स्टॉक एक संख्या है।';
+
+  @override
+  String get productBatchesTrackOnButton => 'बैच रखें';
+
+  @override
+  String get invoiceBatchNewButton => 'नया बैच';
+
+  @override
+  String get productMgmtExportBatchesButton => 'बैच निर्यात करें';
+
+  @override
+  String get productMgmtCsvBatchStockNote =>
+      'मौजूदा बैच वाले उत्पादों का स्टॉक अनदेखा किया जाता है (यह बैच के अनुसार रखा जाता है); नए उत्पाद का स्टॉक उसका पहला बैच बनता है।';
+
+  @override
+  String get reportsInventoryValuationTab => 'मूल्यांकन';
+
+  @override
+  String get reportsNearExpiryTab => 'समाप्ति निकट';
+
+  @override
+  String get reportsBatchStockTab => 'बैच स्टॉक';
+
+  @override
+  String reportsExpiringWithinDaysLabel(int days) {
+    return '$days दिनों में समाप्त';
+  }
+
+  @override
+  String get reportsExpiredBatchesLabel => 'समाप्त';
+
+  @override
+  String reportsNearExpiryTitle(int days) {
+    return '$days दिनों में समाप्त या समाप्त हो चुके बैच';
+  }
+
+  @override
+  String reportsDaysOption(int days) {
+    return '$days दिन';
+  }
+
+  @override
+  String get reportsNoNearExpiryMessage =>
+      'इस अवधि में कोई बैच समाप्त या समाप्ति के निकट नहीं है।';
+
+  @override
+  String get reportsBatchStockTitle => 'बैच के अनुसार स्टॉक';
+
+  @override
+  String get reportsNoBatchStockMessage => 'किसी बैच में स्टॉक नहीं है।';
+
+  @override
+  String get dashboardBatchExpiryTitle => 'बैच समाप्ति';
+
+  @override
+  String dashboardBatchesExpiringLabel(int count) {
+    return '$count 30 दिनों में समाप्त';
+  }
+
+  @override
+  String dashboardBatchesExpiredLabel(int count) {
+    return '$count समाप्त';
+  }
+
+  @override
   String get purchaseBillMgmtEnterItemNameMessage => 'आइटम का नाम दर्ज करें';
 
   @override
@@ -6409,6 +6580,28 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get deliveryNotesSettingSubtitle =>
       'ग्राहकों को भेजे गए माल को दर्ज करने के लिए डिलीवरी नोट मेनू जोड़ता है, इनवॉइस से या बिलिंग से पहले, और उन्हें इनवॉइस में बदलता है।';
+
+  @override
+  String get accessibilityBatchStockLabel => 'बैच-वार स्टॉक';
+
+  @override
+  String get accessibilityBatchStockSubtitle =>
+      'हर बैच का स्टॉक उसकी अपनी एक्सपायरी और MRP के साथ रखें। खरीद में बैच दर्ज करें और बिलिंग में बैच चुनें (सबसे पहले एक्सपायर होने वाला पहले)।';
+
+  @override
+  String get batchStockEnableDialogTitle => 'बैच-वार स्टॉक चालू करें?';
+
+  @override
+  String get batchStockEnableDialogMessage =>
+      'हर उत्पाद का मौजूदा स्टॉक उसका पहला बैच बन जाएगा (उसका बैच नंबर, या OPENING)। सेवाएँ और असीमित स्टॉक वाले उत्पाद प्रभावित नहीं होंगे। आप इसे बाद में बंद कर सकते हैं; बैच बने रहेंगे।';
+
+  @override
+  String get batchStockEnableButton => 'चालू करें';
+
+  @override
+  String batchStockEnabledMessage(int count) {
+    return '$count उत्पादों के लिए बैच-वार स्टॉक चालू है';
+  }
 
   @override
   String get deliveryNotePrefixLabel => 'डिलीवरी नोट उपसर्ग';

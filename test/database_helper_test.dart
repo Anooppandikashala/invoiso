@@ -38,6 +38,7 @@ void main() {
         'invoice_payments',
         'customer_credits',
         'refunds',
+        'product_batches',
       ]),
     );
 

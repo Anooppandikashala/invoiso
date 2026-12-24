@@ -866,6 +866,9 @@ class ProductMetadataSection extends StatelessWidget {
   final ValueChanged<DateTime?> onExpiryChanged;
   final ValueChanged<DateTime?> onManufactureChanged;
   final bool readOnly;
+  // Batch-wise stock: batch no. / expiry / mfg are kept per batch (changed
+  // in the product's Batches dialog), so read-only here.
+  final bool batchFieldsLocked;
 
   const ProductMetadataSection({
     super.key,
@@ -883,12 +886,14 @@ class ProductMetadataSection extends StatelessWidget {
     required this.onExpiryChanged,
     required this.onManufactureChanged,
     this.readOnly = false,
+    this.batchFieldsLocked = false,
   });
 
   @override
   Widget build(BuildContext context) {
     Widget field(TextEditingController ctrl, String label, IconData icon,
-        {int maxLines = 1}) {
+        {int maxLines = 1, bool locked = false}) {
+      final readOnly = this.readOnly || locked;
       return Padding(
         padding: const EdgeInsets.only(bottom: 16),
         child: TextFormField(
@@ -909,6 +914,7 @@ class ProductMetadataSection extends StatelessWidget {
     }
 
     Widget dateField(String label, DateTime? value, ValueChanged<DateTime?> onChanged) {
+      final readOnly = this.readOnly || batchFieldsLocked;
       final display = value == null ? '' : DateFormat(datePattern).format(value);
       return Padding(
         padding: const EdgeInsets.only(bottom: 16),
@@ -959,7 +965,8 @@ class ProductMetadataSection extends StatelessWidget {
           if (config.metaContainerNumber)
             field(containerNumberCtrl, l10n.productMgmtContainerNumberLabel, Icons.inventory_2_outlined),
           if (config.metaBatchNumber)
-            field(batchNumberCtrl, l10n.productMgmtBatchNumberLabel, Icons.tag),
+            field(batchNumberCtrl, l10n.productMgmtBatchNumberLabel, Icons.tag,
+                locked: batchFieldsLocked),
           if (config.metaExpiryDate)
             dateField(l10n.productMgmtExpiryDateLabel, expiryDate, onExpiryChanged),
           if (config.metaManufactureDate)

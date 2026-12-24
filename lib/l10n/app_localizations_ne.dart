@@ -5821,6 +5821,180 @@ class AppLocalizationsNe extends AppLocalizations {
       'प्रति एकाइ लागतमा कर समावेश छ';
 
   @override
+  String get purchaseBillMgmtDiscountPercentLabel => 'छुट %';
+
+  @override
+  String get purchaseBillMgmtSaleRateLabel => 'बिक्री दर (PTR)';
+
+  @override
+  String get purchaseBillMgmtBatchAutoTooltip => 'ब्याच नम्बर बनाउनुहोस्';
+
+  @override
+  String get purchaseBillMgmtBatchRequiredMessage =>
+      'ब्याच नम्बर प्रविष्ट गर्नुहोस्';
+
+  @override
+  String get invoiceBatchPickerTitle => 'ब्याच छान्नुहोस्';
+
+  @override
+  String invoiceBatchExpiredConfirm(String batch, String expiry) {
+    return 'ब्याच $batch को म्याद सकियो ($expiry)। तैपनि बेच्ने?';
+  }
+
+  @override
+  String invoiceBatchShortMessage(String batch, int stock, int qty) {
+    return 'ब्याच $batch मा $qty का लागि $stock मात्र बाँकी छ। बाँकी अर्को ब्याचहरूमा बाँड्ने (पहिले चाँडो म्याद सकिने), वा तैपनि थप्ने?';
+  }
+
+  @override
+  String get invoiceBatchSplitButton => 'ब्याचहरूमा बाँड्नुहोस्';
+
+  @override
+  String get invoiceBatchChangeButton => 'ब्याच बदल्नुहोस्';
+
+  @override
+  String get productBatchesTitle => 'ब्याचहरू';
+
+  @override
+  String get productBatchesAddButton => 'ब्याच थप्नुहोस्';
+
+  @override
+  String get productBatchesEditTitle => 'ब्याच सम्पादन';
+
+  @override
+  String get productBatchesAdjustTitle => 'स्टक मिलाउनुहोस्';
+
+  @override
+  String get productBatchesNewStockLabel => 'नयाँ स्टक';
+
+  @override
+  String get productBatchesReasonLabel => 'कारण (ऐच्छिक)';
+
+  @override
+  String get productBatchesOpeningStockLabel => 'सुरुको स्टक';
+
+  @override
+  String get productBatchesNumberTakenMessage =>
+      'यो उत्पादनमा यो नम्बरको ब्याच पहिले नै छ';
+
+  @override
+  String get productBatchesTrackLabel => 'यो उत्पादनको ब्याच राख्नुहोस्';
+
+  @override
+  String get productBatchesEmptyMessage => 'अझै कुनै ब्याच छैन';
+
+  @override
+  String get productBatchesNegativeTooltip =>
+      'शून्यभन्दा कम: यो ब्याचमा आएभन्दा बढी गयो — जाँच्नुहोस् वा स्टक मिलाउनुहोस्';
+
+  @override
+  String get productBatchesManagedHelper =>
+      'ब्याचहरूको जम्मा — ब्याचमा बदल्नुहोस्';
+
+  @override
+  String get productBatchesMrpHelper =>
+      'स्टक भएको सबैभन्दा पहिले म्याद सकिने ब्याचबाट — यहाँ बदल्न मिल्दैन। 0 वा खाली देखियो? ब्याचमा त्यो ब्याचको MRP राख्नुहोस्।';
+
+  @override
+  String productBatchesFilterWithStock(int count) {
+    return 'स्टक भएका ($count)';
+  }
+
+  @override
+  String productBatchesFilterExpired(int count) {
+    return 'म्याद सकिएका ($count)';
+  }
+
+  @override
+  String productBatchesFilterAll(int count) {
+    return 'सबै ($count)';
+  }
+
+  @override
+  String get productBatchesSearchHint => 'ब्याच नम्बर खोज्नुहोस्';
+
+  @override
+  String get productBatchesNoMatchMessage => 'कुनै ब्याच मेल खाएन।';
+
+  @override
+  String get productBatchesTrackOffTitle =>
+      'यो उत्पादनको ब्याच राख्न बन्द गर्ने?';
+
+  @override
+  String get productBatchesTrackOffBody =>
+      'यसको स्टक एउटै संख्या हुन्छ जुन उत्पादनमा सम्पादन गर्न सकिन्छ। ब्याचहरू रहन्छन्; फेरि खोल्दा फरक OPENING मा जान्छ।';
+
+  @override
+  String get productBatchesTrackOffButton => 'ब्याच राख्न बन्द गर्नुहोस्';
+
+  @override
+  String get productBatchesNotTrackedMessage =>
+      'यो उत्पादनको ब्याच राखिँदैन — यसको स्टक एउटै संख्या हो।';
+
+  @override
+  String get productBatchesTrackOnButton => 'ब्याच राख्नुहोस्';
+
+  @override
+  String get invoiceBatchNewButton => 'नयाँ ब्याच';
+
+  @override
+  String get productMgmtExportBatchesButton => 'ब्याच निर्यात';
+
+  @override
+  String get productMgmtCsvBatchStockNote =>
+      'भइरहेका ब्याच भएका उत्पादनको स्टक बेवास्ता गरिन्छ (ब्याच अनुसार राखिन्छ); नयाँ उत्पादनको स्टक यसको पहिलो ब्याच बन्छ।';
+
+  @override
+  String get reportsInventoryValuationTab => 'मूल्याङ्कन';
+
+  @override
+  String get reportsNearExpiryTab => 'म्याद नजिक';
+
+  @override
+  String get reportsBatchStockTab => 'ब्याच स्टक';
+
+  @override
+  String reportsExpiringWithinDaysLabel(int days) {
+    return '$days दिनमा म्याद सकिने';
+  }
+
+  @override
+  String get reportsExpiredBatchesLabel => 'म्याद सकिएको';
+
+  @override
+  String reportsNearExpiryTitle(int days) {
+    return '$days दिनभित्र म्याद सकिने वा सकिएका ब्याच';
+  }
+
+  @override
+  String reportsDaysOption(int days) {
+    return '$days दिन';
+  }
+
+  @override
+  String get reportsNoNearExpiryMessage =>
+      'यो अवधिमा कुनै ब्याचको म्याद सकिएको वा नजिक छैन।';
+
+  @override
+  String get reportsBatchStockTitle => 'ब्याच अनुसार स्टक';
+
+  @override
+  String get reportsNoBatchStockMessage => 'कुनै ब्याचमा स्टक छैन।';
+
+  @override
+  String get dashboardBatchExpiryTitle => 'ब्याच म्याद';
+
+  @override
+  String dashboardBatchesExpiringLabel(int count) {
+    return '$count ३० दिनमा म्याद सकिने';
+  }
+
+  @override
+  String dashboardBatchesExpiredLabel(int count) {
+    return '$count म्याद सकिएको';
+  }
+
+  @override
   String get purchaseBillMgmtEnterItemNameMessage =>
       'वस्तुको नाम प्रविष्ट गर्नुहोस्';
 
@@ -6439,6 +6613,28 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get deliveryNotesSettingSubtitle =>
       'ग्राहकलाई पठाइएका सामान बीजकबाट वा बिल गर्नुअघि दर्ता गर्न डेलिभरी नोट मेनु थप्छ, र तिनलाई बीजकमा बदल्छ।';
+
+  @override
+  String get accessibilityBatchStockLabel => 'ब्याच-अनुसार स्टक';
+
+  @override
+  String get accessibilityBatchStockSubtitle =>
+      'हरेक ब्याचको स्टक आफ्नै म्याद र MRP सहित राख्नुहोस्। खरिदमा ब्याच प्रविष्ट गर्नुहोस् र बिल गर्दा ब्याच छान्नुहोस् (पहिले म्याद सकिने पहिले)।';
+
+  @override
+  String get batchStockEnableDialogTitle => 'ब्याच-अनुसार स्टक सुरु गर्ने?';
+
+  @override
+  String get batchStockEnableDialogMessage =>
+      'हरेक उत्पादनको हालको स्टक त्यसको पहिलो ब्याच बन्छ (त्यसको ब्याच नम्बर, वा OPENING)। सेवा र असीमित स्टक भएका उत्पादनमा असर पर्दैन। पछि बन्द गर्न सकिन्छ; ब्याचहरू रहन्छन्।';
+
+  @override
+  String get batchStockEnableButton => 'सुरु गर्नुहोस्';
+
+  @override
+  String batchStockEnabledMessage(int count) {
+    return '$count उत्पादनका लागि ब्याच-अनुसार स्टक सुरु भयो';
+  }
 
   @override
   String get deliveryNotePrefixLabel => 'डेलिभरी नोट उपसर्ग';
