@@ -6978,10 +6978,10 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                   final sku = _columnsConfig.metaSkuCode ? meta?.skuCode?.trim() ?? '' : '';
                   final mrp = _columnsConfig.metaMrp ? meta?.mrp : null;
 
-                  return Container(
+                  return Material(
                     color: isHighlighted
                         ? Theme.of(context).primaryColor.withValues(alpha: 0.08)
-                        : null,
+                        : Colors.transparent,
                     child: ListTile(
                       dense: true,
                       selected: isHighlighted,
