@@ -2603,6 +2603,7 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
                                                         builder: (_) =>
                                                             ApplyPaymentDialog(
                                                           invoice: invoice,
+                                                          currentUser: widget.user,
                                                           onPaymentRecorded:
                                                               () {
                                                             if (!mounted) {
@@ -2875,6 +2876,7 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
                               barrierDismissible: false,
                               builder: (_) => ApplyPaymentDialog(
                                 invoice: invoice,
+                                currentUser: widget.user,
                                 onPaymentRecorded: _loadDashboardData,
                               ),
                             )),
@@ -3053,6 +3055,7 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
                         barrierDismissible: false,
                         builder: (_) => ApplyPaymentDialog(
                           invoice: invoice,
+                          currentUser: widget.user,
                           onPaymentRecorded: _loadDashboardData,
                         ),
                       ),
@@ -4745,6 +4748,7 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
                           barrierDismissible: false,
                           builder: (_) => ApplyPaymentDialog(
                             invoice: inv,
+                            currentUser: widget.user,
                             onPaymentRecorded: _loadDashboardData,
                           ),
                         ),
@@ -5121,6 +5125,7 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
               barrierDismissible: false,
               builder: (_) => ApplyPaymentDialog(
                 invoice: inv,
+                currentUser: widget.user,
                 onPaymentRecorded: _loadDashboardData,
               ),
             );
