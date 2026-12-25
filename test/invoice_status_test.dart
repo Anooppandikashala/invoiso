@@ -143,7 +143,8 @@ void main() {
     await InvoiceService.declineInvoice('i1');
     expect(await stockOf('p1'), 10);
 
-    final fin = await InvoiceService.getDashboardFinancials();
+    final fin =
+        await InvoiceService.getDashboardFinancials(currencyCode: 'INR');
     expect(fin.count, 0);
     expect(fin.outstanding, 0.0);
   });
@@ -239,7 +240,8 @@ void main() {
 
     expect(await InvoiceService.getOverdueInvoices(), isEmpty);
     expect(await InvoiceService.getOpenInvoicesForCustomer('c1'), isEmpty);
-    expect((await InvoiceService.getDashboardFinancials()).count, 0);
+    expect((await InvoiceService.getDashboardFinancials(currencyCode: 'INR'))
+        .count, 0);
   });
 
   test('export skips drafts', () async {
@@ -358,18 +360,23 @@ void main() {
       );
     }
 
-    expect((await InvoiceService.getDashboardFinancials()).revenue, 100.0);
-    final monthly = await InvoiceService.getMonthlyRevenue();
+    expect(
+        (await InvoiceService.getDashboardFinancials(currencyCode: 'INR'))
+            .revenue,
+        100.0);
+    final monthly =
+        await InvoiceService.getMonthlyRevenue(currencyCode: 'INR');
     expect(monthly.fold<double>(0, (s, m) => s + (m['revenue'] as double)),
         100.0);
-    final top = (await InvoiceService.getTopCustomers()).single;
+    final top =
+        (await InvoiceService.getTopCustomers(currencyCode: 'INR')).single;
     expect(top['total_paid'], 100.0);
     expect(top['invoice_count'], 1);
   });
 
   test('top products skip declined invoices', () async {
     await seedActiveAndDeclined();
-    final top = await InvoiceService.getTopProducts();
+    final top = await InvoiceService.getTopProducts(currencyCode: 'INR');
     expect(top.single['total_qty'], 3.0);
   });
 
