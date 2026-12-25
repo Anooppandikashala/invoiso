@@ -96,6 +96,7 @@ class BackupManager {
     'supplier_payments',
     'stock_transactions',
     'product_metadata',
+    'product_batches',
     'cash_ledger',
     'cash_ledger_history',
   };
@@ -569,6 +570,17 @@ class BackupManager {
               conflictAlgorithm: ConflictAlgorithm.replace,
             );
           }
+        }
+        // A backup from before batch-wise stock carries products but no
+        // product_batches: the live batches belong to the products being
+        // replaced, so they go too (and the mode setting with them, when
+        // settings were restored). A partial backup with no products
+        // says nothing about batches and leaves them alone.
+        if (backupData.containsKey('products') &&
+            !backupData.containsKey('product_batches')) {
+          await txn.delete('product_batches');
+          await txn.delete('settings',
+              where: 'key = ?', whereArgs: ['batch_stock_mode']);
         }
         if (onboarding.isNotEmpty) {
           await txn.insert('settings', onboarding.first,
