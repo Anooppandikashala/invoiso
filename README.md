@@ -4,7 +4,7 @@
   <h1>Invoiso</h1>
 
   <p><strong>Free offline invoice &amp; billing software for Windows, Linux &amp; macOS</strong></p>
-  <p>Create professional PDF invoices, track payments, manage customers, products and inventory — entirely offline. Built for small businesses, shops and freelancers. No subscription, no cloud, no account needed.</p>
+  <p>Create professional PDF invoices, track payments, manage customers, products and inventory — offline-first. Built for small businesses, shops and freelancers. No subscription, no cloud, no account needed.</p>
 
   <p>
     <a href="https://github.com/Anooppandikashala/invoiso/releases/latest">
@@ -54,7 +54,7 @@ Special thanks to [sparsh1220](https://github.com/sparsh1220) for thoroughly tes
 ## ✨ Features
 
 ### Invoicing
-- **100% Offline** — All data stored locally in SQLite. No internet required, ever.
+- **Offline-first** — All data stored locally in SQLite. The app checks for updates on launch and sends an anonymous install heartbeat (no personal data); both can be turned off in Settings.
 - **Invoices, Quotations & Drafts** — Create invoices and quotations, save drafts, convert a quotation to an invoice, clone, decline or cancel/void.
 - **PDF Invoice Generation** — Built-in Classic, Modern, Minimal, Compact, Executive and Grid Classic templates; A4/A5/A6, landscape, text size, page margins and letterhead space.
 - **Template Marketplace** — Optional extra invoice templates from the in-app Marketplace; the app itself stays free.
@@ -74,7 +74,7 @@ Special thanks to [sparsh1220](https://github.com/sparsh1220) for thoroughly tes
 - **PDF Payment Summary** — Invoice PDFs show Amount Paid, Amount Due, and a PAID IN FULL stamp.
 
 ### Finance & Compliance
-- **Multi-Currency** — Over 150 currencies, stored per invoice, with amounts in words.
+- **Multi-Currency** — Over 150 currencies, stored per invoice, with amounts in words. Reports are shown per currency — amounts in different currencies are never added together, as no exchange-rate conversion is performed.
 - **GST Ready** — GSTIN, HSN/SAC, CGST/SGST/IGST, Place of Supply, reverse charge, decimal tax rates and GST on charges.
 - **GSTR-1 & GSTR-3B** — GSTR-1 export in the GST Offline Tool Excel layout and a GSTR-3B summary.
 - **International Tax** — Show your own tax ID label and number on PDFs.
@@ -100,7 +100,7 @@ Special thanks to [sparsh1220](https://github.com/sparsh1220) for thoroughly tes
 ### Security & Access Control
 - **Multi-User Login** — Username and password authentication with session timeout.
 - **Role-Based Access** — Admin and standard user roles; purchase prices, stock edits and reports can be limited to admins.
-- **Admin-Only Actions** — Company settings, PDF settings, backup/restore, and all deletes restricted to admins.
+- **Admin-Only Actions** — Company settings, PDF settings, backup/restore, and all deletes restricted to admins. Reports and Purchase Bills access can also be restricted to admins in Settings (off by default).
 - **Password Reset** — Forced password change on first login and self-service forgot-password reset.
 
 ### General
@@ -166,6 +166,14 @@ curl -fsSL https://invoiso.co.in/install.sh | bash -s -- --appimage
 ```
 
 The quick-install script downloads the latest release from GitHub. DEB installs through `apt-get`; AppImage is saved to `~/Applications`.
+
+> **Verify before you install:** every GitHub release publishes a `SHA256SUMS` file (plus an SBOM listing the app's dependencies) alongside the installers. Before running the installer, download the installer file and `SHA256SUMS` from the [GitHub releases page](https://github.com/Anooppandikashala/invoiso/releases/latest) into the same folder and check the hash:
+>
+> ```bash
+> sha256sum -c SHA256SUMS
+> ```
+>
+> Only install if the hash matches. The quick-install script itself does not verify the download yet — verify the file yourself first, or install from the release page directly.
 
 > Always download from the [official website](https://invoiso.co.in/download.html) or the [GitHub releases page](https://github.com/Anooppandikashala/invoiso/releases/latest).
 

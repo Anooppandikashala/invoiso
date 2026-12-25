@@ -240,7 +240,15 @@ void main() {
       expect(await codes.hasCode('user-001'), isFalse);
       expect(await codes.verify('user-001', 'K7QM-2XRP-9WDT-HF4C'), isFalse);
 
-      final first = await codes.create('user-001', random: Random(1));
+      // M2: create() requires the admin acting for themselves.
+      final admin1 = _user('user-001', 'boss', 'bossPass1', admin: true);
+      final admin2 = _user('user-002', 'boss2', 'bossPass1', admin: true);
+      final staff = _user('user-003', 'clerk', 'clerkPass1');
+      expect(() => codes.create('user-001', actingUser: staff),
+          throwsStateError);
+      expect(() => codes.create('user-001', actingUser: admin2),
+          throwsStateError);
+      final first = await codes.create('user-001', actingUser: admin1, random: Random(1));
       expect(await codes.hasCode('user-001'), isTrue);
       expect(await codes.verify('user-001', first), isTrue);
       expect(await codes.verify('user-001', first.toLowerCase().replaceAll('-', ' ')), isTrue);
@@ -251,11 +259,11 @@ void main() {
       final raw = await SqliteSettingsRepository().getSetting(SettingKey.recoveryCodes);
       expect(raw, isNot(contains(RecoveryCodes.normalize(first))));
 
-      final second = await codes.create('user-001', random: Random(2));
+      final second = await codes.create('user-001', actingUser: admin1, random: Random(2));
       expect(await codes.verify('user-001', first), isFalse, reason: 'old code replaced');
       expect(await codes.verify('user-001', second), isTrue);
 
-      await codes.create('user-002');
+      await codes.create('user-002', actingUser: admin2);
       expect(await codes.verify('user-001', second), isTrue, reason: 'other user kept');
 
       await SqliteSettingsRepository().setSetting(SettingKey.recoveryCodes, 'not json');
@@ -277,7 +285,7 @@ void main() {
           reason: 'other company asks separately');
       expect(await RecoveryCodePrompt.shouldOffer(admin, codes, 'c1',
           now: t0.add(const Duration(days: 7))), isTrue);
-      await codes.create(admin.id);
+      await codes.create(admin.id, actingUser: admin);
       expect(await RecoveryCodePrompt.shouldOffer(admin, codes, 'c2', now: t0), isFalse,
           reason: 'has a code');
     });
@@ -332,7 +340,8 @@ void main() {
       final auth = SqliteAuthRepository();
       final codes = RecoveryCodes(SqliteSettingsRepository());
       final admin = (await tester.runAsync(() => auth.getUserByUsername('admin')))!;
-      final oldCode = (await tester.runAsync(() => codes.create(admin.id)))!;
+      final oldCode =
+          (await tester.runAsync(() => codes.create(admin.id, actingUser: admin)))!;
       await tester.runAsync(() async {
         final prefs = await SharedPreferences.getInstance();
         for (final k in prefs.getKeys().where((k) => k.startsWith('recovery_'))) {
@@ -402,7 +411,10 @@ void main() {
       final staff = _user('stf-fp', 'till', 'tillPass1');
       await tester.runAsync(() async {
         await SqliteAuthRepository().insertUser(staff);
-        await RecoveryCodes(SqliteSettingsRepository()).create(staff.id);
+        // M2: create() refuses non-admins, so seed a planted code row
+        // directly; staff must still be unable to use it.
+        await SqliteSettingsRepository().setSetting(SettingKey.recoveryCodes,
+            '{"stf-fp":{"hash":"x","salt":"y","createdAt":"2026-01-01"}}');
       });
       await tester.pumpWidget(ProviderScope(
         overrides: sqliteRepositoryOverrides,

@@ -119,9 +119,11 @@ class Gstr1Builder {
           warn(Gstr1IssueKind.unusualRate, _rateText(rate));
         }
       }
-      if (!isNote && inv.invoiceDiscountAmount > 0) {
-        warn(Gstr1IssueKind.invoiceDiscount);
-      }
+      // No invoice-discount warning: since the discount now reduces the
+      // taxable value before tax, register taxable + tax + total reconcile
+      // (total == taxable + tax) and there is nothing to warn about.
+      // (Gstr1IssueKind.invoiceDiscount is kept — gstr1_pdf_writer still
+      // maps it — but nothing raises it anymore.)
 
       final ex = exemp['${inv.isInterState}|$registered']!;
       for (final z in zeroRated(inv).entries) {

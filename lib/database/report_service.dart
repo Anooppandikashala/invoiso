@@ -111,7 +111,7 @@ class ReportService {
     String type = 'Invoice',
     DateTime? from,
     DateTime? to,
-    String? currencyCode,
+    required String currencyCode,
     String? customerKey,
     (DateTime, DateTime)? writtenOffBetween, // only bills written off then
   }) async {
@@ -128,10 +128,12 @@ class ReportService {
       sb.write(' AND date <= ?');
       args.add(AppDate.dateKeyEnd(to));
     }
-    if (currencyCode != null) {
-      sb.write(' AND (currency_code = ? OR currency_code IS NULL)');
-      args.add(currencyCode);
-    }
+    // M10: every aggregation is scoped to one currency — the parameter is
+    // required, so this filter always applies. (NULL currency_code rows
+    // are legacy rows from before the column existed; they read as the
+    // company currency and stay included, as before.)
+    sb.write(' AND (currency_code = ? OR currency_code IS NULL)');
+    args.add(currencyCode);
     if (customerKey != null) {
       sb.write(" AND COALESCE(NULLIF(customer_id, ''), customer_name) = ?");
       args.add(customerKey);
@@ -229,14 +231,13 @@ class ReportService {
       final outstanding = InvoiceCalculator.outstanding(
           total: total, paid: paid + writtenOff);
 
-      // Invoice-level discount applies to the whole pre-discount total; give
-      // the tax-exclusive product-revenue portion its proportional share so
-      // profit stays consistent with `billed`.
-      final netRevenue = totals.preDiscountTotal <= 0
-          ? totals.subtotal
-          : totals.subtotal -
-              totals.invoiceDiscountAmount *
-                  (totals.subtotal / totals.preDiscountTotal);
+      // The invoice-level discount applies to item lines only, and
+      // [totals.subtotal] is already net of it — the tax-exclusive
+      // product revenue needs no further share taken off. (The old formula
+      // subtracted invoiceDiscountAmount × subtotal/preDiscountTotal here,
+      // which double-counted the discount once the subtotal itself became
+      // discounted.)
+      final netRevenue = totals.subtotal;
       final cogs = items.fold<double>(
           0.0,
           (s, r) =>
@@ -279,7 +280,7 @@ class ReportService {
         double dnMargin,
         double dnPaid,
       })> _returnAdjustments(DateTime from, DateTime to,
-      {String? currencyCode}) async {
+      {required String currencyCode}) async {
     final cn = await _loadRows(
         type: 'Credit Note', from: from, to: to, currencyCode: currencyCode);
     final dn = await _loadRows(
@@ -329,15 +330,13 @@ class ReportService {
   /// Shared by the Collections report, Revenue "Collected" and the monthly
   /// trend, so all three agree.
   static Future<Collections> getCollections(DateTime from, DateTime to,
-      {String? currencyCode}) async {
+      {required String currencyCode}) async {
     final db = await _db.database;
-    final cc = currencyCode != null
-        ? 'AND (i.currency_code = ? OR i.currency_code IS NULL) '
-        : '';
+    const cc = 'AND (i.currency_code = ? OR i.currency_code IS NULL) ';
     final args = [
       AppDate.dateKey(from),
       AppDate.dateKeyEnd(to),
-      if (currencyCode != null) currencyCode,
+      currencyCode,
     ];
     final rows = await db.rawQuery(
       'SELECT ip.date_paid, ip.invoice_id, ip.invoice_number, '
@@ -386,11 +385,9 @@ class ReportService {
   /// Written Off report: bad-debt write-offs dated in the range (write-off
   /// date, not bill date), with each bill's total and what was paid on it.
   static Future<List<WriteOffRow>> getWriteOffs(DateTime from, DateTime to,
-      {String? currencyCode}) async {
+      {required String currencyCode}) async {
     final db = await _db.database;
-    final cc = currencyCode != null
-        ? 'AND (i.currency_code = ? OR i.currency_code IS NULL) '
-        : '';
+    const cc = 'AND (i.currency_code = ? OR i.currency_code IS NULL) ';
     final rows = await db.rawQuery(
       'SELECT ip.invoice_id, ip.date_paid, ip.amount_paid, ip.notes, '
       'ip.invoice_number, i.date AS invoice_date, i.customer_name, i.type '
@@ -404,7 +401,7 @@ class ReportService {
         badDebtPaymentMethod,
         AppDate.dateKey(from),
         AppDate.dateKeyEnd(to),
-        if (currencyCode != null) currencyCode,
+        currencyCode,
       ],
     );
     if (rows.isEmpty) return [];
@@ -442,7 +439,7 @@ class ReportService {
   // ── 1. Revenue KPIs ────────────────────────────────────────────────────────
 
   static Future<RevenueKpi> getRevenueSummary(DateTime from, DateTime to,
-      {String? currencyCode}) async {
+      {required String currencyCode}) async {
     final rows =
         await _loadRows(from: from, to: to, currencyCode: currencyCode);
     final adj =
@@ -495,15 +492,13 @@ class ReportService {
   /// the product, or before this feature existed. Profit/margin figures are
   /// understated by this many items' worth of unknown cost.
   static Future<int> getMissingCostItemCount(DateTime from, DateTime to,
-      {String? currencyCode}) async {
+      {required String currencyCode}) async {
     final db = await _db.database;
     final f = AppDate.dateKeyStart(from);
     final t = AppDate.dateKeyEnd(to);
-    final ccFilter = currencyCode != null
-        ? 'AND (i.currency_code = ? OR i.currency_code IS NULL) '
-        : '';
+    const ccFilter = 'AND (i.currency_code = ? OR i.currency_code IS NULL) ';
     final args = <Object?>[
-      if (currencyCode != null) currencyCode,
+      currencyCode,
       f,
       t,
     ];
@@ -526,7 +521,7 @@ class ReportService {
 
   static Future<List<MonthlyPoint>> getMonthlyRevenueTrend(
       DateTime from, DateTime to,
-      {String? currencyCode}) async {
+      {required String currencyCode}) async {
     final rows =
         await _loadRows(from: from, to: to, currencyCode: currencyCode);
 
@@ -591,7 +586,7 @@ class ReportService {
 
   static Future<List<DailyPoint>> getDailyRevenueTrend(
       DateTime from, DateTime to,
-      {String? currencyCode}) async {
+      {required String currencyCode}) async {
     final rows =
         await _loadRows(from: from, to: to, currencyCode: currencyCode);
 
@@ -693,7 +688,7 @@ class ReportService {
 
   static Future<StatusBreakdown> getPaymentStatusBreakdown(
       DateTime from, DateTime to,
-      {String? currencyCode}) async {
+      {required String currencyCode}) async {
     final rows =
         await _loadRows(from: from, to: to, currencyCode: currencyCode);
     int paid = 0, partial = 0, unpaid = 0;
@@ -714,7 +709,7 @@ class ReportService {
   // ── 4. Aged receivables (all time, all overdue) ────────────────────────────
 
   static Future<List<AgedReceivable>> getAgedReceivables(
-      {String? currencyCode}) async {
+      {required String currencyCode}) async {
     final rows = await _loadRows(currencyCode: currencyCode);
     final now = DateTime.now();
     final result = <AgedReceivable>[];
@@ -745,7 +740,7 @@ class ReportService {
   /// buckets (all-time, as of today). Bucket boundaries match
   /// [getAgedReceivables]. Sorted by total outstanding descending.
   static Future<List<AgedReceivableSummaryRow>> getAgedReceivableSummary(
-      {String? currencyCode}) async {
+      {required String currencyCode}) async {
     final rows = await _loadRows(currencyCode: currencyCode);
     final now = DateTime.now();
     // Per customer: [current, 0-30, 31-60, 61-90, 90+, noDueDate]
@@ -793,7 +788,7 @@ class ReportService {
   /// Total outstanding (all-time, not date-bound) per customer, keyed by
   /// customer_id — for a customer-list "Outstanding" column/filter/sort.
   static Future<Map<String, double>> getOutstandingByCustomer(
-      {String? currencyCode}) async {
+      {required String currencyCode}) async {
     final rows = await _loadRows(currencyCode: currencyCode);
     final result = <String, double>{};
     for (final r in rows) {
@@ -834,15 +829,13 @@ class ReportService {
               (inv['tax_rate'] as num?)?.toDouble() ?? 0.0);
 
   static Future<List<TaxBucket>> getTaxByRate(DateTime from, DateTime to,
-      {String? currencyCode}) async {
+      {required String currencyCode}) async {
     final db = await _db.database;
     final f = AppDate.dateKeyStart(from);
     final t = AppDate.dateKeyEnd(to);
-    final ccFilter = currencyCode != null
-        ? 'AND (i.currency_code = ? OR i.currency_code IS NULL) '
-        : '';
+    const ccFilter = 'AND (i.currency_code = ? OR i.currency_code IS NULL) ';
     final dateArgs = <Object?>[
-      if (currencyCode != null) currencyCode,
+      currencyCode,
       f,
       t,
     ];
@@ -989,7 +982,7 @@ class ReportService {
   /// Every sales line (0% included) grouped by B2B/B2C × HSN × unit × rate.
   /// Credit notes subtract, debit notes add — same scope as [getTaxByRate].
   static Future<List<HsnSummaryRow>> getHsnSummary(DateTime from, DateTime to,
-      {String? currencyCode}) async {
+      {required String currencyCode}) async {
     final db = await _db.database;
     final rows = await db.rawQuery(
       "SELECT ii.product_hsn_code, ii.unit AS line_unit, ii.product_unit, "
@@ -1004,10 +997,10 @@ class ReportService {
       "AND i.type IN ('Invoice', 'Credit Note', 'Debit Note') "
       "AND i.is_draft = 0 "
       "AND (i.status IS NULL OR i.status != 'declined') "
-      "${currencyCode != null ? 'AND (i.currency_code = ? OR i.currency_code IS NULL) ' : ''}"
+      'AND (i.currency_code = ? OR i.currency_code IS NULL) '
       "AND i.date >= ? AND i.date <= ?",
       [
-        if (currencyCode != null) currencyCode,
+        currencyCode,
         AppDate.dateKeyStart(from),
         AppDate.dateKeyEnd(to),
       ],
@@ -1021,10 +1014,10 @@ class ReportService {
       "AND i.is_draft = 0 "
       "AND (i.status IS NULL OR i.status != 'declined') "
       "AND $_taxableChargeSql "
-      "${currencyCode != null ? 'AND (i.currency_code = ? OR i.currency_code IS NULL) ' : ''}"
+      'AND (i.currency_code = ? OR i.currency_code IS NULL) '
       "AND i.date >= ? AND i.date <= ?",
       [
-        if (currencyCode != null) currencyCode,
+        currencyCode,
         AppDate.dateKeyStart(from),
         AppDate.dateKeyEnd(to),
       ],
@@ -1214,7 +1207,7 @@ class ReportService {
     DateTime from,
     DateTime to, {
     int limit = 500,
-    String? currencyCode,
+    required String currencyCode,
   }) async {
     final rows =
         await _loadRows(from: from, to: to, currencyCode: currencyCode);
@@ -1264,7 +1257,7 @@ class ReportService {
   }
 
   static Future<List<CustomerStatementCustomer>> getStatementCustomers({
-    String? currencyCode,
+    required String currencyCode,
   }) async {
     final db = await _db.database;
     final sb = StringBuffer(
@@ -1272,10 +1265,12 @@ class ReportService {
       "AND COALESCE(NULLIF(customer_id, ''), customer_name) IS NOT NULL",
     );
     final args = <Object?>[];
-    if (currencyCode != null) {
-      sb.write(' AND (currency_code = ? OR currency_code IS NULL)');
-      args.add(currencyCode);
-    }
+    // M10: every aggregation is scoped to one currency — the parameter is
+    // required, so this filter always applies. (NULL currency_code rows
+    // are legacy rows from before the column existed; they read as the
+    // company currency and stay included, as before.)
+    sb.write(' AND (currency_code = ? OR currency_code IS NULL)');
+    args.add(currencyCode);
 
     final rows = await db.rawQuery(
       "SELECT COALESCE(NULLIF(customer_id, ''), customer_name) AS customer_key, "
@@ -1304,7 +1299,7 @@ class ReportService {
     String customerKey,
     DateTime from,
     DateTime to, {
-    String? currencyCode,
+    required String currencyCode,
   }) async {
     final rows = await _loadRows(
       customerKey: customerKey,
@@ -1534,17 +1529,15 @@ class ReportService {
     DateTime from,
     DateTime to, {
     int limit = 500,
-    String? currencyCode,
+    required String currencyCode,
     bool rankByProfit = false,
   }) async {
     final db = await _db.database;
     final f = AppDate.dateKeyStart(from);
     final t = AppDate.dateKeyEnd(to);
-    final ccFilter = currencyCode != null
-        ? 'AND (i.currency_code = ? OR i.currency_code IS NULL) '
-        : '';
+    const ccFilter = 'AND (i.currency_code = ? OR i.currency_code IS NULL) ';
     final args = <Object?>[
-      if (currencyCode != null) currencyCode,
+      currencyCode,
       f,
       t,
       limit,
@@ -1950,16 +1943,14 @@ class ReportService {
   static Future<QuotationStats> getQuotationStats(
     DateTime from,
     DateTime to, {
-    String? currencyCode,
+    required String currencyCode,
   }) async {
     final db = await _db.database;
     final f = AppDate.dateKeyStart(from);
     final t = AppDate.dateKeyEnd(to);
-    final currencyFilter = currencyCode != null
-        ? 'AND (currency_code = ? OR currency_code IS NULL) '
-        : '';
+    const currencyFilter = 'AND (currency_code = ? OR currency_code IS NULL) ';
     final args = <Object?>[
-      if (currencyCode != null) currencyCode,
+      currencyCode,
       f,
       t,
     ];
@@ -2260,7 +2251,7 @@ class ReportService {
   static Future<List<InvoiceStatusRow>> getInvoiceStatusList(
     DateTime from,
     DateTime to, {
-    String? currencyCode,
+    required String currencyCode,
   }) async {
     final rows = await _loadRows(
       from: from,

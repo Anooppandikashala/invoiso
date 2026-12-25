@@ -1735,6 +1735,9 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
           (_pendingId ??= await InvoicePdfServices.generateNextId());
       _pendingId = invoiceId;
       if (_pendingNumberType != invoiceType) _pendingNumber = null; // per type
+      // Display-only preview, kept across a retry: the authoritative
+      // number is assigned inside the insert transaction (M4) and written
+      // back onto the invoice, so this value is never trusted after save.
       final invoiceNumber = _pendingNumber ??=
           await InvoicePdfServices.generateNextInvoiceNumber(invoiceType);
       _pendingNumberType = invoiceType;
@@ -1845,6 +1848,8 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
       } else {
         await ref.read(invoiceRepositoryProvider).insertInvoice(invoice);
       }
+      // M4: insertInvoice / createCreditNote wrote the assigned number
+      // back onto `invoice` — no re-read of the row is needed.
       _pendingId = _pendingNumber = _pendingNumberType = null;
       await _syncAttachments(invoice.id);
 
@@ -2162,6 +2167,9 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
       } else {
         await ref.read(invoiceRepositoryProvider).updateInvoice(invoice);
       }
+      // M4: insert/update wrote the stored number back onto `invoice` —
+      // no re-read of the row is needed (a later re-save must not write
+      // back the pre-generated number).
       await _syncAttachments(invoice.id);
 
       final nextNumber = await ref
@@ -2939,6 +2947,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                     keyboardType: TextInputType.number,
                     inputFormatters: [
                       FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                      AppFormatters.amountInputCap,
                     ],
                   ),
                   CheckboxListTile(
@@ -4003,6 +4012,12 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                               keyboardType:
                                   const TextInputType.numberWithOptions(
                                       decimal: true, signed: true),
+                              // amountInputCap strips a leading '-' before
+                              // counting digits, so negative charges still
+                              // type; it only caps the digit count (N1).
+                              inputFormatters: [
+                                AppFormatters.amountInputCap,
+                              ],
                               decoration: InputDecoration(
                                 labelText: AppLocalizations.of(context)!.labelAmount,
                                 prefixText: '$_currencySymbol ',
@@ -4533,8 +4548,9 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
   }
 
   /// finalize: true is how a draft leaves draft state — assigns the real
-  /// invoiceNumber (via generateNextInvoiceNumber, same as _createInvoice)
-  /// and flips isDraft off. Otherwise this just re-saves whatever
+  /// invoiceNumber (allocated inside updateInvoice's transaction, M4; the
+  /// pre-generated value is display-only) and flips isDraft off. Otherwise
+  /// this just re-saves whatever
   /// invoiceNumber/isDraft _invoice already had (plain edit, or "update
   /// draft" which must stay unnumbered).
   Future<bool> _updateInvoice({bool finalize = false}) async {
@@ -4594,6 +4610,9 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
     setState(() => isLoading = true);
 
     try {
+      // Display-only preview for a finalize: updateInvoice allocates the
+      // authoritative number inside its transaction (M4), and the UI
+      // refreshes from the saved row below.
       final invoiceNumber = finalize
           ? await InvoicePdfServices.generateNextInvoiceNumber(invoiceType)
           : _invoice!.invoiceNumber;
@@ -6959,10 +6978,10 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                   final sku = _columnsConfig.metaSkuCode ? meta?.skuCode?.trim() ?? '' : '';
                   final mrp = _columnsConfig.metaMrp ? meta?.mrp : null;
 
-                  return Container(
+                  return Material(
                     color: isHighlighted
                         ? Theme.of(context).primaryColor.withValues(alpha: 0.08)
-                        : null,
+                        : Colors.transparent,
                     child: ListTile(
                       dense: true,
                       selected: isHighlighted,
@@ -7480,6 +7499,9 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                   },
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
+                  // N1: this field had no formatters at all — a 1e59 flat
+                  // discount could be typed in.
+                  inputFormatters: [AppFormatters.amountInputCap],
                   decoration: _flatFieldDecorationV2(AppLocalizations.of(context)!.createInvoiceDiscountFieldLabel,
                       hint: '',
                       prefixText: _invoiceDiscountType == InvoiceDiscountType.amount
@@ -8029,6 +8051,9 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                         decoration:
                             _flatFieldDecorationV2(AppLocalizations.of(context)!.createInvoiceDefaultTaxRateLabel).copyWith(suffixText: '%'),
                         keyboardType: TextInputType.number,
+                        // N1: the default (invoice-level) tax-rate field had
+                        // no formatters either — same gap as the per-item one.
+                        inputFormatters: [AppFormatters.amountInputCap],
                         onChanged: (value) {
                           if (!mounted) return;
                           setState(() {
@@ -8192,7 +8217,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _buildTotalRow(
-              AppLocalizations.of(context)!.fieldSubtotalLabel, totalDiscount > 0 ? grossSubtotal : subtotal, false),
+              AppLocalizations.of(context)!.fieldSubtotalLabel, totalDiscount > 0 || invoiceDiscountAmount > 0 ? grossSubtotal : subtotal, false),
           if (totalDiscount > 0) ...[
             const SizedBox(height: 4),
             Row(

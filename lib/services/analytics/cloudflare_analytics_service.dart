@@ -7,13 +7,32 @@ import 'package:invoiso/common/constants.dart';
 import 'package:invoiso/services/backend_services.dart';
 
 class CloudflareAnalyticsService {
-  static Future<void> sendHeartbeat() async {
+  /// Cached copy of the `analyticsEnabled` setting (default off). The
+  /// dashboard reads the setting at session start and calls
+  /// [setAnalyticsEnabled]; the Settings toggle updates it live, so
+  /// flipping the toggle takes effect without a restart. The heartbeat is
+  /// never sent while this is false, so with the toggle off no HTTP call
+  /// is made at all.
+  static bool _analyticsEnabled = false;
+  static bool get analyticsEnabled => _analyticsEnabled;
+  static void setAnalyticsEnabled(bool value) {
+    _analyticsEnabled = value;
+  }
+
+  static Future<void> sendHeartbeat({http.Client? client}) async {
+    // No analytics on web: Platform.operatingSystem throws there, and
+    // the web app never reaches a real session anyway (see the
+    // web-startup guard in main.dart).
+    if (kIsWeb) return;
+    // Opt-in only — off by default (privacy-first). Web never sends
+    // regardless of the setting (the kIsWeb guard above).
+    if (!_analyticsEnabled) return;
     try {
       final installationId =
       await BackendServices.installation.getOrCreateInstallationId();
 
-      await http
-          .post(
+      final doPost = client?.post ?? http.post;
+      await doPost(
         Uri.parse(_heartbeatUrl),
         headers: {
           "Content-Type": "application/json",

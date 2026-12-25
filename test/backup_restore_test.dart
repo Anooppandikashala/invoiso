@@ -16,6 +16,7 @@ import 'package:invoiso/database/product_service.dart';
 import 'package:invoiso/common/common.dart';
 import 'package:invoiso/models/product.dart';
 import 'package:invoiso/database/database_helper.dart';
+import 'package:invoiso/models/user.dart';
 import 'package:invoiso/database/invoice_attachment_service.dart';
 import 'package:invoiso/models/invoice_attachment.dart';
 import 'package:archive/archive_io.dart';
@@ -24,6 +25,8 @@ import 'package:invoiso/services/templates/template_pack_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+// M2: restoreBackup() now takes the acting user; these tests restore as admin.
+final testAdmin = User(id: 'admin-1', username: 'admin', password: '', userType: 'admin');
   TestWidgetsFlutterBinding.ensureInitialized();
   late Directory tmp;
 
@@ -79,7 +82,7 @@ void main() {
     final backupPath = await makeV49Backup();
 
     final result =
-        await BackupManager().restoreBackup(backupPath: backupPath);
+        await BackupManager().restoreBackup(backupPath: backupPath, actingUser: testAdmin);
     expect(result.success, isTrue, reason: result.message);
 
     final db = await DatabaseHelper().database;
@@ -102,7 +105,7 @@ void main() {
     await db.setVersion(DatabaseHelper().dbVersion + 1);
     await db.close();
 
-    final result = await BackupManager().restoreBackup(backupPath: path);
+    final result = await BackupManager().restoreBackup(backupPath: path, actingUser: testAdmin);
     expect(result.success, isFalse);
     expect(result.message, contains('newer version'));
     expect(await (await DatabaseHelper().database).getVersion(),
@@ -127,7 +130,7 @@ void main() {
       ],
     });
 
-    final result = await BackupManager().restoreBackup(backupPath: path);
+    final result = await BackupManager().restoreBackup(backupPath: path, actingUser: testAdmin);
     expect(result.success, isTrue, reason: result.message);
 
     final db = await DatabaseHelper().database;
@@ -139,7 +142,36 @@ void main() {
         [{'key': 'onboarding_completed', 'value': 'true'}]);
   });
 
-  test('JSON restore replaces every company table (none left with stale rows)',
+  test('JSON restore never imports recovery_codes and keeps the live row',
+      () async {
+    // H4: a crafted backup must not plant an admin recovery code.
+    final live = await DatabaseHelper().database;
+    await live.insert(
+        'settings', {'key': 'recovery_codes', 'value': '{"admin-1":"live"}'},
+        conflictAlgorithm: ConflictAlgorithm.replace);
+    final path = writeJson('planted.json', {
+      'settings': [
+        {'key': 'currency', 'value': 'INR'},
+        {'key': 'recovery_codes', 'value': '{"admin-1":"planted"}'},
+      ],
+    });
+
+    final result = await BackupManager()
+        .restoreBackup(backupPath: path, actingUser: testAdmin);
+    expect(result.success, isTrue, reason: result.message);
+
+    final db = await DatabaseHelper().database;
+    expect(
+        await db.query('settings', where: "key = 'recovery_codes'"),
+        [
+          {'key': 'recovery_codes', 'value': '{"admin-1":"live"}'}
+        ]);
+    expect(await db.query('settings', where: "key = 'currency'"), [
+      {'key': 'currency', 'value': 'INR'}
+    ]);
+  });
+
+  test('JSON restore replaces only tables the backup carries (absent tables keep their rows)',
       () async {
     final live = await DatabaseHelper().database;
     const kept = {'users', '_migration_log', 'sqlite_sequence', 'android_metadata'};
@@ -155,14 +187,29 @@ void main() {
           if (!(c['pk'] == 1 && c['type'] == 'INTEGER')) c['name'] as String: 'x'
       });
     }
-    final path = writeJson('empty.json', {'settings': <Map<String, dynamic>>[]});
+    // Row counts before the restore: some tables already carry seeded rows
+    // (e.g. company_info has the default company), so the check below is
+    // "unchanged", not "exactly one".
+    final before = <String, int>{};
+    for (final t in tables) {
+      before[t] = (await live.query(t)).length;
+    }
+    // A partial backup carrying only an (empty) settings table.
+    final path = writeJson('partial.json', {'settings': <Map<String, dynamic>>[]});
 
-    final result = await BackupManager().restoreBackup(backupPath: path);
+    final result = await BackupManager()
+        .restoreBackup(backupPath: path, actingUser: testAdmin);
     expect(result.success, isTrue, reason: result.message);
 
     final db = await DatabaseHelper().database;
-    for (final t in tables) {
-      expect(await db.query(t), isEmpty, reason: '$t kept rows after restore');
+    // The one carried table was replaced (empty in the backup, so empty live).
+    expect(await db.query('settings'), isEmpty,
+        reason: 'settings was carried by the backup and must be replaced');
+    // Every other table keeps its live rows: a partial backup must never
+    // wipe a table it says nothing about.
+    for (final t in tables.where((t) => t != 'settings')) {
+      expect(await db.query(t), hasLength(before[t]!),
+          reason: '$t lost rows after restore');
     }
   });
 
@@ -175,7 +222,9 @@ void main() {
       {'customers': [{'id': 'c1', 'name': 'New', 'loyalty_tier': 'gold'}]},
     ]) {
       final result = await BackupManager()
-          .restoreBackup(backupPath: writeJson('newer.json', data));
+          .restoreBackup(
+              backupPath: writeJson('newer.json', data),
+              actingUser: testAdmin);
       expect(result.success, isFalse);
       expect(result.message, contains('newer version'));
     }
@@ -205,7 +254,7 @@ void main() {
       expect(r.success, isTrue, reason: r.message);
 
       await DatabaseHelper().switchToFile('live_${n++}.db'); // empty company
-      final result = await BackupManager().restoreBackup(backupPath: r.filePath!);
+      final result = await BackupManager().restoreBackup(backupPath: r.filePath!, actingUser: testAdmin);
       expect(result.success, isTrue, reason: result.message);
 
       final db = await DatabaseHelper().database;
@@ -225,7 +274,7 @@ void main() {
         {'key': 'currency', 'value': 'INR'}
       ],
     });
-    final result = await BackupManager().restoreBackup(backupPath: path);
+    final result = await BackupManager().restoreBackup(backupPath: path, actingUser: testAdmin);
     expect(result.success, isTrue, reason: result.message);
     final db = await DatabaseHelper().database;
     expect(await db.query('product_batches'), isEmpty);
@@ -276,7 +325,7 @@ void main() {
     await InvoiceAttachmentService.sync('inv1', []);
     await addPhotos('inv2', 1);
 
-    final r = await BackupManager().restoreBackup(backupPath: path);
+    final r = await BackupManager().restoreBackup(backupPath: path, actingUser: testAdmin);
     expect(r.success, isTrue, reason: r.message);
 
     final after = await InvoiceAttachmentService.listFor('inv1');
@@ -300,7 +349,7 @@ void main() {
   test('restoring a photo-less backup clears the current photos', () async {
     final path = await backup(); // bare SQLite, no photos
     await addPhotos('inv1', 2);
-    final r = await BackupManager().restoreBackup(backupPath: path);
+    final r = await BackupManager().restoreBackup(backupPath: path, actingUser: testAdmin);
     expect(r.success, isTrue, reason: r.message);
     expect(await InvoiceAttachmentService.listFor('inv1'), isEmpty);
     expect(Directory(InvoiceAttachmentService.companyDir).existsSync(), isFalse);
@@ -316,7 +365,7 @@ void main() {
     final evil = join(tmp.path, 'evil.invoicedb');
     File(evil).writeAsBytesSync(ZipEncoder().encode(archive));
 
-    final r = await BackupManager().restoreBackup(backupPath: evil);
+    final r = await BackupManager().restoreBackup(backupPath: evil, actingUser: testAdmin);
     expect(r.success, isTrue, reason: r.message);
     final dbDir = dirname(DatabaseHelper.path!);
     expect(File(join(dirname(dbDir), 'escape.txt')).existsSync(), isFalse);
@@ -346,7 +395,7 @@ void main() {
 
     // "New PC": template not installed.
     await TemplatePackStore().remove('gst-tax-invoice');
-    final r = await BackupManager().restoreBackup(backupPath: path);
+    final r = await BackupManager().restoreBackup(backupPath: path, actingUser: testAdmin);
     expect(r.success, isTrue, reason: r.message);
     expect((await TemplatePackStore().find('gst-tax-invoice'))!.version, 2);
     expect(await TemplatePackStore().bytesOf('gst-tax-invoice'), pack);
@@ -365,7 +414,7 @@ void main() {
     final path = await backup();
     await TemplatePackStore().install(Uint8List.fromList(pack(3)));
 
-    final r = await BackupManager().restoreBackup(backupPath: path);
+    final r = await BackupManager().restoreBackup(backupPath: path, actingUser: testAdmin);
     expect(r.success, isTrue, reason: r.message);
     expect((await TemplatePackStore().find('teal-services'))!.version, 3);
   });
@@ -376,7 +425,7 @@ void main() {
     File(bad).writeAsBytesSync(ZipEncoder().encode(
         Archive()..addFile(ArchiveFile('attachments/x/y.jpg', 3, [1, 2, 3]))));
     expect(await BackupManager().verifyBackup(bad), isFalse);
-    final r = await BackupManager().restoreBackup(backupPath: bad);
+    final r = await BackupManager().restoreBackup(backupPath: bad, actingUser: testAdmin);
     expect(r.success, isFalse);
     expect((await InvoiceAttachmentService.listFor('inv1')).length, 1);
   });

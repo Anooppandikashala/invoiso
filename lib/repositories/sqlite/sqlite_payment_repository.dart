@@ -1,6 +1,7 @@
 import 'package:invoiso/database/payment_service.dart';
 import 'package:invoiso/models/invoice.dart';
 import 'package:invoiso/models/invoice_payment.dart';
+import 'package:invoiso/models/user.dart';
 import 'package:invoiso/repositories/payment_repository.dart';
 
 /// `requestId` is unused here: a local save can't lose its reply (it either
@@ -11,8 +12,10 @@ class SqlitePaymentRepository implements PaymentRepository {
     required Invoice invoice,
     required DateTime date,
     String? reason,
+    required User actingUser,
   }) =>
-      PaymentService.writeOff(invoice: invoice, date: date, reason: reason);
+      PaymentService.writeOff(
+          invoice: invoice, date: date, reason: reason, actingUser: actingUser);
   @override
   Future<InvoicePayment> addPayment({
     required Invoice invoice,
@@ -67,7 +70,8 @@ class SqlitePaymentRepository implements PaymentRepository {
   Future<Map<String, double>> getTotalPaidBatch(List<String> invoiceIds) =>
       PaymentService.getTotalPaidBatch(invoiceIds);
   @override
-  Future<void> deletePayment(String paymentId) => PaymentService.deletePayment(paymentId);
+  Future<void> deletePayment(String paymentId, {required User actingUser}) =>
+      PaymentService.deletePayment(paymentId, actingUser: actingUser);
   @override
   Future<List<InvoicePayment>> getAllPaymentsBetween(DateTime from, DateTime to) =>
       PaymentService.getAllPaymentsBetween(from, to);
