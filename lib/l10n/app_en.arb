@@ -2487,6 +2487,14 @@
   "fieldBankAccountNameLabel": "Account Name",
   "tooltipShowOnInvoicePdf": "Show on invoice PDF",
   "companyInfoSavedSuccessMessage": "Company info saved successfully",
+  "companyInfoInvalidUpiIdMessage": "Invalid UPI ID “{upiId}”: a UPI ID must not contain &, ?, # or spaces.",
+  "@companyInfoInvalidUpiIdMessage": {
+    "placeholders": {
+      "upiId": {
+        "type": "String"
+      }
+    }
+  },
   "companyInfoImageTooLargeMessage": "Image file must be less than 2 MB.",
   "companyInfoInvalidImageMessage": "Invalid image file.",
   "companyInfoCmykImageMessage": "This image uses CMYK colour, which is not supported. Please save it as PNG and upload again.",
