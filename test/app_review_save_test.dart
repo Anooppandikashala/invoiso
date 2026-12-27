@@ -149,7 +149,7 @@ void main() {
     expect(f.overdueCount, 12);
     expect(f.overdue.map((i) => i.id), [for (var i = 0; i < 10; i++) 'late$i']);
     expect(f.overdue.first.outstandingBalance, 200);
-    expect([f.count, f.outstanding], [54, 14 * 200.0]);
+    expect([f.count, f.totals.single.outstanding], [54, 14 * 200.0]);
   });
 
   test('suppliers are re-read after a company switch', () async {

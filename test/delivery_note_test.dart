@@ -419,7 +419,7 @@ void main() {
           reports: SqliteReportRepository(),
           companyInfo: SqliteCompanyInfoRepository());
       return [
-        'fin ${fin.count} ${fin.revenue} ${fin.outstanding}',
+        'fin ${fin.count} ${fin.totals}',
         'monthly ${await InvoiceService.getMonthlyRevenue()}',
         'due ${(await InvoiceService.getDueSoonInvoices()).map((i) => i.id)}',
         'overdue ${fin.overdue.map((i) => i.id)}',

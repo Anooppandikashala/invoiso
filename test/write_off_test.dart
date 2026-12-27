@@ -154,8 +154,8 @@ void main() {
     expect(status.single.outstanding, 0);
 
     final dash = await InvoiceService.getDashboardFinancials();
-    expect(dash.revenue, 200);
-    expect(dash.outstanding, 0);
+    expect(dash.totals.single.revenue, 200);
+    expect(dash.totals.single.outstanding, 0);
     final monthly = await InvoiceService.getMonthlyRevenue();
     expect(monthly.fold<double>(0, (a, m) => a + (m['revenue'] as double)),
         200);

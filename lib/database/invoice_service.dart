@@ -18,7 +18,7 @@ import 'package:invoiso/models/customer.dart';
 import 'package:invoiso/models/invoice_item.dart';
 import 'package:invoiso/models/invoice_list_filter.dart';
 import 'package:invoiso/models/invoice_payment.dart';
-import 'package:invoiso/repositories/invoice_repository.dart' show DashboardFinancials;
+import 'package:invoiso/repositories/invoice_repository.dart' show CurrencyTotals, DashboardFinancials;
 import 'package:invoiso/utils/app_date.dart';
 import 'package:invoiso/utils/app_logger.dart';
 import 'database_helper.dart';
@@ -1217,7 +1217,7 @@ class InvoiceService {
   // ─────────────────────────────────────────────
   // Dashboard-specific targeted queries
 
-  /// Returns invoice count, total revenue collected, and total outstanding
+  /// Returns invoice count, and revenue collected + outstanding per currency,
   /// using batch SQL — avoids loading full Invoice objects for summary data.
   /// Also every overdue invoice's count and the 10 oldest of them.
   static Future<DashboardFinancials> getDashboardFinancials() async {
@@ -1233,20 +1233,25 @@ class InvoiceService {
 
     // Revenue: pure SQL — no item loading needed
     final revenueResult = await db.rawQuery(
-      'SELECT COALESCE(SUM(ip.amount_paid), 0.0) as revenue '
+      "SELECT COALESCE(i.currency_code, 'INR') as code, "
+      'COALESCE(SUM(ip.amount_paid), 0.0) as revenue '
       'FROM invoice_payments ip '
       'JOIN invoices i ON ip.invoice_id = i.id '
       'WHERE i.type = ? AND i.deleted_at IS NULL '
       "AND i.is_draft = 0 AND (i.status IS NULL OR i.status != 'declined') "
-      "AND (ip.payment_method IS NULL OR ip.payment_method != '$badDebtPaymentMethod')",
+      "AND (ip.payment_method IS NULL OR ip.payment_method != '$badDebtPaymentMethod') "
+      'GROUP BY code',
       ['Invoice'],
     );
-    final revenue = (revenueResult.first['revenue'] as num?)?.toDouble() ?? 0.0;
+    final revenue = {
+      for (final r in revenueResult)
+        r['code'] as String: (r['revenue'] as num).toDouble(),
+    };
 
     // Outstanding: invoice rows + payments (2 queries, no N+1)
     final invoiceRows = await db.query(
       'invoices',
-      columns: ['id', 'total_amount', 'due_date'],
+      columns: ['id', 'total_amount', 'due_date', 'currency_code', 'currency_symbol'],
       where: "type = ? AND deleted_at IS NULL AND is_draft = 0 "
           "AND (status IS NULL OR status != 'declined')",
       whereArgs: ['Invoice'],
@@ -1256,8 +1261,7 @@ class InvoiceService {
     if (invoiceRows.isEmpty) {
       return (
         count: count,
-        revenue: revenue,
-        outstanding: 0.0,
+        totals: <CurrencyTotals>[],
         overdueCount: 0,
         overdue: <Invoice>[],
       );
@@ -1280,14 +1284,17 @@ class InvoiceService {
           (row['paid'] as num).toDouble();
     }
 
-    double outstanding = 0.0;
+    final outstanding = <String, double>{};
+    final symbols = <String, String>{};
     final overdueIds = <String>[]; // oldest due date first
     for (final inv in invoiceRows) {
       final invId = inv['id'] as String;
       final total = (inv['total_amount'] as num).toDouble();
       final paid = paidByInvoice[invId] ?? 0.0;
       final due = InvoiceCalculator.outstanding(total: total, paid: paid);
-      outstanding += due;
+      final code = inv['currency_code'] as String? ?? 'INR';
+      symbols[code] ??= inv['currency_symbol'] as String? ?? '₹';
+      outstanding[code] = (outstanding[code] ?? 0) + due;
       if (InvoiceCalculator.isOverdue(
           dueDate: DateTime.tryParse(inv['due_date'] as String? ?? ''),
           outstanding: due)) {
@@ -1307,8 +1314,15 @@ class InvoiceService {
 
     return (
       count: count,
-      revenue: revenue,
-      outstanding: outstanding,
+      totals: [
+        for (final MapEntry(key: code, value: symbol) in symbols.entries)
+          (
+            code: code,
+            symbol: symbol,
+            revenue: revenue[code] ?? 0.0,
+            outstanding: outstanding[code]!,
+          ),
+      ],
       overdueCount: overdueIds.length,
       overdue: overdue,
     );
@@ -1412,7 +1426,8 @@ class InvoiceService {
   }
 
   /// Revenue grouped by month for the last [months] calendar months.
-  /// Returns rows with keys 'month' (YYYY-MM string) and 'revenue' (double).
+  /// Returns rows with keys 'month' (YYYY-MM string), 'revenue' (double) and
+  /// 'currency_code' — one row per month and currency.
   static Future<List<Map<String, dynamic>>> getMonthlyRevenue(
       {int months = 6}) async {
     final db = await dbHelper.database;
@@ -1421,6 +1436,7 @@ class InvoiceService {
         '${cutoff.year.toString().padLeft(4, '0')}-${cutoff.month.toString().padLeft(2, '0')}-01';
     final rows = await db.rawQuery(
       "SELECT substr(ip.date_paid, 1, 7) as month, "
+      "COALESCE(i.currency_code, 'INR') as currency_code, "
       "COALESCE(SUM(ip.amount_paid), 0.0) as revenue "
       "FROM invoice_payments ip "
       "JOIN invoices i ON ip.invoice_id = i.id "
@@ -1428,24 +1444,27 @@ class InvoiceService {
       "AND (i.status IS NULL OR i.status != 'declined') "
       "AND (ip.payment_method IS NULL OR ip.payment_method != '$badDebtPaymentMethod') "
       "AND substr(ip.date_paid, 1, 10) >= ? "
-      "GROUP BY substr(ip.date_paid, 1, 7) "
+      "GROUP BY 1, 2 "
       "ORDER BY month ASC",
       [cutoffStr],
     );
     return rows
         .map((r) => {
               'month': r['month'] as String,
-              'revenue': (r['revenue'] as num).toDouble()
+              'revenue': (r['revenue'] as num).toDouble(),
+              'currency_code': r['currency_code'] as String,
             })
         .toList();
   }
 
-  /// Top [limit] customers by total payments received.
+  /// Top [limit] customers of each currency by total payments received.
   static Future<List<Map<String, dynamic>>> getTopCustomers(
       {int limit = 5}) async {
     final db = await dbHelper.database;
     final rows = await db.rawQuery(
-      'SELECT i.customer_name, '
+      // MAX(i.date): customer_name comes from the customer's latest invoice.
+      'SELECT i.customer_name, MAX(i.date), '
+      "COALESCE(i.currency_code, 'INR') as currency_code, "
       "COALESCE(SUM(CASE WHEN ip.payment_method = '$badDebtPaymentMethod' "
       'THEN 0 ELSE ip.amount_paid END), 0.0) as total_paid, '
       'COUNT(DISTINCT i.id) as invoice_count '
@@ -1453,16 +1472,19 @@ class InvoiceService {
       'LEFT JOIN invoice_payments ip ON i.id = ip.invoice_id '
       "WHERE i.type = 'Invoice' AND i.deleted_at IS NULL AND i.is_draft = 0 "
       "AND (i.status IS NULL OR i.status != 'declined') "
-      'GROUP BY i.customer_name '
-      'ORDER BY total_paid DESC, invoice_count DESC '
-      'LIMIT ?',
-      [limit],
+      "GROUP BY COALESCE(NULLIF(i.customer_id, ''), i.customer_name), 3 "
+      'ORDER BY total_paid DESC, invoice_count DESC',
     );
+    final perCurrency = <Object?, int>{};
     return rows
+        .where((r) => (perCurrency[r['currency_code']] =
+                (perCurrency[r['currency_code']] ?? 0) + 1) <=
+            limit)
         .map((r) => {
               'customer_name': r['customer_name'] as String? ?? '',
               'total_paid': (r['total_paid'] as num).toDouble(),
               'invoice_count': (r['invoice_count'] as int?) ?? 0,
+              'currency_code': r['currency_code'] as String,
             })
         .toList();
   }

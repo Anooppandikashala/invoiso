@@ -144,7 +144,7 @@ void main() {
 
     final fin = await InvoiceService.getDashboardFinancials();
     expect(fin.count, 0);
-    expect(fin.outstanding, 0.0);
+    expect(fin.totals, isEmpty);
   });
 
   test('declining a receipt returns its stock; restock: false keeps it out',
@@ -357,7 +357,7 @@ void main() {
       );
     }
 
-    expect((await InvoiceService.getDashboardFinancials()).revenue, 100.0);
+    expect((await InvoiceService.getDashboardFinancials()).totals.single.revenue, 100.0);
     final monthly = await InvoiceService.getMonthlyRevenue();
     expect(monthly.fold<double>(0, (s, m) => s + (m['revenue'] as double)),
         100.0);
