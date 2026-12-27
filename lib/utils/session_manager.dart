@@ -7,7 +7,8 @@ import 'package:invoiso/services/analytics/cloudflare_analytics_service.dart';
 class SessionManager {
   static Timer? _timer;
   static VoidCallback? _onTimeout;
-  static const _timeoutDuration = Duration(minutes: 30);
+  static const defaultIdleMinutes = 30;
+  static int _idleMinutes = defaultIdleMinutes;
   static bool _sessionExpired = false;
   static bool _hooksAdded = false;
 
@@ -27,6 +28,12 @@ class SessionManager {
       _hooksAdded = true;
     }
     _resetTimer();
+  }
+
+  /// Idle time before logout (Settings → Accessibility); 0 = never.
+  static void setIdleMinutes(int minutes) {
+    _idleMinutes = minutes;
+    if (_onTimeout != null) _resetTimer();
   }
 
   /// Resets the session timer (call on any user activity).
@@ -53,7 +60,12 @@ class SessionManager {
   }
 
   static void _onPointer(PointerEvent event) {
-    if (event is PointerDownEvent) onUserActivity();
+    // Scrolling (wheel / touchpad) counts too: reading a long list or report.
+    if (event is PointerDownEvent ||
+        event is PointerSignalEvent ||
+        event is PointerPanZoomStartEvent) {
+      onUserActivity();
+    }
   }
 
   static bool _onKey(KeyEvent event) {
@@ -63,7 +75,8 @@ class SessionManager {
 
   static void _resetTimer() {
     _timer?.cancel();
-    _timer = Timer(_timeoutDuration, () {
+    if (_idleMinutes <= 0) return;
+    _timer = Timer(Duration(minutes: _idleMinutes), () {
       _onTimeout?.call();
     });
   }

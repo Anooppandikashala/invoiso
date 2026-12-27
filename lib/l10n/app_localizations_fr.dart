@@ -8209,4 +8209,19 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get fieldNotOnInvoiceHelper => 'Non affiché sur la facture';
+
+  @override
+  String get accessibilityIdleLogoutLabel => 'Déconnexion en cas d\'inactivité';
+
+  @override
+  String get accessibilityIdleLogoutSubtitle =>
+      'Déconnecte après cette durée sans clic, touche ni défilement. Le travail non enregistré est perdu. Aucun = rester connecté.';
+
+  @override
+  String accessibilityIdleLogoutMinutes(int count) {
+    return '$count minutes';
+  }
+
+  @override
+  String get accessibilityIdleLogoutOneHour => '1 heure';
 }

@@ -8072,4 +8072,19 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String get fieldNotOnInvoiceHelper => 'ཁྲལ་ཤོག་ཐོག་མི་མངོན།';
+
+  @override
+  String get accessibilityIdleLogoutLabel => 'ལས་མི་བྱེད་སྐབས་ཕྱིར་འཐེན།';
+
+  @override
+  String get accessibilityIdleLogoutSubtitle =>
+      'དུས་ཡུན་འདིའི་རིང་ལས་ཀ་གང་ཡང་མ་བྱས་ན་ཕྱིར་འཐེན་བྱེད། ཉར་ཚགས་མ་བྱས་པའི་ལས་ཀ་བརླག་འགྲོ། གང་ཡང་མེད། = ནང་འཛུལ་གནས་སྐབས་མུ་མཐུད།';
+
+  @override
+  String accessibilityIdleLogoutMinutes(int count) {
+    return 'སྐར་མ་ $count';
+  }
+
+  @override
+  String get accessibilityIdleLogoutOneHour => 'ཆུ་ཚོད་ ༡';
 }

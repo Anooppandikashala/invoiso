@@ -13705,6 +13705,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not shown on invoice'**
   String get fieldNotOnInvoiceHelper;
+
+  /// No description provided for @accessibilityIdleLogoutLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Log Out When Idle'**
+  String get accessibilityIdleLogoutLabel;
+
+  /// No description provided for @accessibilityIdleLogoutSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Logs out after this long without a click, key press or scroll. Unsaved work is lost. None = stay logged in.'**
+  String get accessibilityIdleLogoutSubtitle;
+
+  /// No description provided for @accessibilityIdleLogoutMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} minutes'**
+  String accessibilityIdleLogoutMinutes(int count);
+
+  /// No description provided for @accessibilityIdleLogoutOneHour.
+  ///
+  /// In en, this message translates to:
+  /// **'1 hour'**
+  String get accessibilityIdleLogoutOneHour;
 }
 
 class _AppLocalizationsDelegate

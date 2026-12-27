@@ -1959,5 +1959,9 @@
   "accessibilityMarkupSubtitle": "लागतबाट बिक्री मूल्य निकाल्छ: मार्कअप % लेख्नुहोस् र मूल्य भरिन्छ। इनभ्वाइसमा कहिल्यै छापिँदैन।",
   "fieldMarkupPercentLabel": "मार्कअप %",
   "fieldLineCostLabel": "लागत (कर बाहेक)",
-  "fieldNotOnInvoiceHelper": "इनभ्वाइसमा देखिँदैन"
+  "fieldNotOnInvoiceHelper": "इनभ्वाइसमा देखिँदैन",
+  "accessibilityIdleLogoutLabel": "निष्क्रिय हुँदा लग आउट",
+  "accessibilityIdleLogoutSubtitle": "यति समयसम्म क्लिक, कुञ्जी वा स्क्रोल नभएमा लग आउट हुन्छ। सेभ नगरेको काम हराउँछ। कुनै पनि होइन = लग इन नै रहन्छ।",
+  "accessibilityIdleLogoutMinutes": "{count} मिनेट",
+  "accessibilityIdleLogoutOneHour": "१ घण्टा"
 }

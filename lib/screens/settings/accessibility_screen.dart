@@ -13,6 +13,7 @@ import 'package:invoiso/providers/markup_settings_provider.dart';
 import 'package:invoiso/providers/purchase_bills_settings_provider.dart';
 import 'package:invoiso/providers/repositories.dart';
 import 'package:invoiso/providers/returns_settings_provider.dart';
+import 'package:invoiso/utils/session_manager.dart';
 
 class AccessibilityScreen extends ConsumerStatefulWidget {
   const AccessibilityScreen({super.key});
@@ -26,6 +27,8 @@ class _AccessibilityScreenState extends ConsumerState<AccessibilityScreen> {
   bool _cashExchangeEnabled = false;
   bool _reportsAdminOnly = false;
   bool _purchaseBillsAdminOnly = false;
+  static const _idleLogoutOptions = [5, 10, 15, 20, 25, 30, 60, 0]; // 0 = none
+  int _idleLogoutMinutes = SessionManager.defaultIdleMinutes;
 
   @override
   void initState() {
@@ -33,6 +36,7 @@ class _AccessibilityScreenState extends ConsumerState<AccessibilityScreen> {
     _loadCashExchangeEnabled();
     _loadReportsAdminOnly();
     _loadPurchaseBillsAdminOnly();
+    _loadIdleLogoutMinutes();
   }
 
   // Saved immediately and pushed to the provider so the dashboard sidebar
@@ -82,6 +86,26 @@ class _AccessibilityScreenState extends ConsumerState<AccessibilityScreen> {
         .setSetting(SettingKey.purchaseBillsAndSuppliersAdminOnly, value.toString());
     if (!mounted) return;
     setState(() => _purchaseBillsAdminOnly = value);
+  }
+
+  Future<void> _loadIdleLogoutMinutes() async {
+    final v = int.tryParse(await ref
+            .read(settingsRepositoryProvider)
+            .getSetting(SettingKey.idleLogoutMinutes) ??
+        '');
+    if (!mounted || !_idleLogoutOptions.contains(v)) return;
+    setState(() => _idleLogoutMinutes = v!);
+  }
+
+  // Applies at once: the running idle timer restarts with the new time.
+  Future<void> _setIdleLogoutMinutes(int? value) async {
+    if (value == null) return;
+    await ref
+        .read(settingsRepositoryProvider)
+        .setSetting(SettingKey.idleLogoutMinutes, value.toString());
+    SessionManager.setIdleMinutes(value);
+    if (!mounted) return;
+    setState(() => _idleLogoutMinutes = value);
   }
 
   Future<void> _loadCashExchangeEnabled() async {
@@ -181,6 +205,72 @@ class _AccessibilityScreenState extends ConsumerState<AccessibilityScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (!Platform.isAndroid) ...[
+                  Text(l10n.dashboardKeyboardShortcutsTitle,
+                      style: const TextStyle(
+                          fontSize: AppFontSize.large,
+                          fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 4),
+                  Text(
+                    l10n.accessibilityShortcutsSubtitle,
+                    style: TextStyle(
+                        fontSize: AppFontSize.small,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant),
+                  ),
+                  const SizedBox(height: 16),
+                  Card(
+                    elevation: 0,
+                    color: Theme.of(context).colorScheme.surfaceContainer,
+                    shape: RoundedRectangleBorder(
+                      borderRadius:
+                          BorderRadius.circular(AppBorderRadius.medium),
+                      side: BorderSide(
+                          color: Theme.of(context).colorScheme.outlineVariant),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 24, vertical: 8),
+                      child: Column(
+                        children: AppShortcuts.all(context)
+                            .map((s) => Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 10),
+                                  child: Row(
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 10, vertical: 4),
+                                        decoration: BoxDecoration(
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .surfaceContainerHighest,
+                                          borderRadius:
+                                              BorderRadius.circular(6),
+                                          border: Border.all(
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .outlineVariant),
+                                        ),
+                                        child: Text(s.$1,
+                                            style: const TextStyle(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w600)),
+                                      ),
+                                      const SizedBox(width: 16),
+                                      Expanded(
+                                        child: Text(s.$2,
+                                            style:
+                                                const TextStyle(fontSize: 13)),
+                                      ),
+                                    ],
+                                  ),
+                                ))
+                            .toList(),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                ],
                 Text(l10n.accessibilityOptionalFeaturesSectionTitle,
                     style: const TextStyle(
                         fontSize: AppFontSize.large,
@@ -419,72 +509,44 @@ class _AccessibilityScreenState extends ConsumerState<AccessibilityScreen> {
                     onChanged: _setMarkupEnabled,
                   ),
                 ),
-                const SizedBox(height: 24),
-                if (!Platform.isAndroid) ...[
-                  Text(l10n.dashboardKeyboardShortcutsTitle,
-                      style: const TextStyle(
-                          fontSize: AppFontSize.large,
-                          fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 4),
-                  Text(
-                    l10n.accessibilityShortcutsSubtitle,
-                    style: TextStyle(
-                        fontSize: AppFontSize.small,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant),
+                const SizedBox(height: 12),
+                Card(
+                  elevation: 0,
+                  color: Theme.of(context).colorScheme.surfaceContainer,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppBorderRadius.medium),
+                    side: BorderSide(
+                        color: Theme.of(context).colorScheme.outlineVariant),
                   ),
-                  const SizedBox(height: 16),
-                  Card(
-                    elevation: 0,
-                    color: Theme.of(context).colorScheme.surfaceContainer,
-                    shape: RoundedRectangleBorder(
-                      borderRadius:
-                          BorderRadius.circular(AppBorderRadius.medium),
-                      side: BorderSide(
-                          color: Theme.of(context).colorScheme.outlineVariant),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 24, vertical: 8),
-                      child: Column(
-                        children: AppShortcuts.all(context)
-                            .map((s) => Padding(
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 10),
-                                  child: Row(
-                                    children: [
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 10, vertical: 4),
-                                        decoration: BoxDecoration(
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .surfaceContainerHighest,
-                                          borderRadius:
-                                              BorderRadius.circular(6),
-                                          border: Border.all(
-                                              color: Theme.of(context)
-                                                  .colorScheme
-                                                  .outlineVariant),
-                                        ),
-                                        child: Text(s.$1,
-                                            style: const TextStyle(
-                                                fontSize: 12,
-                                                fontWeight: FontWeight.w600)),
-                                      ),
-                                      const SizedBox(width: 16),
-                                      Expanded(
-                                        child: Text(s.$2,
-                                            style:
-                                                const TextStyle(fontSize: 13)),
-                                      ),
-                                    ],
-                                  ),
-                                ))
-                            .toList(),
-                      ),
+                  child: ListTile(
+                    contentPadding:
+                        const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                    leading: const Icon(Icons.timer_outlined),
+                    title: Text(l10n.accessibilityIdleLogoutLabel,
+                        style: const TextStyle(fontWeight: FontWeight.w600)),
+                    subtitle: Text(l10n.accessibilityIdleLogoutSubtitle,
+                        style: TextStyle(
+                            fontSize: AppFontSize.xsmall,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurfaceVariant)),
+                    trailing: DropdownButton<int>(
+                      value: _idleLogoutMinutes,
+                      underline: const SizedBox.shrink(),
+                      items: [
+                        for (final m in _idleLogoutOptions)
+                          DropdownMenuItem(
+                              value: m,
+                              child: Text(m == 0
+                                  ? l10n.commonNoneLabel
+                                  : m == 60
+                                      ? l10n.accessibilityIdleLogoutOneHour
+                                      : l10n.accessibilityIdleLogoutMinutes(m))),
+                      ],
+                      onChanged: _setIdleLogoutMinutes,
                     ),
                   ),
-                ]
+                ),
               ],
             ),
           ),

@@ -7759,4 +7759,19 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get fieldNotOnInvoiceHelper => '不显示在发票上';
+
+  @override
+  String get accessibilityIdleLogoutLabel => '闲置时自动退出登录';
+
+  @override
+  String get accessibilityIdleLogoutSubtitle =>
+      '在此时间内没有点击、按键或滚动则退出登录，未保存的内容会丢失。无 = 保持登录。';
+
+  @override
+  String accessibilityIdleLogoutMinutes(int count) {
+    return '$count 分钟';
+  }
+
+  @override
+  String get accessibilityIdleLogoutOneHour => '1 小时';
 }

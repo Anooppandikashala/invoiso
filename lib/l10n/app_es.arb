@@ -1959,5 +1959,9 @@
   "accessibilityMarkupSubtitle": "Calcula el precio de venta a partir del coste: escribe el % de recargo y se rellena el precio. Nunca se imprime en las facturas.",
   "fieldMarkupPercentLabel": "Recargo %",
   "fieldLineCostLabel": "Coste (sin impuestos)",
-  "fieldNotOnInvoiceHelper": "No aparece en la factura"
+  "fieldNotOnInvoiceHelper": "No aparece en la factura",
+  "accessibilityIdleLogoutLabel": "Cerrar sesión por inactividad",
+  "accessibilityIdleLogoutSubtitle": "Cierra la sesión tras este tiempo sin clics, teclas ni desplazamiento. Se pierde lo no guardado. Ninguno = la sesión sigue abierta.",
+  "accessibilityIdleLogoutMinutes": "{count} minutos",
+  "accessibilityIdleLogoutOneHour": "1 hora"
 }

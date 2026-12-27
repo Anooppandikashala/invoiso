@@ -8190,4 +8190,19 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get fieldNotOnInvoiceHelper => 'No aparece en la factura';
+
+  @override
+  String get accessibilityIdleLogoutLabel => 'Cerrar sesión por inactividad';
+
+  @override
+  String get accessibilityIdleLogoutSubtitle =>
+      'Cierra la sesión tras este tiempo sin clics, teclas ni desplazamiento. Se pierde lo no guardado. Ninguno = la sesión sigue abierta.';
+
+  @override
+  String accessibilityIdleLogoutMinutes(int count) {
+    return '$count minutos';
+  }
+
+  @override
+  String get accessibilityIdleLogoutOneHour => '1 hora';
 }

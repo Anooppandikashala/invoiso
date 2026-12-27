@@ -143,6 +143,7 @@ enum SettingKey {
   companyRegistrations, // JSON list of CompanyRegistration (label, value, show), max 4 (CompanyRegistrationsPlan.md)
   batchStockMode, // 'true' → stock kept per batch (BatchStockPlan.md); default false
   markupEnabled, // 'true' → Markup % fields shown (MarkupPlan.md); default false
+  idleLogoutMinutes, // log out after this many minutes without activity; '0' = never; default 30
 }
 
 extension SettingKeyExtension on SettingKey {
@@ -436,6 +437,8 @@ extension SettingKeyExtension on SettingKey {
         return 'batch_stock_mode';
       case SettingKey.markupEnabled:
         return 'markup_enabled';
+      case SettingKey.idleLogoutMinutes:
+        return 'idle_logout_minutes';
 
     }
   }

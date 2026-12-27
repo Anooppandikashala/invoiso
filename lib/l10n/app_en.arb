@@ -4350,5 +4350,10 @@
   "accessibilityMarkupSubtitle": "Works out sale prices from cost: type a markup % and the price is filled in. Never printed on invoices.",
   "fieldMarkupPercentLabel": "Markup %",
   "fieldLineCostLabel": "Cost (excl. tax)",
-  "fieldNotOnInvoiceHelper": "Not shown on invoice"
+  "fieldNotOnInvoiceHelper": "Not shown on invoice",
+  "accessibilityIdleLogoutLabel": "Log Out When Idle",
+  "accessibilityIdleLogoutSubtitle": "Logs out after this long without a click, key press or scroll. Unsaved work is lost. None = stay logged in.",
+  "accessibilityIdleLogoutMinutes": "{count} minutes",
+  "@accessibilityIdleLogoutMinutes": {"placeholders": {"count": {"type": "int"}}},
+  "accessibilityIdleLogoutOneHour": "1 hour"
 }

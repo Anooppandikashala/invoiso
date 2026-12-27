@@ -1887,5 +1887,9 @@
   "accessibilityMarkupSubtitle": "མ་གནས་ལས་འཚོང་གོང་རྩིས་རྒྱག ཁེ་སྣོན་ % བྲིས་ན་གོང་ཚད་རང་འགུལ་གྱིས་འགོད། ཁྲལ་ཤོག་ཐོག་ནམ་ཡང་མི་པར།",
   "fieldMarkupPercentLabel": "ཁེ་སྣོན་ %",
   "fieldLineCostLabel": "མ་གནས། (ཁྲལ་མ་ཚུད།)",
-  "fieldNotOnInvoiceHelper": "ཁྲལ་ཤོག་ཐོག་མི་མངོན།"
+  "fieldNotOnInvoiceHelper": "ཁྲལ་ཤོག་ཐོག་མི་མངོན།",
+  "accessibilityIdleLogoutLabel": "ལས་མི་བྱེད་སྐབས་ཕྱིར་འཐེན།",
+  "accessibilityIdleLogoutSubtitle": "དུས་ཡུན་འདིའི་རིང་ལས་ཀ་གང་ཡང་མ་བྱས་ན་ཕྱིར་འཐེན་བྱེད། ཉར་ཚགས་མ་བྱས་པའི་ལས་ཀ་བརླག་འགྲོ། གང་ཡང་མེད། = ནང་འཛུལ་གནས་སྐབས་མུ་མཐུད།",
+  "accessibilityIdleLogoutMinutes": "སྐར་མ་ {count}",
+  "accessibilityIdleLogoutOneHour": "ཆུ་ཚོད་ ༡"
 }

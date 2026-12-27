@@ -156,6 +156,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     });
     _loadCompanies();
     SessionManager.initialize(_onSessionTimeout);
+    _loadIdleLogoutMinutes();
     if (ref.read(appEditionConfigProvider).enableUpdateCheck) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _checkForUpdates());
     }
@@ -601,6 +602,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   }
 
   // Markup % fields; the toggle lives in Settings → Accessibility.
+  Future<void> _loadIdleLogoutMinutes() async {
+    final v = await ref
+        .read(settingsRepositoryProvider)
+        .getSetting(SettingKey.idleLogoutMinutes);
+    if (!mounted) return;
+    SessionManager.setIdleMinutes(
+        int.tryParse(v ?? '') ?? SessionManager.defaultIdleMinutes);
+  }
+
   Future<void> _loadMarkupEnabled() async {
     final v = await ref
         .read(settingsRepositoryProvider)
@@ -626,6 +636,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       await _loadBatchStockMode();
       await _loadAttachmentsEnabled();
       await _loadMarkupEnabled();
+      await _loadIdleLogoutMinutes();
       await _loadReportsAdminOnly();
       await _loadPurchaseBillsAdminOnly();
     }

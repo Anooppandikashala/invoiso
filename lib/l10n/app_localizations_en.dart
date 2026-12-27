@@ -8063,4 +8063,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fieldNotOnInvoiceHelper => 'Not shown on invoice';
+
+  @override
+  String get accessibilityIdleLogoutLabel => 'Log Out When Idle';
+
+  @override
+  String get accessibilityIdleLogoutSubtitle =>
+      'Logs out after this long without a click, key press or scroll. Unsaved work is lost. None = stay logged in.';
+
+  @override
+  String accessibilityIdleLogoutMinutes(int count) {
+    return '$count minutes';
+  }
+
+  @override
+  String get accessibilityIdleLogoutOneHour => '1 hour';
 }

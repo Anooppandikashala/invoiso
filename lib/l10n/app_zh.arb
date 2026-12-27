@@ -1959,5 +1959,9 @@
   "accessibilityMarkupSubtitle": "根据成本计算售价：输入加价百分比，售价会自动填入。不会打印在发票上。",
   "fieldMarkupPercentLabel": "加价 %",
   "fieldLineCostLabel": "成本（不含税）",
-  "fieldNotOnInvoiceHelper": "不显示在发票上"
+  "fieldNotOnInvoiceHelper": "不显示在发票上",
+  "accessibilityIdleLogoutLabel": "闲置时自动退出登录",
+  "accessibilityIdleLogoutSubtitle": "在此时间内没有点击、按键或滚动则退出登录，未保存的内容会丢失。无 = 保持登录。",
+  "accessibilityIdleLogoutMinutes": "{count} 分钟",
+  "accessibilityIdleLogoutOneHour": "1 小时"
 }

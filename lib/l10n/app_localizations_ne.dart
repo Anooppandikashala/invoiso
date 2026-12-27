@@ -8111,4 +8111,19 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get fieldNotOnInvoiceHelper => 'इनभ्वाइसमा देखिँदैन';
+
+  @override
+  String get accessibilityIdleLogoutLabel => 'निष्क्रिय हुँदा लग आउट';
+
+  @override
+  String get accessibilityIdleLogoutSubtitle =>
+      'यति समयसम्म क्लिक, कुञ्जी वा स्क्रोल नभएमा लग आउट हुन्छ। सेभ नगरेको काम हराउँछ। कुनै पनि होइन = लग इन नै रहन्छ।';
+
+  @override
+  String accessibilityIdleLogoutMinutes(int count) {
+    return '$count मिनेट';
+  }
+
+  @override
+  String get accessibilityIdleLogoutOneHour => '१ घण्टा';
 }

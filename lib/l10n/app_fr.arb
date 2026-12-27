@@ -1959,5 +1959,9 @@
   "accessibilityMarkupSubtitle": "Calcule le prix de vente à partir du coût : saisissez un % de majoration et le prix est rempli. Jamais imprimé sur les factures.",
   "fieldMarkupPercentLabel": "Majoration %",
   "fieldLineCostLabel": "Coût (hors taxe)",
-  "fieldNotOnInvoiceHelper": "Non affiché sur la facture"
+  "fieldNotOnInvoiceHelper": "Non affiché sur la facture",
+  "accessibilityIdleLogoutLabel": "Déconnexion en cas d'inactivité",
+  "accessibilityIdleLogoutSubtitle": "Déconnecte après cette durée sans clic, touche ni défilement. Le travail non enregistré est perdu. Aucun = rester connecté.",
+  "accessibilityIdleLogoutMinutes": "{count} minutes",
+  "accessibilityIdleLogoutOneHour": "1 heure"
 }
