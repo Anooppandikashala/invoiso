@@ -18,6 +18,7 @@ import 'package:invoiso/services/templates/template_pack_store.dart';
 import 'package:invoiso/providers/app_config_provider.dart';
 import 'package:invoiso/providers/attachments_settings_provider.dart';
 import 'package:invoiso/providers/cash_exchange_settings_provider.dart';
+import 'package:invoiso/providers/markup_settings_provider.dart';
 import 'package:invoiso/providers/purchase_bills_settings_provider.dart';
 import 'package:invoiso/providers/repositories.dart';
 import 'package:invoiso/providers/delivery_notes_settings_provider.dart';
@@ -144,6 +145,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     _loadDeliveryNotesEnabled();
     _loadBatchStockMode();
     _loadAttachmentsEnabled();
+    _loadMarkupEnabled();
     _loadReportsAdminOnly();
     _loadPurchaseBillsAdminOnly();
     // Number format for every screen's amounts (cached; see AmountFormat).
@@ -596,6 +598,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     ref.read(attachmentsEnabledProvider.notifier).state = v == 'true';
   }
 
+  // Markup % fields; the toggle lives in Settings → Accessibility.
+  Future<void> _loadMarkupEnabled() async {
+    final v = await ref
+        .read(settingsRepositoryProvider)
+        .getSetting(SettingKey.markupEnabled);
+    if (!mounted) return;
+    ref.read(markupEnabledProvider.notifier).state = v == 'true';
+  }
+
   Future<void> _markMarketplaceSeen() async {
     if (!_marketplaceNew) return;
     setState(() => _marketplaceNew = false);
@@ -612,6 +623,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       await _loadDeliveryNotesEnabled();
       await _loadBatchStockMode();
       await _loadAttachmentsEnabled();
+      await _loadMarkupEnabled();
       await _loadReportsAdminOnly();
       await _loadPurchaseBillsAdminOnly();
     }

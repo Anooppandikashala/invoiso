@@ -1953,5 +1953,8 @@
   "cloudImportStoppedAtLeastMessage": "Se importaron al menos {done} de {total} antes de que se cortara la conexión.",
   "cloudImportAgainMessage": "Importe de nuevo el mismo archivo cuando vuelva a estar en línea: las filas ya importadas aparecen como duplicadas; elija Sobrescribir para que se guarden todos sus datos.",
   "cloudImportUnmatchedCustomersMessage": "Los clientes sin correo ni teléfono no se pueden emparejar, así que revise la lista primero.",
-  "cloudImportUnmatchedSuppliersMessage": "Los proveedores sin GSTIN, teléfono ni correo no se pueden emparejar, así que revise la lista primero."
+  "cloudImportUnmatchedSuppliersMessage": "Los proveedores sin GSTIN, teléfono ni correo no se pueden emparejar, así que revise la lista primero.",
+  "accessibilityMarkupLabel": "Coste y recargo",
+  "accessibilityMarkupSubtitle": "Calcula el precio de venta a partir del coste: escribe el % de recargo y se rellena el precio. Nunca se imprime en las facturas.",
+  "fieldMarkupPercentLabel": "Recargo %"
 }

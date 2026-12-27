@@ -13669,6 +13669,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Suppliers without GSTIN, phone or email can\'t be matched, so check the list first.'**
   String get cloudImportUnmatchedSuppliersMessage;
+
+  /// No description provided for @accessibilityMarkupLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost & Markup'**
+  String get accessibilityMarkupLabel;
+
+  /// No description provided for @accessibilityMarkupSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Works out sale prices from cost: type a markup % and the price is filled in. Never printed on invoices.'**
+  String get accessibilityMarkupSubtitle;
+
+  /// No description provided for @fieldMarkupPercentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Markup %'**
+  String get fieldMarkupPercentLabel;
 }
 
 class _AppLocalizationsDelegate

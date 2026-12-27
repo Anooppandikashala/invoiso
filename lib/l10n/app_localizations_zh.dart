@@ -7738,4 +7738,14 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get cloudImportUnmatchedSuppliersMessage =>
       '没有 GSTIN、电话或邮箱的供应商无法匹配，请先检查列表。';
+
+  @override
+  String get accessibilityMarkupLabel => '成本与加价';
+
+  @override
+  String get accessibilityMarkupSubtitle =>
+      '根据成本计算售价：输入加价百分比，售价会自动填入。不会打印在发票上。';
+
+  @override
+  String get fieldMarkupPercentLabel => '加价 %';
 }

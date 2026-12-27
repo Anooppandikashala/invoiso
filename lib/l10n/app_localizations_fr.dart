@@ -8188,4 +8188,14 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get cloudImportUnmatchedSuppliersMessage =>
       'Les fournisseurs sans GSTIN, téléphone ni e-mail ne peuvent pas être reconnus : vérifiez d\'abord la liste.';
+
+  @override
+  String get accessibilityMarkupLabel => 'Coût et majoration';
+
+  @override
+  String get accessibilityMarkupSubtitle =>
+      'Calcule le prix de vente à partir du coût : saisissez un % de majoration et le prix est rempli. Jamais imprimé sur les factures.';
+
+  @override
+  String get fieldMarkupPercentLabel => 'Majoration %';
 }

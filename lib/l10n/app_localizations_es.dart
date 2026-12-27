@@ -8169,4 +8169,14 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get cloudImportUnmatchedSuppliersMessage =>
       'Los proveedores sin GSTIN, teléfono ni correo no se pueden emparejar, así que revise la lista primero.';
+
+  @override
+  String get accessibilityMarkupLabel => 'Coste y recargo';
+
+  @override
+  String get accessibilityMarkupSubtitle =>
+      'Calcula el precio de venta a partir del coste: escribe el % de recargo y se rellena el precio. Nunca se imprime en las facturas.';
+
+  @override
+  String get fieldMarkupPercentLabel => 'Recargo %';
 }

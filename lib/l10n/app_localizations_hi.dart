@@ -8056,4 +8056,14 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get cloudImportUnmatchedSuppliersMessage =>
       'बिना GSTIN, फ़ोन या ईमेल वाले आपूर्तिकर्ताओं का मिलान नहीं हो सकता, इसलिए पहले सूची जाँच लें।';
+
+  @override
+  String get accessibilityMarkupLabel => 'लागत और मार्कअप';
+
+  @override
+  String get accessibilityMarkupSubtitle =>
+      'लागत से बिक्री मूल्य निकालता है: मार्कअप % लिखें और मूल्य भर जाएगा। इनवॉइस पर कभी नहीं छपता।';
+
+  @override
+  String get fieldMarkupPercentLabel => 'मार्कअप %';
 }

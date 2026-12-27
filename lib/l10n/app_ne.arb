@@ -1953,5 +1953,8 @@
   "cloudImportStoppedAtLeastMessage": "जडान टुट्नुअघि {total} मध्ये कम्तीमा {done} आयात भए।",
   "cloudImportAgainMessage": "अनलाइन भएपछि उही फाइल फेरि आयात गर्नुहोस्: पहिले नै आयात भएका पङ्क्तिहरू दोहोरिएको रूपमा देखिन्छन् — तिनका सबै विवरण सुरक्षित होस् भनेर ओभरराइट छान्नुहोस्।",
   "cloudImportUnmatchedCustomersMessage": "इमेल वा फोन नभएका ग्राहकहरू मिलाउन सकिँदैन, त्यसैले पहिले सूची जाँच गर्नुहोस्।",
-  "cloudImportUnmatchedSuppliersMessage": "GSTIN, फोन वा इमेल नभएका आपूर्तिकर्ताहरू मिलाउन सकिँदैन, त्यसैले पहिले सूची जाँच गर्नुहोस्।"
+  "cloudImportUnmatchedSuppliersMessage": "GSTIN, फोन वा इमेल नभएका आपूर्तिकर्ताहरू मिलाउन सकिँदैन, त्यसैले पहिले सूची जाँच गर्नुहोस्।",
+  "accessibilityMarkupLabel": "लागत र मार्कअप",
+  "accessibilityMarkupSubtitle": "लागतबाट बिक्री मूल्य निकाल्छ: मार्कअप % लेख्नुहोस् र मूल्य भरिन्छ। इनभ्वाइसमा कहिल्यै छापिँदैन।",
+  "fieldMarkupPercentLabel": "मार्कअप %"
 }

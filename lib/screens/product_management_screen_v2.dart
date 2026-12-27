@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:invoiso/common/constants.dart';
 import 'package:invoiso/common/gst_utils.dart';
+import 'package:invoiso/providers/markup_settings_provider.dart';
 import 'package:invoiso/providers/repositories.dart';
 import 'package:invoiso/providers/batch_stock_settings_provider.dart';
 import 'package:uuid/uuid.dart';
@@ -26,6 +27,7 @@ import 'package:invoiso/screens/settings/product_columns_settings_screen.dart';
 import 'package:invoiso/widgets/copyable_text.dart';
 import 'package:invoiso/widgets/gst_product_fields.dart';
 import 'package:invoiso/widgets/long_text_expand_button.dart';
+import 'package:invoiso/widgets/markup_field.dart';
 import 'package:invoiso/widgets/product_form.dart';
 import 'package:invoiso/widgets/product_batches_dialog.dart';
 
@@ -3006,6 +3008,18 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
                                         isPrice: true,
                                         isRequired: true,
                                         prefixText: '$_currencySymbol '),
+                                  ),
+                                ],
+                                if (_columnsConfig.purchasePrice && ref.read(markupEnabledProvider)) ...[
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: MarkupField(
+                                      cost: purchaseCtrl,
+                                      price: priceCtrl,
+                                      taxRate: taxCtrl,
+                                      priceIncludesTax: priceIncludesTax,
+                                      readOnly: !isEdit,
+                                    ),
                                   ),
                                 ],
                               ],

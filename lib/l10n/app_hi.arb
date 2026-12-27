@@ -1953,5 +1953,8 @@
   "cloudImportStoppedAtLeastMessage": "कनेक्शन टूटने से पहले {total} में से कम से कम {done} आयात हुए।",
   "cloudImportAgainMessage": "ऑनलाइन होने पर वही फ़ाइल फिर से आयात करें: पहले से आयात हुई पंक्तियाँ डुप्लिकेट के रूप में दिखेंगी — उनके लिए अधिलेखित करें चुनें ताकि उनका पूरा विवरण सहेजा जाए।",
   "cloudImportUnmatchedCustomersMessage": "बिना ईमेल या फ़ोन वाले ग्राहकों का मिलान नहीं हो सकता, इसलिए पहले सूची जाँच लें।",
-  "cloudImportUnmatchedSuppliersMessage": "बिना GSTIN, फ़ोन या ईमेल वाले आपूर्तिकर्ताओं का मिलान नहीं हो सकता, इसलिए पहले सूची जाँच लें।"
+  "cloudImportUnmatchedSuppliersMessage": "बिना GSTIN, फ़ोन या ईमेल वाले आपूर्तिकर्ताओं का मिलान नहीं हो सकता, इसलिए पहले सूची जाँच लें।",
+  "accessibilityMarkupLabel": "लागत और मार्कअप",
+  "accessibilityMarkupSubtitle": "लागत से बिक्री मूल्य निकालता है: मार्कअप % लिखें और मूल्य भर जाएगा। इनवॉइस पर कभी नहीं छपता।",
+  "fieldMarkupPercentLabel": "मार्कअप %"
 }

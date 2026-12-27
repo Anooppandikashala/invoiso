@@ -8042,4 +8042,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get cloudImportUnmatchedSuppliersMessage =>
       'Suppliers without GSTIN, phone or email can\'t be matched, so check the list first.';
+
+  @override
+  String get accessibilityMarkupLabel => 'Cost & Markup';
+
+  @override
+  String get accessibilityMarkupSubtitle =>
+      'Works out sale prices from cost: type a markup % and the price is filled in. Never printed on invoices.';
+
+  @override
+  String get fieldMarkupPercentLabel => 'Markup %';
 }

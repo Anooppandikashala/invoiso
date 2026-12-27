@@ -9,6 +9,7 @@ import 'package:invoiso/providers/attachments_settings_provider.dart';
 import 'package:invoiso/providers/batch_stock_settings_provider.dart';
 import 'package:invoiso/providers/cash_exchange_settings_provider.dart';
 import 'package:invoiso/providers/delivery_notes_settings_provider.dart';
+import 'package:invoiso/providers/markup_settings_provider.dart';
 import 'package:invoiso/providers/purchase_bills_settings_provider.dart';
 import 'package:invoiso/providers/repositories.dart';
 import 'package:invoiso/providers/returns_settings_provider.dart';
@@ -137,6 +138,13 @@ class _AccessibilityScreenState extends ConsumerState<AccessibilityScreen> {
         .read(settingsRepositoryProvider)
         .setSetting(SettingKey.attachmentsEnabled, value.toString());
     ref.read(attachmentsEnabledProvider.notifier).state = value;
+  }
+
+  Future<void> _setMarkupEnabled(bool value) async {
+    await ref
+        .read(settingsRepositoryProvider)
+        .setSetting(SettingKey.markupEnabled, value.toString());
+    ref.read(markupEnabledProvider.notifier).state = value;
   }
 
   // Saved immediately and pushed to the provider so the dashboard sidebar
@@ -384,6 +392,31 @@ class _AccessibilityScreenState extends ConsumerState<AccessibilityScreen> {
                                 .onSurfaceVariant)),
                     value: ref.watch(attachmentsEnabledProvider),
                     onChanged: _setAttachmentsEnabled,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Card(
+                  elevation: 0,
+                  color: Theme.of(context).colorScheme.surfaceContainer,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppBorderRadius.medium),
+                    side: BorderSide(
+                        color: Theme.of(context).colorScheme.outlineVariant),
+                  ),
+                  child: SwitchListTile(
+                    contentPadding:
+                        const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                    secondary: const Icon(Icons.trending_up),
+                    title: Text(l10n.accessibilityMarkupLabel,
+                        style: const TextStyle(fontWeight: FontWeight.w600)),
+                    subtitle: Text(l10n.accessibilityMarkupSubtitle,
+                        style: TextStyle(
+                            fontSize: AppFontSize.xsmall,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurfaceVariant)),
+                    value: ref.watch(markupEnabledProvider),
+                    onChanged: _setMarkupEnabled,
                   ),
                 ),
                 const SizedBox(height: 24),
