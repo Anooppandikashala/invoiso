@@ -492,7 +492,7 @@ extension _BlocksV2 on _BlockLayoutRenderer {
 
     pw.Widget cellText(String text, Map<String, dynamic> style, dynamic align,
         {required String role, bool bold = false, bool italic = false, PdfColor? color}) {
-      return pw.Text(
+      return _shrinkToWord(
         text,
         textAlign: _BlockLayoutRenderer._textAlign(style['align'] ?? align),
         style: pw.TextStyle(
@@ -936,6 +936,25 @@ extension _BlocksV2 on _BlockLayoutRenderer {
     );
   }
 }
+
+/// Table cell text whose widest word (amount, HSN, heading) is wider than the
+/// cell prints smaller, so the word stays on one line. Text that fits is
+/// untouched; below half size (e.g. a long code in a name) it breaks as before.
+pw.Widget _shrinkToWord(String text, {required pw.TextStyle style, pw.TextAlign? textAlign}) =>
+    pw.LayoutBuilder(builder: (context, constraints) {
+      final merged = pw.Theme.of(context).defaultTextStyle.merge(style);
+      final font = merged.font?.getFont(context);
+      final room = constraints?.maxWidth ?? double.infinity;
+      var widest = 0.0;
+      if (font != null && room.isFinite) {
+        for (final word in text.split(RegExp(r'\s+'))) {
+          if (word.isNotEmpty) widest = math.max(widest, font.stringMetrics(word).width * merged.fontSize!);
+        }
+      }
+      final scale = widest > room + 0.00001 ? room / widest * 0.999 : 1.0;
+      return pw.Text(text,
+          textAlign: textAlign, style: style, textScaleFactor: scale < 0.5 ? 1.0 : scale);
+    });
 
 /// A stretched table cell (row `align: stretch`, shaded columns): lays its
 /// child out with unbounded height and takes the height it is given. Given a

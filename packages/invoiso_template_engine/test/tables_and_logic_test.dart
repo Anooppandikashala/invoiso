@@ -516,4 +516,27 @@ void main() {
     expect((await _render([table(source: 'charges')], data(labels: {'price': 'Price'}))).text,
         contains('# Item Qty Rate GST GST Rate Amount'));
   });
+
+  test('an amount or heading wider than its cell shrinks onto one line', () async {
+    final table = {
+      'type': 'table',
+      'source': 'items',
+      'header': {},
+      'columns': [
+        for (var i = 0; i < 9; i++) {'id': 'c$i', 'label': 'Amount', 'value': '1234567.89'},
+      ],
+    };
+    List<double> sizes(String raw) =>
+        [for (final m in RegExp(r'/F\d+ ([\d.]+) Tf').allMatches(raw)) double.parse(m.group(1)!)];
+    TemplateOptions scaled(double s) => TemplateOptions(
+        currencySymbol: 'Rs', fontScale: s, tableHeaderScale: s, tableItemsScale: s);
+
+    final big = await _render([table], _data(), options: scaled(1.4));
+    expect('1234567.89'.allMatches(big.text), hasLength(18)); // 9 columns × 2 items, none split
+    expect('Amount'.allMatches(big.text), hasLength(9));
+
+    // Text that fits keeps its size.
+    final small = await _render([table], _data(), options: scaled(0.7));
+    expect(sizes(small.raw), everyElement(greaterThan(8 * 0.7 - 0.01)));
+  });
 }

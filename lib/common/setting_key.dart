@@ -135,6 +135,7 @@ enum SettingKey {
   activeCustomLayout, // JSON of the custom layout currently active for PDF rendering (empty = built-in template)
   pdfRepeatTableHeader, // 'true' = items table header repeats on every PDF page (default false)
   activeTemplatePack, // templateId of the installed .invoiso template this company prints with (empty = none); never its layout
+  templatePackPageSize, // PageSize key the installed template prints on (unset = a4); separate from the built-in templates' page size
   showTaxIdInPdf, // 'true'/'false' = print the company tax ID (GSTIN / VAT No) on PDFs and receipts; unset = follows showGstFields
   showHsnColumn, // 'true'/'false' = HSN/SAC (HS Code outside India) column on PDFs; unset = follows showGstFields
   columnLabels, // JSON map of custom item-table header labels (keys in kColumnLabelKeys); missing key = default header
@@ -418,6 +419,8 @@ extension SettingKeyExtension on SettingKey {
         return 'pdf_repeat_table_header';
       case SettingKey.activeTemplatePack:
         return 'active_template_pack';
+      case SettingKey.templatePackPageSize:
+        return 'template_pack_page_size';
       case SettingKey.showTaxIdInPdf:
         return 'show_tax_id_in_pdf';
       case SettingKey.showHsnColumn:

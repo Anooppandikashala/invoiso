@@ -170,6 +170,7 @@ class PDFService {
       BackendServices.settings.getSetting(SettingKey.deliveryNoteLayout), // 77
       BackendServices.settings.getSetting(SettingKey.showComputerGeneratedNote), // 78
       BackendServices.settings.getSetting(SettingKey.companyRegistrations), // 79
+      BackendServices.settings.getSetting(SettingKey.templatePackPageSize), // 80
     ]);
     // Installed .invoiso template, decoded in memory only; replaces a custom layout.
     final pack = await loadActiveTemplatePack(results[70] as String?);
@@ -195,7 +196,7 @@ class PDFService {
         : null;
     final pdfTheme = await PdfFontService.loadTheme();
     final fontSizeScale = pdfFontSizeFromKey(results[54] as String?).scale;
-    final blockLayout = pack?.layout ?? _activeCustomLayoutFromJson(results[68] as String?)?.blockLayout;
+    final blockLayout = pack?.layoutFor(results[80] as String?) ?? _activeCustomLayoutFromJson(results[68] as String?)?.blockLayout;
 
     return PdfGenerationSettings(
       company: results[0] as CompanyInfo?,
@@ -452,6 +453,8 @@ class PDFService {
           }
         : s.blockLayout;
     final blocks = blockLayout?['layout'];
+    // A template's A5 layout: logo and footer as in the built-in A5 (Grid Classic).
+    final a5Variant = blockLayout?['variant'] == PageSize.a5.key;
     if (blockLayout != null && blocks is List && blocks.isNotEmpty) {
       // A broken imported layout must never stop invoices from printing: build
       // it in its own document and fall back to the built-in template below.
@@ -483,7 +486,7 @@ class PDFService {
             signaturePosition: s.signaturePosition,
             signatureSizePx: s.signatureSizePx,
             showFooterBranding: s.showFooterBranding,
-            footerFontSize: PdfLayout.footerBrandingFontSize,
+            footerFontSize: a5Variant ? 6.2 : PdfLayout.footerBrandingFontSize,
             thankYouNote: s.thankYouNote,
             themeColor: s.themeColor,
             fontScale: s.fontSizeScale,
@@ -492,7 +495,7 @@ class PDFService {
             tableHeaderScale: s.tableHeaderScale,
             tableItemsScale: s.tableItemsScale,
             totalsScale: s.totalsScale,
-            logoSize: s.logoSizePx,
+            logoSize: a5Variant ? s.logoSizePx * 0.68 : s.logoSizePx,
             watermarkOpacity: s.watermarkOpacity,
             watermarkFullPage: s.watermarkFullPage,
             // Margins setting: preset (all sides) or the layout's own, + letterhead space.
@@ -1162,7 +1165,7 @@ class PDFService {
   }
 
   static Future<void> showCenteredPDFViewer(
-      BuildContext context, Uint8List pdfBytes, Invoice invoice) async {
+      BuildContext context, Uint8List pdfBytes, Invoice invoice, PdfPageFormat paper) async {
     return showDialog(
       context: context,
       builder: (dialogContext) => Dialog(
@@ -1192,14 +1195,8 @@ class PDFService {
                         await ThermalPrinterService.printInvoice(
                             dialogContext, invoice);
                       } else {
-                        final pageSize =
-                            await BackendServices.settings.getPageSize();
-                        final landscape = template.supportsLandscape &&
-                            await BackendServices.settings.getPdfLandscape();
-                        final pageFmt = pageSizeToFormat(pageSize);
                         await Printing.layoutPdf(
-                            format: landscape ? pageFmt.landscape : pageFmt,
-                            onLayout: (_) async => pdfBytes);
+                            format: paper, onLayout: (_) async => pdfBytes);
                       }
                     },
                   ),

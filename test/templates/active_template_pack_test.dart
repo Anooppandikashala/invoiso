@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:invoiso/common/common.dart';
 import 'package:invoiso/services/licensing/licence_service.dart';
 import 'package:invoiso/services/templates/active_template_pack.dart';
 import 'package:invoiso/services/templates/template_pack.dart';
@@ -99,5 +100,25 @@ void main() {
     await store.install(_pack());
     File('${dir.path}/templates/gst-tax-invoice.invoiso').writeAsBytesSync(_pack(id: 'other-template'));
     expect(await load('gst-tax-invoice'), isNull);
+  });
+
+  test('page sizes: A5 from variants, any other size prints A4', () {
+    const a4 = {'font': 'mono', 'page': {'size': 'a4'}, 'layout': ['A4']};
+    const plain = ActiveTemplatePack('t', a4, null);
+    expect(plain.pageSizes, [PageSize.a4]);
+    expect(plain.layoutFor('a5'), a4);
+
+    const both = ActiveTemplatePack('t', {
+      ...a4,
+      'variants': {'a5': {'page': {'size': 'a5'}, 'layout': ['A5']}},
+    }, null);
+    expect(both.pageSizes, [PageSize.a4, PageSize.a5]);
+    final a5 = both.layoutFor('a5');
+    expect(a5['page'], {'size': 'a5'});
+    expect(a5['layout'], ['A5']);
+    expect(a5['font'], 'mono'); // not in the variant: from the A4 layout
+    for (final other in [null, 'a4', 'a6', 'bad']) {
+      expect(both.layoutFor(other)['layout'], ['A4']);
+    }
   });
 }

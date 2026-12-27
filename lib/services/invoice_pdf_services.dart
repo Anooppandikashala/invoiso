@@ -25,12 +25,9 @@ class InvoicePdfServices {
         final dateFmt = await BackendServices.settings.getDateFormat();
         final pdf = await PDFService.generateInvoicePDF(invoice,
             datePattern: dateFmt.key);
-        final pageSize = await BackendServices.settings.getPageSize();
-        final landscape = template.supportsLandscape &&
-            await BackendServices.settings.getPdfLandscape();
-        final pageFmt = PDFService.pageSizeToFormat(pageSize);
         await Printing.layoutPdf(
-            format: landscape ? pageFmt.landscape : pageFmt,
+            // The PDF's own paper: an installed template has its own page size.
+            format: pdf.document.page(0)!.pageFormat,
             onLayout: (PdfPageFormat format) async => pdf.save());
       }
     } catch (e) {
@@ -48,7 +45,8 @@ class InvoicePdfServices {
           datePattern: dateFmt.key);
       final bytes = await pdf.save();
       if (context.mounted) {
-        PDFService.showCenteredPDFViewer(context, bytes, invoice);
+        PDFService.showCenteredPDFViewer(
+            context, bytes, invoice, pdf.document.page(0)!.pageFormat);
       }
     } catch (e) {
       if (context.mounted) {
