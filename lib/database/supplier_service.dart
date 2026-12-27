@@ -12,8 +12,8 @@ class SupplierService {
     await db.insert('suppliers', supplier.toMap());
   }
 
-  static Future<void> updateSupplier(Supplier supplier) async {
-    final db = await dbHelper.database;
+  static Future<void> updateSupplier(Supplier supplier, {DatabaseExecutor? ex}) async {
+    final db = ex ?? await dbHelper.database;
 
     final updateMap = supplier.toMap()..remove('id');
 
@@ -59,6 +59,20 @@ class SupplierService {
     await db.transaction((txn) async {
       for (final s in suppliers) {
         await txn.insert('suppliers', s.toMap());
+      }
+    });
+  }
+
+  /// CSV import: all rows in one transaction — fast, and a failure saves none.
+  static Future<void> importBatch(
+      {required List<Supplier> added, required List<Supplier> updated}) async {
+    final db = await dbHelper.database;
+    await db.transaction((txn) async {
+      for (final s in added) {
+        await txn.insert('suppliers', s.toMap());
+      }
+      for (final s in updated) {
+        await updateSupplier(s, ex: txn);
       }
     });
   }

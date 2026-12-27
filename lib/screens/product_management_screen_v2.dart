@@ -7,9 +7,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:invoiso/common/constants.dart';
 import 'package:invoiso/common/gst_utils.dart';
+import 'package:invoiso/providers/markup_settings_provider.dart';
 import 'package:invoiso/providers/repositories.dart';
 import 'package:invoiso/providers/batch_stock_settings_provider.dart';
 import 'package:uuid/uuid.dart';
+import 'package:invoiso/services/pdf/pdf_table_widths.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:file_picker/file_picker.dart';
@@ -26,6 +28,7 @@ import 'package:invoiso/screens/settings/product_columns_settings_screen.dart';
 import 'package:invoiso/widgets/copyable_text.dart';
 import 'package:invoiso/widgets/gst_product_fields.dart';
 import 'package:invoiso/widgets/long_text_expand_button.dart';
+import 'package:invoiso/widgets/markup_field.dart';
 import 'package:invoiso/widgets/product_form.dart';
 import 'package:invoiso/widgets/product_batches_dialog.dart';
 
@@ -356,6 +359,7 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
   Future<void> _loadBusinessType() async {
     if(!mounted) return;
     final bt = await ref.read(settingsRepositoryProvider).getBusinessType();
+    if (!mounted) return;
     setState(() {
       _businessType = bt;
     });
@@ -364,6 +368,7 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
   Future<void> _loadCurrency() async {
     if(!mounted) return;
     final currency = await ref.read(settingsRepositoryProvider).getCurrency();
+    if (!mounted) return;
     setState(() {
       _currencySymbol = currency.symbol;
     });
@@ -399,6 +404,7 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
       ]);
       var result = results[0] as List<Product>;
       final total = results[1] as int;
+      if (requestId != _loadRequestId || !mounted) return;
       // Current page fell off the end (e.g. last row on the last page deleted).
       final maxPage = total == 0 ? 0 : (total - 1) ~/ _pageSize;
       if (_currentPage > maxPage) {
@@ -523,9 +529,9 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
       keyboardType: keyboardType,
       onFieldSubmitted: onSubmitted == null ? null : (_) => onSubmitted(),
       inputFormatters: isPrice
-          ? [FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}$'))]
+          ? [AppFormatters.inputMatching(RegExp(r'^\d*\.?\d{0,2}$'))]
           : isTaxRate
-              ? [FilteringTextInputFormatter.allow(AppFormatters.taxRateInputPattern)]
+              ? [AppFormatters.inputMatching(AppFormatters.taxRateInputPattern)]
               : isStock
                   ? [FilteringTextInputFormatter.digitsOnly]
                   : null,
@@ -609,7 +615,6 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
 
     if (result == true) {
       await ref.read(productRepositoryProvider).deleteProduct(product.id);
-      await _loadProducts();
       _showSnackBar(l10n.productMgmtDeletedMessage);
     }
   }
@@ -1238,21 +1243,18 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
     final l10n = AppLocalizations.of(context)!;
     setState(() => _isLoading = true);
     try {
-      final repo = ref.read(productRepositoryProvider);
-      if (newProducts.isNotEmpty) {
-        await repo.insertBatch(newProducts);
-        for (final p in newProducts) {
-          final meta = metadataById[p.id];
-          if (meta != null) await repo.upsertProductMetadata(meta);
-        }
-      }
-      for (int i = 0; i < duplicates.length; i++) {
-        if (overwriteFlags[i]) {
-          await repo.updateProduct(duplicates[i]);
-          final meta = metadataById[duplicates[i].id];
-          if (meta != null) await repo.upsertProductMetadata(meta);
-        }
-      }
+      final updated = [
+        for (int i = 0; i < duplicates.length; i++)
+          if (overwriteFlags[i]) duplicates[i],
+      ];
+      await ref.read(productRepositoryProvider).importBatch(
+        added: newProducts,
+        updated: updated,
+        metadata: [
+          for (final p in [...newProducts, ...updated])
+            if (metadataById[p.id] case final meta?) meta,
+        ],
+      );
       await _loadProducts();
       final imported =
           newProducts.length + overwriteFlags.where((f) => f).length;
@@ -1445,6 +1447,7 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
           ),
           build: (context) => [
             pw.TableHelper.fromTextArray(
+              defaultColumnWidth: MeasuredOnceColumnWidth(),
               context: context,
               data: [
                 ['#', 'Name', 'HSN/SAC', 'Description', 'Price', 'Tax Rate', 'Stock', 'Type', 'Discount', 'Unit'],
@@ -1574,9 +1577,8 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
     if (product == null || !mounted) return;
     final l10n = AppLocalizations.of(context)!;
     form.reset();
-    await _loadProducts();
     _showSnackBar(l10n.productMgmtAddedMessage);
-    await _loadStatsV2();
+    await _loadStatsV2(); // loads the list too
     if (!mounted) return;
     if (!_addAnotherAfterSavingV2) {
       setState(() => _showAddPanelV2 = false);
@@ -1596,8 +1598,7 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
         currencySymbol: _currencySymbol,
         canEdit: !_stockLocked,
         showCost: !_hidePurchasePrice);
-    await _loadProducts();
-    await _loadStatsV2();
+    await _loadStatsV2(); // loads the list too
   }
 
   Future<void> _viewProductV2(Product product) async {
@@ -3008,6 +3009,18 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
                                         prefixText: '$_currencySymbol '),
                                   ),
                                 ],
+                                if (_columnsConfig.purchasePrice && ref.read(markupEnabledProvider)) ...[
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: MarkupField(
+                                      cost: purchaseCtrl,
+                                      price: priceCtrl,
+                                      taxRate: taxCtrl,
+                                      priceIncludesTax: priceIncludesTax,
+                                      readOnly: !isEdit,
+                                    ),
+                                  ),
+                                ],
                               ],
                             ),
                             if (_columnsConfig.defaultDiscount) ...[
@@ -3215,8 +3228,7 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
                                                 _parseIsoDate(freshMeta.manufactureDate);
                                           }
                                         });
-                                        await _loadProducts();
-                                        await _loadStatsV2();
+                                        await _loadStatsV2(); // loads the list too
                                       },
                                     ),
                                   ],

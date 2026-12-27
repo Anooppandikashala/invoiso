@@ -26,6 +26,11 @@ class SqliteCustomerRepository implements CustomerRepository {
   Future<void> deleteAllCustomers() => CustomerService.deleteAllCustomers();
   @override
   Future<void> insertBatch(List<Customer> customers) => CustomerService.insertBatch(customers);
+
+  @override
+  Future<void> importBatch(
+          {required List<Customer> added, required List<Customer> updated}) =>
+      CustomerService.importBatch(added: added, updated: updated);
   @override
   Future<List<Customer>> getCustomersPaginated({
     required int offset,

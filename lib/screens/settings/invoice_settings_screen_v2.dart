@@ -15,6 +15,8 @@ import 'package:invoiso/providers/returns_settings_provider.dart';
 import 'package:invoiso/common/constants.dart';
 import 'package:invoiso/utils/formatters.dart';
 import 'package:invoiso/utils/cmyk_jpeg.dart';
+import 'package:invoiso/widgets/base64_image.dart';
+import 'package:invoiso/widgets/load_error.dart';
 
 class InvoiceSettingsScreenV2 extends ConsumerStatefulWidget {
   final VoidCallback? onNavigateToCustomization;
@@ -119,12 +121,40 @@ class _InvoiceSettingsScreenV2State
   int _selectedSectionV2 = 0;
 
   @override
+  void dispose() {
+    invoicePrefixController.dispose();
+    invoiceStartingNumberController.dispose();
+    additionalInfoController.dispose();
+    thankYouController.dispose();
+    defaultTaxRateController.dispose();
+    creditNotePrefixController.dispose();
+    debitNotePrefixController.dispose();
+    deliveryNotePrefixController.dispose();
+    quotationPrefixController.dispose();
+    receiptPrefixController.dispose();
+    super.dispose();
+  }
+
+  @override
   void initState() {
     super.initState();
     _loadSettings();
   }
 
+  Object? _loadError;
+
+  // On failure _isLoading stays true: showing the form would offer default
+  // values that Save writes over the real settings.
   Future<void> _loadSettings() async {
+    if (_loadError != null) setState(() => _loadError = null);
+    try {
+      await _fetchSettings();
+    } catch (e) {
+      if (mounted) setState(() => _loadError = e);
+    }
+  }
+
+  Future<void> _fetchSettings() async {
     final settingsRepo = ref.read(settingsRepositoryProvider);
     final invoiceRepo = ref.read(invoiceRepositoryProvider);
 
@@ -492,26 +522,26 @@ class _InvoiceSettingsScreenV2State
 
   Future<void> _setDefaultInvoiceTitle(String? title) async {
     await ref.read(settingsRepositoryProvider).setDefaultInvoiceTitle(title);
-    setState(() => _defaultInvoiceTitle = title);
+    if (mounted) setState(() => _defaultInvoiceTitle = title);
   }
 
   Future<void> _setDefaultDeliveryNoteTitle(String? title) async {
     await ref
         .read(settingsRepositoryProvider)
         .setSetting(SettingKey.defaultDeliveryNoteTitle, title ?? '');
-    setState(() => _defaultDeliveryNoteTitle = title);
+    if (mounted) setState(() => _defaultDeliveryNoteTitle = title);
   }
 
   Future<void> _setDeliveryNoteLayout(String layout) async {
     await ref
         .read(settingsRepositoryProvider)
         .setSetting(SettingKey.deliveryNoteLayout, layout);
-    setState(() => _deliveryNoteLayout = layout);
+    if (mounted) setState(() => _deliveryNoteLayout = layout);
   }
 
   Future<void> _setDefaultQuotationTitle(String? title) async {
     await ref.read(settingsRepositoryProvider).setDefaultQuotationTitle(title);
-    setState(() => _defaultQuotationTitle = title);
+    if (mounted) setState(() => _defaultQuotationTitle = title);
   }
 
   @override
@@ -1384,8 +1414,7 @@ class _InvoiceSettingsScreenV2State
               if (_signatureBase64 != null && _signatureBase64!.isNotEmpty) ...[
                 ClipRRect(
                   borderRadius: BorderRadius.circular(4),
-                  child:
-                      Image.memory(base64Decode(_signatureBase64!), height: 60),
+                  child: Base64Image(_signatureBase64!, height: 60),
                 ),
                 const SizedBox(height: 8),
               ],
@@ -1488,8 +1517,7 @@ class _InvoiceSettingsScreenV2State
               if (_watermarkBase64 != null && _watermarkBase64!.isNotEmpty) ...[
                 ClipRRect(
                   borderRadius: BorderRadius.circular(4),
-                  child:
-                      Image.memory(base64Decode(_watermarkBase64!), height: 60),
+                  child: Base64Image(_watermarkBase64!, height: 60),
                 ),
                 const SizedBox(height: 8),
               ],
@@ -2302,7 +2330,9 @@ class _InvoiceSettingsScreenV2State
           foregroundColor: Colors.white,
           centerTitle: false,
         ),
-        body: const Center(child: CircularProgressIndicator()),
+        body: _loadError != null
+            ? LoadError(error: _loadError!, onRetry: _loadSettings)
+            : const Center(child: CircularProgressIndicator()),
       );
     }
 

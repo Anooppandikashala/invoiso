@@ -51,6 +51,14 @@
     }
   },
   "actionRetry": "Retry",
+  "loadFailedMessage": "Could not load the data: {error}",
+  "@loadFailedMessage": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "splashInitializingMessage": "Initializing App...",
   "testGateNoInternetTitle": "Test installer needs internet access to verify.",
   "testGateExpiredTitle": "This test build has expired.",
@@ -4337,5 +4345,10 @@
   },
   "cloudImportAgainMessage": "Import the same file again when you are back online: rows already in are listed as duplicates — choose Overwrite for them so all their details are saved.",
   "cloudImportUnmatchedCustomersMessage": "Customers without email or phone can't be matched, so check the list first.",
-  "cloudImportUnmatchedSuppliersMessage": "Suppliers without GSTIN, phone or email can't be matched, so check the list first."
+  "cloudImportUnmatchedSuppliersMessage": "Suppliers without GSTIN, phone or email can't be matched, so check the list first.",
+  "accessibilityMarkupLabel": "Cost & Markup",
+  "accessibilityMarkupSubtitle": "Works out sale prices from cost: type a markup % and the price is filled in. Never printed on invoices.",
+  "fieldMarkupPercentLabel": "Markup %",
+  "fieldLineCostLabel": "Cost (excl. tax)",
+  "fieldNotOnInvoiceHelper": "Not shown on invoice"
 }

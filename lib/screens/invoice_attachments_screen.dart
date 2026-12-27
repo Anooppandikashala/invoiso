@@ -698,7 +698,7 @@ class _AttachmentViewerState extends State<_AttachmentViewer> {
                       maxScale: 5,
                       child: Center(
                           child: _Thumb(widget.items[i].path,
-                              fit: BoxFit.contain, cacheWidth: null)),
+                              fit: BoxFit.contain, cacheWidth: 1600)),
                     ),
                   ),
                   if (count > 1) ...[

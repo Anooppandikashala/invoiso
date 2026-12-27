@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:invoiso/common/common.dart';
@@ -13,6 +12,7 @@ import 'package:invoiso/providers/repositories.dart';
 import 'package:invoiso/services/exchange_receipt_service.dart';
 import 'package:invoiso/widgets/apply_payment_dialog.dart';
 import 'package:invoiso/utils/formatters.dart';
+import 'package:invoiso/widgets/load_error.dart';
 
 /// Cash / UPI-Bank exchange ledger: balances, entry actions and history.
 class CashExchangeScreen extends ConsumerStatefulWidget {
@@ -76,9 +76,22 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
   static DateTime _endOfDay(DateTime d) =>
       DateTime(d.year, d.month, d.day, 23, 59, 59, 999);
 
+  Object? _loadError;
+
   /// Balances + totals, then the current history page. Only needed on open
   /// and after a write; filter/page changes call [_loadEntries] alone.
-  Future<void> _load() async {
+  Future<void> _load() => _orError(_fetch);
+
+  Future<void> _orError(Future<void> Function() load) async {
+    if (_loadError != null) setState(() => _loadError = null);
+    try {
+      await load();
+    } catch (e) {
+      if (mounted) setState(() => _loadError = e);
+    }
+  }
+
+  Future<void> _fetch() async {
     final repo = ref.read(cashLedgerRepositoryProvider);
     final now = DateTime.now();
     final r = await Future.wait([
@@ -99,9 +112,12 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
     await Future.wait([_loadPeriodBalances(), _loadEntries()]);
   }
 
+  int _balancesRequest = 0;
+
   /// Opening / closing balances of the selected period. Only depends on the
   /// period, so it runs on open, after a write, and on a period change.
   Future<void> _loadPeriodBalances() async {
+    final request = ++_balancesRequest;
     final (from, to) = _range;
     final setup = _setupDate;
     final repo = ref.read(cashLedgerRepositoryProvider);
@@ -120,7 +136,7 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
         ? _balances
         : await repo.getBalances(
             before: DateTime(to.year, to.month, to.day + 1));
-    if (!mounted) return;
+    if (!mounted || request != _balancesRequest) return; // period changed
     setState(() {
       _periodOpening = opening;
       _periodClosing = closing;
@@ -161,11 +177,14 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
       _customRange = picked;
     }
     _setFilter(() => _period = p);
-    _loadPeriodBalances();
+    _orError(_loadPeriodBalances);
   }
+
+  int _entriesRequest = 0;
 
   /// One page of history plus its total count (2 indexed queries).
   Future<void> _loadEntries() async {
+    final request = ++_entriesRequest;
     final repo = ref.read(cashLedgerRepositoryProvider);
     final (from, to) = _range;
     final paymentsFrom = _balances.trackingStart;
@@ -180,7 +199,7 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
       repo.countEntries(
           from: from, to: to, type: _typeFilter, paymentsFrom: paymentsFrom),
     ]);
-    if (!mounted) return;
+    if (!mounted || request != _entriesRequest) return; // filter changed
     final total = r[1] as int;
     // A delete can empty the last page; step back to the new last page.
     if (_page > 0 && _page * _pageSize >= total) {
@@ -199,7 +218,7 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
       change();
       _page = 0;
     });
-    _loadEntries();
+    _orError(_loadEntries);
   }
 
   String _money(double v) =>
@@ -236,9 +255,9 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
   // ── Dialog helpers ──────────────────────────────────────────────────────
 
   static final _amountFormatter =
-      FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}$'));
+      AppFormatters.inputMatching(RegExp(r'^\d*\.?\d{0,2}$'));
   static final _signedFormatter =
-      FilteringTextInputFormatter.allow(RegExp(r'^-?\d*\.?\d{0,2}$'));
+      AppFormatters.inputMatching(RegExp(r'^-?\d*\.?\d{0,2}$'));
 
   Widget _numField(TextEditingController c, String label,
           {bool signed = false, ValueChanged<String>? onChanged}) =>
@@ -1417,7 +1436,7 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
                 onPressed: _page > 0
                     ? () {
                         setState(() => _page--);
-                        _loadEntries();
+                        _orError(_loadEntries);
                       }
                     : null,
               ),
@@ -1434,7 +1453,7 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
                 onPressed: _page < totalPages - 1
                     ? () {
                         setState(() => _page++);
-                        _loadEntries();
+                        _orError(_loadEntries);
                       }
                     : null,
               ),
@@ -1457,7 +1476,9 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
         elevation: 0,
         centerTitle: false,
       ),
-      body: _loading
+      body: _loadError != null
+          ? LoadError(error: _loadError!, onRetry: _load)
+          : _loading
           ? const Center(child: CircularProgressIndicator())
           : _body(l10n),
     );

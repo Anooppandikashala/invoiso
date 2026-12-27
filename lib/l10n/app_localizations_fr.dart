@@ -143,6 +143,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get actionRetry => 'Réessayer';
 
   @override
+  String loadFailedMessage(String error) {
+    return 'Impossible de charger les données : $error';
+  }
+
+  @override
   String get splashInitializingMessage => 'Initialisation de l\'application...';
 
   @override
@@ -8188,4 +8193,20 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get cloudImportUnmatchedSuppliersMessage =>
       'Les fournisseurs sans GSTIN, téléphone ni e-mail ne peuvent pas être reconnus : vérifiez d\'abord la liste.';
+
+  @override
+  String get accessibilityMarkupLabel => 'Coût et majoration';
+
+  @override
+  String get accessibilityMarkupSubtitle =>
+      'Calcule le prix de vente à partir du coût : saisissez un % de majoration et le prix est rempli. Jamais imprimé sur les factures.';
+
+  @override
+  String get fieldMarkupPercentLabel => 'Majoration %';
+
+  @override
+  String get fieldLineCostLabel => 'Coût (hors taxe)';
+
+  @override
+  String get fieldNotOnInvoiceHelper => 'Non affiché sur la facture';
 }

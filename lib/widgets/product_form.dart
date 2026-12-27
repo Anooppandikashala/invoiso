@@ -10,10 +10,12 @@ import 'package:invoiso/widgets/gst_product_fields.dart';
 import 'package:invoiso/l10n/app_localizations.dart';
 import 'package:invoiso/models/product.dart';
 import 'package:invoiso/models/user.dart';
+import 'package:invoiso/providers/markup_settings_provider.dart';
 import 'package:invoiso/providers/repositories.dart';
 import 'package:invoiso/repositories/product_repository.dart';
 import 'package:invoiso/utils/formatters.dart';
 import 'package:invoiso/widgets/long_text_expand_button.dart';
+import 'package:invoiso/widgets/markup_field.dart';
 
 /// The "add product" form, shared by Product Management (side panel) and the
 /// "New product" dialog on the Create Invoice / Purchase Bill pages, so every
@@ -406,6 +408,17 @@ class ProductFormState extends ConsumerState<ProductForm> {
                       prefixText: '$_currencySymbol '),
                 ),
               ],
+              if (_columnsConfig.purchasePrice && ref.watch(markupEnabledProvider)) ...[
+                const SizedBox(width: 12),
+                Expanded(
+                  child: MarkupField(
+                    cost: _purchasePriceController,
+                    price: _priceController,
+                    taxRate: _taxRateController,
+                    priceIncludesTax: _priceIncludesTax,
+                  ),
+                ),
+              ],
             ],
           ),
           if (_columnsConfig.defaultDiscount) ...[
@@ -656,9 +669,9 @@ class ProductFormState extends ConsumerState<ProductForm> {
         }
       },
       inputFormatters: isPrice
-          ? [FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}$')), AppFormatters.amountInputCap]
+          ? [AppFormatters.inputMatching(RegExp(r'^\d*\.?\d{0,2}$')), AppFormatters.amountInputCap]
           : isTaxRate
-              ? [FilteringTextInputFormatter.allow(AppFormatters.taxRateInputPattern)]
+              ? [AppFormatters.inputMatching(AppFormatters.taxRateInputPattern)]
               : isStock
                   ? [FilteringTextInputFormatter.digitsOnly, AppFormatters.amountInputCap]
                   : null,

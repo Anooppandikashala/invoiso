@@ -13,6 +13,10 @@ abstract class CustomerRepository {
   Future<Customer?> findDuplicate(String email, String phone);
   Future<void> deleteAllCustomers();
   Future<void> insertBatch(List<Customer> customers);
+
+  /// CSV import, all or nothing.
+  Future<void> importBatch(
+      {required List<Customer> added, required List<Customer> updated});
   Future<List<Customer>> getCustomersPaginated({
     required int offset,
     required int limit,

@@ -8,7 +8,11 @@ import 'package:invoiso/utils/app_logger.dart';
 const _tag = 'SplashScreen';
 
 class SplashScreen extends StatefulWidget {
-  const SplashScreen({super.key});
+  const SplashScreen({super.key, this.onRecovered});
+
+  /// Called when the database opens after a failed try: settings read at
+  /// startup failed too and must be read again.
+  final VoidCallback? onRecovered;
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
@@ -21,7 +25,7 @@ class _SplashScreenState extends State<SplashScreen> {
     _initializeApp();
   }
 
-  Future<void> _initializeApp() async {
+  Future<void> _initializeApp({bool retry = false}) async {
     try {
       await DatabaseHelper().database;
     } catch (e, stack) {
@@ -36,7 +40,10 @@ class _SplashScreenState extends State<SplashScreen> {
           content: Text(l10n.splashInitErrorMessage('$e')),
           actions: [
             ElevatedButton(
-              onPressed: () => _initializeApp(),
+              onPressed: () {
+                Navigator.pop(ctx);
+                _initializeApp(retry: true);
+              },
               child: Text(l10n.actionRetry),
             ),
           ],
@@ -48,6 +55,7 @@ class _SplashScreenState extends State<SplashScreen> {
     AppLogger.d(_tag, 'DB path: ${DatabaseHelper.path}');
 
     if (!mounted) return;
+    if (retry) widget.onRecovered?.call();
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(builder: (context) => const LoginScreen()),

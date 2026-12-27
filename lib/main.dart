@@ -25,6 +25,7 @@ import 'package:invoiso/repositories/sqlite/sqlite_payment_repository.dart';
 import 'package:invoiso/repositories/sqlite/sqlite_settings_repository.dart';
 import 'package:invoiso/screens/splash_screen.dart';
 import 'package:invoiso/services/backend_services.dart';
+import 'package:invoiso/utils/app_logger.dart';
 import 'package:invoiso/utils/window_title.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:window_manager/window_manager.dart';
@@ -78,7 +79,13 @@ Future<void> main() async {
   await CompanyRegistryService.ensureDefaultCompanyRegistered();
   DatabaseHelper().setActiveFileNameBeforeFirstOpen(
       await CompanyRegistryService.getActiveCompanyDbFileName());
-  await CompanyRegistryService.nameActiveDbIfMissing();
+  // A database that can't be opened must not stop the window from showing:
+  // the splash screen opens it again and shows the error with Retry.
+  try {
+    await CompanyRegistryService.nameActiveDbIfMissing();
+  } catch (e, stack) {
+    AppLogger.e('main', 'Opening the database failed', e, stack);
+  }
   BackendServices.configure(
     settings: SqliteSettingsRepository(),
     companyInfo: SqliteCompanyInfoRepository(),
@@ -106,7 +113,11 @@ Future<void> main() async {
       await windowManager.focus();
     });
 
-    await refreshWindowTitle();
+    try {
+      await refreshWindowTitle();
+    } catch (e, stack) {
+      AppLogger.e('main', 'Window title failed', e, stack);
+    }
   }
 
   runApp(ProviderScope(
@@ -126,10 +137,15 @@ class _MyAppState extends ConsumerState<MyApp> {
   @override
   void initState() {
     super.initState();
-    _loadThemeMode();
-    _loadAppLocale();
-    _loadPurchaseBillsAndSuppliersEnabled();
+    _loadAppSettings();
   }
+
+  // Errors ignored: the splash screen reports a database that can't be opened.
+  void _loadAppSettings() => Future.wait([
+        _loadThemeMode(),
+        _loadAppLocale(),
+        _loadPurchaseBillsAndSuppliersEnabled(),
+      ]).ignore();
 
   Future<void> _loadThemeMode() async {
     final key = await ref.read(settingsRepositoryProvider).getThemeMode();
@@ -170,7 +186,10 @@ class _MyAppState extends ConsumerState<MyApp> {
         FallbackLocalizationsDelegate<WidgetsLocalizations>(GlobalWidgetsLocalizations.delegate),
         FallbackLocalizationsDelegate<CupertinoLocalizations>(GlobalCupertinoLocalizations.delegate),
       ],
-      home: const SplashScreen(),
+      home: SplashScreen(onRecovered: () {
+        _loadAppSettings();
+        refreshWindowTitle();
+      }),
     );
   }
 }

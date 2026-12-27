@@ -142,6 +142,11 @@ class AppLocalizationsNe extends AppLocalizations {
   String get actionRetry => 'फेरि प्रयास गर्नुहोस्';
 
   @override
+  String loadFailedMessage(String error) {
+    return 'डाटा लोड गर्न सकिएन: $error';
+  }
+
+  @override
   String get splashInitializingMessage => 'एप सुरु हुँदैछ...';
 
   @override
@@ -8090,4 +8095,20 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get cloudImportUnmatchedSuppliersMessage =>
       'GSTIN, फोन वा इमेल नभएका आपूर्तिकर्ताहरू मिलाउन सकिँदैन, त्यसैले पहिले सूची जाँच गर्नुहोस्।';
+
+  @override
+  String get accessibilityMarkupLabel => 'लागत र मार्कअप';
+
+  @override
+  String get accessibilityMarkupSubtitle =>
+      'लागतबाट बिक्री मूल्य निकाल्छ: मार्कअप % लेख्नुहोस् र मूल्य भरिन्छ। इनभ्वाइसमा कहिल्यै छापिँदैन।';
+
+  @override
+  String get fieldMarkupPercentLabel => 'मार्कअप %';
+
+  @override
+  String get fieldLineCostLabel => 'लागत (कर बाहेक)';
+
+  @override
+  String get fieldNotOnInvoiceHelper => 'इनभ्वाइसमा देखिँदैन';
 }

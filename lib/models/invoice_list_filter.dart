@@ -29,11 +29,4 @@ class InvoiceListFilter {
     this.hidePaid = false,
     this.hideDeclined = false,
   });
-
-  /// True when a filter depends on each invoice's total/paid balance, which
-  /// isn't stored — those are resolved in Dart over the SQL-filtered set.
-  bool get needsBalance =>
-      hidePaid ||
-      dueDate == 'overdue' ||
-      (paymentStatus != 'all' && paymentStatus != 'declined');
 }

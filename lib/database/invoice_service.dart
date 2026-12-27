@@ -6,9 +6,9 @@ import 'package:invoiso/common/common.dart';
 import 'package:invoiso/database/batch_service.dart';
 import 'package:invoiso/database/invoice_attachment_service.dart';
 import 'package:invoiso/database/invoice_item_service.dart';
+import 'package:invoiso/database/invoice_total_service.dart';
 import 'package:invoiso/database/settings_service.dart';
 import 'package:invoiso/domain/invoice_calculator.dart';
-import 'package:invoiso/domain/invoice_totals_calculator.dart';
 import 'package:invoiso/database/product_service.dart';
 import 'package:invoiso/models/additional_cost.dart';
 import 'package:invoiso/models/custom_field_value.dart';
@@ -18,6 +18,7 @@ import 'package:invoiso/models/customer.dart';
 import 'package:invoiso/models/invoice_item.dart';
 import 'package:invoiso/models/invoice_list_filter.dart';
 import 'package:invoiso/models/invoice_payment.dart';
+import 'package:invoiso/repositories/invoice_repository.dart' show DashboardFinancials;
 import 'package:invoiso/utils/app_date.dart';
 import 'package:invoiso/utils/app_logger.dart';
 import 'database_helper.dart';
@@ -120,6 +121,7 @@ class InvoiceService {
           'batch_id': item.batchId,
         });
       }
+      await InvoiceTotalService.store(txn, invoiceId: invoice.id);
 
       // Quotation→invoice conversion: stamp the source quotation in the same
       // transaction so the link can't be half-written.
@@ -131,30 +133,31 @@ class InvoiceService {
           whereArgs: [invoice.convertedFromInvoiceId],
         );
       }
-    });
 
-    // Stock deduction happens outside the transaction to avoid nested DB calls.
-    // Quotations are estimates, not completed sales — stock is only deducted
-    // once a quotation is converted to a real Invoice (a fresh insertInvoice
-    // call with type == 'Invoice' at conversion time). Drafts aren't a
-    // committed sale yet either — stock moves when the draft is finalized.
-    // Delivery notes never move stock: from an invoice it's already out, and
-    // a standalone one deducts when converted to an invoice.
-    if (invoice.type == 'Quotation' || invoice.type == 'Delivery Note' ||
-        invoice.isDraft) {
-      return;
-    }
-    for (var item in invoice.items) {
-      final product = await ProductService.getProductById(item.product.id);
-      if (product != null && !product.unlimitedStock) {
-        if (await BatchService.tracksProduct(product.id)) {
-          await _takeFromBatch(invoice, item);
-        } else {
-          final newStock = product.stock - item.quantity.round();
-          await ProductService.updateProductStock(product.id, newStock);
+      // Stock moves in the same transaction: the sale and its stock are saved
+      // together or not at all.
+      // Quotations are estimates, not completed sales — stock is only deducted
+      // once a quotation is converted to a real Invoice (a fresh insertInvoice
+      // call with type == 'Invoice' at conversion time). Drafts aren't a
+      // committed sale yet either — stock moves when the draft is finalized.
+      // Delivery notes never move stock: from an invoice it's already out, and
+      // a standalone one deducts when converted to an invoice.
+      if (invoice.type == 'Quotation' || invoice.type == 'Delivery Note' ||
+          invoice.isDraft) {
+        return;
+      }
+      for (var item in invoice.items) {
+        final product = await ProductService.getProductById(item.product.id, ex: txn);
+        if (product != null && !product.unlimitedStock) {
+          if (await BatchService.tracksProduct(product.id, ex: txn)) {
+            await _takeFromBatch(txn, invoice, item);
+          } else {
+            final newStock = product.stock - item.quantity.round();
+            await ProductService.updateProductStock(product.id, newStock, ex: txn);
+          }
         }
       }
-    }
+    });
   }
 
   // Batch-wise stock (BatchStockPlan.md P4): the sale leaves the line's
@@ -164,20 +167,20 @@ class InvoiceService {
   // [preBatch]: an edited line of a sale from before batch mode, still with
   // no batch → its default batch (where its stock went back), unstamped,
   // so a re-save moves nothing between batches.
-  static Future<void> _takeFromBatch(Invoice invoice, InvoiceItem item,
+  static Future<void> _takeFromBatch(
+      DatabaseExecutor txn, Invoice invoice, InvoiceItem item,
       {String? savedBatchId, bool preBatch = false}) async {
     final productId = item.product.id;
-    await BatchService.reconcileProduct(productId);
+    await BatchService.reconcileProduct(productId, ex: txn);
     final batch = preBatch
-        ? await BatchService.defaultBatch(productId)
-        : await BatchService.pickForSale(productId, preferredBatchId: item.batchId);
+        ? await BatchService.defaultBatch(productId, ex: txn)
+        : await BatchService.pickForSale(productId, preferredBatchId: item.batchId, ex: txn);
     await BatchService.moveForSale(batch.id, -item.quantity.round(),
-        invoiceId: invoice.id, date: invoice.date);
+        invoiceId: invoice.id, date: invoice.date, ex: txn);
     if (preBatch || batch.id == savedBatchId) return;
     item.batchId = batch.id;
     item.metadata = batch.snapshotOn(item.metadata);
-    final db = await dbHelper.database;
-    await db.update('invoice_items',
+    await txn.update('invoice_items',
         {'batch_id': batch.id, 'line_metadata': jsonEncode(item.metadata!.toMap())},
         where: 'id = ?', whereArgs: [item.id]);
   }
@@ -343,65 +346,66 @@ class InvoiceService {
           'batch_id': item.batchId,
         });
       }
+      await InvoiceTotalService.store(txn, invoiceId: invoice.id);
+
+      // Quotations never touched stock on creation, so editing one doesn't
+      // touch it either — only a real Invoice's edit restores/re-deducts.
+      // Same for delivery notes.
+      if (invoice.type == 'Quotation' || invoice.type == 'Delivery Note') return;
+
+      // Restore stock for old items — only if it was
+      // actually deducted, i.e. the saved row wasn't a draft.
+      if (!oldWasDraft) {
+        for (var oldItem in oldItems) {
+          final product = await ProductService.getProductById(
+              oldItem['product_id'] as String, ex: txn);
+          if (product != null && !product.unlimitedStock) {
+            final rawQty = oldItem['quantity'];
+            final oldQty = rawQty is int ? rawQty : (rawQty as double).round();
+            if (await BatchService.tracksProduct(product.id, ex: txn)) {
+              await BatchService.reconcileProduct(product.id, ex: txn);
+              final batch = await BatchService.pickForReturn(product.id,
+                  batchId: oldItem['batch_id'] as String?, ex: txn);
+              await BatchService.moveForSale(batch.id, oldQty,
+                  invoiceId: invoice.id, date: invoice.date,
+                  notes: 'invoice update reversal', ex: txn);
+            } else {
+              final restoredStock = product.stock + oldQty;
+              await ProductService.updateProductStock(product.id, restoredStock, ex: txn);
+            }
+          }
+        }
+      }
+
+      // Deduct stock for new items — unless still a draft (finalizing a draft
+      // is the point stock actually gets committed for the first time).
+      if (!invoice.isDraft) {
+        // Saved (final) lines' batches: per item id, and products whose saved
+        // lines had no batch (sold before batch mode).
+        final savedBatch = <String, String?>{
+          if (!oldWasDraft)
+            for (final r in oldItems) r['id'] as String: r['batch_id'] as String?,
+        };
+        final preBatchProducts = {
+          if (!oldWasDraft)
+            for (final r in oldItems)
+              if (r['batch_id'] == null) r['product_id'] as String?,
+        };
+        for (var item in invoice.items) {
+          final product = await ProductService.getProductById(item.product.id, ex: txn);
+          if (product != null && !product.unlimitedStock) {
+            if (await BatchService.tracksProduct(product.id, ex: txn)) {
+              await _takeFromBatch(txn, invoice, item,
+                  savedBatchId: savedBatch[item.id],
+                  preBatch: item.batchId == null && preBatchProducts.contains(product.id));
+            } else {
+              final newStock = product.stock - item.quantity.round();
+              await ProductService.updateProductStock(product.id, newStock, ex: txn);
+            }
+          }
+        }
+      }
     });
-
-    // Quotations never touched stock on creation, so editing one doesn't
-    // touch it either — only a real Invoice's edit restores/re-deducts.
-    // Same for delivery notes.
-    if (invoice.type == 'Quotation' || invoice.type == 'Delivery Note') return;
-
-    // Restore stock for old items (outside transaction) — only if it was
-    // actually deducted, i.e. the saved row wasn't a draft.
-    if (!oldWasDraft) {
-      for (var oldItem in oldItems) {
-        final product = await ProductService.getProductById(
-            oldItem['product_id'] as String);
-        if (product != null && !product.unlimitedStock) {
-          final rawQty = oldItem['quantity'];
-          final oldQty = rawQty is int ? rawQty : (rawQty as double).round();
-          if (await BatchService.tracksProduct(product.id)) {
-            await BatchService.reconcileProduct(product.id);
-            final batch = await BatchService.pickForReturn(product.id,
-                batchId: oldItem['batch_id'] as String?);
-            await BatchService.moveForSale(batch.id, oldQty,
-                invoiceId: invoice.id, date: invoice.date,
-                notes: 'invoice update reversal');
-          } else {
-            final restoredStock = product.stock + oldQty;
-            await ProductService.updateProductStock(product.id, restoredStock);
-          }
-        }
-      }
-    }
-
-    // Deduct stock for new items — unless still a draft (finalizing a draft
-    // is the point stock actually gets committed for the first time).
-    if (!invoice.isDraft) {
-      // Saved (final) lines' batches: per item id, and products whose saved
-      // lines had no batch (sold before batch mode).
-      final savedBatch = <String, String?>{
-        if (!oldWasDraft)
-          for (final r in oldItems) r['id'] as String: r['batch_id'] as String?,
-      };
-      final preBatchProducts = {
-        if (!oldWasDraft)
-          for (final r in oldItems)
-            if (r['batch_id'] == null) r['product_id'] as String?,
-      };
-      for (var item in invoice.items) {
-        final product = await ProductService.getProductById(item.product.id);
-        if (product != null && !product.unlimitedStock) {
-          if (await BatchService.tracksProduct(product.id)) {
-            await _takeFromBatch(invoice, item,
-                savedBatchId: savedBatch[item.id],
-                preBatch: item.batchId == null && preBatchProducts.contains(product.id));
-          } else {
-            final newStock = product.stock - item.quantity.round();
-            await ProductService.updateProductStock(product.id, newStock);
-          }
-        }
-      }
-    }
   }
 
   static Future<double> getPreviousBalanceDueForInvoice(Invoice invoice) async {
@@ -454,14 +458,7 @@ class InvoiceService {
     ];
     final invoiceRows = await db.query(
       'invoices',
-      columns: [
-        'id',
-        'tax_rate',
-        'tax_mode',
-        'additional_costs',
-        'invoice_discount_type',
-        'invoice_discount_value',
-      ],
+      columns: ['id', 'total_amount'],
       where: invoiceWhere,
       whereArgs: invoiceArgs,
     );
@@ -479,13 +476,6 @@ class InvoiceService {
     if (invoiceRows.isEmpty) return 0.0;
 
     // Subquery instead of one `?` per id — see Issues.md #36.
-    final itemRows = await db.rawQuery(
-      'SELECT invoice_id, unit_price, product_price, quantity, discount, '
-      'discount_per_unit, discount_is_percent, extra_cost, product_tax_rate, product_price_includes_tax '
-      'FROM invoice_items WHERE invoice_id IN '
-      '(SELECT id FROM invoices WHERE $invoiceWhere) ORDER BY rowid ASC',
-      invoiceArgs,
-    );
     final paymentRows = await db.rawQuery(
       'SELECT invoice_id, COALESCE(SUM(amount_paid), 0.0) as paid '
       'FROM invoice_payments WHERE invoice_id IN '
@@ -493,12 +483,6 @@ class InvoiceService {
       'GROUP BY invoice_id',
       invoiceArgs,
     );
-
-    final itemsByInvoice = <String, List<Map<String, dynamic>>>{};
-    for (final row in itemRows) {
-      final invoiceId = row['invoice_id'] as String;
-      itemsByInvoice.putIfAbsent(invoiceId, () => []).add(row);
-    }
 
     final paidByInvoice = <String, double>{};
     for (final row in paymentRows) {
@@ -509,24 +493,8 @@ class InvoiceService {
     double previousBalanceDue = 0.0;
     for (final row in invoiceRows) {
       final invoiceId = row['id'] as String;
-      final rowTaxMode = TaxModeExtension.fromKey(row['tax_mode'] as String?);
-      final rowTaxRate = (row['tax_rate'] as num?)?.toDouble() ?? 0.0;
-      final totals = InvoiceTotalsCalculator.totals(
-        lines: (itemsByInvoice[invoiceId] ?? []).map((r) =>
-            InvoiceTotalsCalculator.lineFromDbRow(r,
-                taxMode: rowTaxMode, globalTaxRatePercent: rowTaxRate * 100)),
-        taxMode: rowTaxMode,
-        globalTaxRate: rowTaxRate,
-        globalTaxRateFormat: TaxRateFormat.fraction,
-        additionalCosts:
-            AdditionalCost.listFromJson(row['additional_costs'] as String?),
-        invoiceDiscountType: InvoiceDiscountTypeExtension.fromKey(
-            row['invoice_discount_type'] as String?),
-        invoiceDiscountValue:
-            (row['invoice_discount_value'] as num?)?.toDouble() ?? 0.0,
-      );
       previousBalanceDue += InvoiceCalculator.outstanding(
-        total: totals.total,
+        total: (row['total_amount'] as num).toDouble(),
         paid: paidByInvoice[invoiceId] ?? 0.0,
       );
     }
@@ -781,23 +749,8 @@ class InvoiceService {
         _listWhere(searchQuery, filterType, customerId, filter);
     final order = orderAscending ? 'ASC' : 'DESC';
     final orderClause = orderBy == 'customer_name'
-        ? 'customer_name COLLATE NOCASE $order'
-        : '$orderBy $order';
-
-    if (filter.needsBalance) {
-      final ids = await _idsPassingBalanceFilter(
-          db, where, whereArgs, filter, orderClause);
-      final pageIds = ids.skip(page * pageSize).take(pageSize).toList();
-      if (pageIds.isEmpty) return [];
-      // pageIds <= pageSize (max 100) — well under the 999-variable limit.
-      final pageMaps = await db.query(
-        'invoices',
-        where: 'id IN (${List.filled(pageIds.length, '?').join(',')})',
-        whereArgs: pageIds,
-        orderBy: orderClause,
-      );
-      return _buildInvoiceList(pageMaps);
-    }
+        ? 'customer_name COLLATE NOCASE $order, id'
+        : '$orderBy $order, id'; // id: same names/dates keep their place across pages
 
     final invoiceMaps = await db.query(
       'invoices',
@@ -821,11 +774,6 @@ class InvoiceService {
 
     final (where, whereArgs) =
         _listWhere(searchQuery, filterType, customerId, filter);
-    if (filter.needsBalance) {
-      return (await _idsPassingBalanceFilter(
-              db, where, whereArgs, filter, 'id DESC'))
-          .length;
-    }
     final result = await db.rawQuery(
       'SELECT COUNT(*) FROM invoices WHERE $where',
       whereArgs.isEmpty ? null : whereArgs,
@@ -875,7 +823,7 @@ class InvoiceService {
         'due_today' => DateTime(today.year, today.month, today.day + 1),
         'due_week' => today.add(const Duration(days: 7)),
         'due_month' => DateTime(today.year, today.month + 1, today.day),
-        _ => null, // 'overdue': due before today; balance checked in Dart
+        _ => null, // 'overdue': due before today, with a balance (below)
       };
       whereParts.add('due_date IS NOT NULL');
       if (end == null) {
@@ -897,112 +845,28 @@ class InvoiceService {
     } else if (filter.hideDeclined) {
       whereParts.add("(status IS NULL OR status != 'declined')");
     }
+    // Balance filters — same rules as InvoiceCalculator. Paid includes
+    // write-offs.
+    const eps = InvoiceCalculator.moneyEpsilon;
+    const paid = '(SELECT COALESCE(SUM(ip.amount_paid), 0.0) '
+        'FROM invoice_payments ip WHERE ip.invoice_id = invoices.id)';
+    const settled = 'total_amount - $paid <= $eps';
+    final paymentFilter =
+        filter.paymentStatus != 'all' && filter.paymentStatus != 'declined';
+    // Declined invoices owe nothing.
+    if (filter.dueDate == 'overdue' || paymentFilter) {
+      whereParts.add("(status IS NULL OR status != 'declined')");
+    }
+    if (filter.dueDate == 'overdue') whereParts.add('NOT ($settled)');
+    if (filter.hidePaid) whereParts.add("NOT (type = 'Invoice' AND $settled)");
+    if (paymentFilter) {
+      whereParts.add(switch (filter.paymentStatus) {
+        'unpaid' => '$paid <= $eps',
+        'paid' => '$paid > $eps AND $settled',
+        _ => '$paid > $eps AND NOT ($settled)', // partial
+      });
+    }
     return (whereParts.join(' AND '), whereArgs);
-  }
-
-  /// Ids (in [orderClause] order) of invoices matching [where] whose balance
-  /// passes [filter]'s hidePaid / overdue / paymentStatus. Invoice totals
-  /// aren't stored, so they're computed here over the SQL-filtered set
-  /// (Issues.md #41 would make this plain SQL).
-  static Future<List<String>> _idsPassingBalanceFilter(
-    Database db,
-    String where,
-    List<Object?> whereArgs,
-    InvoiceListFilter filter,
-    String orderClause,
-  ) async {
-    final rows = await db.query(
-      'invoices',
-      columns: [
-        'id',
-        'type',
-        'status',
-        'due_date',
-        'tax_rate',
-        'tax_mode',
-        'additional_costs',
-        'invoice_discount_type',
-        'invoice_discount_value',
-      ],
-      where: where,
-      whereArgs: whereArgs,
-      orderBy: orderClause,
-    );
-    if (rows.isEmpty) return [];
-
-    final subquery = '(SELECT id FROM invoices WHERE $where)';
-    final itemRows = await db.rawQuery(
-      'SELECT invoice_id, unit_price, product_price, quantity, discount, '
-      'discount_per_unit, discount_is_percent, extra_cost, product_tax_rate, product_price_includes_tax '
-      'FROM invoice_items WHERE invoice_id IN $subquery ORDER BY rowid ASC',
-      whereArgs,
-    );
-    final paymentRows = await db.rawQuery(
-      'SELECT invoice_id, COALESCE(SUM(amount_paid), 0.0) as paid '
-      'FROM invoice_payments WHERE invoice_id IN $subquery '
-      'GROUP BY invoice_id',
-      whereArgs,
-    );
-
-    final itemsByInvoice = <String, List<Map<String, dynamic>>>{};
-    for (final row in itemRows) {
-      itemsByInvoice.putIfAbsent(row['invoice_id'] as String, () => []).add(row);
-    }
-    final paidByInvoice = <String, double>{
-      for (final row in paymentRows)
-        row['invoice_id'] as String: (row['paid'] as num).toDouble()
-    };
-
-    final ids = <String>[];
-    for (final row in rows) {
-      final id = row['id'] as String;
-      // Declined invoices owe nothing — keep them out of overdue/payment-status filters.
-      final paymentFilter = filter.paymentStatus != 'all' &&
-          filter.paymentStatus != 'declined'; // 'declined' is done in SQL
-      if (row['status'] == 'declined' &&
-          (filter.dueDate == 'overdue' || paymentFilter)) {
-        continue;
-      }
-      final taxMode = TaxModeExtension.fromKey(row['tax_mode'] as String?);
-      final taxRate = (row['tax_rate'] as num?)?.toDouble() ?? 0.0;
-      final total = InvoiceTotalsCalculator.totals(
-        lines: (itemsByInvoice[id] ?? []).map((r) =>
-            InvoiceTotalsCalculator.lineFromDbRow(r,
-                taxMode: taxMode, globalTaxRatePercent: taxRate * 100)),
-        taxMode: taxMode,
-        globalTaxRate: taxRate,
-        globalTaxRateFormat: TaxRateFormat.fraction,
-        additionalCosts:
-            AdditionalCost.listFromJson(row['additional_costs'] as String?),
-        invoiceDiscountType: InvoiceDiscountTypeExtension.fromKey(
-            row['invoice_discount_type'] as String?),
-        invoiceDiscountValue:
-            (row['invoice_discount_value'] as num?)?.toDouble() ?? 0.0,
-      ).total;
-      final paid = paidByInvoice[id] ?? 0.0;
-      final outstanding =
-          InvoiceCalculator.outstanding(total: total, paid: paid);
-
-      if (filter.hidePaid &&
-          row['type'] == 'Invoice' &&
-          outstanding <= InvoiceCalculator.moneyEpsilon) {
-        continue;
-      }
-      if (filter.dueDate == 'overdue' &&
-          !InvoiceCalculator.isOverdue(
-            dueDate: DateTime.tryParse(row['due_date'] as String? ?? ''),
-            outstanding: outstanding,
-          )) {
-        continue;
-      }
-      if (paymentFilter &&
-          InvoiceCalculator.paymentStatus(total: total, paid: paid).name !=
-              filter.paymentStatus) {
-        continue;
-      }
-      ids.add(id);
-    }
-    return ids;
   }
 
   // Used to gate whether numbering settings (prefix/starting number) can
@@ -1355,8 +1219,8 @@ class InvoiceService {
 
   /// Returns invoice count, total revenue collected, and total outstanding
   /// using batch SQL — avoids loading full Invoice objects for summary data.
-  static Future<({int count, double revenue, double outstanding})>
-      getDashboardFinancials() async {
+  /// Also every overdue invoice's count and the 10 oldest of them.
+  static Future<DashboardFinancials> getDashboardFinancials() async {
     final db = await dbHelper.database;
 
     // Count — drafts aren't a committed transaction yet.
@@ -1379,24 +1243,24 @@ class InvoiceService {
     );
     final revenue = (revenueResult.first['revenue'] as num?)?.toDouble() ?? 0.0;
 
-    // Outstanding: batch-load invoice rows + items + payments (3 queries, no N+1)
+    // Outstanding: invoice rows + payments (2 queries, no N+1)
     final invoiceRows = await db.query(
       'invoices',
-      columns: [
-        'id',
-        'tax_rate',
-        'tax_mode',
-        'additional_costs',
-        'invoice_discount_type',
-        'invoice_discount_value',
-      ],
+      columns: ['id', 'total_amount', 'due_date'],
       where: "type = ? AND deleted_at IS NULL AND is_draft = 0 "
           "AND (status IS NULL OR status != 'declined')",
       whereArgs: ['Invoice'],
+      orderBy: 'due_date ASC, id ASC',
     );
 
     if (invoiceRows.isEmpty) {
-      return (count: count, revenue: revenue, outstanding: 0.0);
+      return (
+        count: count,
+        revenue: revenue,
+        outstanding: 0.0,
+        overdueCount: 0,
+        overdue: <Invoice>[],
+      );
     }
 
     // Subquery instead of one `?` per id — see Issues.md #36.
@@ -1404,25 +1268,11 @@ class InvoiceService {
         "WHERE type = 'Invoice' AND deleted_at IS NULL "
         "AND (status IS NULL OR status != 'declined'))";
 
-    final itemRows = await db.rawQuery(
-      'SELECT invoice_id, unit_price, product_price, quantity, discount, '
-      'discount_per_unit, discount_is_percent, extra_cost, product_tax_rate, product_price_includes_tax '
-      'FROM invoice_items WHERE invoice_id IN $invoiceSubquery ORDER BY rowid ASC',
-    );
-
     final paymentSums = await db.rawQuery(
       'SELECT invoice_id, COALESCE(SUM(amount_paid), 0.0) as paid '
       'FROM invoice_payments WHERE invoice_id IN $invoiceSubquery '
       'GROUP BY invoice_id',
     );
-
-    final itemsByInvoice = <String, List<Map<String, dynamic>>>{};
-    for (final row in itemRows) {
-      final invId = row['invoice_id'] as String;
-      itemsByInvoice
-          .putIfAbsent(invId, () => [])
-          .add(row as Map<String, dynamic>);
-    }
 
     final paidByInvoice = <String, double>{};
     for (final row in paymentSums) {
@@ -1431,32 +1281,37 @@ class InvoiceService {
     }
 
     double outstanding = 0.0;
+    final overdueIds = <String>[]; // oldest due date first
     for (final inv in invoiceRows) {
       final invId = inv['id'] as String;
-      final taxRate = (inv['tax_rate'] as num?)?.toDouble() ?? 0.0;
-      final taxMode = inv['tax_mode'] as String? ?? 'global';
-      final invTaxMode = TaxModeExtension.fromKey(taxMode);
-      final items = itemsByInvoice[invId] ?? [];
-
-      final totals = InvoiceTotalsCalculator.totals(
-        lines: items.map((r) => InvoiceTotalsCalculator.lineFromDbRow(r,
-            taxMode: invTaxMode, globalTaxRatePercent: taxRate * 100)),
-        taxMode: invTaxMode,
-        globalTaxRate: taxRate,
-        globalTaxRateFormat: TaxRateFormat.fraction,
-        additionalCosts:
-            AdditionalCost.listFromJson(inv['additional_costs'] as String?),
-        invoiceDiscountType: InvoiceDiscountTypeExtension.fromKey(
-            inv['invoice_discount_type'] as String?),
-        invoiceDiscountValue:
-            (inv['invoice_discount_value'] as num?)?.toDouble() ?? 0.0,
-      );
-      final total = totals.total;
+      final total = (inv['total_amount'] as num).toDouble();
       final paid = paidByInvoice[invId] ?? 0.0;
-      outstanding += InvoiceCalculator.outstanding(total: total, paid: paid);
+      final due = InvoiceCalculator.outstanding(total: total, paid: paid);
+      outstanding += due;
+      if (InvoiceCalculator.isOverdue(
+          dueDate: DateTime.tryParse(inv['due_date'] as String? ?? ''),
+          outstanding: due)) {
+        overdueIds.add(invId);
+      }
     }
 
-    return (count: count, revenue: revenue, outstanding: outstanding);
+    final oldest = overdueIds.take(10).toList();
+    final overdue = oldest.isEmpty
+        ? <Invoice>[]
+        : await _buildInvoiceList(await db.query(
+            'invoices',
+            where: 'id IN (${List.filled(oldest.length, '?').join(',')})',
+            whereArgs: oldest,
+            orderBy: 'due_date ASC, id ASC',
+          ));
+
+    return (
+      count: count,
+      revenue: revenue,
+      outstanding: outstanding,
+      overdueCount: overdueIds.length,
+      overdue: overdue,
+    );
   }
 
   /// Active (not cancelled, not trashed) delivery note of each invoice in
@@ -1513,31 +1368,6 @@ class InvoiceService {
             inv.status != 'declined' &&
             inv.outstandingBalance > InvoiceCalculator.moneyEpsilon)
         .toList();
-  }
-
-  /// Invoices past their due_date that are not fully paid, up to [limit] rows.
-  static Future<List<Invoice>> getOverdueInvoices({int limit = 10}) async {
-    final db = await dbHelper.database;
-    final todayStart = AppDate.dateKeyStart(DateTime.now());
-    // Fetch more than limit to account for some already being paid
-    final rows = await db.query(
-      'invoices',
-      where: 'deleted_at IS NULL AND type = ? AND is_draft = 0 '
-          'AND due_date IS NOT NULL AND due_date < ?',
-      whereArgs: ['Invoice', todayStart],
-      orderBy: 'due_date ASC',
-      limit: limit * 3,
-    );
-    final invoices = await _buildInvoiceList(rows);
-    final overdue = invoices
-        .where((inv) =>
-            inv.status != 'declined' &&
-            InvoiceCalculator.isOverdue(
-              dueDate: inv.dueDate,
-              outstanding: inv.outstandingBalance,
-            ))
-        .toList();
-    return overdue.length > limit ? overdue.sublist(0, limit) : overdue;
   }
 
   /// This customer's not-fully-paid invoices, oldest first, across all

@@ -231,6 +231,7 @@ class ExportService {
         previousBalanceDue: previousBalanceDue,
       );
       final bytes = await pdf.save();
+      invoice.pdfAttachments = const []; // photos are in the PDF now
       final filename = PDFService.buildPdfFilename(invoice);
       await File(p.join(exportDir.path, filename)).writeAsBytes(bytes);
       onProgress?.call(i + 1, invoices.length);
@@ -252,27 +253,37 @@ class ExportService {
     final output = OutputFileStream(savePath);
     final encoder = ZipEncoder()..startEncode(output);
 
-    for (int i = 0; i < invoices.length; i++) {
-      final invoice = invoices[i];
-      final previousBalanceDue = s.showPreviousBalance
-          ? await BackendServices.invoices.getPreviousBalanceDueForInvoice(invoice)
-          : 0.0;
-      await PDFService.attachReturnInfo(invoice);
-      await PDFService.attachPdfAttachments(invoice);
-      final pdf = PDFService.generateInvoicePDFWithSettings(
-        invoice,
-        s,
-        previousBalanceDue: previousBalanceDue,
-      );
-      final bytes = await pdf.save();
-      final filename = PDFService.buildPdfFilename(invoice);
-      encoder
-          .add(ArchiveFile(filename, bytes.length, Uint8List.fromList(bytes)));
-      onProgress?.call(i + 1, invoices.length);
-    }
+    try {
+      for (int i = 0; i < invoices.length; i++) {
+        final invoice = invoices[i];
+        final previousBalanceDue = s.showPreviousBalance
+            ? await BackendServices.invoices.getPreviousBalanceDueForInvoice(invoice)
+            : 0.0;
+        await PDFService.attachReturnInfo(invoice);
+        await PDFService.attachPdfAttachments(invoice);
+        final pdf = PDFService.generateInvoicePDFWithSettings(
+          invoice,
+          s,
+          previousBalanceDue: previousBalanceDue,
+        );
+        final bytes = await pdf.save();
+        invoice.pdfAttachments = const []; // photos are in the PDF now
+        final filename = PDFService.buildPdfFilename(invoice);
+        encoder
+            .add(ArchiveFile(filename, bytes.length, Uint8List.fromList(bytes)));
+        onProgress?.call(i + 1, invoices.length);
+      }
 
-    encoder.endEncode();
-    await output.close();
+      encoder.endEncode();
+      await output.close();
+    } catch (_) {
+      // Don't leave half a ZIP behind.
+      try {
+        await output.close();
+        await File(savePath).delete();
+      } catch (_) {}
+      rethrow;
+    }
     return savePath;
   }
 }

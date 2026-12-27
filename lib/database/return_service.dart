@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:sqflite/sqflite.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:invoiso/database/invoice_total_service.dart';
 import 'package:invoiso/common/common.dart';
 import 'package:invoiso/database/batch_service.dart';
 import 'package:invoiso/database/database_helper.dart';
@@ -56,10 +57,11 @@ class ReturnService {
       for (final item in creditNote.items) {
         await txn.insert('invoice_items', _itemRow(item, creditNote.id));
       }
+      await InvoiceTotalService.store(txn, invoiceId: creditNote.id);
+      await _restock(txn, creditNote, direction: 1);
     });
 
-    // Settlement — each step is self-contained, run after the row is committed
-    // (same shape as InvoiceService doing stock outside its insert txn).
+    // Settlement — each step is self-contained, run after the row is committed.
     switch (settlement) {
       case CreditSettlement.reduceInvoice:
         final applied = originalInvoice == null
@@ -97,7 +99,6 @@ class ReturnService {
         break;
     }
 
-    await _restock(creditNote, direction: 1);
     AppLogger.d(
         _tag, 'Credit note ${creditNote.invoiceNumber} (${settlement?.key})');
   }
@@ -119,6 +120,7 @@ class ReturnService {
       for (final item in debitNote.items) {
         await txn.insert('invoice_items', _itemRow(item, debitNote.id));
       }
+      await InvoiceTotalService.store(txn, invoiceId: debitNote.id);
     });
     AppLogger.d(_tag, 'Debit note ${debitNote.invoiceNumber} created');
   }
@@ -278,9 +280,8 @@ class ReturnService {
           'Cannot void: a refund was already paid against this credit note');
     }
 
-    await _restock(cn, direction: -1);
-
     await db.transaction((txn) async {
+      await _restock(txn, cn, direction: -1);
       await txn.delete('refunds',
           where: 'credit_note_id = ?', whereArgs: [creditNoteId]);
       await txn.delete('customer_credits',
@@ -529,21 +530,22 @@ class ReturnService {
   /// Batch-wise stock (BatchStockPlan.md P5): into / out of the line's batch
   /// (the one it was sold from), else the product's default batch — where a
   /// pre-batch sale's stock went; ledger row per move.
-  static Future<void> _restock(Invoice cn, {required int direction}) async {
+  static Future<void> _restock(DatabaseExecutor txn, Invoice cn,
+      {required int direction}) async {
     for (final item in cn.items) {
       if (!item.restocked) continue;
-      final p = await ProductService.getProductById(item.product.id);
+      final p = await ProductService.getProductById(item.product.id, ex: txn);
       if (p == null || p.unlimitedStock) continue;
-      if (await BatchService.tracksProduct(p.id)) {
-        await BatchService.reconcileProduct(p.id);
-        final batch = await BatchService.pickForReturn(p.id, batchId: item.batchId);
+      if (await BatchService.tracksProduct(p.id, ex: txn)) {
+        await BatchService.reconcileProduct(p.id, ex: txn);
+        final batch = await BatchService.pickForReturn(p.id, batchId: item.batchId, ex: txn);
         await BatchService.moveForSale(batch.id, direction * item.quantity.round(),
             invoiceId: cn.id, date: direction > 0 ? cn.date : DateTime.now(),
-            notes: direction > 0 ? 'credit note' : 'credit note void');
+            notes: direction > 0 ? 'credit note' : 'credit note void', ex: txn);
         continue;
       }
       await ProductService.updateProductStock(
-          p.id, p.stock + direction * item.quantity.round());
+          p.id, p.stock + direction * item.quantity.round(), ex: txn);
     }
   }
 

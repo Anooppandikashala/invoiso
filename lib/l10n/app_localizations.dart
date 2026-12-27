@@ -354,6 +354,12 @@ abstract class AppLocalizations {
   /// **'Retry'**
   String get actionRetry;
 
+  /// No description provided for @loadFailedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the data: {error}'**
+  String loadFailedMessage(String error);
+
   /// No description provided for @splashInitializingMessage.
   ///
   /// In en, this message translates to:
@@ -13669,6 +13675,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Suppliers without GSTIN, phone or email can\'t be matched, so check the list first.'**
   String get cloudImportUnmatchedSuppliersMessage;
+
+  /// No description provided for @accessibilityMarkupLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost & Markup'**
+  String get accessibilityMarkupLabel;
+
+  /// No description provided for @accessibilityMarkupSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Works out sale prices from cost: type a markup % and the price is filled in. Never printed on invoices.'**
+  String get accessibilityMarkupSubtitle;
+
+  /// No description provided for @fieldMarkupPercentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Markup %'**
+  String get fieldMarkupPercentLabel;
+
+  /// No description provided for @fieldLineCostLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost (excl. tax)'**
+  String get fieldLineCostLabel;
+
+  /// No description provided for @fieldNotOnInvoiceHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Not shown on invoice'**
+  String get fieldNotOnInvoiceHelper;
 }
 
 class _AppLocalizationsDelegate

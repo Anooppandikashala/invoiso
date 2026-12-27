@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
+import 'package:invoiso/widgets/load_error.dart';
 import 'package:invoiso/common/common.dart';
 import 'package:invoiso/domain/invoice_calculator.dart';
 import 'package:invoiso/l10n/app_localizations.dart';
@@ -80,7 +81,23 @@ class _ApplyPaymentDialogState extends ConsumerState<ApplyPaymentDialog> {
     super.dispose();
   }
 
+  Object? _loadError;
+
   Future<void> _loadPayments() async {
+    if (_loadError != null) setState(() => _loadError = null);
+    try {
+      await _fetchPayments();
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _loadError = e;
+          _isLoadingPayments = true; // balance unknown: no paying until Retry
+        });
+      }
+    }
+  }
+
+  Future<void> _fetchPayments() async {
     final payments = await ref
         .read(paymentRepositoryProvider)
         .getPaymentsForInvoice(widget.invoice.id);
@@ -138,6 +155,7 @@ class _ApplyPaymentDialogState extends ConsumerState<ApplyPaymentDialog> {
 
       if (mounted) {
         setState(() => _isSaving = false);
+        if (_loadError != null) return; // saved, but the new balance is unknown
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(_outstanding <= InvoiceCalculator.moneyEpsilon
@@ -391,7 +409,7 @@ class _ApplyPaymentDialogState extends ConsumerState<ApplyPaymentDialog> {
                         const SizedBox(width: 12),
                         PaymentSummaryCard(
                           label: l10n.paymentDialogAmountPaidLabel,
-                          value: '$sym ${AmountFormat.money(_totalPaid)}',
+                          value: _loadError != null ? '—' : '$sym ${AmountFormat.money(_totalPaid)}',
                           color: Colors.green,
                         ),
                         const SizedBox(width: 12),
@@ -406,7 +424,7 @@ class _ApplyPaymentDialogState extends ConsumerState<ApplyPaymentDialog> {
                         const SizedBox(width: 12),
                         PaymentSummaryCard(
                           label: l10n.dashboardOutstandingLabel,
-                          value: '$sym ${AmountFormat.money(_outstanding)}',
+                          value: _loadError != null ? '—' : '$sym ${AmountFormat.money(_outstanding)}',
                           color: _outstanding <= InvoiceCalculator.moneyEpsilon
                               ? Colors.green
                               : Colors.orange,
@@ -425,7 +443,9 @@ class _ApplyPaymentDialogState extends ConsumerState<ApplyPaymentDialog> {
                                 .onSurfaceVariant)),
                     const SizedBox(height: 8),
 
-                    if (_isLoadingPayments)
+                    if (_loadError != null)
+                      LoadError(error: _loadError!, onRetry: _loadPayments)
+                    else if (_isLoadingPayments)
                       const Center(
                           child: Padding(
                         padding: EdgeInsets.all(16),

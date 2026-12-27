@@ -118,8 +118,7 @@ pw.MultiPage buildMinimalTemplate(
       theme: pdfTheme,
       margin: pageMargins.apply(pw.EdgeInsets.all(PdfLayout.defaultHMargin)),
       buildBackground: fullPageWatermark
-          ? (context) =>
-              buildFullPageWatermark(watermarkBytes, watermarkOpacity)
+          ? fullPageWatermarkBuilder(watermarkBytes, watermarkOpacity)
           : null,
       buildForeground: invoice.status == 'declined'
           ? (context) => buildDeclinedStamp()

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
+import 'package:invoiso/widgets/load_error.dart';
 import 'package:invoiso/common/common.dart';
 import 'package:invoiso/common/constants.dart';
 import 'package:invoiso/domain/invoice_calculator.dart';
@@ -184,8 +185,13 @@ class _PurchaseBillListViewState extends ConsumerState<_PurchaseBillListView> {
 
   int get _totalPages => (_totalCount / _pageSize).ceil();
 
+  int _pageRequestId = 0;
+
   Future<void> _loadPage() async {
     if (!mounted) return;
+    final requestId = ++_pageRequestId;
+    // A newer load has started: its result is the one to show.
+    bool stale() => !mounted || requestId != _pageRequestId;
     setState(() => _isLoading = true);
     try {
       final billRepo = ref.read(purchaseBillRepositoryProvider);
@@ -194,43 +200,27 @@ class _PurchaseBillListViewState extends ConsumerState<_PurchaseBillListView> {
           page: _currentPage,
           pageSize: _pageSize,
           searchQuery: _searchQuery,
+          status: _statusFilter,
           orderBy: _sortField,
           orderAscending: _sortAscending,
         ),
-        billRepo.getPurchaseBillCount(searchQuery: _searchQuery),
+        billRepo.getPurchaseBillCount(
+            searchQuery: _searchQuery, status: _statusFilter),
       ]);
-      var bills = results[0] as List<PurchaseBill>;
+      final bills = results[0] as List<PurchaseBill>;
       final count = results[1] as int;
+      if (stale()) return;
+      // A payment or delete can empty the last page; go to the new last page.
+      if (bills.isEmpty && count > 0 && _currentPage > 0) {
+        _currentPage = (count - 1) ~/ _pageSize;
+        return _loadPage();
+      }
       final paidTotals = bills.isEmpty
           ? <String, double>{}
           : await ref
               .read(supplierPaymentRepositoryProvider)
               .getTotalPaidBatch(bills.map((b) => b.id).toList());
-      // Payment status isn't a DB column (derived from total vs paid), so —
-      // same tradeoff as InvoiceManagementScreenV2's own filters — it's
-      // applied to the already-paginated page rather than the query; a
-      // filtered page can show fewer than _pageSize rows.
-      if (_statusFilter != 'all') {
-        bills = bills.where((b) {
-          // Drafts only show under the Draft filter, never as paid/unpaid.
-          if (_statusFilter == 'draft' || b.isDraft) {
-            return _statusFilter == 'draft' && b.isDraft;
-          }
-          final paid = paidTotals[b.id] ?? 0.0;
-          final status = PurchaseBillCalculator.paymentStatus(total: b.total, paid: paid);
-          switch (_statusFilter) {
-            case 'paid':
-              return status == PaymentStatus.paid;
-            case 'partial':
-              return status == PaymentStatus.partial;
-            case 'unpaid':
-              return status == PaymentStatus.unpaid;
-            default:
-              return true;
-          }
-        }).toList();
-      }
-      if (!mounted) return;
+      if (stale()) return;
       setState(() {
         _bills = bills;
         _totalCount = count;
@@ -238,7 +228,7 @@ class _PurchaseBillListViewState extends ConsumerState<_PurchaseBillListView> {
         _isLoading = false;
       });
     } catch (e) {
-      if (mounted) {
+      if (mounted && !stale()) {
         setState(() => _isLoading = false);
         AppError.show(context,
             AppLocalizations.of(context)!.purchaseBillMgmtLoadErrorMessage(e.toString()),
@@ -1010,7 +1000,7 @@ class _PurchaseBillTrashDialogState extends ConsumerState<_PurchaseBillTrashDial
   Future<void> _restore(PurchaseBill bill) async {
     final l10n = AppLocalizations.of(context)!;
     await ref.read(purchaseBillRepositoryProvider).restorePurchaseBill(bill.id);
-    setState(() => _bills.removeWhere((b) => b.id == bill.id));
+    if (mounted) setState(() => _bills.removeWhere((b) => b.id == bill.id));
     widget.onRestored();
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -1120,7 +1110,23 @@ class _BillDetailDialogState extends ConsumerState<_BillDetailDialog> {
     _loadPayments();
   }
 
+  Object? _loadError;
+
   Future<void> _loadPayments() async {
+    if (_loadError != null) setState(() => _loadError = null);
+    try {
+      await _fetchPayments();
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _loadError = e;
+          _isLoadingPayments = true; // balance unknown: no paying until Retry
+        });
+      }
+    }
+  }
+
+  Future<void> _fetchPayments() async {
     final payments =
         await ref.read(supplierPaymentRepositoryProvider).getPaymentsForBill(widget.bill.id);
     if (mounted) {
@@ -1231,11 +1237,11 @@ class _BillDetailDialogState extends ConsumerState<_BillDetailDialog> {
                       children: [
                         PaymentSummaryTile(label: l10n.fieldTotalLabel, value: '$sym ${AmountFormat.money(bill.total)}', color: Colors.blue),
                         const SizedBox(width: 12),
-                        PaymentSummaryTile(label: l10n.paymentDialogAmountPaidLabel, value: '$sym ${AmountFormat.money(_totalPaid)}', color: Colors.green),
+                        PaymentSummaryTile(label: l10n.paymentDialogAmountPaidLabel, value: _loadError != null ? '—' : '$sym ${AmountFormat.money(_totalPaid)}', color: Colors.green),
                         const SizedBox(width: 12),
                         PaymentSummaryTile(
                           label: l10n.invoiceMgmtColOutstanding,
-                          value: '$sym ${AmountFormat.money(_outstanding)}',
+                          value: _loadError != null ? '—' : '$sym ${AmountFormat.money(_outstanding)}',
                           color: _outstanding <= 0 ? Colors.green : Colors.orange,
                         ),
                       ],
@@ -1243,7 +1249,9 @@ class _BillDetailDialogState extends ConsumerState<_BillDetailDialog> {
                     const SizedBox(height: 16),
                     Text(l10n.paymentDialogHistoryTitle, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurfaceVariant)),
                     const SizedBox(height: 8),
-                    if (_isLoadingPayments)
+                    if (_loadError != null)
+                      LoadError(error: _loadError!, onRetry: _loadPayments)
+                    else if (_isLoadingPayments)
                       const Center(child: Padding(padding: EdgeInsets.all(16), child: CircularProgressIndicator(strokeWidth: 2)))
                     else if (_payments.isEmpty)
                       Container(
@@ -1983,6 +1991,7 @@ class _PurchaseBillFormScreenState extends ConsumerState<_PurchaseBillFormScreen
     final businessNameCtrl = TextEditingController();
     final phoneCtrl = TextEditingController();
     final formKey = GlobalKey<FormState>();
+    var saving = false;
 
     final newSupplier = await showDialog<Supplier>(
       context: context,
@@ -2020,14 +2029,19 @@ class _PurchaseBillFormScreenState extends ConsumerState<_PurchaseBillFormScreen
           TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.actionCancel)),
           FilledButton(
             onPressed: () async {
-              if (!formKey.currentState!.validate()) return;
+              if (saving || !formKey.currentState!.validate()) return;
+              saving = true; // a double-click would add it twice
               final supplier = Supplier(
                 id: const Uuid().v4(),
                 name: nameCtrl.text.trim(),
                 businessName: businessNameCtrl.text.trim(),
                 phone: phoneCtrl.text.trim(),
               );
-              await ref.read(supplierRepositoryProvider).insertSupplier(supplier);
+              try {
+                await ref.read(supplierRepositoryProvider).insertSupplier(supplier);
+              } finally {
+                saving = false;
+              }
               ref.read(suppliersProvider.notifier).refresh();
               if (ctx.mounted) Navigator.pop(ctx, supplier);
             },

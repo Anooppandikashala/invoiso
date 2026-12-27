@@ -17,8 +17,8 @@ class CustomerService
     );
   }
 
-  static Future<void> updateCustomer(Customer customer) async {
-    final db = await dbHelper.database;
+  static Future<void> updateCustomer(Customer customer, {DatabaseExecutor? ex}) async {
+    final db = ex ?? await dbHelper.database;
 
     // Create a map without 'id' for update
     final updateMap = customer.toMap()..remove('id');
@@ -155,6 +155,20 @@ class CustomerService
     });
   }
 
+  /// CSV import: all rows in one transaction — fast, and a failure saves none.
+  static Future<void> importBatch(
+      {required List<Customer> added, required List<Customer> updated}) async {
+    final db = await dbHelper.database;
+    await db.transaction((txn) async {
+      for (final c in added) {
+        await txn.insert('customers', c.toMap());
+      }
+      for (final c in updated) {
+        await updateCustomer(c, ex: txn);
+      }
+    });
+  }
+
   // ─────────────────────────────────────────────
   // Customer management list (Issues.md #43) — one page + counts in SQL,
   // instead of loading every customer into memory. Rules mirror the old
@@ -233,7 +247,7 @@ class CustomerService
   }
 
   /// Ids only (not full rows) of every matching customer, in list order —
-  /// for orderings SQL can't do yet (outstanding, Issues.md #41).
+  /// for orderings done in Dart (outstanding).
   static Future<List<String>> getCustomerListIds({
     String query = '',
     String tab = 'all',

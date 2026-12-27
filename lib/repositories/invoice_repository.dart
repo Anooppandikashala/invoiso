@@ -1,6 +1,15 @@
 import 'package:invoiso/models/invoice.dart';
 import 'package:invoiso/models/invoice_list_filter.dart';
 
+/// Dashboard totals; [overdue] = the 10 oldest of the [overdueCount].
+typedef DashboardFinancials = ({
+  int count,
+  double revenue,
+  double outstanding,
+  int overdueCount,
+  List<Invoice> overdue,
+});
+
 abstract class InvoiceRepository {
   Future<void> insertInvoice(Invoice invoice);
   Future<void> updateInvoice(Invoice invoice);
@@ -67,13 +76,12 @@ abstract class InvoiceRepository {
   /// only, must not advance any counter. Call [generateNextInvoiceNumber]
   /// again at actual save time.
   Future<String> peekNextInvoiceNumber(String type);
-  Future<({int count, double revenue, double outstanding})> getDashboardFinancials();
+  Future<DashboardFinancials> getDashboardFinancials();
   /// Active delivery note per invoice id (not cancelled, not trashed).
   Future<Map<String, Invoice>> getActiveDeliveryNotes(List<String> invoiceIds);
   Future<List<Invoice>> getRecentInvoices(
       {int limit = 5, bool includeDeliveryNotes = false});
   Future<List<Invoice>> getDueSoonInvoices();
-  Future<List<Invoice>> getOverdueInvoices({int limit = 10});
   /// This customer's not-fully-paid invoices, oldest first, across all
   /// currencies — for applying one payment across several open invoices.
   Future<List<Invoice>> getOpenInvoicesForCustomer(String customerId);

@@ -34,8 +34,10 @@ import 'package:invoiso/domain/supplier_statement.dart';
 import 'package:invoiso/models/purchase_bill.dart';
 
 import '../common/supported_currencies.dart';
+import 'package:invoiso/utils/error_handler.dart';
 import 'package:invoiso/utils/formatters.dart';
 import 'package:invoiso/widgets/apply_payment_dialog.dart' show paymentMethodLabel;
+import 'package:invoiso/widgets/load_error.dart';
 
 // ─── Date preset enum ─────────────────────────────────────────────────────────
 
@@ -84,6 +86,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   bool _cashUpi = false;
   final Set<int> _loadedTabs = {};
   final Map<int, bool> _tabLoading = {};
+  // Bumped with each period / currency change; a load started before it is
+  // dropped instead of showing old figures under the new period.
+  int _loadEpoch = 0;
 
   _DatePreset _preset = _DatePreset.last3m;
   _CurrencyScope _currencyScope = _CurrencyScope.selected;
@@ -400,6 +405,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     if (!mounted) return;
     setState(() {
       _loadedTabs.clear();
+      _loadEpoch++;
       _tabLoading.clear();
       _invoiceExactDay = null;
     });
@@ -413,6 +419,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       _currencyScope = scope;
       _statementCurrencyCode = null;
       _loadedTabs.clear();
+      _loadEpoch++;
       _tabLoading.clear();
     });
     _loadTab(_selectedIndex);
@@ -423,20 +430,47 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     setState(() {
       _preset = p;
       _loadedTabs.clear();
+      _loadEpoch++;
       _tabLoading.clear();
     });
     _loadTab(_selectedIndex);
   }
 
+  // Failed first load of a tab / of the open sub-tab.
+  final Map<int, Object> _tabError = {};
+  final Map<int, Object> _sectionError = {}; // by tab
+
+  Future<void> _loadSection(int tab, Future<void> Function() load) async {
+    if (_sectionError[tab] != null) setState(() => _sectionError.remove(tab));
+    final epoch = _loadEpoch;
+    try {
+      await load();
+    } catch (e) {
+      if (mounted && epoch == _loadEpoch) setState(() => _sectionError[tab] = e);
+    }
+  }
+
+  Widget _sectionLoading(int tab, VoidCallback retry,
+          [EdgeInsets padding = const EdgeInsets.only(bottom: 24)]) =>
+      _sectionError[tab] != null
+          ? LoadError(error: _sectionError[tab]!, onRetry: retry)
+          : Padding(
+              padding: padding,
+              child: const Center(child: CircularProgressIndicator()),
+            );
+
   /// Aging summary + aged invoices, the first time an aging sub-tab shows.
-  Future<void> _loadArSection() async {
+  Future<void> _loadArSection() => _loadSection(1, _fetchArSection);
+
+  Future<void> _fetchArSection() async {
     if (_arSection == 0 || _agedLoaded) return;
+    final epoch = _loadEpoch;
     final repo = ref.read(reportRepositoryProvider);
     final r = await Future.wait([
       repo.getAgedReceivables(currencyCode: _reportCurrencyCode),
       repo.getAgedReceivableSummary(currencyCode: _reportCurrencyCode),
     ]);
-    if (!mounted) return;
+    if (!mounted || epoch != _loadEpoch) return;
     setState(() {
       _aged = (r[0] as List).cast<AgedReceivable>();
       _agedSummary = (r[1] as List).cast<AgedReceivableSummaryRow>();
@@ -445,16 +479,19 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   }
 
   /// HSN summary / Documents issued, the first time their sub-tab shows.
-  Future<void> _loadTaxSection() async {
+  Future<void> _loadTaxSection() => _loadSection(2, _fetchTaxSection);
+
+  Future<void> _fetchTaxSection() async {
     final (from, to) = _range;
+    final epoch = _loadEpoch;
     final repo = ref.read(reportRepositoryProvider);
     if (_taxSection == 1 && _hsnRows == null) {
       final rows =
           await repo.getHsnSummary(from, to, currencyCode: _reportCurrencyCode);
-      if (mounted) setState(() => _hsnRows = rows);
+      if (mounted && epoch == _loadEpoch) setState(() => _hsnRows = rows);
     } else if (_taxSection == 2 && _docRows == null) {
       final rows = await repo.getDocumentsIssued(from, to);
-      if (mounted) setState(() => _docRows = rows);
+      if (mounted && epoch == _loadEpoch) setState(() => _docRows = rows);
     } else if (_taxSection == 3 && _gstr1Report == null) {
       await _loadGstr1();
     } else if (_taxSection == 4 && _gstr3b == null) {
@@ -466,6 +503,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     if (_gstr3bLoading) return;
     setState(() => _gstr3bLoading = true);
     final (year, n) = _gstr1Period;
+    final quarterly = _gstr1Quarterly;
+    bool changed() =>
+        quarterly != _gstr1Quarterly || (year, n) != _gstr1Period;
     try {
       final summary = await Gstr3bService.load(
         _gstr1Quarterly
@@ -479,14 +519,20 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             ? ref.read(purchaseBillRepositoryProvider)
             : null,
       );
-      if (mounted) setState(() => _gstr3b = summary);
+      if (mounted && !changed()) setState(() => _gstr3b = summary);
+    } catch (_) {
+      if (!changed()) rethrow; // else the new period is loaded below
     } finally {
       if (mounted) setState(() => _gstr3bLoading = false);
     }
+    // Period picked meanwhile: that load was skipped, run it now.
+    if (mounted && changed()) await _loadTaxSection();
   }
 
   /// Purchases → Payables: unpaid bills aged by due date, as of today.
-  Future<void> _loadPayables() async {
+  Future<void> _loadPayables() => _loadSection(9, _fetchPayables);
+
+  Future<void> _fetchPayables() async {
     final bills =
         await ref.read(purchaseBillRepositoryProvider).getAllPurchaseBills();
     if (!mounted) return;
@@ -501,6 +547,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     if (_gstr1Loading) return;
     setState(() => _gstr1Loading = true);
     final (year, n) = _gstr1Period;
+    final quarterly = _gstr1Quarterly;
+    bool changed() =>
+        quarterly != _gstr1Quarterly || (year, n) != _gstr1Period;
     try {
       final report = await Gstr1Service.load(
         _gstr1Quarterly
@@ -510,16 +559,25 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         reports: ref.read(reportRepositoryProvider),
         companyInfo: ref.read(companyInfoRepositoryProvider),
       );
-      if (mounted) setState(() => _gstr1Report = report);
+      if (mounted && !changed()) setState(() => _gstr1Report = report);
+    } catch (_) {
+      if (!changed()) rethrow; // else the new period is loaded below
     } finally {
       if (mounted) setState(() => _gstr1Loading = false);
     }
+    // Period picked meanwhile: that load was skipped, run it now.
+    if (mounted && changed()) await _loadTaxSection();
   }
 
   Future<void> _loadTab(int index) async {
     if (_tabLoading[index] == true || !mounted) return;
-    setState(() => _tabLoading[index] = true);
+    setState(() {
+      _tabLoading[index] = true;
+      _tabError.remove(index);
+    });
     final (from, to) = _range;
+    final epoch = _loadEpoch;
+    bool stale() => !mounted || epoch != _loadEpoch;
     try {
       switch (index) {
         case 0:
@@ -532,7 +590,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             ref.read(reportRepositoryProvider).getMissingCostItemCount(from, to,
                 currencyCode: _reportCurrencyCode),
           ]);
-          if (!mounted) return;
+          if (stale()) return;
           setState(() {
             _kpi = r[0] as RevenueKpi;
             _trend = (r[1] as List).cast<MonthlyPoint>();
@@ -543,7 +601,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               .read(reportRepositoryProvider)
               .getPaymentStatusBreakdown(from, to,
                   currencyCode: _reportCurrencyCode);
-          if (!mounted) return;
+          if (stale()) return;
           setState(() {
             _status = status;
             _agedLoaded = false; // reload on next view (period / currency changed)
@@ -555,7 +613,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           final buckets = await ref
               .read(reportRepositoryProvider)
               .getTaxByRate(from, to, currencyCode: _reportCurrencyCode);
-          if (!mounted) return;
+          if (stale()) return;
           setState(() {
             _taxBuckets = buckets;
             _hsnRows = null; // reload on next view (period / currency changed)
@@ -592,7 +650,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                     to,
                     currencyCode: _reportCurrencyCode,
                   );
-          if (!mounted) return;
+          if (stale()) return;
           setState(() {
             _topCustomers = customers;
             _statementCustomers = statementCustomers;
@@ -609,7 +667,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             ref.read(reportRepositoryProvider).getMissingCostItemCount(from, to,
                 currencyCode: _reportCurrencyCode),
           ]);
-          if (!mounted) return;
+          if (stale()) return;
           setState(() {
             _topProducts = r[0] as List<TopProduct>;
             _missingCostItemCount = r[1] as int;
@@ -622,7 +680,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                     to,
                     currencyCode: _reportCurrencyCode,
                   );
-          if (!mounted) return;
+          if (stale()) return;
           setState(() => _quotStats = stats);
         case 6:
           final (ifrom, ito) = _invoiceStatusRange;
@@ -632,7 +690,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                     ito,
                     currencyCode: _reportCurrencyCode,
                   );
-          if (!mounted) return;
+          if (stale()) return;
           setState(() {
             _invoiceList = list;
             _invoicePage = 0;
@@ -648,7 +706,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             if (_cashUpi)
               ref.read(cashLedgerRepositoryProvider).getDailyNet(dFrom, dTo),
           ]);
-          if (!mounted) return;
+          if (stale()) return;
           setState(() {
             _dailyReport = _cashUpi
                 ? ReportService.mergeDailyCashUpi(r[0] as List<DailyPoint>,
@@ -663,7 +721,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               .getPurchaseBillsInRange(from, to);
           final company =
               await ref.read(companyInfoRepositoryProvider).getCompanyInfo();
-          if (!mounted) return;
+          if (stale()) return;
           setState(() {
             _purchaseReport = PurchaseGstBuilder.build(
                 companyGstin: company?.gstin ?? '', bills: bills);
@@ -676,7 +734,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           final c = await ref.read(reportRepositoryProvider).getCollections(
               cFrom, cTo,
               currencyCode: _reportCurrencyCode);
-          if (!mounted) return;
+          if (stale()) return;
           setState(() {
             _collections = c;
             _colOpenDays.clear();
@@ -685,7 +743,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           final w = await ref
               .read(reportRepositoryProvider)
               .getWriteOffs(from, to, currencyCode: _reportCurrencyCode);
-          if (!mounted) return;
+          if (stale()) return;
           setState(() => _writeOffs = w);
         case 8:
           final r = await Future.wait([
@@ -693,7 +751,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             ref.read(reportRepositoryProvider).getInventoryValuationRows(),
             ref.read(batchRepositoryProvider).batchStockRows(),
           ]);
-          if (!mounted) return;
+          if (stale()) return;
           setState(() {
             _inventorySummary = r[0] as InventoryValuationSummary;
             _inventoryRows = (r[1] as List).cast<InventoryValuationRow>();
@@ -702,14 +760,19 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             _batchPage = 0;
           });
       }
-      if (mounted) {
+      if (!stale()) {
         setState(() {
           _loadedTabs.add(index);
           _tabLoading[index] = false;
         });
       }
-    } catch (_) {
-      if (mounted) setState(() => _tabLoading[index] = false);
+    } catch (e) {
+      if (!stale()) {
+        setState(() {
+          _tabLoading[index] = false;
+          _tabError[index] = e;
+        });
+      }
     }
   }
 
@@ -720,6 +783,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       _tabLoading[3] = true;
     });
     final (from, to) = _range;
+    final epoch = _loadEpoch;
+    bool stale() => !mounted || epoch != _loadEpoch;
     try {
       final statements =
           await ref.read(reportRepositoryProvider).getCustomerStatements(
@@ -728,14 +793,18 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 to,
                 currencyCode: _reportCurrencyCode,
               );
-      if (!mounted) return;
+      if (stale()) return;
       setState(() {
         _customerStatements = statements;
         _statementCurrencyCode = _resolvedStatementCurrency(statements);
         _tabLoading[3] = false;
       });
-    } catch (_) {
-      if (mounted) setState(() => _tabLoading[3] = false);
+    } catch (e) {
+      if (mounted && !stale()) {
+        setState(() => _tabLoading[3] = false);
+        AppError.show(context, AppLocalizations.of(context)!.loadFailedMessage('$e'),
+            onRetry: () => _loadCustomerStatement(customerKey));
+      }
     }
   }
 
@@ -882,6 +951,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     setState(() {
       _preset = _DatePreset.custom;
       _loadedTabs.clear();
+      _loadEpoch++;
       _tabLoading.clear();
     });
     _loadTab(_selectedIndex);
@@ -1117,7 +1187,11 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                   : Theme.of(context).colorScheme.surfaceContainer,
               child: isCurrentTabLoading
                   ? const Center(child: CircularProgressIndicator())
-                  : _buildContent(),
+                  : _tabError[_selectedIndex] != null
+                      ? LoadError(
+                          error: _tabError[_selectedIndex]!,
+                          onRetry: () => _loadTab(_selectedIndex))
+                      : _buildContent(),
             ),
           ),
         ],
@@ -1516,10 +1590,30 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     );
   }
 
-  Widget _exportBtn(String label, VoidCallback onTap) {
+  bool _exporting = false;
+
+  /// One export at a time. The buttons are redrawn as busy first, because
+  /// building a large PDF keeps the window from redrawing.
+  Future<void> _runExport(Future<void> Function() export) async {
+    if (_exporting) return;
+    setState(() => _exporting = true);
+    try {
+      await WidgetsBinding.instance.endOfFrame;
+      await export();
+    } catch (e) {
+      if (mounted) {
+        AppError.show(context,
+            AppLocalizations.of(context)!.invoiceMgmtExportFailedMessage(e.toString()));
+      }
+    } finally {
+      if (mounted) setState(() => _exporting = false);
+    }
+  }
+
+  Widget _exportBtn(String label, Future<void> Function() onTap) {
     return TextButton.icon(
-      onPressed: onTap,
-      icon: const Icon(Icons.download_outlined, size: 16),
+      onPressed: _exporting ? null : () => _runExport(onTap),
+      icon: Icon(_exporting ? Icons.hourglass_top : Icons.download_outlined, size: 16),
       label: Text(label, style: const TextStyle(fontSize: 12)),
       style: TextButton.styleFrom(
         foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -2075,10 +2169,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 ),
               ),
               if (_arSection != 0 && !_agedLoaded)
-                const Padding(
-                  padding: EdgeInsets.all(32),
-                  child: Center(child: CircularProgressIndicator()),
-                ),
+                _sectionLoading(1, _loadArSection, const EdgeInsets.all(32)),
               // Donut chart + legend row
               if (_arSection == 0)
               _sectionCard(
@@ -2980,10 +3071,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             ),
           ),
           if (all == null)
-            const Padding(
-              padding: EdgeInsets.only(bottom: 24),
-              child: Center(child: CircularProgressIndicator()),
-            )
+            _sectionLoading(2, _loadTaxSection)
           else if (all.isEmpty)
             Padding(
               padding: const EdgeInsets.only(bottom: 20),
@@ -3079,10 +3167,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     final l10n = AppLocalizations.of(context)!;
     final p = _payables;
     if (p == null) {
-      return const Padding(
-        padding: EdgeInsets.all(32),
-        child: Center(child: CircularProgressIndicator()),
-      );
+      return _sectionLoading(9, _loadPayables, const EdgeInsets.all(32));
     }
     Future<void> pdf() async {
       final bytes = await ReportService.exportAgedReceivablesPdf(
@@ -3196,10 +3281,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     final l10n = AppLocalizations.of(context)!;
     final bills = _allPurchaseBills;
     if (bills == null) {
-      return const Padding(
-        padding: EdgeInsets.all(32),
-        child: Center(child: CircularProgressIndicator()),
-      );
+      return _sectionLoading(9, _loadPayables, const EdgeInsets.all(32));
     }
     // Suppliers with saved bills: key → (name, bill count), by name.
     final suppliers = <String, (String, int)>{};
@@ -3435,10 +3517,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           ),
           _returnPeriodPicker(),
           if (r == null)
-            const Padding(
-              padding: EdgeInsets.only(bottom: 24),
-              child: Center(child: CircularProgressIndicator()),
-            )
+            _sectionLoading(2, _loadTaxSection)
           else ...[
             if (!r.companyGstinValid)
               Padding(
@@ -3496,9 +3575,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               OutlinedButton.icon(
                 icon: const Icon(Icons.picture_as_pdf_outlined),
                 label: Text(l10n.customerMgmtExportPdfMenuLabel),
-                onPressed: _gstr1Loading
+                onPressed: _gstr1Loading || _exporting
                     ? null
-                    : () async {
+                    : () => _runExport(() async {
                         final (y, n) = _gstr1Period;
                         final bytes = await Gstr1PdfWriter.build(r,
                             periodLabel: _returnPeriodLabel(),
@@ -3513,14 +3592,14 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                             _gstr1Quarterly
                                 ? 'gstr1_$y-Q$n.pdf'
                                 : 'gstr1_$y-${n.toString().padLeft(2, '0')}.pdf');
-                      },
+                      }),
               ),
               FilledButton.icon(
                 icon: const Icon(Icons.table_view_outlined),
                 label: Text(l10n.gstr1ExportExcel),
-                onPressed: !r.companyGstinValid || _gstr1Loading
+                onPressed: !r.companyGstinValid || _gstr1Loading || _exporting
                     ? null
-                    : () async {
+                    : () => _runExport(() async {
                         final (y, n) = _gstr1Period;
                         final name = _gstr1Quarterly
                             ? 'gstr1_$y-Q$n.xlsx'
@@ -3531,7 +3610,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                             name,
                             'xlsx',
                             l10n.gstr1ExportExcel);
-                      },
+                      }),
               ),
                 ],
               ),
@@ -3885,10 +3964,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           ),
           _returnPeriodPicker(),
           if (r == null)
-            const Padding(
-              padding: EdgeInsets.only(bottom: 24),
-              child: Center(child: CircularProgressIndicator()),
-            )
+            _sectionLoading(2, _loadTaxSection)
           else ...[
             if (!r.companyGstinValid)
               Padding(
@@ -4021,10 +4097,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             ),
           ),
           if (_docRows == null)
-            const Padding(
-              padding: EdgeInsets.only(bottom: 24),
-              child: Center(child: CircularProgressIndicator()),
-            )
+            _sectionLoading(2, _loadTaxSection)
           else if (_docRows!.isEmpty)
             Padding(
               padding: const EdgeInsets.only(bottom: 20),

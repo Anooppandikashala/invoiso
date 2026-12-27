@@ -3,6 +3,7 @@ import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 
+import 'package:invoiso/database/invoice_total_service.dart';
 import 'package:invoiso/common/gst_utils.dart';
 import 'package:invoiso/utils/app_logger.dart';
 import 'package:invoiso/utils/password_utils.dart';
@@ -23,7 +24,7 @@ class DatabaseHelper {
   static String? get path => _path;
   static Database? _database;
   static String _dbFileName = 'invoice_manager.db';
-  final dbVersion = 64;
+  final dbVersion = 67;
 
   /// Startup only, before anything has opened a connection yet — just points
   /// at the right file for the first `_initDB()` call. No close/reopen, so
@@ -185,7 +186,8 @@ class DatabaseHelper {
         private_notes TEXT,
         payment_qr_id TEXT,
         place_of_supply TEXT,
-        reverse_charge INTEGER DEFAULT 0
+        reverse_charge INTEGER DEFAULT 0,
+        total_amount REAL
       )
     ''');
 
@@ -436,6 +438,7 @@ class DatabaseHelper {
     await db.execute('CREATE INDEX idx_inv_customer_id ON invoices(customer_id, type, date)');
     await db.execute('CREATE INDEX idx_inv_type_num ON invoices(type, invoice_number)');
     await db.execute('CREATE INDEX idx_inv_type_due ON invoices(type, due_date)');
+    await db.execute(_invoiceDateIndexSql);
     await db.execute('CREATE INDEX idx_products_name_nc ON products(name COLLATE NOCASE)');
     await db.execute('CREATE INDEX idx_customers_name_nc ON customers(name COLLATE NOCASE)');
     await db.execute('CREATE INDEX idx_customers_email ON customers(email)');
@@ -1450,7 +1453,25 @@ class DatabaseHelper {
     // Batch-wise stock (BatchStockPlan.md). Schema only: batches are created
     // when the user turns the mode on, never here.
     if (oldVersion < 64) await _upgradeTo64(db);
+
+    // Stored invoice total (StoredInvoiceTotalPlan.md). 65 and 66 belong to
+    // the bookshop-client branch.
+    if (oldVersion < 67) await _upgradeTo67(db);
   }
+
+  /// v67 body: every total is calculated again, not only missing ones — an
+  /// older app version may have edited invoices without updating it.
+  Future<void> _upgradeTo67(Database db) async {
+    await _runMigrationStep(db, 67, 'add_total_amount_to_invoices',
+        () => db.execute('ALTER TABLE invoices ADD COLUMN total_amount REAL'));
+    await _runMigrationStep(db, 67, 'fill_invoice_total_amount',
+        () => InvoiceTotalService.store(db));
+    await _runMigrationStep(db, 67, 'add_invoice_type_date_index',
+        () => db.execute(_invoiceDateIndexSql));
+  }
+
+  static const _invoiceDateIndexSql =
+      'CREATE INDEX IF NOT EXISTS idx_inv_type_del_date ON invoices(type, deleted_at, date)';
 
   /// v64 body (batch-wise stock, BatchStockPlan.md P1).
   Future<void> _upgradeTo64(Database db) async {

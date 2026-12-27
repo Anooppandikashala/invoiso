@@ -78,6 +78,14 @@ class SqliteProductRepository implements ProductRepository {
   @override
   Future<void> insertBatch(List<Product> products, {int batchSize = 50}) =>
       ProductService.insertBatch(products, batchSize: batchSize);
+
+  @override
+  Future<void> importBatch({
+    required List<Product> added,
+    required List<Product> updated,
+    required List<ProductMetadata> metadata,
+  }) =>
+      ProductService.importBatch(added: added, updated: updated, metadata: metadata);
   @override
   Future<List<Product>> getOutOfStockProducts() => ProductService.getOutOfStockProducts();
   @override

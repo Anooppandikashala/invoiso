@@ -141,6 +141,11 @@ class AppLocalizationsBo extends AppLocalizations {
   String get actionRetry => 'སླར་ཚོད་ལྟ།';
 
   @override
+  String loadFailedMessage(String error) {
+    return 'གཞི་གྲངས་འདྲེན་མ་ཐུབ: $error';
+  }
+
+  @override
   String get splashInitializingMessage => 'ཉེར་སྤྱོད་འགོ་འཛུགས་བཞིན་པ...';
 
   @override
@@ -8051,4 +8056,20 @@ class AppLocalizationsBo extends AppLocalizations {
   @override
   String get cloudImportUnmatchedSuppliersMessage =>
       'GSTIN དང་ཁ་པར། གློག་འཕྲིན་མེད་པའི་མཁོ་སྤྲོད་པ་རྣམས་མཐུན་སྒྲིག་བྱེད་མི་ཐུབ། དེས་ན་སྔོན་ལ་ཐོ་གཞུང་ཞིབ་བཤེར་བྱོས།';
+
+  @override
+  String get accessibilityMarkupLabel => 'མ་གནས་དང་ཁེ་སྣོན།';
+
+  @override
+  String get accessibilityMarkupSubtitle =>
+      'མ་གནས་ལས་འཚོང་གོང་རྩིས་རྒྱག ཁེ་སྣོན་ % བྲིས་ན་གོང་ཚད་རང་འགུལ་གྱིས་འགོད། ཁྲལ་ཤོག་ཐོག་ནམ་ཡང་མི་པར།';
+
+  @override
+  String get fieldMarkupPercentLabel => 'ཁེ་སྣོན་ %';
+
+  @override
+  String get fieldLineCostLabel => 'མ་གནས། (ཁྲལ་མ་ཚུད།)';
+
+  @override
+  String get fieldNotOnInvoiceHelper => 'ཁྲལ་ཤོག་ཐོག་མི་མངོན།';
 }

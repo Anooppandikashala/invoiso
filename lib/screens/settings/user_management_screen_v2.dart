@@ -57,6 +57,7 @@ class _UserManagementScreenV2State extends ConsumerState<UserManagementScreenV2>
     try {
       if (widget.currentUser.isAdmin()) {
         final users = await ref.read(authRepositoryProvider).getAllUsers();
+        if (!mounted) return;
         setState(() {
           _users = users;
           _filteredUsers = users;
@@ -64,6 +65,7 @@ class _UserManagementScreenV2State extends ConsumerState<UserManagementScreenV2>
         });
       } else {
         final fresh = await ref.read(authRepositoryProvider).getUserById(widget.currentUser.id);
+        if (!mounted) return;
         final user = fresh ?? widget.currentUser;
         setState(() {
           _users = [user];
@@ -74,8 +76,8 @@ class _UserManagementScreenV2State extends ConsumerState<UserManagementScreenV2>
       }
       _animationController.forward();
     } catch (e) {
-      setState(() => _isLoading = false);
       if (!mounted) return;
+      setState(() => _isLoading = false);
       _showSnackBar(AppLocalizations.of(context)!.userMgmtLoadErrorMessage(e.toString()), Colors.red);
     }
   }
@@ -126,8 +128,8 @@ class _UserManagementScreenV2State extends ConsumerState<UserManagementScreenV2>
       final trimmedName = _usernameController.text.trim();
       final existing =
           await ref.read(authRepositoryProvider).getUserByUsername(trimmedName);
+      if (!mounted) return;
       if (existing != null && existing.id != _editingUserId) {
-        if (!mounted) return;
         _showSnackBar(l10n.userMgmtUsernameTakenMessage, Colors.red);
         return;
       }
@@ -155,6 +157,7 @@ class _UserManagementScreenV2State extends ConsumerState<UserManagementScreenV2>
         _resetForm();
         await _loadUsers();
       } catch (e) {
+        if (!mounted) return;
         setState(() => _isLoading = false);
         final msg = e.toString().toLowerCase().contains('unique')
             ? l10n.userMgmtUsernameTakenMessage
@@ -786,16 +789,19 @@ class _UserManagementScreenV2State extends ConsumerState<UserManagementScreenV2>
         ],
       ),
     );
-    if (confirmed != true) return;
+    if (confirmed != true || !mounted) return;
     setState(() => _isLoading = true);
     try {
+      final auth = ref.read(authRepositoryProvider);
       for (final id in ids) {
-        await ref.read(authRepositoryProvider).deleteUserSafely(id);
+        await auth.deleteUserSafely(id);
       }
+      if (!mounted) return;
       _showSnackBar(l10n.userMgmtBulkDeletedMessage(ids.length), Colors.orange);
       _selectedIdsV2.clear();
       await _loadUsers();
     } catch (e) {
+      if (!mounted) return;
       setState(() => _isLoading = false);
       _showSnackBar(l10n.userMgmtBulkDeleteErrorMessage(e.toString()), Colors.red);
     }

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
+import 'package:invoiso/widgets/load_error.dart';
 import 'package:invoiso/domain/invoice_calculator.dart';
 import 'package:invoiso/l10n/app_localizations.dart';
 import 'package:invoiso/models/invoice.dart';
@@ -58,7 +59,18 @@ class _RecordRefundDialogState extends ConsumerState<RecordRefundDialog> {
     super.dispose();
   }
 
+  Object? _loadError;
+
   Future<void> _load() async {
+    if (_loadError != null) setState(() => _loadError = null);
+    try {
+      await _fetch();
+    } catch (e) {
+      if (mounted) setState(() => _loadError = e);
+    }
+  }
+
+  Future<void> _fetch() async {
     final cn = widget.creditNote;
     final remaining = await ref
         .read(returnRepositoryProvider)
@@ -133,7 +145,11 @@ class _RecordRefundDialogState extends ConsumerState<RecordRefundDialog> {
           widget.creditNote.invoiceNumber ?? widget.creditNote.id)),
       content: SizedBox(
         width: 360,
-        child: _loading
+        child: _loadError != null
+            ? Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [LoadError(error: _loadError!, onRetry: _load)])
+            : _loading
             ? const SizedBox(
                 height: 90, child: Center(child: CircularProgressIndicator()))
             : Column(

@@ -82,6 +82,12 @@ class AppFormatters {
   /// Tax rate input: 0–100 with up to 2 decimals.
   static final taxRateInputPattern = RegExp(r'^\d{0,3}(\.\d{0,2})?$');
 
+  /// Ignores a keystroke that breaks [pattern] (e.g. a 3rd decimal). An
+  /// "allow" filter with a whole-text pattern would clear the field instead.
+  static TextInputFormatter inputMatching(RegExp pattern) =>
+      TextInputFormatter.withFunction((oldValue, newValue) =>
+          pattern.hasMatch(newValue.text) ? newValue : oldValue);
+
   /// Amount / quantity inputs: at most 10 digits before the decimal point.
   /// Huge values (e.g. 1e59 from a held-down key) hang fl_chart (#119).
   static final amountInputCap = TextInputFormatter.withFunction(

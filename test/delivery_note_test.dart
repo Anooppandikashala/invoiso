@@ -422,7 +422,7 @@ void main() {
         'fin ${fin.count} ${fin.revenue} ${fin.outstanding}',
         'monthly ${await InvoiceService.getMonthlyRevenue()}',
         'due ${(await InvoiceService.getDueSoonInvoices()).map((i) => i.id)}',
-        'overdue ${(await InvoiceService.getOverdueInvoices()).map((i) => i.id)}',
+        'overdue ${fin.overdue.map((i) => i.id)}',
         'kpi ${kpi.invoiceCount} ${kpi.billed} ${kpi.collected} ${kpi.outstanding}',
         for (final m in await ReportService.getMonthlyRevenueTrend(from, to))
           'trend ${m.month} ${m.billed} ${m.invoiceCount}',

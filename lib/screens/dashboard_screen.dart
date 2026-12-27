@@ -18,8 +18,10 @@ import 'package:invoiso/services/templates/template_pack_store.dart';
 import 'package:invoiso/providers/app_config_provider.dart';
 import 'package:invoiso/providers/attachments_settings_provider.dart';
 import 'package:invoiso/providers/cash_exchange_settings_provider.dart';
+import 'package:invoiso/providers/markup_settings_provider.dart';
 import 'package:invoiso/providers/purchase_bills_settings_provider.dart';
 import 'package:invoiso/providers/repositories.dart';
+import 'package:invoiso/repositories/invoice_repository.dart';
 import 'package:invoiso/providers/delivery_notes_settings_provider.dart';
 import 'package:invoiso/providers/batch_stock_settings_provider.dart';
 import 'package:invoiso/database/batch_service.dart';
@@ -62,6 +64,7 @@ import 'package:invoiso/screens/auth/login_screen.dart';
 import 'package:invoiso/screens/reports_screen.dart';
 import 'package:invoiso/screens/purchase_bill_management_screen.dart';
 import 'package:invoiso/screens/supplier_management_screen.dart';
+import 'package:invoiso/widgets/load_error.dart';
 
 // invoice.type is a raw internal value ('Invoice'/'Quotation'/'Receipt') used
 // for comparisons throughout this file — only the displayed label is localized.
@@ -144,6 +147,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     _loadDeliveryNotesEnabled();
     _loadBatchStockMode();
     _loadAttachmentsEnabled();
+    _loadMarkupEnabled();
     _loadReportsAdminOnly();
     _loadPurchaseBillsAdminOnly();
     // Number format for every screen's amounts (cached; see AmountFormat).
@@ -596,6 +600,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     ref.read(attachmentsEnabledProvider.notifier).state = v == 'true';
   }
 
+  // Markup % fields; the toggle lives in Settings → Accessibility.
+  Future<void> _loadMarkupEnabled() async {
+    final v = await ref
+        .read(settingsRepositoryProvider)
+        .getSetting(SettingKey.markupEnabled);
+    if (!mounted) return;
+    ref.read(markupEnabledProvider.notifier).state = v == 'true';
+  }
+
   Future<void> _markMarketplaceSeen() async {
     if (!_marketplaceNew) return;
     setState(() => _marketplaceNew = false);
@@ -612,6 +625,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       await _loadDeliveryNotesEnabled();
       await _loadBatchStockMode();
       await _loadAttachmentsEnabled();
+      await _loadMarkupEnabled();
       await _loadReportsAdminOnly();
       await _loadPurchaseBillsAdminOnly();
     }
@@ -1605,7 +1619,8 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
   bool _hideCost = false;
   // Hides "Update stock" when stock editing is admin-only.
   bool _stockLocked = false;
-  List<Invoice> overdueInvoices = [];
+  List<Invoice> overdueInvoices = []; // the oldest 10
+  int _overdueCount = 0;
   String _currencySymbol = '₹';
   bool isLoading = true;
   String _dashboardLayout = 'default';
@@ -1625,15 +1640,43 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
     _loadDashboardData();
   }
 
+  Object? _loadError;
+  int _loadRequest = 0;
+
   Future<void> _loadDashboardData() async {
     if (!mounted) return;
-    setState(() => isLoading = true);
+    final request = ++_loadRequest;
+    setState(() {
+      isLoading = true;
+      _loadError = null;
+    });
+    try {
+      await _fetchDashboardData();
+    } catch (e) {
+      if (mounted && request == _loadRequest) {
+        setState(() {
+          _loadError = e;
+          isLoading = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _fetchDashboardData() async {
 
     // Read here, not from the provider: it may still be loading at startup.
     final showDeliveryNotes = (await ref
             .read(settingsRepositoryProvider)
             .getSetting(SettingKey.deliveryNotesEnabled)) ==
         'true';
+    if (!mounted) return;
+    final layout = await ref
+            .read(settingsRepositoryProvider)
+            .getSetting(SettingKey.dashboardLayout) ??
+        'default';
+    if (!mounted) return;
+    // The default layout has no chart or top lists.
+    final extras = layout != 'default';
     final results = await Future.wait([
       ref.read(customerRepositoryProvider).getTotalCustomerCount(), // 0
       ref.read(productRepositoryProvider).getTotalProductCount(), // 1
@@ -1641,59 +1684,62 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
       ref.read(invoiceRepositoryProvider).getRecentInvoices(
           limit: 5, includeDeliveryNotes: showDeliveryNotes), // 3
       ref.read(invoiceRepositoryProvider).getDueSoonInvoices(), // 4
-      ref.read(invoiceRepositoryProvider).getOverdueInvoices(limit: 10), // 5
-      ref.read(settingsRepositoryProvider).getCurrency(), // 6
-      ref.read(invoiceRepositoryProvider).getMonthlyRevenue(), // 7
+      ref.read(settingsRepositoryProvider).getCurrency(), // 5
+      if (extras)
+        ref.read(invoiceRepositoryProvider).getMonthlyRevenue() // 6
+      else
+        Future.value(<Map<String, dynamic>>[]),
+      Future.value(null), // 7: unused — layout is read first
+      if (extras)
+        ref.read(invoiceRepositoryProvider).getTopCustomers() // 8
+      else
+        Future.value(<Map<String, dynamic>>[]),
+      if (extras)
+        ref.read(invoiceRepositoryProvider).getTopProducts() // 9
+      else
+        Future.value(<Map<String, dynamic>>[]),
       ref
           .read(settingsRepositoryProvider)
-          .getSetting(SettingKey.dashboardLayout), // 8
-      ref.read(invoiceRepositoryProvider).getTopCustomers(), // 9
-      ref.read(invoiceRepositoryProvider).getTopProducts(), // 10
+          .getSetting(SettingKey.layoutBannerDismissed), // 10
       ref
           .read(settingsRepositoryProvider)
-          .getSetting(SettingKey.layoutBannerDismissed), // 11
+          .getSetting(SettingKey.supportBannerDismissed), // 11
+      ref.read(productRepositoryProvider).getOutOfStockProducts(), // 12
       ref
           .read(settingsRepositoryProvider)
-          .getSetting(SettingKey.supportBannerDismissed), // 12
-      ref.read(productRepositoryProvider).getOutOfStockProducts(), // 13
+          .getSetting(SettingKey.themeBannerDismissed), // 13
       ref
           .read(settingsRepositoryProvider)
-          .getSetting(SettingKey.themeBannerDismissed), // 14
+          .getSetting(SettingKey.shortcutsBannerDismissed), // 14
+      ref.read(productRepositoryProvider).getLowStockProducts(), // 15
+      ref.read(settingsRepositoryProvider).getProductColumnsConfig(), // 16
       ref
           .read(settingsRepositoryProvider)
-          .getSetting(SettingKey.shortcutsBannerDismissed), // 15
-      ref.read(productRepositoryProvider).getLowStockProducts(), // 16
-      ref.read(settingsRepositoryProvider).getProductColumnsConfig(), // 17
-      ref
-          .read(settingsRepositoryProvider)
-          .getSetting(SettingKey.purchaseBillsBannerDismissed), // 18
-      ref.read(batchRepositoryProvider).batchStockRows(), // 19
+          .getSetting(SettingKey.purchaseBillsBannerDismissed), // 17
+      ref.read(batchRepositoryProvider).batchStockRows(), // 18
     ]);
 
     final customerCount = results[0] as int;
     final productCount = results[1] as int;
-    final financials =
-        results[2] as ({int count, double revenue, double outstanding});
+    final financials = results[2] as DashboardFinancials;
     final recent = results[3] as List<Invoice>;
     final dueSoon = results[4] as List<Invoice>;
-    final overdue = results[5] as List<Invoice>;
-    final currency = results[6] as CurrencyOption;
-    final monthly = results[7] as List<Map<String, dynamic>>;
-    final layout = results[8] as String?;
-    final topCust = results[9] as List<Map<String, dynamic>>;
-    final topProd = results[10] as List<Map<String, dynamic>>;
-    final bannerDismissed = results[11] as String?;
-    final supportDismissed = results[12] as String?;
-    final outOfStock = results[13] as List<Product>;
-    final lowStock = results[16] as List<Product>;
+    final currency = results[5] as CurrencyOption;
+    final monthly = results[6] as List<Map<String, dynamic>>;
+    final topCust = results[8] as List<Map<String, dynamic>>;
+    final topProd = results[9] as List<Map<String, dynamic>>;
+    final bannerDismissed = results[10] as String?;
+    final supportDismissed = results[11] as String?;
+    final outOfStock = results[12] as List<Product>;
+    final lowStock = results[15] as List<Product>;
     final expiring = BatchService.expiringWithin(
-        results[19] as List<BatchStockRow>, 30, DateTime.now());
+        results[18] as List<BatchStockRow>, 30, DateTime.now());
     final stockLocked =
-        (results[17] as ProductColumnsConfig).stockEditAdminOnly &&
+        (results[16] as ProductColumnsConfig).stockEditAdminOnly &&
             !widget.user.isAdmin();
-    final themeBannerDismissed = results[14] as String?;
+    final themeBannerDismissed = results[13] as String?;
     final shortcutsBannerDismissed =
-        Platform.isAndroid ? '1' : results[15] as String?;
+        Platform.isAndroid ? '1' : results[14] as String?;
     final String milestone = financials.count >= 100
         ? '100'
         : financials.count >= 50
@@ -1709,7 +1755,7 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
       lowStockProducts = lowStock;
       _expiringBatches = expiring;
       // Reports → Inventory is hidden when purchase price is restricted.
-      _hideCost = (results[17] as ProductColumnsConfig).purchasePriceAdminOnly &&
+      _hideCost = (results[16] as ProductColumnsConfig).purchasePriceAdminOnly &&
           !widget.user.isAdmin();
       _stockLocked = stockLocked;
       totalInvoices = financials.count;
@@ -1717,16 +1763,17 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
       totalOutstanding = financials.outstanding;
       recentInvoices = recent;
       dueSoonInvoices = dueSoon;
-      overdueInvoices = overdue;
+      overdueInvoices = financials.overdue;
+      _overdueCount = financials.overdueCount;
       _currencySymbol = currency.symbol;
       _monthlyRevenue = monthly;
-      _dashboardLayout = layout ?? 'default';
+      _dashboardLayout = layout;
       _topCustomers = topCust;
       _topProducts = topProd;
       _showLayoutBanner = bannerDismissed != '1';
       _showThemeBanner = themeBannerDismissed != '1';
       _showShortcutsBanner = shortcutsBannerDismissed != '1';
-      _showPurchaseBanner = (results[18] as String?) != '1';
+      _showPurchaseBanner = (results[17] as String?) != '1';
       _supportMilestone = milestone;
       _showSupportBanner =
           milestone.isNotEmpty && supportDismissed != milestone;
@@ -2050,7 +2097,9 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
       ),
       body: isLoading
           ? const Center(child: CircularProgressIndicator())
-          : _buildContent(),
+          : _loadError != null
+              ? LoadError(error: _loadError!, onRetry: _loadDashboardData)
+              : _buildContent(),
     );
   }
 
@@ -2133,7 +2182,7 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
                       subtitle: overdueInvoices.isNotEmpty
                           ? AppLocalizations.of(context)!
                               .dashboardOverdueCountLabel(
-                                  overdueInvoices.length)
+                                  _overdueCount)
                           : null,
                       subtitleColor: Colors.red[700],
                     ),
@@ -2925,7 +2974,7 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
               ),
               child: Text(
                 AppLocalizations.of(context)!
-                    .dashboardInvoiceCountLabel(overdueInvoices.length),
+                    .dashboardInvoiceCountLabel(_overdueCount),
                 style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -3550,8 +3599,9 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
         await ref
             .read(settingsRepositoryProvider)
             .setSetting(SettingKey.dashboardLayout, value);
-        setState(() => _dashboardLayout = value);
+        if (!mounted) return;
         if (_showLayoutBanner) _dismissLayoutBanner();
+        _loadDashboardData(); // the other layouts show more data
       },
       itemBuilder: (ctx) {
         final l10n = AppLocalizations.of(context)!;
@@ -4138,7 +4188,7 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
                   Text(
                       AppLocalizations.of(context)!
                           .dashboardInvoiceCountOverdueLabel(
-                              overdueInvoices.length),
+                              _overdueCount),
                       style: const TextStyle(
                           fontSize: 12,
                           color: Color(0xFFB71C1C),
@@ -4712,7 +4762,7 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
                 decoration: BoxDecoration(
                     color: const Color(0xFFC62828).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(10)),
-                child: Text('${overdueInvoices.length}',
+                child: Text('$_overdueCount',
                     style: const TextStyle(
                         fontSize: 12,
                         color: Color(0xFFC62828),
@@ -4973,7 +5023,7 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
                                 _buildKpiCard(
                                   AppLocalizations.of(context)!
                                       .dashboardOverdueSectionTitle,
-                                  overdueInvoices.length.toString(),
+                                  _overdueCount.toString(),
                                   Icons.warning_amber_outlined,
                                   const Color(0xFFB71C1C),
                                   alert: overdueInvoices.isNotEmpty,

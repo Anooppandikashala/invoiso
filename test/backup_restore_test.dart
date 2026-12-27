@@ -119,8 +119,8 @@ void main() {
         {'id': 'i1', 'customer_name': 'Old', 'type': 'Invoice', 'date': '2025-01-01'}
       ],
       'invoice_items': [
-        {'invoice_id': 'i1', 'product_id': 'p1', 'product_name': 'A', 'quantity': 1},
-        {'invoice_id': 'i1', 'product_id': 'p2', 'product_name': 'B', 'quantity': 2},
+        {'invoice_id': 'i1', 'product_id': 'p1', 'product_name': 'A', 'quantity': 1, 'product_price': 50},
+        {'invoice_id': 'i1', 'product_id': 'p2', 'product_name': 'B', 'quantity': 2, 'product_price': 20},
       ],
       'settings': [
         {'key': 'currency', 'value': 'INR'}
@@ -135,6 +135,8 @@ void main() {
     expect(ids, hasLength(2));
     expect(ids, everyElement(isNotNull));
     expect(ids.toSet(), hasLength(2));
+    // Backups from before v67 have no stored total.
+    expect((await db.query('invoices')).single['total_amount'], 90);
     expect(await db.query('settings', where: "key = 'onboarding_completed'"),
         [{'key': 'onboarding_completed', 'value': 'true'}]);
   });
@@ -369,6 +371,19 @@ void main() {
     expect(r.success, isTrue, reason: r.message);
     expect((await TemplatePackStore().find('teal-services'))!.version, 3);
   });
+
+  test('failed backup leaves no file behind and says so', () async {
+    await addPhotos('inv1', 2);
+    final photo = File(InvoiceAttachmentService.filePath(
+        (await InvoiceAttachmentService.listFor('inv1')).last));
+    final dir = Directory(join(tmp.path, 'failed_backup'));
+    await Process.run('chmod', ['000', photo.path]); // unreadable midway
+    final r = await BackupManager()
+        .createBackup(companyId: 'c', companyName: 'Co', customPath: dir.path);
+    await Process.run('chmod', ['600', photo.path]);
+    expect(r.success, isFalse);
+    expect(dir.listSync(), isEmpty);
+  }, skip: Platform.isWindows);
 
   test('a zip without a database is refused and current data kept', () async {
     await addPhotos('inv1', 1);

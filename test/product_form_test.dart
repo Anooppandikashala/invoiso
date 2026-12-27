@@ -16,7 +16,9 @@ import 'package:invoiso/database/settings_service.dart';
 import 'package:invoiso/l10n/app_localizations.dart';
 import 'package:invoiso/models/product.dart';
 import 'package:invoiso/models/user.dart';
+import 'package:invoiso/providers/markup_settings_provider.dart';
 import 'package:invoiso/providers/sqlite_repository_overrides.dart';
+import 'package:invoiso/widgets/markup_field.dart';
 import 'package:invoiso/widgets/product_form.dart';
 
 void main() {
@@ -58,13 +60,16 @@ void main() {
   }
 
   Future<GlobalKey<ProductFormState>> pumpForm(
-      WidgetTester tester, User user) async {
+      WidgetTester tester, User user, {bool markup = false}) async {
     tester.view.physicalSize = const Size(1200, 2400);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     final key = GlobalKey<ProductFormState>();
     await tester.pumpWidget(ProviderScope(
-      overrides: sqliteRepositoryOverrides,
+      overrides: [
+        ...sqliteRepositoryOverrides,
+        markupEnabledProvider.overrideWith((ref) => markup),
+      ],
       child: MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -96,6 +101,18 @@ void main() {
     return saved;
   }
 
+  testWidgets('a 3rd decimal is ignored, not clearing the field', (tester) async {
+    await pumpForm(tester, admin);
+    for (final label in ['Sale Price', 'Purchase Price', 'Tax (%)']) {
+      final input = find.descendant(of: field(label), matching: find.byType(TextField));
+      await tester.enterText(input, '12.34');
+      await tester.enterText(input, '12.345');
+      expect(tester.widget<TextField>(input).controller!.text, '12.34', reason: label);
+      await tester.enterText(input, ''); // still clearable
+      expect(tester.widget<TextField>(input).controller!.text, '', reason: label);
+    }
+  });
+
   testWidgets('required fields block saving', (tester) async {
     final key = await pumpForm(tester, admin);
     expect(await submit(tester, key), isNull);
@@ -120,6 +137,40 @@ void main() {
       expect(saved.tax_rate, 18);
       expect(saved.lowStockLimit, 10); // pre-filled default
     });
+  });
+
+  testWidgets('markup: hidden when off, fills the sale price when on',
+      (tester) async {
+    await pumpForm(tester, admin);
+    expect(find.byType(MarkupField), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+
+    final key = await pumpForm(tester, admin, markup: true);
+    await tester.enterText(field('Name'), 'Red Pen');
+    await tester.enterText(field('Purchase Price'), '100');
+    await tester.enterText(
+        find.descendant(
+            of: find.byType(MarkupField), matching: find.byType(TextField)),
+        '25');
+    await tester.enterText(field('Stock'), '1');
+    final product = await submit(tester, key);
+    expect(product!.price, 125);
+    expect(product.purchasePrice, 100);
+
+    key.currentState!.reset(); // "add another" starts empty
+    await tester.pump();
+    expect(find.text('25'), findsNothing);
+  });
+
+  testWidgets('markup: hidden from staff when purchase price is admin-only',
+      (tester) async {
+    await tester.runAsync(() => SettingsService.setProductColumnsConfig(
+        const ProductColumnsConfig(purchasePriceAdminOnly: true)));
+    await pumpForm(tester, staff, markup: true);
+    expect(find.byType(MarkupField), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    await pumpForm(tester, admin, markup: true);
+    expect(find.byType(MarkupField), findsOneWidget);
   });
 
   testWidgets('GST: 0 % item saves the chosen GST type and unit code',

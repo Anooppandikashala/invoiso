@@ -213,7 +213,13 @@ class _InvoiceManagementScreenV2State
 
   // ─── Data loading ──────────────────────────────────────────────────────────
 
+  int _pageRequestId = 0;
+
   Future<void> _loadPage() async {
+    if (!mounted) return;
+    final requestId = ++_pageRequestId;
+    // A newer load has started: its result is the one to show.
+    bool stale() => !mounted || requestId != _pageRequestId;
     setState(() {
       _isLoadingPage = true;
       _selectedIds.clear(); // selection reset on every page/search change
@@ -252,13 +258,21 @@ class _InvoiceManagementScreenV2State
           filter: filter,
         ),
       ]);
+      if (stale()) return;
       final pageInvoices = results[0] as List<Invoice>;
+      final total = results[1] as int;
+      // Current page fell off the end (e.g. last row on the last page deleted).
+      if (pageInvoices.isEmpty && total > 0 && _currentPage > 0) {
+        _currentPage = (total - 1) ~/ _pageSize;
+        return _loadPage();
+      }
       final notes =
           widget.filterType == 'Invoice' || widget.filterType == 'Receipt'
               ? await ref
                   .read(returnRepositoryProvider)
                   .getNotesForInvoices(pageInvoices.map((i) => i.id).toList())
               : <String, List<Invoice>>{};
+      if (stale()) return;
       final deliveryNotes = widget.filterType == 'Invoice'
           ? await ref
               .read(invoiceRepositoryProvider)
@@ -266,18 +280,18 @@ class _InvoiceManagementScreenV2State
           : <String, Invoice>{};
       final attachmentCounts = await BackendServices.attachments.countsFor(
           pageInvoices.map((i) => i.id).toList());
-      if (mounted) {
+      if (!stale()) {
         setState(() {
           _pageInvoices = pageInvoices;
           _notesByInvoice = notes;
           _deliveryNoteByInvoice = deliveryNotes;
           _attachmentCounts = attachmentCounts;
-          _totalCount = results[1] as int;
+          _totalCount = total;
           _isLoadingPage = false;
         });
       }
     } catch (e) {
-      if (mounted) {
+      if (mounted && !stale()) {
         setState(() => _isLoadingPage = false);
         AppError.show(
             context, AppLocalizations.of(context)!.invoiceMgmtFailedToLoadMessage(e.toString()),
@@ -3542,7 +3556,7 @@ class _TrashDialogState extends ConsumerState<_TrashDialog> {
     );
     if (!confirmed) return;
     await ref.read(invoiceRepositoryProvider).permanentDeleteInvoice(invoice.id);
-    setState(() => _invoices.removeWhere((i) => i.id == invoice.id));
+    if (mounted) setState(() => _invoices.removeWhere((i) => i.id == invoice.id));
     widget.onRestored();
   }
 

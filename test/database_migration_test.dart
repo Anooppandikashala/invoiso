@@ -313,7 +313,10 @@ void main() {
     await db.execute('CREATE TABLE product_metadata (product_id TEXT PRIMARY KEY)');
     // v55 adds customer columns to customers + invoices.
     await db.execute('CREATE TABLE customers (id TEXT PRIMARY KEY)');
-    await db.execute('CREATE TABLE invoices (id TEXT PRIMARY KEY)');
+    // v67 calculates totals and adds a type + date index.
+    await db.execute('CREATE TABLE invoices (id TEXT PRIMARY KEY, type TEXT, '
+        'date TEXT, deleted_at TEXT, tax_rate REAL, tax_mode TEXT, '
+        'additional_costs TEXT, invoice_discount_type TEXT, invoice_discount_value REAL)');
     // v56 seeds the credit/debit note prefixes.
     await db.execute(
         'CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT)');
@@ -511,5 +514,42 @@ void main() {
     }
     await upgraded.close();
     await fresh.close();
+  });
+
+  test('v67 stores every invoice total, trashed ones too, and repairs stale ones',
+      () async {
+    final db = await _openV4WithSampleData();
+    final helper = DatabaseHelper();
+    // 66: the bookshop-client branch, with its own columns.
+    await helper.upgradeDbForTest(db, 4, 64);
+    await db.execute('ALTER TABLE product_metadata ADD COLUMN isbn TEXT');
+    final id = (await db.query('invoices')).first['id'] as String;
+    await db.delete('invoice_items');
+    await db.insert('invoice_items', {'id': 'x', 'invoice_id': id, 'product_id': 'p1',
+        'product_name': 'P', 'product_price': 100.0, 'quantity': 3.0, 'discount': 0.0});
+    await db.update('invoices', {'tax_mode': 'global', 'tax_rate': 0.18,
+        'deleted_at': '2026-01-01', 'additional_costs': '[{"label":"Freight","amount":10}]'});
+    Future<Object?> total() async => (await db.query('invoices')).first['total_amount'];
+
+    await helper.upgradeDbForTest(db, 66, helper.dbVersion);
+    expect(await total(), closeTo(364, 1e-9));
+
+    // An older app version edits the invoice (and stamps the file down).
+    await db.update('invoice_items', {'quantity': 1.0});
+    await helper.upgradeDbForTest(db, 64, helper.dbVersion);
+    expect(await total(), closeTo(128, 1e-9));
+
+    final fresh = await openDatabase(inMemoryDatabasePath,
+        version: helper.dbVersion,
+        onCreate: (d, v) => helper.createDbForTest(d, v),
+        singleInstance: false);
+    Future<Set<Object?>> names(Database d) async => {
+          for (final r in await d.rawQuery('PRAGMA table_info(invoices)')) r['name'],
+          for (final r in await d.rawQuery("SELECT name FROM sqlite_master "
+              "WHERE type = 'index' AND name = 'idx_inv_type_del_date'")) r['name'],
+        };
+    expect(await names(db), await names(fresh));
+    await fresh.close();
+    await db.close();
   });
 }

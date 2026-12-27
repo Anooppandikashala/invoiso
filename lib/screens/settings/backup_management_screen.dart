@@ -32,7 +32,7 @@ class _BackupManagementScreenState extends State<BackupManagementScreen> {
       final companyId =
           await CompanyRegistryService.getActiveCompanyId() ?? defaultCompanyId;
       final backups = await _backupManager.getBackupList(companyId);
-      setState(() => _backups = backups);
+      if (mounted) setState(() => _backups = backups);
     } catch (e) {
       if (!mounted) return;
       _showErrorDialog(AppLocalizations.of(context)!.backupLoadErrorMessage(e.toString()));
@@ -64,7 +64,7 @@ class _BackupManagementScreenState extends State<BackupManagementScreen> {
     } catch (e) {
       _showErrorDialog(l10n.backupCreateErrorMessage(e.toString()));
     } finally {
-      setState(() => _isLoading = false);
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -80,9 +80,9 @@ class _BackupManagementScreenState extends State<BackupManagementScreen> {
     setState(() => _isLoading = true);
 
     try {
-      final result = await _backupManager.restoreBackup(
+      final result = await _blockWhile(_backupManager.restoreBackup(
         backupPath: backup.filePath,
-      );
+      ));
 
       if (result.success) {
         _showRestartDialog();
@@ -92,7 +92,7 @@ class _BackupManagementScreenState extends State<BackupManagementScreen> {
     } catch (e) {
       _showErrorDialog(l10n.backupRestoreErrorMessage(e.toString()));
     } finally {
-      setState(() => _isLoading = false);
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -119,7 +119,7 @@ class _BackupManagementScreenState extends State<BackupManagementScreen> {
     } catch (e) {
       _showErrorDialog(l10n.backupDeleteErrorMessage(e.toString()));
     } finally {
-      setState(() => _isLoading = false);
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -136,7 +136,7 @@ class _BackupManagementScreenState extends State<BackupManagementScreen> {
     } catch (e) {
       _showErrorDialog(l10n.backupDownloadErrorMessage(e.toString()));
     } finally {
-      setState(() => _isLoading = false);
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -154,7 +154,7 @@ class _BackupManagementScreenState extends State<BackupManagementScreen> {
     setState(() => _isLoading = true);
 
     try {
-      final result = await _backupManager.importBackup();
+      final result = await _blockWhile(_backupManager.importBackup());
 
       if (result.success) {
         _showRestartDialog();
@@ -164,7 +164,7 @@ class _BackupManagementScreenState extends State<BackupManagementScreen> {
     } catch (e) {
       _showErrorDialog(l10n.backupImportErrorMessage(e.toString()));
     } finally {
-      setState(() => _isLoading = false);
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -377,6 +377,25 @@ class _BackupManagementScreenState extends State<BackupManagementScreen> {
         false;
   }
 
+  // Restore / import: nothing else can be opened until it ends, so the
+  // restart message is always seen and nobody works on data being replaced.
+  Future<T> _blockWhile<T>(Future<T> work) async {
+    final navigator = Navigator.of(context, rootNavigator: true);
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const PopScope(
+        canPop: false,
+        child: Center(child: CircularProgressIndicator()),
+      ),
+    );
+    try {
+      return await work;
+    } finally {
+      navigator.pop();
+    }
+  }
+
   void _showRestartDialog() {
     final l10n = AppLocalizations.of(context)!;
     showRestartRequiredDialog(context,
@@ -385,6 +404,7 @@ class _BackupManagementScreenState extends State<BackupManagementScreen> {
   }
 
   void _showSuccessDialog(String message) {
+    if (!mounted) return;
     final l10n = AppLocalizations.of(context)!;
     showDialog(
       context: context,
@@ -402,6 +422,7 @@ class _BackupManagementScreenState extends State<BackupManagementScreen> {
   }
 
   void _showErrorDialog(String message) {
+    if (!mounted) return;
     final l10n = AppLocalizations.of(context)!;
     showDialog(
       context: context,

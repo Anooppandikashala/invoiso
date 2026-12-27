@@ -20,6 +20,7 @@ class SqlitePurchaseBillRepository implements PurchaseBillRepository {
     int page = 0,
     int pageSize = 50,
     String searchQuery = '',
+    String status = 'all',
     String orderBy = 'bill_date',
     bool orderAscending = false,
   }) =>
@@ -27,12 +28,15 @@ class SqlitePurchaseBillRepository implements PurchaseBillRepository {
         page: page,
         pageSize: pageSize,
         searchQuery: searchQuery,
+        status: status,
         orderBy: orderBy,
         orderAscending: orderAscending,
       );
   @override
-  Future<int> getPurchaseBillCount({String searchQuery = ''}) =>
-      PurchaseBillService.getPurchaseBillCount(searchQuery: searchQuery);
+  Future<int> getPurchaseBillCount(
+          {String searchQuery = '', String status = 'all'}) =>
+      PurchaseBillService.getPurchaseBillCount(
+          searchQuery: searchQuery, status: status);
   @override
   Future<void> softDeletePurchaseBill(String id) => PurchaseBillService.softDeletePurchaseBill(id);
   @override

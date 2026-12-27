@@ -142,6 +142,7 @@ enum SettingKey {
   recoveryCodes, // JSON map userId → {hash, salt, createdAt} of the admin recovery code (PasswordRecoveryPlan.md)
   companyRegistrations, // JSON list of CompanyRegistration (label, value, show), max 4 (CompanyRegistrationsPlan.md)
   batchStockMode, // 'true' → stock kept per batch (BatchStockPlan.md); default false
+  markupEnabled, // 'true' → Markup % fields shown (MarkupPlan.md); default false
 }
 
 extension SettingKeyExtension on SettingKey {
@@ -433,6 +434,8 @@ extension SettingKeyExtension on SettingKey {
         return 'company_registrations';
       case SettingKey.batchStockMode:
         return 'batch_stock_mode';
+      case SettingKey.markupEnabled:
+        return 'markup_enabled';
 
     }
   }

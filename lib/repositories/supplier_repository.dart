@@ -6,6 +6,10 @@ abstract class SupplierRepository {
   Future<Supplier?> getSupplierById(String id);
   Future<Supplier?> findDuplicate(String gstin, String phone, String email);
   Future<void> insertBatch(List<Supplier> suppliers);
+
+  /// CSV import, all or nothing.
+  Future<void> importBatch(
+      {required List<Supplier> added, required List<Supplier> updated});
   Future<List<Supplier>> getAllSuppliers();
   Future<int> getTotalSupplierCount();
   Future<List<Supplier>> getSuppliersPaginated({
