@@ -172,6 +172,23 @@ void main() {
     expect(await x(1, 'right', 'left'), '0'); // v1 keeps the setting
   });
 
+  test('qr title / caption and signature label sizes: fixed defaults, block can set them', () async {
+    Future<Iterable<String>> sizes(Map<String, dynamic> qr, Map<String, dynamic> signature) async {
+      final raw = await _raw({
+        'engine': 2,
+        'layout': [
+          {'type': 'qr', 'title': 'Pay', 'caption': 'sample@upi', ...qr},
+          {'type': 'signature', ...signature},
+        ],
+      }, {...data, 'payment': {'upiPayload': 'upi://pay?pa=sample@upi'}}, const TemplateOptions(),
+          assets: TemplateAssets(signature: _png1x1));
+      return RegExp(r'/F\d+ ([\d.]+) Tf').allMatches(raw).map((m) => m.group(1)!);
+    }
+
+    expect(await sizes({}, {}), containsAllInOrder(['10', '7.5', '8.5']));
+    expect(await sizes({'titleSize': 8, 'captionSize': 6}, {'labelSize': 6.6}), containsAllInOrder(['8', '6', '6.6']));
+  });
+
   test('a logo image block never shows the signature when there is no logo',
       () async {
     final raw = await _raw({

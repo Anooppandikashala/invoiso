@@ -453,7 +453,7 @@ class PDFService {
           }
         : s.blockLayout;
     final blocks = blockLayout?['layout'];
-    // A template's A5 layout: logo and footer as in the built-in A5 (Grid Classic).
+    // A template's A5 layout: logo, signature and footer as in the built-in A5 (Grid Classic).
     final a5Variant = blockLayout?['variant'] == PageSize.a5.key;
     if (blockLayout != null && blocks is List && blocks.isNotEmpty) {
       // A broken imported layout must never stop invoices from printing: build
@@ -484,7 +484,7 @@ class PDFService {
             showAliasName: s.showAliasName,
             showDescription: s.showDescription,
             signaturePosition: s.signaturePosition,
-            signatureSizePx: s.signatureSizePx,
+            signatureSizePx: a5Variant ? s.signatureSizePx * 0.7 : s.signatureSizePx,
             showFooterBranding: s.showFooterBranding,
             footerFontSize: a5Variant ? 6.2 : PdfLayout.footerBrandingFontSize,
             thankYouNote: s.thankYouNote,

@@ -925,7 +925,7 @@ class _BlockLayoutRenderer {
           _signatureImage,
           isV2 && align != null ? align : options.signaturePosition,
           imageHeight: options.signatureSizePx,
-          labelFontSize: 8.5,
+          labelFontSize: _double(block['labelSize'], fallback: 8.5),
         ),
         if (label.isNotEmpty && label != 'Authorised Signature')
           pw.Text(label,

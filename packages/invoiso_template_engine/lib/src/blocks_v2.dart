@@ -348,7 +348,7 @@ extension _BlocksV2 on _BlockLayoutRenderer {
 
   /// Payment QR. `source`: "upi" (UPI link from data `payment.upiPayload`),
   /// "image" (uploaded payment QR asset) or "auto" (image if set, else UPI).
-  /// Optional `title` / `caption` text, `size` in points.
+  /// Optional `title` / `caption` text (`titleSize` / `captionSize`), `size` in points.
   pw.Widget? _qrV2(Map<String, dynamic> block) {
     final source = (block['source'] ?? 'auto').toString().toLowerCase();
     final size = _BlockLayoutRenderer._double(block['size'], fallback: 90);
@@ -374,7 +374,9 @@ extension _BlocksV2 on _BlockLayoutRenderer {
             padding: const pw.EdgeInsets.only(bottom: 4),
             child: pw.Text(title,
                 style: pw.TextStyle(
-                    fontSize: _fs(10), fontWeight: pw.FontWeight.bold, color: textColor)),
+                    fontSize: _fs(_BlockLayoutRenderer._double(block['titleSize'], fallback: 10)),
+                    fontWeight: pw.FontWeight.bold,
+                    color: textColor)),
           ),
         code,
         if (caption.isNotEmpty)
@@ -382,7 +384,9 @@ extension _BlocksV2 on _BlockLayoutRenderer {
             padding: const pw.EdgeInsets.only(top: 3),
             child: pw.Text(caption,
                 textAlign: pw.TextAlign.center,
-                style: pw.TextStyle(fontSize: _fs(7.5), color: mutedColor)),
+                style: pw.TextStyle(
+                    fontSize: _fs(_BlockLayoutRenderer._double(block['captionSize'], fallback: 7.5)),
+                    color: mutedColor)),
           ),
       ],
     );
