@@ -33,6 +33,7 @@ const _secret = 'SECRET-PACK-LAYOUT-TEXT';
 class _Repo extends FakeSettingsRepository {
   final saved = <SettingKey, String>{};
   final deleted = <SettingKey>{};
+  PageSize? pageSize;
 
   @override
   dynamic noSuchMethod(Invocation invocation) {
@@ -42,6 +43,10 @@ class _Repo extends FakeSettingsRepository {
       saved[args[0] as SettingKey] = args[1] as String;
       deleted.remove(args[0]);
       return Future<void>.value();
+    }
+    if (name.contains('"setPageSize"')) pageSize = args[0] as PageSize;
+    if (name.contains('"getSetting"') && saved.containsKey(args[0])) {
+      return Future<String?>.value(saved[args[0]]);
     }
     if (name.contains('"deleteSetting"')) {
       deleted.add(args[0] as SettingKey);
@@ -68,7 +73,8 @@ class _Registry implements CompanyRegistryRepository {
 }
 
 // Free, so it can be selected without a licence (paid + no licence = locked).
-Uint8List _devPack({String id = 'gst-tax-invoice', String name = 'GST Tax Invoice', bool free = true}) =>
+Uint8List _devPack(
+        {String id = 'gst-tax-invoice', String name = 'GST Tax Invoice', bool free = true, bool a5 = false}) =>
     Uint8List.fromList(utf8.encode('INVDEV1\n${jsonEncode({
       'manifest': {'templateId': id, 'name': name, 'version': 1, 'minEngine': 2, 'free': free},
       'layout': {
@@ -76,6 +82,15 @@ Uint8List _devPack({String id = 'gst-tax-invoice', String name = 'GST Tax Invoic
         'layout': [
           {'type': 'text', 'value': _secret},
         ],
+        if (a5)
+          'variants': {
+            'a5': {
+              'page': {'size': 'a5'},
+              'layout': [
+                {'type': 'text', 'value': 'A5'},
+              ],
+            },
+          },
       },
     })}'));
 
@@ -99,26 +114,7 @@ void main() {
     }
   }
 
-  testWidgets('installed template: listed with status, no Edit JSON, saved by id only, never in the JSON editor',
-      (tester) async {
-    final loader = FontLoader('DejaVuSans')..addFont(rootBundle.load('assets/fonts/DejaVuSans.ttf'));
-    await loader.load();
-    tester.view.physicalSize = const Size(1400, 900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-
-    final result = await tester.runAsync(() => TemplatePackStore(
-          decoder: const DevPackDecoder(NoPackDecoder(), enabled: true),
-          baseDir: () async => tmp,
-        ).install(_devPack()));
-    expect(result!.status, PackInstallStatus.installed);
-    // A paid template with no licence on this PC: listed but locked.
-    await tester.runAsync(() => TemplatePackStore(
-          decoder: const DevPackDecoder(NoPackDecoder(), enabled: true),
-          baseDir: () async => tmp,
-        ).install(_devPack(id: 'paid-design', name: 'Paid Design', free: false)));
-
-    final repo = _Repo();
+  Future<void> pumpScreen(WidgetTester tester, _Repo repo) async {
     BackendServices.configure(
       settings: repo,
       companyInfo: FakeCompanyInfoRepository(),
@@ -139,6 +135,29 @@ void main() {
       ),
     ));
     await settle(tester);
+  }
+
+  testWidgets('installed template: listed with status, no Edit JSON, saved by id only, never in the JSON editor',
+      (tester) async {
+    final loader = FontLoader('DejaVuSans')..addFont(rootBundle.load('assets/fonts/DejaVuSans.ttf'));
+    await loader.load();
+    tester.view.physicalSize = const Size(1400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final result = await tester.runAsync(() => TemplatePackStore(
+          decoder: const DevPackDecoder(NoPackDecoder(), enabled: true),
+          baseDir: () async => tmp,
+        ).install(_devPack()));
+    expect(result!.status, PackInstallStatus.installed);
+    // A paid template with no licence on this PC: listed but locked.
+    await tester.runAsync(() => TemplatePackStore(
+          decoder: const DevPackDecoder(NoPackDecoder(), enabled: true),
+          baseDir: () async => tmp,
+        ).install(_devPack(id: 'paid-design', name: 'Paid Design', free: false)));
+
+    final repo = _Repo();
+    await pumpScreen(tester, repo);
 
     // Name shown with its version ("· v1").
     final tile = find.widgetWithText(TemplateListTile, 'GST Tax Invoice · v1');
@@ -197,5 +216,58 @@ void main() {
     for (final layout in repo.layouts) {
       expect(layout.toPrettyJson(), isNot(contains(_secret)));
     }
+  });
+
+  testWidgets('page size: only the sizes the template has, saved apart from the normal page size', (tester) async {
+    final loader = FontLoader('DejaVuSans')..addFont(rootBundle.load('assets/fonts/DejaVuSans.ttf'));
+    await loader.load();
+    tester.view.physicalSize = const Size(1400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() async {
+      final store = TemplatePackStore(
+          decoder: const DevPackDecoder(NoPackDecoder(), enabled: true), baseDir: () async => tmp);
+      await store.install(_devPack(id: 'both-sizes', name: 'Both Sizes', a5: true));
+      await store.install(_devPack());
+    });
+
+    DropdownButton<PageSize> dropdown() =>
+        tester.widget(find.byWidgetPredicate((w) => w is DropdownButton<PageSize>));
+    List<PageSize?> sizes() => [for (final i in dropdown().items!) i.value];
+    Future<void> tapTile(String name) async {
+      await tester.tap(find.widgetWithText(TemplateListTile, name));
+      await settle(tester);
+    }
+
+    final repo = _Repo();
+    await pumpScreen(tester, repo);
+    expect(find.textContaining('A4, A5 · '), findsOneWidget); // on its tile
+
+    // Pick A5 for the template and save: the normal page size stays A4.
+    await tapTile('Both Sizes · v1');
+    expect(sizes(), [PageSize.a4, PageSize.a5]);
+    expect(dropdown().value, PageSize.a4);
+    dropdown().onChanged!(PageSize.a5);
+    await settle(tester);
+    await tester.tap(find.text(l10n.pdfSettingsSaveSettingsButton));
+    await settle(tester);
+    expect(repo.saved[SettingKey.templatePackPageSize], 'a5');
+    expect(repo.pageSize, PageSize.a4);
+
+    // Opened again: still A5.
+    await tester.pumpWidget(const SizedBox());
+    await pumpScreen(tester, repo);
+    expect(dropdown().value, PageSize.a5);
+
+    // A template with A4 only: locked on A4.
+    await tapTile('GST Tax Invoice · v1');
+    expect(sizes(), [PageSize.a4]);
+    expect(dropdown().value, PageSize.a4);
+    expect(dropdown().onChanged, isNull);
+
+    // Built-in: every size again, on its own A4.
+    await tapTile('Classic');
+    expect(sizes(), PageSize.values);
+    expect(dropdown().value, PageSize.a4);
   });
 }

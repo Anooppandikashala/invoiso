@@ -64,6 +64,7 @@ class PdfSettingsScreenV2 extends ConsumerStatefulWidget {
 
 class _PdfSettingsScreenV2State extends ConsumerState<PdfSettingsScreenV2> {
   Uint8List? _previewPdfBytes;
+  PdfPageFormat _previewPaper = PdfPageFormat.a4; // the preview's own paper, for Print
   bool _previewIsLoading = true;
   bool _useLivePdfPreview = true;
   Timer? _previewDebounceTimer;
@@ -98,6 +99,9 @@ class _PdfSettingsScreenV2State extends ConsumerState<PdfSettingsScreenV2> {
   bool _themeColorInputValid = true;
   PageSize _savedPageSize = PageSize.a4;
   PageSize _previewedPageSize = PageSize.a4;
+  // Installed template's own page size; the one above is the built-ins'.
+  PageSize _savedPackPageSize = PageSize.a4;
+  PageSize _previewedPackPageSize = PageSize.a4;
   bool _savedLandscape = false;
   bool _previewedLandscape = false;
 
@@ -308,6 +312,11 @@ class _PdfSettingsScreenV2State extends ConsumerState<PdfSettingsScreenV2> {
     final activePackId = await ref
         .read(settingsRepositoryProvider)
         .getSetting(SettingKey.activeTemplatePack);
+    final packSizeKey = await ref
+        .read(settingsRepositoryProvider)
+        .getSetting(SettingKey.templatePackPageSize);
+    _savedPackPageSize = _previewedPackPageSize =
+        PageSize.values.where((s) => s.key == packSizeKey).firstOrNull ?? PageSize.a4;
     await _loadPacks();
     if (mounted &&
         activePackId != null &&
@@ -355,6 +364,15 @@ class _PdfSettingsScreenV2State extends ConsumerState<PdfSettingsScreenV2> {
   ActiveTemplatePack? get _previewedPack =>
       _selectedPackId == null ? null : _packInfo[_selectedPackId];
 
+  /// Page size the selected template prints on: A4 when it has no layout for the chosen one.
+  PageSize get _packPageSize =>
+      _previewedPack?.pageSizes.contains(_previewedPackPageSize) ?? false
+          ? _previewedPackPageSize
+          : PageSize.a4;
+
+  Map<String, dynamic>? get _previewedPackLayout =>
+      _previewedPack?.layoutFor(_packPageSize.key);
+
   InstalledPack? get _selectedPack =>
       _packs.where((p) => p.templateId == _selectedPackId).firstOrNull;
 
@@ -391,6 +409,7 @@ class _PdfSettingsScreenV2State extends ConsumerState<PdfSettingsScreenV2> {
   void _applyPack(InstalledPack pack) {
     setState(() {
       _selectedPackId = pack.templateId;
+      _previewedPackPageSize = _packPageSize;
       _selectedCustomLayoutId = null;
       _previewedBlockLayout = null;
     });
@@ -444,6 +463,8 @@ class _PdfSettingsScreenV2State extends ConsumerState<PdfSettingsScreenV2> {
               .read(settingsRepositoryProvider)
               .setPdfThemeColor(_previewedThemeColorHex!),
         ref.read(settingsRepositoryProvider).setPageSize(_previewedPageSize),
+        ref.read(settingsRepositoryProvider).setSetting(
+            SettingKey.templatePackPageSize, _previewedPackPageSize.key),
         ref
             .read(settingsRepositoryProvider)
             .setPdfLandscape(_previewedLandscape),
@@ -497,6 +518,7 @@ class _PdfSettingsScreenV2State extends ConsumerState<PdfSettingsScreenV2> {
         _savedTemplate = _previewedTemplate;
         _savedThemeColorHex = _previewedThemeColorHex;
         _savedPageSize = _previewedPageSize;
+        _savedPackPageSize = _previewedPackPageSize;
         _savedLandscape = _previewedLandscape;
         _savedShowTotalQuantity = _previewedShowTotalQuantity;
         _savedAttachmentLayout = _previewedAttachmentLayout;
@@ -655,9 +677,9 @@ class _PdfSettingsScreenV2State extends ConsumerState<PdfSettingsScreenV2> {
         paymentQrEntries: base.paymentQrEntries,
         attachmentsAsList: _previewedAttachmentLayout == 'list',
         repeatTableHeader: _previewedRepeatTableHeader,
-        blockLayout: _previewedPack?.layout ?? _previewedBlockLayout,
+        blockLayout: _previewedPackLayout ?? _previewedBlockLayout,
         overlayText: _previewedPack?.overlayText,
-        pdfMonoTheme: (_previewedPack?.layout ?? _previewedBlockLayout)?['font'] == 'mono'
+        pdfMonoTheme: (_previewedPackLayout ?? _previewedBlockLayout)?['font'] == 'mono'
             ? await PdfFontService.loadMonoTheme()
             : null,
       );
@@ -672,6 +694,7 @@ class _PdfSettingsScreenV2State extends ConsumerState<PdfSettingsScreenV2> {
       if (mounted && request == _previewRequest) {
         setState(() {
           _previewPdfBytes = bytes;
+          _previewPaper = doc.document.page(0)!.pageFormat;
           _previewIsLoading = false;
           _previewVersion++;
         });
@@ -872,6 +895,7 @@ class _PdfSettingsScreenV2State extends ConsumerState<PdfSettingsScreenV2> {
       (_previewedTemplate != _savedTemplate ||
           _previewedThemeColorHex != _savedThemeColorHex ||
           _previewedPageSize != _savedPageSize ||
+          _previewedPackPageSize != _savedPackPageSize ||
           _previewedLandscape != _savedLandscape ||
           _previewedShowTotalQuantity != _savedShowTotalQuantity ||
           _previewedAttachmentLayout != _savedAttachmentLayout ||
@@ -899,12 +923,8 @@ class _PdfSettingsScreenV2State extends ConsumerState<PdfSettingsScreenV2> {
         final sampleInvoice = _previewSampleInvoice(_basePdfSettings);
         await ThermalPrinterService.printInvoice(context, sampleInvoice);
       } else {
-        final pageFmt = PDFService.pageSizeToFormat(_previewedPageSize);
-        final isLandscape = _previewedLandscape && _orientationAvailable;
-        final effectiveFormat = isLandscape ? pageFmt.landscape : pageFmt;
-
         await Printing.layoutPdf(
-          format: effectiveFormat,
+          format: _previewPaper,
           name: 'Invoiso_${_previewedTemplate.name}_preview',
           onLayout: (format) async => _previewPdfBytes!,
         );
@@ -1507,6 +1527,7 @@ class _PdfSettingsScreenV2State extends ConsumerState<PdfSettingsScreenV2> {
       _previewedBlockLayout = null;
       _previewedTemplate = InvoiceTemplate.classic;
       _previewedPageSize = PageSize.a4;
+      _previewedPackPageSize = PageSize.a4;
       _previewedLandscape = false;
       _previewedThemeColorHex = null;
       _themeColorController.clear();
@@ -1828,7 +1849,11 @@ class _PdfSettingsScreenV2State extends ConsumerState<PdfSettingsScreenV2> {
     return TemplateListTile(
       template: InvoiceTemplate.classic,
       name: _withVersion(pack.name, pack.version),
-      description: _packDescription(pack, l10n),
+      // "A4, A5 · …": the page sizes it can print on.
+      description: [
+        if (info != null) info.pageSizes.map((s) => s.key.toUpperCase()).join(', '),
+        _packDescription(pack, l10n),
+      ].join(' · '),
       themeColor: _activePreviewColor,
       isPreviewed: _selectedPackId == pack.templateId,
       isSaved: false,
@@ -1952,10 +1977,12 @@ class _PdfSettingsScreenV2State extends ConsumerState<PdfSettingsScreenV2> {
 
   Widget _pageSizeDropdownV2() {
     // A custom template prints on its own paper size, so the setting is
-    // locked while one is selected.
-    final locked = _previewedBlockLayout != null || _selectedPackId != null;
+    // locked while one is selected. An installed template offers its own sizes.
+    final sizes = _previewedPack?.pageSizes ?? PageSize.values;
+    final locked = _previewedBlockLayout != null ||
+        (_selectedPackId != null && (_previewedPack == null || sizes.length == 1));
     return DropdownButtonFormField<PageSize>(
-      value: _previewedPageSize,
+      value: _previewedPack != null ? _packPageSize : _previewedPageSize,
       isExpanded: true,
       decoration: InputDecoration(
         isDense: true,
@@ -1976,14 +2003,17 @@ class _PdfSettingsScreenV2State extends ConsumerState<PdfSettingsScreenV2> {
               BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
         ),
       ),
-      items: PageSize.values
+      items: sizes
           .map((s) => DropdownMenuItem<PageSize>(
               value: s, child: Text(pageSizeLabel(context, s))))
           .toList(),
       onChanged: locked
           ? null
           : (val) {
-              if (val != null) _setPreviewedPageSize(val);
+              if (val == null) return;
+              if (_previewedPack == null) return _setPreviewedPageSize(val);
+              setState(() => _previewedPackPageSize = val);
+              _schedulePdfPreviewUpdate(immediate: true);
             },
     );
   }
