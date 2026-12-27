@@ -236,7 +236,7 @@ void main() {
             invoices: [loaded], datePaid: DateTime(2026, 1, 2)),
         0);
 
-    expect(await InvoiceService.getOverdueInvoices(), isEmpty);
+    expect((await InvoiceService.getDashboardFinancials()).overdue, isEmpty);
     expect(await InvoiceService.getOpenInvoicesForCustomer('c1'), isEmpty);
     expect((await InvoiceService.getDashboardFinancials()).count, 0);
   });

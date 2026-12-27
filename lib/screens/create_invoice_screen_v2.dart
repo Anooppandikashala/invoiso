@@ -1659,7 +1659,23 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
     }
   }
 
-  Future<bool> _createInvoice() async {
+  bool _saving = false;
+
+  // One save at a time: isLoading is set only after the stock check, so a
+  // double-click or a held Ctrl+S would start a second one.
+  Future<bool> _saveOnce(Future<bool> Function() save) async {
+    if (_saving) return false;
+    _saving = true;
+    try {
+      return await save();
+    } finally {
+      _saving = false;
+    }
+  }
+
+  Future<bool> _createInvoice() => _saveOnce(_createInvoiceNow);
+
+  Future<bool> _createInvoiceNow() async {
     await _ensureDraftLinkLoaded();
     if (!mounted) return false;
     if (nameController.text.isEmpty) {
@@ -2094,7 +2110,9 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
   /// it never touches the numbered sequence (invoiceNumber stays null until
   /// _updateInvoice(finalize: true) assigns one). Handles both the first
   /// save (insert) and re-saving an already-existing draft (update).
-  Future<bool> _saveDraft() async {
+  Future<bool> _saveDraft() => _saveOnce(_saveDraftNow);
+
+  Future<bool> _saveDraftNow() async {
     _pendingId = _pendingNumber = _pendingNumberType = null; // a new document
     await _ensureDraftLinkLoaded();
     if (!mounted) return false;
@@ -4589,7 +4607,10 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
   /// and flips isDraft off. Otherwise this just re-saves whatever
   /// invoiceNumber/isDraft _invoice already had (plain edit, or "update
   /// draft" which must stay unnumbered).
-  Future<bool> _updateInvoice({bool finalize = false}) async {
+  Future<bool> _updateInvoice({bool finalize = false}) =>
+      _saveOnce(() => _updateInvoiceNow(finalize: finalize));
+
+  Future<bool> _updateInvoiceNow({required bool finalize}) async {
     if (_invoice == null) return false;
 
     if (nameController.text.isEmpty) {
@@ -4963,7 +4984,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 12, vertical: 8),
                           ),
-                          onPressed: () async {
+                          onPressed: () => _saveOnce(() async {
                             final phone = phoneController.text.trim();
                             final existing = phone.isNotEmpty
                                 ? await ref.read(customerRepositoryProvider).findByPhone(phone)
@@ -4999,7 +5020,8 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                                 ),
                               );
                             }
-                          },
+                            return true;
+                          }),
                           child: Text(AppLocalizations.of(context)!.actionSave,
                               style: const TextStyle(fontWeight: FontWeight.bold)),
                         ),

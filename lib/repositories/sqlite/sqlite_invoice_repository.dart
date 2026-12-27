@@ -110,7 +110,7 @@ class SqliteInvoiceRepository implements InvoiceRepository {
   Future<int> getTotalInvoiceCountIncludingTrashed() =>
       InvoiceService.getTotalInvoiceCountIncludingTrashed();
   @override
-  Future<({int count, double revenue, double outstanding})> getDashboardFinancials() =>
+  Future<DashboardFinancials> getDashboardFinancials() =>
       InvoiceService.getDashboardFinancials();
   @override
   Future<Map<String, Invoice>> getActiveDeliveryNotes(
@@ -123,8 +123,6 @@ class SqliteInvoiceRepository implements InvoiceRepository {
           limit: limit, includeDeliveryNotes: includeDeliveryNotes);
   @override
   Future<List<Invoice>> getDueSoonInvoices() => InvoiceService.getDueSoonInvoices();
-  @override
-  Future<List<Invoice>> getOverdueInvoices({int limit = 10}) => InvoiceService.getOverdueInvoices(limit: limit);
   @override
   Future<List<Invoice>> getOpenInvoicesForCustomer(String customerId) =>
       InvoiceService.getOpenInvoicesForCustomer(customerId);

@@ -370,6 +370,19 @@ void main() {
     expect((await TemplatePackStore().find('teal-services'))!.version, 3);
   });
 
+  test('failed backup leaves no file behind and says so', () async {
+    await addPhotos('inv1', 2);
+    final photo = File(InvoiceAttachmentService.filePath(
+        (await InvoiceAttachmentService.listFor('inv1')).last));
+    final dir = Directory(join(tmp.path, 'failed_backup'));
+    await Process.run('chmod', ['000', photo.path]); // unreadable midway
+    final r = await BackupManager()
+        .createBackup(companyId: 'c', companyName: 'Co', customPath: dir.path);
+    await Process.run('chmod', ['600', photo.path]);
+    expect(r.success, isFalse);
+    expect(dir.listSync(), isEmpty);
+  }, skip: Platform.isWindows);
+
   test('a zip without a database is refused and current data kept', () async {
     await addPhotos('inv1', 1);
     final bad = join(tmp.path, 'nodb.invoicedb');

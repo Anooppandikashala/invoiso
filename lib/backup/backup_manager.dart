@@ -109,27 +109,51 @@ class BackupManager {
     if (photos.isEmpty && template == null) {
       // No photos or template: a bare SQLite file, exactly as before — older
       // app versions can still restore it.
-      await File(dbPath).copy(backupPath);
-      return backupPath;
+      return _writeWhole(backupPath, (part) => File(dbPath).copy(part));
     }
 
     // With photos: a zip (same .invoicedb extension) holding the database and
     // this company's attachments folder. Told apart from a bare SQLite file
     // by its first bytes (_isZip).
-    final encoder = ZipFileEncoder();
-    encoder.create(backupPath);
-    await encoder.addFile(File(dbPath), _zipDbName);
-    final root = InvoiceAttachmentService.companyDir;
-    for (final f in photos) {
-      await encoder.addFile(
-          f, posix.joinAll([_zipAttachmentsDir, ...split(relative(f.path, from: root))]));
+    return _writeWhole(backupPath, (part) async {
+      final encoder = ZipFileEncoder();
+      encoder.create(part);
+      try {
+        await encoder.addFile(File(dbPath), _zipDbName);
+        final root = InvoiceAttachmentService.companyDir;
+        for (final f in photos) {
+          await encoder.addFile(
+              f, posix.joinAll([_zipAttachmentsDir, ...split(relative(f.path, from: root))]));
+        }
+        if (template != null) {
+          encoder.addArchiveFile(ArchiveFile(
+              '$_zipTemplatesDir/${template.$1}.invoiso', template.$2.length, template.$2));
+        }
+      } catch (_) {
+        try {
+          await encoder.close(); // or Windows can't delete the file
+        } catch (_) {}
+        rethrow;
+      }
+      await encoder.close();
+    });
+  }
+
+  // Writes to a .part file, renamed when complete, so a failed backup (disk
+  // full, unreadable photo) never leaves a broken file in the list.
+  Future<String> _writeWhole(
+      String path, Future<void> Function(String part) write) async {
+    final part = File('$path.part');
+    try {
+      await write(part.path);
+      await part.rename(path);
+    } catch (_) {
+      try {
+        if (await part.exists()) await part.delete();
+      } catch (_) {}
+      rethrow;
     }
-    if (template != null) {
-      encoder.addArchiveFile(ArchiveFile(
-          '$_zipTemplatesDir/${template.$1}.invoiso', template.$2.length, template.$2));
-    }
-    await encoder.close();
-    return backupPath;
+    return path;
   }
 
   // Every file in the active company's attachments folder.
@@ -179,13 +203,15 @@ class BackupManager {
   // Extracts a zip backup into [outDir]: only the database, files under
   // attachments/ and templates/*.invoiso — anything else, or any path
   // escaping [outDir] ("zip slip"), is ignored. Returns the extracted database file.
-  Future<File> _extractZip(String zipPath, String outDir) async {
+  Future<File> _extractZip(String zipPath, String outDir,
+      {bool databaseOnly = false}) async {
     final input = InputFileStream(zipPath);
     try {
       final archive = ZipDecoder().decodeStream(input);
       for (final entry in archive.files) {
         if (!entry.isFile) continue;
         final name = entry.name;
+        if (databaseOnly && name != _zipDbName) continue;
         final isTemplate = name.startsWith('$_zipTemplatesDir/') && name.endsWith('.invoiso');
         if (name != _zipDbName && !name.startsWith('$_zipAttachmentsDir/') && !isTemplate) {
           continue;
@@ -220,9 +246,8 @@ class BackupManager {
 
     final backupData = await _exportDataToJson(await DatabaseHelper().database);
 
-    await File(backupPath).writeAsString(jsonEncode(backupData));
-
-    return backupPath;
+    return _writeWhole(backupPath,
+        (part) => File(part).writeAsString(jsonEncode(backupData)));
   }
 
   // Export database data to JSON format (sensitive tables excluded)
@@ -648,7 +673,9 @@ class BackupManager {
         if (await _isZip(backupPath)) {
           final tempDir = await Directory.systemTemp.createTemp('invoiso_verify_');
           try {
-            final db = await _extractZip(backupPath, tempDir.path);
+            // The restore unpacks the rest before it touches the live data.
+            final db = await _extractZip(backupPath, tempDir.path,
+                databaseOnly: true);
             final tempDb = await openDatabase(db.path,
                 readOnly: true, singleInstance: false);
             await tempDb.close();
@@ -667,6 +694,8 @@ class BackupManager {
       }
 
       return false;
+    } on FileSystemException {
+      rethrow; // e.g. disk full: not a bad backup, say what it is
     } catch (e) {
       return false;
     }

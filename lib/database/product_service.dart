@@ -55,8 +55,8 @@ class ProductService {
     return maps.map((p) => Product.fromMap(p)).toList();
   }
 
-  static Future<Product?> getProductById(String id) async {
-    final db = await dbHelper.database;
+  static Future<Product?> getProductById(String id, {DatabaseExecutor? ex}) async {
+    final db = ex ?? await dbHelper.database;
     final maps = await db.query(
       'products',
       where: 'id = ?',
@@ -356,12 +356,13 @@ class ProductService {
     await db.delete('product_metadata', where: 'product_id = ?', whereArgs: [productId]);
   }
 
-  static Future<void> updateProductStock(String id, int newStock) async {
-    final db = await dbHelper.database;
+  static Future<void> updateProductStock(String id, int newStock,
+      {DatabaseExecutor? ex}) async {
+    final db = ex ?? await dbHelper.database;
     // Batch-wise stock: the change lands in the product's batches.
-    if (await BatchService.tracksProduct(id)) {
+    if (await BatchService.tracksProduct(id, ex: ex)) {
       await db.update('products', {'stock': newStock}, where: 'id = ?', whereArgs: [id]);
-      await BatchService.reconcileProduct(id);
+      await BatchService.reconcileProduct(id, ex: ex);
       return;
     }
     await db.update('products', {'stock': newStock},
@@ -372,8 +373,9 @@ class ProductService {
     String id, {
     required double? purchasePrice, // null: keep the current price
     required DateTime lastPurchaseDate,
+    DatabaseExecutor? ex,
   }) async {
-    final db = await dbHelper.database;
+    final db = ex ?? await dbHelper.database;
     await db.update(
       'products',
       {

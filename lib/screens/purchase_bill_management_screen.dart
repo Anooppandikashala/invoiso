@@ -1983,6 +1983,7 @@ class _PurchaseBillFormScreenState extends ConsumerState<_PurchaseBillFormScreen
     final businessNameCtrl = TextEditingController();
     final phoneCtrl = TextEditingController();
     final formKey = GlobalKey<FormState>();
+    var saving = false;
 
     final newSupplier = await showDialog<Supplier>(
       context: context,
@@ -2020,14 +2021,19 @@ class _PurchaseBillFormScreenState extends ConsumerState<_PurchaseBillFormScreen
           TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.actionCancel)),
           FilledButton(
             onPressed: () async {
-              if (!formKey.currentState!.validate()) return;
+              if (saving || !formKey.currentState!.validate()) return;
+              saving = true; // a double-click would add it twice
               final supplier = Supplier(
                 id: const Uuid().v4(),
                 name: nameCtrl.text.trim(),
                 businessName: businessNameCtrl.text.trim(),
                 phone: phoneCtrl.text.trim(),
               );
-              await ref.read(supplierRepositoryProvider).insertSupplier(supplier);
+              try {
+                await ref.read(supplierRepositoryProvider).insertSupplier(supplier);
+              } finally {
+                saving = false;
+              }
               ref.read(suppliersProvider.notifier).refresh();
               if (ctx.mounted) Navigator.pop(ctx, supplier);
             },

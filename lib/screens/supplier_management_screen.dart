@@ -170,7 +170,7 @@ class _SupplierManagementScreenState
       } else {
         await ref.read(supplierRepositoryProvider).updateSupplier(supplier);
       }
-      ref.read(suppliersProvider.notifier).refresh();
+      ref.invalidate(suppliersProvider);
       _clearForm();
       if (!mounted) return;
       setState(() => _showAddPanelV2 = false);
@@ -304,7 +304,7 @@ class _SupplierManagementScreenState
     if (!confirmed) return;
 
     await ref.read(supplierRepositoryProvider).softDeleteSupplier(supplier.id);
-    ref.read(suppliersProvider.notifier).refresh();
+    ref.invalidate(suppliersProvider);
     await _loadPage();
     if (mounted) AppError.showSuccess(context, l10n.supplierMgmtMovedToTrashMessage);
   }
@@ -550,7 +550,7 @@ class _SupplierManagementScreenState
           await repo.updateSupplier(s);
         }
       }
-      ref.read(suppliersProvider.notifier).refresh();
+      ref.invalidate(suppliersProvider);
       await _loadPage();
       if (mounted) {
         AppError.showSuccess(context, l10n.supplierMgmtImportedMessage(
@@ -569,7 +569,7 @@ class _SupplierManagementScreenState
       builder: (ctx) => _SupplierTrashDialog(
         deletedSuppliers: deleted,
         onRestored: () async {
-          ref.read(suppliersProvider.notifier).refresh();
+          ref.invalidate(suppliersProvider);
           await _loadPage();
         },
       ),

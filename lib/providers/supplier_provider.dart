@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:invoiso/providers/repositories.dart';
 import 'package:invoiso/models/supplier.dart';
 
-class SupplierNotifier extends AsyncNotifier<List<Supplier>> {
+class SupplierNotifier extends AutoDisposeAsyncNotifier<List<Supplier>> {
   @override
   Future<List<Supplier>> build() async {
     return ref.read(supplierRepositoryProvider).getAllSuppliers();
@@ -14,5 +14,7 @@ class SupplierNotifier extends AsyncNotifier<List<Supplier>> {
   }
 }
 
+// autoDispose: re-read on every open of the purchase bill form (its only
+// reader), so it never shows another company's suppliers.
 final suppliersProvider =
-    AsyncNotifierProvider<SupplierNotifier, List<Supplier>>(SupplierNotifier.new);
+    AsyncNotifierProvider.autoDispose<SupplierNotifier, List<Supplier>>(SupplierNotifier.new);
