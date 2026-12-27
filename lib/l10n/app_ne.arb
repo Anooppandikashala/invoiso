@@ -1956,5 +1956,7 @@
   "cloudImportUnmatchedSuppliersMessage": "GSTIN, फोन वा इमेल नभएका आपूर्तिकर्ताहरू मिलाउन सकिँदैन, त्यसैले पहिले सूची जाँच गर्नुहोस्।",
   "accessibilityMarkupLabel": "लागत र मार्कअप",
   "accessibilityMarkupSubtitle": "लागतबाट बिक्री मूल्य निकाल्छ: मार्कअप % लेख्नुहोस् र मूल्य भरिन्छ। इनभ्वाइसमा कहिल्यै छापिँदैन।",
-  "fieldMarkupPercentLabel": "मार्कअप %"
+  "fieldMarkupPercentLabel": "मार्कअप %",
+  "fieldLineCostLabel": "लागत (कर बाहेक)",
+  "fieldNotOnInvoiceHelper": "इनभ्वाइसमा देखिँदैन"
 }

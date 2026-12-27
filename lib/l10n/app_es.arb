@@ -1956,5 +1956,7 @@
   "cloudImportUnmatchedSuppliersMessage": "Los proveedores sin GSTIN, teléfono ni correo no se pueden emparejar, así que revise la lista primero.",
   "accessibilityMarkupLabel": "Coste y recargo",
   "accessibilityMarkupSubtitle": "Calcula el precio de venta a partir del coste: escribe el % de recargo y se rellena el precio. Nunca se imprime en las facturas.",
-  "fieldMarkupPercentLabel": "Recargo %"
+  "fieldMarkupPercentLabel": "Recargo %",
+  "fieldLineCostLabel": "Coste (sin impuestos)",
+  "fieldNotOnInvoiceHelper": "No aparece en la factura"
 }

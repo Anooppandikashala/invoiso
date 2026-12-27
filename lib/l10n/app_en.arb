@@ -4340,5 +4340,7 @@
   "cloudImportUnmatchedSuppliersMessage": "Suppliers without GSTIN, phone or email can't be matched, so check the list first.",
   "accessibilityMarkupLabel": "Cost & Markup",
   "accessibilityMarkupSubtitle": "Works out sale prices from cost: type a markup % and the price is filled in. Never printed on invoices.",
-  "fieldMarkupPercentLabel": "Markup %"
+  "fieldMarkupPercentLabel": "Markup %",
+  "fieldLineCostLabel": "Cost (excl. tax)",
+  "fieldNotOnInvoiceHelper": "Not shown on invoice"
 }

@@ -8061,4 +8061,10 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String get fieldMarkupPercentLabel => 'ཁེ་སྣོན་ %';
+
+  @override
+  String get fieldLineCostLabel => 'མ་གནས། (ཁྲལ་མ་ཚུད།)';
+
+  @override
+  String get fieldNotOnInvoiceHelper => 'ཁྲལ་ཤོག་ཐོག་མི་མངོན།';
 }

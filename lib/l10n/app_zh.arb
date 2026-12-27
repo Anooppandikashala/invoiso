@@ -1956,5 +1956,7 @@
   "cloudImportUnmatchedSuppliersMessage": "没有 GSTIN、电话或邮箱的供应商无法匹配，请先检查列表。",
   "accessibilityMarkupLabel": "成本与加价",
   "accessibilityMarkupSubtitle": "根据成本计算售价：输入加价百分比，售价会自动填入。不会打印在发票上。",
-  "fieldMarkupPercentLabel": "加价 %"
+  "fieldMarkupPercentLabel": "加价 %",
+  "fieldLineCostLabel": "成本（不含税）",
+  "fieldNotOnInvoiceHelper": "不显示在发票上"
 }

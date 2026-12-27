@@ -8198,4 +8198,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get fieldMarkupPercentLabel => 'Majoration %';
+
+  @override
+  String get fieldLineCostLabel => 'Coût (hors taxe)';
+
+  @override
+  String get fieldNotOnInvoiceHelper => 'Non affiché sur la facture';
 }

@@ -15,6 +15,8 @@ class MarkupField extends StatefulWidget {
   final TextEditingController taxRate;
   final bool priceIncludesTax;
   final bool readOnly;
+  final InputDecoration decoration;
+  final VoidCallback? onSubmitted;
 
   const MarkupField({
     super.key,
@@ -23,6 +25,8 @@ class MarkupField extends StatefulWidget {
     required this.taxRate,
     required this.priceIncludesTax,
     this.readOnly = false,
+    this.decoration = const InputDecoration(),
+    this.onSubmitted,
   });
 
   @override
@@ -137,17 +141,83 @@ class _MarkupFieldState extends State<MarkupField> {
         AppFormatters.amountInputCap,
       ],
       onChanged: _onMarkupTyped,
-      onSubmitted: (_) => FocusScope.of(context).nextFocus(),
-      decoration: InputDecoration(
+      onSubmitted: (_) => widget.onSubmitted == null
+          ? FocusScope.of(context).nextFocus()
+          : widget.onSubmitted!(),
+      decoration: widget.decoration.copyWith(
         labelText: AppLocalizations.of(context)!.fieldMarkupPercentLabel,
         suffixText: '%',
         border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(AppBorderRadius.xsmall)),
-        filled: widget.readOnly,
-        fillColor: widget.readOnly
-            ? Theme.of(context).colorScheme.surfaceContainerHighest
-            : null,
+        filled: widget.readOnly || widget.decoration.filled == true,
+        fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
       ),
+    );
+  }
+}
+
+/// Cost and Markup % of one invoice line, above its unit price. The cost goes
+/// into the line's purchase price snapshot (profit reports); neither prints.
+class LineCostMarkup extends StatelessWidget {
+  final TextEditingController cost;
+  final TextEditingController price;
+  final TextEditingController taxRate;
+  final bool priceIncludesTax;
+  final String currencySymbol;
+  final VoidCallback? onSubmitted;
+
+  const LineCostMarkup({
+    super.key,
+    required this.cost,
+    required this.price,
+    required this.taxRate,
+    required this.priceIncludesTax,
+    required this.currencySymbol,
+    this.onSubmitted,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final decoration = InputDecoration(
+      helperText: l10n.fieldNotOnInvoiceHelper,
+      helperMaxLines: 2,
+      border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppBorderRadius.xsmall)),
+      filled: true,
+      fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+    );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: TextField(
+            controller: cost,
+            decoration: decoration.copyWith(
+                labelText: l10n.fieldLineCostLabel,
+                prefixText: '$currencySymbol '),
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: [
+              FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+              AppFormatters.amountInputCap,
+            ],
+            onSubmitted: (_) => onSubmitted == null
+                ? FocusScope.of(context).nextFocus()
+                : onSubmitted!(),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: MarkupField(
+            cost: cost,
+            price: price,
+            taxRate: taxRate,
+            priceIncludesTax: priceIncludesTax,
+            decoration: decoration,
+            onSubmitted: onSubmitted,
+          ),
+        ),
+      ],
     );
   }
 }

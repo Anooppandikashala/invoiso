@@ -13687,6 +13687,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Markup %'**
   String get fieldMarkupPercentLabel;
+
+  /// No description provided for @fieldLineCostLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost (excl. tax)'**
+  String get fieldLineCostLabel;
+
+  /// No description provided for @fieldNotOnInvoiceHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Not shown on invoice'**
+  String get fieldNotOnInvoiceHelper;
 }
 
 class _AppLocalizationsDelegate

@@ -7748,4 +7748,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get fieldMarkupPercentLabel => '加价 %';
+
+  @override
+  String get fieldLineCostLabel => '成本（不含税）';
+
+  @override
+  String get fieldNotOnInvoiceHelper => '不显示在发票上';
 }

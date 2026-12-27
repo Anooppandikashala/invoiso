@@ -8100,4 +8100,10 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get fieldMarkupPercentLabel => 'मार्कअप %';
+
+  @override
+  String get fieldLineCostLabel => 'लागत (कर बाहेक)';
+
+  @override
+  String get fieldNotOnInvoiceHelper => 'इनभ्वाइसमा देखिँदैन';
 }

@@ -8179,4 +8179,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get fieldMarkupPercentLabel => 'Recargo %';
+
+  @override
+  String get fieldLineCostLabel => 'Coste (sin impuestos)';
+
+  @override
+  String get fieldNotOnInvoiceHelper => 'No aparece en la factura';
 }

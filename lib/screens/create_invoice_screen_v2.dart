@@ -17,6 +17,7 @@ import 'package:invoiso/providers/app_config_provider.dart';
 import 'package:invoiso/providers/attachments_settings_provider.dart';
 import 'package:invoiso/providers/batch_stock_settings_provider.dart';
 import 'package:invoiso/providers/delivery_notes_settings_provider.dart';
+import 'package:invoiso/providers/markup_settings_provider.dart';
 import 'package:invoiso/providers/repositories.dart';
 import 'package:uuid/uuid.dart';
 import 'package:invoiso/models/customer.dart';
@@ -40,6 +41,7 @@ import 'package:invoiso/services/pdf_service.dart';
 import 'package:invoiso/widgets/apply_payment_dialog.dart';
 import 'package:invoiso/common/constants.dart';
 import 'package:invoiso/common/gst_utils.dart';
+import 'package:invoiso/widgets/markup_field.dart';
 import 'package:invoiso/widgets/return_l10n.dart';
 import 'package:invoiso/widgets/product_form.dart';
 import 'package:invoiso/widgets/invoice_batch_picker.dart';
@@ -1008,6 +1010,10 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
     // Batch-wise stock: the picked batch sells at its own sale rate.
     final unitPriceController =
         TextEditingController(text: (batch?.salePrice ?? product.price).toString());
+    final lineCostOn = _lineCostOn;
+    final defaultCost = _costFor(product, batch);
+    final costController = TextEditingController(text: _costText(defaultCost));
+    final lineTaxRate = _lineTaxRate(product);
     final extraCostController = TextEditingController();
     final unitController = TextEditingController(text: product.unit);
     // Seed from the product's own description so the user starts from it and
@@ -1038,8 +1044,9 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
           ? parsedUnitPrice
           : null;
       final extraCost = double.tryParse(extraCostController.text);
+      final lineCost = double.tryParse(costController.text) ?? 0;
       InvoiceItem makeItem() => InvoiceItem(
-          product: product,
+          product: lineCostOn ? product.withPurchasePrice(lineCost) : product,
           quantity: qty,
           discount: discount,
           unitPrice: unitPrice,
@@ -1110,6 +1117,9 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
             if (!typed) {
               final rate = parts[k].batch.salePrice ?? product.price;
               line.unitPrice = rate == product.price ? null : rate;
+            }
+            if (lineCostOn && lineCost == defaultCost) {
+              line.product = product.withPurchasePrice(_costFor(product, parts[k].batch));
             }
             addInvoiceProduct(line, insertAt: insertAt + k, splitPart: true);
           }
@@ -1410,6 +1420,17 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                     _buildDiscountPerUnitToggle(discountPerUnit,
                         (val) => setDialogState(() => discountPerUnit = val)),
                   ],
+                  const SizedBox(height: 16),
+                ],
+                if (_showLineCost) ...[
+                  LineCostMarkup(
+                    cost: costController,
+                    price: unitPriceController,
+                    taxRate: lineTaxRate,
+                    priceIncludesTax: product.priceIncludesTax,
+                    currencySymbol: _currencySymbol,
+                    onSubmitted: () => addInvoiceProductImpl(),
+                  ),
                   const SizedBox(height: 16),
                 ],
                 TextField(
@@ -2224,6 +2245,10 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
         TextEditingController(text: item.discount.toString());
     final unitPriceController =
         TextEditingController(text: item.effectivePrice.toString());
+    final lineCostOn = _lineCostOn;
+    final costController =
+        TextEditingController(text: _costText(item.product.purchasePrice));
+    final lineTaxRate = _lineTaxRate(item.product);
     final extraCostController = TextEditingController(
         text: item.extraCost != null ? item.extraCost.toString() : '');
     bool discountPerUnit = item.discountPerUnit;
@@ -2343,6 +2368,9 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                             changedBatch = b;
                             // A credit note keeps the price it was sold at.
                             if (invoiceType != 'Credit Note') {
+                              if (lineCostOn) {
+                                costController.text = _costText(_costFor(item.product, b));
+                              }
                               unitPriceController.text =
                                   (b.salePrice ?? item.product.price).toString();
                             }
@@ -2517,6 +2545,16 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                   ],
                 ],
                 const SizedBox(height: 16),
+                if (_showLineCost) ...[
+                  LineCostMarkup(
+                    cost: costController,
+                    price: unitPriceController,
+                    taxRate: lineTaxRate,
+                    priceIncludesTax: item.product.priceIncludesTax,
+                    currencySymbol: _currencySymbol,
+                  ),
+                  const SizedBox(height: 16),
+                ],
                 TextField(
                   controller: unitPriceController,
                   decoration: InputDecoration(
@@ -2595,7 +2633,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                 final updatedItem = InvoiceItem(
                   // Copy rather than mutate: the original Product may be
                   // shared with the unsaved source invoice (edit/clone).
-                  product: isAdHoc &&
+                  product: (isAdHoc &&
                           (newName != item.product.name ||
                               newHsn != item.product.hsncode)
                       ? Product.fromMap({
@@ -2603,7 +2641,9 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                           'name': newName,
                           'hsncode': newHsn,
                         })
-                      : item.product,
+                      : item.product).withPurchasePrice(lineCostOn
+                          ? double.tryParse(costController.text) ?? 0
+                          : item.product.purchasePrice),
                   quantity: !_showQuantity
                       ? 1.0
                       : _fractionalQuantity
@@ -2652,6 +2692,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
     final quantityController = TextEditingController();
     final discountController = TextEditingController(text: '0');
     final taxRateController = TextEditingController(text: '0');
+    final costController = TextEditingController();
     final extraCostController = TextEditingController();
     final unitController = TextEditingController();
     final descriptionController = TextEditingController();
@@ -2704,6 +2745,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                   ? null
                   : aliasNameController.text.trim(),
               priceIncludesTax: dialogPriceIncludesTax,
+              purchasePrice: double.tryParse(costController.text) ?? 0.0,
             );
             final extraCost = double.tryParse(extraCostController.text);
             final item = InvoiceItem(
@@ -2819,6 +2861,16 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                   ),
                 ],
                 const SizedBox(height: 16),
+                if (_showLineCost) ...[
+                  LineCostMarkup(
+                    cost: costController,
+                    price: priceController,
+                    taxRate: taxRateController,
+                    priceIncludesTax: dialogPriceIncludesTax,
+                    currencySymbol: _currencySymbol,
+                  ),
+                  const SizedBox(height: 16),
+                ],
                 TextField(
                   controller: priceController,
                   decoration: InputDecoration(
@@ -5683,6 +5735,27 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
       !product.unlimitedStock &&
       !product.id.startsWith('custom-');
 
+  // Cost & Markup (MarkupPlan.md). On: a line carries its own cost, a picked
+  // batch's when it has one. A credit note keeps what the line was sold at.
+  bool get _lineCostOn =>
+      ref.read(markupEnabledProvider) && invoiceType != 'Credit Note';
+
+  bool get _showLineCost =>
+      _lineCostOn &&
+      (!_columnsConfig.purchasePriceAdminOnly ||
+          (widget.user?.isAdmin() ?? false));
+
+  double _costFor(Product product, ProductBatch? batch) {
+    final cost = batch?.purchaseCost ?? 0;
+    return cost > 0 ? cost : product.purchasePrice;
+  }
+
+  String _costText(double cost) => cost > 0 ? cost.toString() : '';
+
+  // The tax rate a tax-inclusive price holds, as in the invoice totals.
+  TextEditingController _lineTaxRate(Product product) => TextEditingController(
+      text: '${_taxMode == TaxMode.global ? taxRate * 100 : product.tax_rate}');
+
   /// Batch picker first (Enter = earliest expiry), then the add dialog.
   Future<void> _pickBatchThenPrompt(Product product) async {
     final batches =
@@ -5837,10 +5910,20 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
       final parts = i.quantity == i.quantity.roundToDouble()
           ? splitAcrossBatches(batches, i.quantity.round(), batches.first, used: used)
           : [(batch: batches.first, qty: i.quantity.round())];
+      // The batch's own cost, unless the line's was typed (differs from the
+      // product's).
+      final batchCost = _lineCostOn &&
+          (await ref.read(productRepositoryProvider).getProductById(i.product.id))
+                  ?.purchasePrice ==
+              i.product.purchasePrice;
       for (final part in parts) {
         used[part.batch.id] = (used[part.batch.id] ?? 0) + part.qty;
-        out.add(_lineForBatch(i, part.batch,
-            parts.length == 1 ? i.quantity : part.qty.toDouble()));
+        final line = _lineForBatch(i, part.batch,
+            parts.length == 1 ? i.quantity : part.qty.toDouble());
+        if (batchCost) {
+          line.product = i.product.withPurchasePrice(_costFor(i.product, part.batch));
+        }
+        out.add(line);
       }
       changed = true;
     }
@@ -7051,6 +7134,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
       priceIncludesTax: item.product.priceIncludesTax,
       uqc: item.product.uqc,
       gstCategory: item.product.gstCategory,
+      purchasePrice: item.product.purchasePrice,
     );
     await ref.read(productRepositoryProvider).insertProduct(newProduct);
     item.isProductSaved = true;

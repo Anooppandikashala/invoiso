@@ -117,6 +117,12 @@ class Product {
     };
   }
 
+  /// Copy with another purchase price (an invoice line's own cost); the same
+  /// object when nothing changes.
+  Product withPurchasePrice(double value) => value == purchasePrice
+      ? this
+      : Product.fromMap({...toMap(), 'purchase_price': value});
+
   /// Name to print on PDFs — [aliasName] when [useAlias] is on and set, else [name].
   String displayName(bool useAlias) =>
       (useAlias && (aliasName?.trim().isNotEmpty ?? false)) ? aliasName! : name;

@@ -8066,4 +8066,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get fieldMarkupPercentLabel => 'मार्कअप %';
+
+  @override
+  String get fieldLineCostLabel => 'लागत (कर रहित)';
+
+  @override
+  String get fieldNotOnInvoiceHelper => 'इनवॉइस पर नहीं दिखता';
 }

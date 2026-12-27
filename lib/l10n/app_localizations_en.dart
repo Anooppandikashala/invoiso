@@ -8052,4 +8052,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fieldMarkupPercentLabel => 'Markup %';
+
+  @override
+  String get fieldLineCostLabel => 'Cost (excl. tax)';
+
+  @override
+  String get fieldNotOnInvoiceHelper => 'Not shown on invoice';
 }

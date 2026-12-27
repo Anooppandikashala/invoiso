@@ -1,6 +1,6 @@
 {
-  "version": 22,
-  "updated_at": "2026-12-22",
+  "version": 24,
+  "updated_at": "2026-12-27",
   "categories": [
     { "id": "general", "label": "General" },
     { "id": "data-privacy", "label": "Data & Privacy" },
@@ -484,6 +484,13 @@
       "question": "Does the delivery challan show the values GST asks for?",
       "answer": "Yes. In **Invoice Settings → Titles & Layouts → Delivery note layout** pick:\n\n- **Simple challan (with values, GST)** — HSN, quantity, rate, taxable value, tax and total, as GST Rule 55 asks for a challan, plus a receiver's signature box.\n- **Simple challan (no prices)** — quantities only, for a packing slip.\n- **Same as invoice** — your normal invoice template, without bank or UPI payment details.\n\nThe title can be **Delivery Note** or **Delivery Challan** (default in the same panel, or per note).",
       "keywords": ["rule 55", "delivery challan gst", "challan values", "taxable value", "without price", "packing slip"]
+    },
+    {
+      "id": "faq_markup",
+      "category": "features",
+      "question": "Can Invoiso work out my sale price from cost and markup?",
+      "answer": "Turn on **Settings → Accessibility → Cost & Markup**. Then:\n\n- **Products:** type a **Markup %** beside the purchase price and the sale price is filled in. Cost 100 with 25% markup gives 125. Type a sale price instead and the markup is worked out for you.\n- **Invoice items:** the add, edit and custom item windows show **Cost** and **Markup %**. A cost you change there is saved with that invoice line and used in your profit reports; the product's own cost stays the same.\n\nWhichever you typed last, markup or price, stays when the cost changes. Cost is without tax, so if the price includes tax, the tax is added on top of the markup.\n\nCost and markup are **never printed** on invoices or receipts. With batch-wise stock, the cost comes from the batch you pick.\n\nMarkup is not the same as margin: 25% markup on cost is a 20% margin on the sale price, which is what the reports show.",
+      "keywords": ["markup", "mark up", "cost price", "margin", "profit", "sale price", "price calculation"]
     },
     {
       "id": "faq_batch_stock",
