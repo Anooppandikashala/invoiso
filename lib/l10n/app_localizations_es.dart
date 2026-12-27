@@ -8205,4 +8205,61 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get accessibilityIdleLogoutOneHour => '1 hora';
+
+  @override
+  String get backupAutoTitle => 'Copia de seguridad automática';
+
+  @override
+  String get backupAutoOff => 'Desactivada';
+
+  @override
+  String get backupAutoHourly => 'Cada hora';
+
+  @override
+  String get backupAutoDaily => 'Cada día';
+
+  @override
+  String get backupAutoWeekly => 'Cada semana';
+
+  @override
+  String get backupAutoMonthly => 'Cada mes';
+
+  @override
+  String backupAutoDayOfMonth(int day) {
+    return 'Día $day';
+  }
+
+  @override
+  String get backupAutoNote =>
+      'Se ejecuta con la aplicación abierta; si se omite una, se le preguntará en el próximo inicio de sesión. Se conservan las 5 más recientes y una de cada uno de los últimos 7 días. Las copias que usted crea nunca se eliminan.';
+
+  @override
+  String get backupAutoNoneYet => 'Aún no hay copias automáticas';
+
+  @override
+  String backupAutoLast(String date) {
+    return 'Última copia automática: $date';
+  }
+
+  @override
+  String backupAutoFailedMessage(String error) {
+    return 'Error en la copia automática: $error';
+  }
+
+  @override
+  String get backupMissedTitle => 'Copia de seguridad omitida';
+
+  @override
+  String get backupFailedTitle => 'Error en la copia de seguridad';
+
+  @override
+  String backupMissedBody(String date) {
+    return 'La copia automática prevista para $date no se hizo porque esta empresa no estaba abierta en la aplicación en ese momento.';
+  }
+
+  @override
+  String get backupNowQuestion => '¿Quiere hacer una copia ahora?';
+
+  @override
+  String get backupNowButton => 'Hacer copia ahora';
 }

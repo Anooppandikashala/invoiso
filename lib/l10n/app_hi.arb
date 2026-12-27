@@ -1963,5 +1963,21 @@
   "accessibilityIdleLogoutLabel": "निष्क्रिय रहने पर लॉग आउट",
   "accessibilityIdleLogoutSubtitle": "इतने समय तक कोई क्लिक, कुंजी या स्क्रॉल न होने पर लॉग आउट हो जाता है। बिना सहेजा काम खो जाता है। कोई नहीं = लॉग इन बना रहेगा।",
   "accessibilityIdleLogoutMinutes": "{count} मिनट",
-  "accessibilityIdleLogoutOneHour": "1 घंटा"
+  "accessibilityIdleLogoutOneHour": "1 घंटा",
+  "backupAutoTitle": "स्वचालित बैकअप",
+  "backupAutoOff": "बंद",
+  "backupAutoHourly": "हर घंटे",
+  "backupAutoDaily": "हर दिन",
+  "backupAutoWeekly": "हर सप्ताह",
+  "backupAutoMonthly": "हर महीने",
+  "backupAutoDayOfMonth": "तारीख {day}",
+  "backupAutoNote": "ऐप खुला होने पर चलता है; बैकअप छूट जाए तो अगले लॉगिन पर पूछा जाता है। सबसे नए 5 और पिछले 7 दिनों में से हर दिन का एक बैकअप रखा जाता है। आपके बनाए बैकअप कभी नहीं हटाए जाते।",
+  "backupAutoNoneYet": "अभी तक कोई स्वचालित बैकअप नहीं",
+  "backupAutoLast": "पिछला स्वचालित बैकअप: {date}",
+  "backupAutoFailedMessage": "स्वचालित बैकअप विफल: {error}",
+  "backupMissedTitle": "बैकअप छूट गया",
+  "backupFailedTitle": "बैकअप विफल",
+  "backupMissedBody": "{date} का स्वचालित बैकअप नहीं बना, क्योंकि उस समय यह कंपनी ऐप में खुली नहीं थी।",
+  "backupNowQuestion": "क्या आप अभी बैकअप लेना चाहते हैं?",
+  "backupNowButton": "अभी बैकअप लें"
 }

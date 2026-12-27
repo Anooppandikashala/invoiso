@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:invoiso/backup/auto_backup.dart';
 import 'package:invoiso/common/app_config.dart';
 import 'package:invoiso/common/setting_key.dart';
 import 'package:invoiso/database/company_registry_service.dart';
@@ -134,10 +136,30 @@ class MyApp extends ConsumerStatefulWidget {
 }
 
 class _MyAppState extends ConsumerState<MyApp> {
+  final _messengerKey = GlobalKey<ScaffoldMessengerState>();
+  late final Timer _autoBackupTimer;
+
   @override
   void initState() {
     super.initState();
     _loadAppSettings();
+    _autoBackupTimer =
+        Timer.periodic(const Duration(minutes: 1), (_) => _autoBackup());
+  }
+
+  @override
+  void dispose() {
+    _autoBackupTimer.cancel();
+    super.dispose();
+  }
+
+  Future<void> _autoBackup() async {
+    final error = await AutoBackup.runIfDue();
+    final messenger = _messengerKey.currentState;
+    if (error == null || messenger == null || !messenger.mounted) return;
+    messenger.showSnackBar(SnackBar(
+        content: Text(
+            AppLocalizations.of(messenger.context)!.backupAutoFailedMessage(error))));
   }
 
   // Errors ignored: the splash screen reports a database that can't be opened.
@@ -174,6 +196,7 @@ class _MyAppState extends ConsumerState<MyApp> {
     final locale = ref.watch(localeProvider);
     return MaterialApp(
       title: AppConfig.name,
+      scaffoldMessengerKey: _messengerKey,
       debugShowCheckedModeBanner: false,
       themeMode: themeMode,
       theme: AppTheme.light,

@@ -13729,6 +13729,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'1 hour'**
   String get accessibilityIdleLogoutOneHour;
+
+  /// No description provided for @backupAutoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic backup'**
+  String get backupAutoTitle;
+
+  /// No description provided for @backupAutoOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get backupAutoOff;
+
+  /// No description provided for @backupAutoHourly.
+  ///
+  /// In en, this message translates to:
+  /// **'Every hour'**
+  String get backupAutoHourly;
+
+  /// No description provided for @backupAutoDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day'**
+  String get backupAutoDaily;
+
+  /// No description provided for @backupAutoWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Every week'**
+  String get backupAutoWeekly;
+
+  /// No description provided for @backupAutoMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Every month'**
+  String get backupAutoMonthly;
+
+  /// No description provided for @backupAutoDayOfMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day}'**
+  String backupAutoDayOfMonth(int day);
+
+  /// No description provided for @backupAutoNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs while the app is open; if one is missed, you are asked at the next login. The newest 5 are kept, plus one for each of the last 7 days. Backups you create yourself are never deleted.'**
+  String get backupAutoNote;
+
+  /// No description provided for @backupAutoNoneYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No automatic backup yet'**
+  String get backupAutoNoneYet;
+
+  /// No description provided for @backupAutoLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last automatic backup: {date}'**
+  String backupAutoLast(String date);
+
+  /// No description provided for @backupAutoFailedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic backup failed: {error}'**
+  String backupAutoFailedMessage(String error);
+
+  /// No description provided for @backupMissedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup missed'**
+  String get backupMissedTitle;
+
+  /// No description provided for @backupFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup failed'**
+  String get backupFailedTitle;
+
+  /// No description provided for @backupMissedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The automatic backup planned for {date} was not made, because this company was not open in the app at that time.'**
+  String backupMissedBody(String date);
+
+  /// No description provided for @backupNowQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you want to back up now?'**
+  String get backupNowQuestion;
+
+  /// No description provided for @backupNowButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Back Up Now'**
+  String get backupNowButton;
 }
 
 class _AppLocalizationsDelegate

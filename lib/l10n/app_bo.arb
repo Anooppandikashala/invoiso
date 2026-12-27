@@ -1891,5 +1891,21 @@
   "accessibilityIdleLogoutLabel": "ལས་མི་བྱེད་སྐབས་ཕྱིར་འཐེན།",
   "accessibilityIdleLogoutSubtitle": "དུས་ཡུན་འདིའི་རིང་ལས་ཀ་གང་ཡང་མ་བྱས་ན་ཕྱིར་འཐེན་བྱེད། ཉར་ཚགས་མ་བྱས་པའི་ལས་ཀ་བརླག་འགྲོ། གང་ཡང་མེད། = ནང་འཛུལ་གནས་སྐབས་མུ་མཐུད།",
   "accessibilityIdleLogoutMinutes": "སྐར་མ་ {count}",
-  "accessibilityIdleLogoutOneHour": "ཆུ་ཚོད་ ༡"
+  "accessibilityIdleLogoutOneHour": "ཆུ་ཚོད་ ༡",
+  "backupAutoTitle": "རང་འགུལ་ཉར་ཚགས།",
+  "backupAutoOff": "སྒོ་རྒྱག",
+  "backupAutoHourly": "ཆུ་ཚོད་རེ་རེ།",
+  "backupAutoDaily": "ཉིན་རེ།",
+  "backupAutoWeekly": "བདུན་ཕྲག་རེ།",
+  "backupAutoMonthly": "ཟླ་བ་རེ།",
+  "backupAutoDayOfMonth": "ཚེས་ {day}",
+  "backupAutoNote": "མཉེན་ཆས་ཁ་ཕྱེ་ཡོད་སྐབས་ལས་ཀ་བྱེད། ཉར་ཚགས་ཆད་ན་ནང་འཛུལ་རྗེས་མའི་སྐབས་འདྲི། གསར་ཤོས་ ༥ དང་ཉིན་ ༧ རྗེས་མའི་ཉིན་རེར་གཅིག་ཉར། ཁྱེད་རང་གིས་བཟོས་པ་རྣམས་ནམ་ཡང་མི་བསུབ།",
+  "backupAutoNoneYet": "ད་ལྟ་རང་འགུལ་ཉར་ཚགས་མེད།",
+  "backupAutoLast": "རང་འགུལ་ཉར་ཚགས་མཐའ་མ། {date}",
+  "backupAutoFailedMessage": "རང་འགུལ་ཉར་ཚགས་མ་ཐུབ། {error}",
+  "backupMissedTitle": "ཉར་ཚགས་ཆད་སོང་།",
+  "backupFailedTitle": "ཉར་ཚགས་མ་ཐུབ།",
+  "backupMissedBody": "{date} ལ་འཆར་བའི་རང་འགུལ་ཉར་ཚགས་མ་བྱུང་། དུས་དེར་ཀུང་སི་འདི་མཉེན་ཆས་ནང་ཁ་ཕྱེ་མེད་པས་རེད།",
+  "backupNowQuestion": "ད་ལྟ་ཉར་ཚགས་བྱེད་དམ།",
+  "backupNowButton": "ད་ལྟ་ཉར་ཚགས་བྱོས།"
 }

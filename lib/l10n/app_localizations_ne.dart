@@ -8126,4 +8126,61 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get accessibilityIdleLogoutOneHour => '१ घण्टा';
+
+  @override
+  String get backupAutoTitle => 'स्वचालित ब्याकअप';
+
+  @override
+  String get backupAutoOff => 'बन्द';
+
+  @override
+  String get backupAutoHourly => 'हरेक घण्टा';
+
+  @override
+  String get backupAutoDaily => 'हरेक दिन';
+
+  @override
+  String get backupAutoWeekly => 'हरेक हप्ता';
+
+  @override
+  String get backupAutoMonthly => 'हरेक महिना';
+
+  @override
+  String backupAutoDayOfMonth(int day) {
+    return 'गते $day';
+  }
+
+  @override
+  String get backupAutoNote =>
+      'एप खुला हुँदा चल्छ; ब्याकअप छुटेमा अर्को लगइनमा सोधिन्छ। सबैभन्दा नयाँ ५ र पछिल्ला ७ दिनमध्ये प्रत्येक दिनको एउटा राखिन्छ। तपाईंले बनाएका ब्याकअप कहिल्यै मेटिँदैनन्।';
+
+  @override
+  String get backupAutoNoneYet => 'अहिलेसम्म स्वचालित ब्याकअप छैन';
+
+  @override
+  String backupAutoLast(String date) {
+    return 'पछिल्लो स्वचालित ब्याकअप: $date';
+  }
+
+  @override
+  String backupAutoFailedMessage(String error) {
+    return 'स्वचालित ब्याकअप असफल: $error';
+  }
+
+  @override
+  String get backupMissedTitle => 'ब्याकअप छुट्यो';
+
+  @override
+  String get backupFailedTitle => 'ब्याकअप असफल';
+
+  @override
+  String backupMissedBody(String date) {
+    return '$date को स्वचालित ब्याकअप बनेन, किनभने त्यो समयमा यो कम्पनी एपमा खुला थिएन।';
+  }
+
+  @override
+  String get backupNowQuestion => 'अहिले ब्याकअप गर्न चाहनुहुन्छ?';
+
+  @override
+  String get backupNowButton => 'अहिले ब्याकअप गर्नुहोस्';
 }

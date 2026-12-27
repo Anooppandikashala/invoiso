@@ -1,5 +1,5 @@
 {
-  "version": 25,
+  "version": 26,
   "updated_at": "2026-12-27",
   "screens": [
     { "key": "companies", "label": "Companies" },
@@ -370,6 +370,7 @@
 
     { "id": "bak_photos", "screen": "backup", "section": "Backup", "question": "Are invoice photos included in backups?", "keywords": ["backup photos", "attachments backup", "images backup"], "description": "**Database backups** include this company's invoice photos and restore them too. **JSON exports** contain data only — no photos." },
     { "id": "bak_create_db", "screen": "backup", "section": "Backup", "question": "How do I create a database backup?", "keywords": ["create backup", "database backup"], "description": "Creates a full **database backup file** — everything in one file you can restore from later." },
+    { "id": "bak_auto", "screen": "backup", "section": "Backup", "question": "How do automatic backups work?", "keywords": ["automatic backup", "missed backup", "auto backup", "scheduled backup", "daily backup", "backup time"], "description": "Under **Automatic backup** choose **every hour**, **day**, **week** or **month**, with the day and time, or **Off**. The default is every day at 6:00 PM.\n\nIt runs while the app is open, also when nobody is logged in. If a backup is missed or fails, you are asked at the next login: **Back Up Now** or **Later**. Hourly backups never ask. The newest 5 are kept, plus one for each of the last 7 days. Backups you create yourself are never deleted. Each company has its own schedule, and only the company that is open is backed up.\n\nBackups are kept on **this computer**. Download or share one now and then to keep a copy somewhere else." },
     { "id": "bak_export_json", "screen": "backup", "section": "Backup", "question": "How do I export my data as a JSON backup?", "keywords": ["json backup", "export json"], "description": "Creates a **JSON export** of your data, useful if you need it in a readable, portable format." },
     { "id": "bak_import", "screen": "backup", "section": "Backup", "question": "How do I import a backup file?", "keywords": ["import backup", "restore from file"], "description": "Opens a file picker to import a backup file.\n\nOnce the import finishes, the **app restarts automatically** to load the restored data." },
     { "id": "bak_restore", "screen": "backup", "section": "Backup", "question": "How do I restore a backup?", "keywords": ["restore backup"], "description": "Restores the backup you selected.\n\n**The app restarts afterward** — save any other work first." },

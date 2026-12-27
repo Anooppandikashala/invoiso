@@ -1963,5 +1963,21 @@
   "accessibilityIdleLogoutLabel": "Déconnexion en cas d'inactivité",
   "accessibilityIdleLogoutSubtitle": "Déconnecte après cette durée sans clic, touche ni défilement. Le travail non enregistré est perdu. Aucun = rester connecté.",
   "accessibilityIdleLogoutMinutes": "{count} minutes",
-  "accessibilityIdleLogoutOneHour": "1 heure"
+  "accessibilityIdleLogoutOneHour": "1 heure",
+  "backupAutoTitle": "Sauvegarde automatique",
+  "backupAutoOff": "Désactivée",
+  "backupAutoHourly": "Toutes les heures",
+  "backupAutoDaily": "Tous les jours",
+  "backupAutoWeekly": "Toutes les semaines",
+  "backupAutoMonthly": "Tous les mois",
+  "backupAutoDayOfMonth": "Jour {day}",
+  "backupAutoNote": "S'exécute lorsque l'application est ouverte ; si l'une est manquée, vous êtes averti à la prochaine connexion. Les 5 plus récentes sont conservées, plus une pour chacun des 7 derniers jours. Les sauvegardes que vous créez ne sont jamais supprimées.",
+  "backupAutoNoneYet": "Aucune sauvegarde automatique pour le moment",
+  "backupAutoLast": "Dernière sauvegarde automatique : {date}",
+  "backupAutoFailedMessage": "Échec de la sauvegarde automatique : {error}",
+  "backupMissedTitle": "Sauvegarde manquée",
+  "backupFailedTitle": "Échec de la sauvegarde",
+  "backupMissedBody": "La sauvegarde automatique prévue pour {date} n'a pas été faite, car cette entreprise n'était pas ouverte dans l'application à ce moment-là.",
+  "backupNowQuestion": "Voulez-vous sauvegarder maintenant ?",
+  "backupNowButton": "Sauvegarder maintenant"
 }

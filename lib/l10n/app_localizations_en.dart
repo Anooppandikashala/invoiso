@@ -8078,4 +8078,61 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accessibilityIdleLogoutOneHour => '1 hour';
+
+  @override
+  String get backupAutoTitle => 'Automatic backup';
+
+  @override
+  String get backupAutoOff => 'Off';
+
+  @override
+  String get backupAutoHourly => 'Every hour';
+
+  @override
+  String get backupAutoDaily => 'Every day';
+
+  @override
+  String get backupAutoWeekly => 'Every week';
+
+  @override
+  String get backupAutoMonthly => 'Every month';
+
+  @override
+  String backupAutoDayOfMonth(int day) {
+    return 'Day $day';
+  }
+
+  @override
+  String get backupAutoNote =>
+      'Runs while the app is open; if one is missed, you are asked at the next login. The newest 5 are kept, plus one for each of the last 7 days. Backups you create yourself are never deleted.';
+
+  @override
+  String get backupAutoNoneYet => 'No automatic backup yet';
+
+  @override
+  String backupAutoLast(String date) {
+    return 'Last automatic backup: $date';
+  }
+
+  @override
+  String backupAutoFailedMessage(String error) {
+    return 'Automatic backup failed: $error';
+  }
+
+  @override
+  String get backupMissedTitle => 'Backup missed';
+
+  @override
+  String get backupFailedTitle => 'Backup failed';
+
+  @override
+  String backupMissedBody(String date) {
+    return 'The automatic backup planned for $date was not made, because this company was not open in the app at that time.';
+  }
+
+  @override
+  String get backupNowQuestion => 'Do you want to back up now?';
+
+  @override
+  String get backupNowButton => 'Back Up Now';
 }

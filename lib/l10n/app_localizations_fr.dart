@@ -8224,4 +8224,62 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accessibilityIdleLogoutOneHour => '1 heure';
+
+  @override
+  String get backupAutoTitle => 'Sauvegarde automatique';
+
+  @override
+  String get backupAutoOff => 'Désactivée';
+
+  @override
+  String get backupAutoHourly => 'Toutes les heures';
+
+  @override
+  String get backupAutoDaily => 'Tous les jours';
+
+  @override
+  String get backupAutoWeekly => 'Toutes les semaines';
+
+  @override
+  String get backupAutoMonthly => 'Tous les mois';
+
+  @override
+  String backupAutoDayOfMonth(int day) {
+    return 'Jour $day';
+  }
+
+  @override
+  String get backupAutoNote =>
+      'S\'exécute lorsque l\'application est ouverte ; si l\'une est manquée, vous êtes averti à la prochaine connexion. Les 5 plus récentes sont conservées, plus une pour chacun des 7 derniers jours. Les sauvegardes que vous créez ne sont jamais supprimées.';
+
+  @override
+  String get backupAutoNoneYet =>
+      'Aucune sauvegarde automatique pour le moment';
+
+  @override
+  String backupAutoLast(String date) {
+    return 'Dernière sauvegarde automatique : $date';
+  }
+
+  @override
+  String backupAutoFailedMessage(String error) {
+    return 'Échec de la sauvegarde automatique : $error';
+  }
+
+  @override
+  String get backupMissedTitle => 'Sauvegarde manquée';
+
+  @override
+  String get backupFailedTitle => 'Échec de la sauvegarde';
+
+  @override
+  String backupMissedBody(String date) {
+    return 'La sauvegarde automatique prévue pour $date n\'a pas été faite, car cette entreprise n\'était pas ouverte dans l\'application à ce moment-là.';
+  }
+
+  @override
+  String get backupNowQuestion => 'Voulez-vous sauvegarder maintenant ?';
+
+  @override
+  String get backupNowButton => 'Sauvegarder maintenant';
 }

@@ -7774,4 +7774,61 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get accessibilityIdleLogoutOneHour => '1 小时';
+
+  @override
+  String get backupAutoTitle => '自动备份';
+
+  @override
+  String get backupAutoOff => '关闭';
+
+  @override
+  String get backupAutoHourly => '每小时';
+
+  @override
+  String get backupAutoDaily => '每天';
+
+  @override
+  String get backupAutoWeekly => '每周';
+
+  @override
+  String get backupAutoMonthly => '每月';
+
+  @override
+  String backupAutoDayOfMonth(int day) {
+    return '$day 日';
+  }
+
+  @override
+  String get backupAutoNote =>
+      '应用打开时运行；如果错过备份，下次登录时会询问您。保留最新的 5 个，以及最近 7 天每天各一个。您自己创建的备份永远不会被删除。';
+
+  @override
+  String get backupAutoNoneYet => '尚无自动备份';
+
+  @override
+  String backupAutoLast(String date) {
+    return '上次自动备份：$date';
+  }
+
+  @override
+  String backupAutoFailedMessage(String error) {
+    return '自动备份失败：$error';
+  }
+
+  @override
+  String get backupMissedTitle => '错过了备份';
+
+  @override
+  String get backupFailedTitle => '备份失败';
+
+  @override
+  String backupMissedBody(String date) {
+    return '计划于 $date 的自动备份未完成，因为当时应用中未打开此公司。';
+  }
+
+  @override
+  String get backupNowQuestion => '现在要备份吗？';
+
+  @override
+  String get backupNowButton => '立即备份';
 }

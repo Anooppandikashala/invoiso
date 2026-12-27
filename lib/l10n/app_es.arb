@@ -1963,5 +1963,21 @@
   "accessibilityIdleLogoutLabel": "Cerrar sesión por inactividad",
   "accessibilityIdleLogoutSubtitle": "Cierra la sesión tras este tiempo sin clics, teclas ni desplazamiento. Se pierde lo no guardado. Ninguno = la sesión sigue abierta.",
   "accessibilityIdleLogoutMinutes": "{count} minutos",
-  "accessibilityIdleLogoutOneHour": "1 hora"
+  "accessibilityIdleLogoutOneHour": "1 hora",
+  "backupAutoTitle": "Copia de seguridad automática",
+  "backupAutoOff": "Desactivada",
+  "backupAutoHourly": "Cada hora",
+  "backupAutoDaily": "Cada día",
+  "backupAutoWeekly": "Cada semana",
+  "backupAutoMonthly": "Cada mes",
+  "backupAutoDayOfMonth": "Día {day}",
+  "backupAutoNote": "Se ejecuta con la aplicación abierta; si se omite una, se le preguntará en el próximo inicio de sesión. Se conservan las 5 más recientes y una de cada uno de los últimos 7 días. Las copias que usted crea nunca se eliminan.",
+  "backupAutoNoneYet": "Aún no hay copias automáticas",
+  "backupAutoLast": "Última copia automática: {date}",
+  "backupAutoFailedMessage": "Error en la copia automática: {error}",
+  "backupMissedTitle": "Copia de seguridad omitida",
+  "backupFailedTitle": "Error en la copia de seguridad",
+  "backupMissedBody": "La copia automática prevista para {date} no se hizo porque esta empresa no estaba abierta en la aplicación en ese momento.",
+  "backupNowQuestion": "¿Quiere hacer una copia ahora?",
+  "backupNowButton": "Hacer copia ahora"
 }

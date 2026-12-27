@@ -8087,4 +8087,61 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String get accessibilityIdleLogoutOneHour => 'ཆུ་ཚོད་ ༡';
+
+  @override
+  String get backupAutoTitle => 'རང་འགུལ་ཉར་ཚགས།';
+
+  @override
+  String get backupAutoOff => 'སྒོ་རྒྱག';
+
+  @override
+  String get backupAutoHourly => 'ཆུ་ཚོད་རེ་རེ།';
+
+  @override
+  String get backupAutoDaily => 'ཉིན་རེ།';
+
+  @override
+  String get backupAutoWeekly => 'བདུན་ཕྲག་རེ།';
+
+  @override
+  String get backupAutoMonthly => 'ཟླ་བ་རེ།';
+
+  @override
+  String backupAutoDayOfMonth(int day) {
+    return 'ཚེས་ $day';
+  }
+
+  @override
+  String get backupAutoNote =>
+      'མཉེན་ཆས་ཁ་ཕྱེ་ཡོད་སྐབས་ལས་ཀ་བྱེད། ཉར་ཚགས་ཆད་ན་ནང་འཛུལ་རྗེས་མའི་སྐབས་འདྲི། གསར་ཤོས་ ༥ དང་ཉིན་ ༧ རྗེས་མའི་ཉིན་རེར་གཅིག་ཉར། ཁྱེད་རང་གིས་བཟོས་པ་རྣམས་ནམ་ཡང་མི་བསུབ།';
+
+  @override
+  String get backupAutoNoneYet => 'ད་ལྟ་རང་འགུལ་ཉར་ཚགས་མེད།';
+
+  @override
+  String backupAutoLast(String date) {
+    return 'རང་འགུལ་ཉར་ཚགས་མཐའ་མ། $date';
+  }
+
+  @override
+  String backupAutoFailedMessage(String error) {
+    return 'རང་འགུལ་ཉར་ཚགས་མ་ཐུབ། $error';
+  }
+
+  @override
+  String get backupMissedTitle => 'ཉར་ཚགས་ཆད་སོང་།';
+
+  @override
+  String get backupFailedTitle => 'ཉར་ཚགས་མ་ཐུབ།';
+
+  @override
+  String backupMissedBody(String date) {
+    return '$date ལ་འཆར་བའི་རང་འགུལ་ཉར་ཚགས་མ་བྱུང་། དུས་དེར་ཀུང་སི་འདི་མཉེན་ཆས་ནང་ཁ་ཕྱེ་མེད་པས་རེད།';
+  }
+
+  @override
+  String get backupNowQuestion => 'ད་ལྟ་ཉར་ཚགས་བྱེད་དམ།';
+
+  @override
+  String get backupNowButton => 'ད་ལྟ་ཉར་ཚགས་བྱོས།';
 }
