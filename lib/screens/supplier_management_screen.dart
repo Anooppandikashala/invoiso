@@ -170,9 +170,9 @@ class _SupplierManagementScreenState
       } else {
         await ref.read(supplierRepositoryProvider).updateSupplier(supplier);
       }
+      if (!mounted) return;
       ref.invalidate(suppliersProvider);
       _clearForm();
-      if (!mounted) return;
       setState(() => _showAddPanelV2 = false);
       await _loadPage();
       if (mounted) {
@@ -569,6 +569,7 @@ class _SupplierManagementScreenState
       builder: (ctx) => _SupplierTrashDialog(
         deletedSuppliers: deleted,
         onRestored: () async {
+          if (!mounted) return;
           ref.invalidate(suppliersProvider);
           await _loadPage();
         },
@@ -1172,7 +1173,7 @@ class _SupplierTrashDialogState extends ConsumerState<_SupplierTrashDialog> {
   Future<void> _restore(Supplier supplier) async {
     final l10n = AppLocalizations.of(context)!;
     await ref.read(supplierRepositoryProvider).restoreSupplier(supplier.id);
-    setState(() => _suppliers.removeWhere((s) => s.id == supplier.id));
+    if (mounted) setState(() => _suppliers.removeWhere((s) => s.id == supplier.id));
     widget.onRestored();
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(

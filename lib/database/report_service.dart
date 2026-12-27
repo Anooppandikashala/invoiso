@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:invoiso/database/database_helper.dart';
 import 'package:invoiso/services/backend_services.dart';
 import 'package:invoiso/services/pdf/pdf_report_header.dart';
+import 'package:invoiso/services/pdf/pdf_table_widths.dart';
 import 'package:invoiso/common/common.dart';
 import 'package:invoiso/common/gst_utils.dart';
 import 'package:invoiso/domain/customer_identity.dart';
@@ -1710,6 +1711,7 @@ class ReportService {
         ),
         build: (context) => [
           pw.TableHelper.fromTextArray(
+            defaultColumnWidth: MeasuredOnceColumnWidth(),
             headers: [
               'SL',
               'Product',
@@ -2406,6 +2408,7 @@ class ReportService {
         ),
         build: (context) => [
           pw.TableHelper.fromTextArray(
+            defaultColumnWidth: MeasuredOnceColumnWidth(),
             headers: cashUpi
                 ? ['SL', 'Date', 'Type', 'Count', 'Sales', 'COGS', 'Profit',
                     'Margin %', 'Cash', 'UPI/Bank']
@@ -2528,6 +2531,7 @@ class ReportService {
         ),
         build: (context) => [
           pw.TableHelper.fromTextArray(
+            defaultColumnWidth: MeasuredOnceColumnWidth(),
             headers: headers,
             data: [
               for (final r in rows)
@@ -2594,6 +2598,7 @@ class ReportService {
     pw.Widget table(List<String> headers, List<List<String>> data,
             Set<int> leftCols) =>
         pw.TableHelper.fromTextArray(
+          defaultColumnWidth: MeasuredOnceColumnWidth(),
           headers: headers,
           data: data,
           headerStyle: pw.TextStyle(
@@ -2939,6 +2944,7 @@ class ReportService {
               style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold)),
           pw.SizedBox(height: 6),
           pw.TableHelper.fromTextArray(
+            defaultColumnWidth: MeasuredOnceColumnWidth(),
             headers: [
               party,
               'Current',
@@ -2992,6 +2998,7 @@ class ReportService {
               style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold)),
           pw.SizedBox(height: 6),
           pw.TableHelper.fromTextArray(
+            defaultColumnWidth: MeasuredOnceColumnWidth(),
             headers: [
               party,
               payables ? 'Bill No' : 'Invoice ID',
@@ -3176,6 +3183,7 @@ class ReportService {
         ),
         build: (context) => [
           pw.TableHelper.fromTextArray(
+            defaultColumnWidth: MeasuredOnceColumnWidth(),
             headers: [
               'SL',
               'Customer',
@@ -3281,6 +3289,7 @@ class ReportService {
         ),
         build: (context) => [
           pw.TableHelper.fromTextArray(
+            defaultColumnWidth: MeasuredOnceColumnWidth(),
             headers: [
               'SL',
               'Product',
@@ -3390,6 +3399,7 @@ class ReportService {
         ),
         build: (context) => [
           pw.TableHelper.fromTextArray(
+            defaultColumnWidth: MeasuredOnceColumnWidth(),
             headers: [
               'SL',
               'Date',

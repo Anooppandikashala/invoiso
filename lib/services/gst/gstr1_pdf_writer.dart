@@ -8,6 +8,7 @@ import 'package:invoiso/models/gstr1_report.dart';
 import 'package:invoiso/services/gst/gstr1_excel_writer.dart';
 import 'package:invoiso/services/pdf/pdf_font_service.dart';
 import 'package:invoiso/services/pdf/pdf_report_header.dart';
+import 'package:invoiso/services/pdf/pdf_table_widths.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
@@ -44,6 +45,7 @@ class Gstr1PdfWriter {
     pw.Widget table(List<String> headers, List<List<String>> rows,
             {required int firstNumber}) =>
         pw.TableHelper.fromTextArray(
+          defaultColumnWidth: MeasuredOnceColumnWidth(),
           headers: headers,
           data: rows,
           headerStyle: pw.TextStyle(

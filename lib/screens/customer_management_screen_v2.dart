@@ -24,6 +24,7 @@ import 'package:invoiso/common/gst_utils.dart';
 import 'package:invoiso/l10n/app_localizations.dart';
 import 'package:uuid/uuid.dart';
 import 'package:csv/csv.dart';
+import 'package:invoiso/services/pdf/pdf_table_widths.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'dart:io';
@@ -1243,6 +1244,7 @@ class _CustomerManagementScreenV2State extends ConsumerState<CustomerManagementS
           ),
           build: (context) => [
             pw.TableHelper.fromTextArray(
+              defaultColumnWidth: MeasuredOnceColumnWidth(),
               context: context,
               data: [
                 ['#', 'Name', 'Business Name', 'Email', 'Phone', 'Tax/VAT No', 'Address'],

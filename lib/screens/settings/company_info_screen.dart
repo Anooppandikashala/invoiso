@@ -403,6 +403,7 @@ class _CompanyInfoScreenState extends ConsumerState<CompanyInfoScreen> {
 
   Future<void> _clearLogo() async {
     await ref.read(settingsRepositoryProvider).setCompanyLogo('');
+    if (!mounted) return;
     setState(() {
       _selectedLogoFile = null;
       _base64Logo = null;

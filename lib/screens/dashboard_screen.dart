@@ -1648,6 +1648,7 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
             .read(settingsRepositoryProvider)
             .getSetting(SettingKey.deliveryNotesEnabled)) ==
         'true';
+    if (!mounted) return;
     final results = await Future.wait([
       ref.read(customerRepositoryProvider).getTotalCustomerCount(), // 0
       ref.read(productRepositoryProvider).getTotalProductCount(), // 1

@@ -3,6 +3,7 @@ import 'package:uuid/uuid.dart';
 
 import 'package:invoiso/database/batch_service.dart';
 import 'package:invoiso/database/product_service.dart';
+import 'package:invoiso/domain/invoice_calculator.dart';
 import 'package:invoiso/utils/app_date.dart';
 import 'package:invoiso/models/purchase_bill.dart';
 import 'package:invoiso/models/product_batch.dart';
@@ -437,26 +438,44 @@ class PurchaseBillService {
     return _buildPurchaseBillList(maps);
   }
 
+  // Search + status filter shared by the paged list and its count. [status]:
+  // all | paid | partial | unpaid | draft; same rules as
+  // PurchaseBillCalculator.paymentStatus, drafts only under 'draft'.
+  static (String, List<Object?>) _listFilter(String searchQuery, String status) {
+    const eps = InvoiceCalculator.moneyEpsilon;
+    const paid = 'COALESCE((SELECT SUM(amount_paid) FROM supplier_payments '
+        'WHERE bill_id = purchase_bills.id), 0)';
+    final where = <String>[
+      'deleted_at IS NULL',
+      if (searchQuery.isNotEmpty)
+        '(supplier_name LIKE ? OR bill_number LIKE ? OR id LIKE ?)',
+      ...switch (status) {
+        'draft' => ['is_draft = 1'],
+        'unpaid' => ['COALESCE(is_draft, 0) = 0', '$paid <= $eps'],
+        'paid' => ['COALESCE(is_draft, 0) = 0', '$paid > $eps', 'total_amount - $paid <= $eps'],
+        'partial' => ['COALESCE(is_draft, 0) = 0', '$paid > $eps', 'total_amount - $paid > $eps'],
+        _ => const <String>[],
+      },
+    ];
+    return (
+      where.join(' AND '),
+      [if (searchQuery.isNotEmpty) ...List.filled(3, '%$searchQuery%')],
+    );
+  }
+
   // ─────────────────────────────────────────────
   // Paginated Purchase Bill Fetching (DB-level)
   static Future<List<PurchaseBill>> getPurchaseBillsPaginated({
     int page = 0,
     int pageSize = 50,
     String searchQuery = '',
+    String status = 'all',
     String orderBy = 'bill_date',
     bool orderAscending = false,
   }) async {
     final db = await dbHelper.database;
 
-    final whereParts = <String>['deleted_at IS NULL'];
-    final whereArgs = <dynamic>[];
-
-    if (searchQuery.isNotEmpty) {
-      whereParts
-          .add('(supplier_name LIKE ? OR bill_number LIKE ? OR id LIKE ?)');
-      whereArgs.addAll(
-          ['%$searchQuery%', '%$searchQuery%', '%$searchQuery%']);
-    }
+    final (where, whereArgs) = _listFilter(searchQuery, status);
 
     final order = orderAscending ? 'ASC' : 'DESC';
     final orderClause = switch (orderBy) {
@@ -467,8 +486,8 @@ class PurchaseBillService {
 
     final maps = await db.query(
       'purchase_bills',
-      where: whereParts.join(' AND '),
-      whereArgs: whereArgs.isEmpty ? null : whereArgs,
+      where: where,
+      whereArgs: whereArgs,
       orderBy: orderClause,
       limit: pageSize,
       offset: page * pageSize,
@@ -477,22 +496,15 @@ class PurchaseBillService {
     return _buildPurchaseBillList(maps);
   }
 
-  static Future<int> getPurchaseBillCount({String searchQuery = ''}) async {
+  static Future<int> getPurchaseBillCount(
+      {String searchQuery = '', String status = 'all'}) async {
     final db = await dbHelper.database;
 
-    final whereParts = <String>['deleted_at IS NULL'];
-    final whereArgs = <dynamic>[];
-
-    if (searchQuery.isNotEmpty) {
-      whereParts
-          .add('(supplier_name LIKE ? OR bill_number LIKE ? OR id LIKE ?)');
-      whereArgs.addAll(
-          ['%$searchQuery%', '%$searchQuery%', '%$searchQuery%']);
-    }
+    final (where, whereArgs) = _listFilter(searchQuery, status);
 
     final result = await db.rawQuery(
-      'SELECT COUNT(*) FROM purchase_bills WHERE ${whereParts.join(' AND ')}',
-      whereArgs.isEmpty ? null : whereArgs,
+      'SELECT COUNT(*) FROM purchase_bills WHERE $where',
+      whereArgs,
     );
     return (result.first.values.first as int?) ?? 0;
   }
@@ -563,7 +575,7 @@ class PurchaseBillService {
 
   // ─────────────────────────────────────────────
   // Private helper: build PurchaseBill list from raw DB rows.
-  // Items and payments are batch-loaded in single queries (no N+1).
+  // Items and payments are batch-loaded, 900 bills per query (no N+1).
   static Future<List<PurchaseBill>> _buildPurchaseBillList(
     List<Map<String, dynamic>> billMaps, {
     DatabaseExecutor? ex,
@@ -572,12 +584,14 @@ class PurchaseBillService {
 
     final db = ex ?? await dbHelper.database;
     final ids = billMaps.map((m) => m['id'] as String).toList();
-    final placeholders = List.filled(ids.length, '?').join(',');
 
-    final itemRows = await db.rawQuery(
-      'SELECT * FROM purchase_bill_items WHERE bill_id IN ($placeholders) '
-      'ORDER BY bill_id, rowid ASC',
+    final itemRows = await queryInChunks(
       ids,
+      (chunk, ph) => db.rawQuery(
+        'SELECT * FROM purchase_bill_items WHERE bill_id IN ($ph) '
+        'ORDER BY bill_id, rowid ASC',
+        chunk,
+      ),
     );
     final itemsByBill = <String, List<PurchaseBillItem>>{};
     for (final row in itemRows) {
@@ -587,10 +601,13 @@ class PurchaseBillService {
           .add(PurchaseBillItem.fromMap(row));
     }
 
-    final paymentRows = await db.rawQuery(
-      'SELECT * FROM supplier_payments WHERE bill_id IN ($placeholders) '
-      'ORDER BY bill_id, date_paid ASC, rowid ASC',
+    final paymentRows = await queryInChunks(
       ids,
+      (chunk, ph) => db.rawQuery(
+        'SELECT * FROM supplier_payments WHERE bill_id IN ($ph) '
+        'ORDER BY bill_id, date_paid ASC, rowid ASC',
+        chunk,
+      ),
     );
     final paymentsByBill = <String, List<SupplierPayment>>{};
     for (final row in paymentRows) {

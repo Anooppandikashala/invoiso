@@ -6,6 +6,7 @@ import 'package:invoiso/models/report_models.dart';
 import 'package:invoiso/services/backend_services.dart';
 import 'package:invoiso/services/pdf/pdf_font_service.dart';
 import 'package:invoiso/services/pdf/pdf_report_header.dart';
+import 'package:invoiso/services/pdf/pdf_table_widths.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:invoiso/utils/formatters.dart';
@@ -89,6 +90,7 @@ class CustomerStatementPdfService {
           ),
           build: (context) => [
             pw.TableHelper.fromTextArray(
+              defaultColumnWidth: MeasuredOnceColumnWidth(),
               headers: ['SL', 'Date', 'Type', 'Reference', 'Description', 'Debit', 'Credit', 'Balance'],
               data: List<List<String>>.generate(statement.lines.length, (i) {
                 final line = statement.lines[i];

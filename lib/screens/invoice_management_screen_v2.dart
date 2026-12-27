@@ -3542,7 +3542,7 @@ class _TrashDialogState extends ConsumerState<_TrashDialog> {
     );
     if (!confirmed) return;
     await ref.read(invoiceRepositoryProvider).permanentDeleteInvoice(invoice.id);
-    setState(() => _invoices.removeWhere((i) => i.id == invoice.id));
+    if (mounted) setState(() => _invoices.removeWhere((i) => i.id == invoice.id));
     widget.onRestored();
   }
 

@@ -507,26 +507,26 @@ class _InvoiceSettingsScreenV2State
 
   Future<void> _setDefaultInvoiceTitle(String? title) async {
     await ref.read(settingsRepositoryProvider).setDefaultInvoiceTitle(title);
-    setState(() => _defaultInvoiceTitle = title);
+    if (mounted) setState(() => _defaultInvoiceTitle = title);
   }
 
   Future<void> _setDefaultDeliveryNoteTitle(String? title) async {
     await ref
         .read(settingsRepositoryProvider)
         .setSetting(SettingKey.defaultDeliveryNoteTitle, title ?? '');
-    setState(() => _defaultDeliveryNoteTitle = title);
+    if (mounted) setState(() => _defaultDeliveryNoteTitle = title);
   }
 
   Future<void> _setDeliveryNoteLayout(String layout) async {
     await ref
         .read(settingsRepositoryProvider)
         .setSetting(SettingKey.deliveryNoteLayout, layout);
-    setState(() => _deliveryNoteLayout = layout);
+    if (mounted) setState(() => _deliveryNoteLayout = layout);
   }
 
   Future<void> _setDefaultQuotationTitle(String? title) async {
     await ref.read(settingsRepositoryProvider).setDefaultQuotationTitle(title);
-    setState(() => _defaultQuotationTitle = title);
+    if (mounted) setState(() => _defaultQuotationTitle = title);
   }
 
   @override

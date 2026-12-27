@@ -255,8 +255,10 @@ class _PdfSettingsScreenV2State extends ConsumerState<PdfSettingsScreenV2> {
     final savedPdfMargins = PdfPageMargins.fromSettings(
         results[11 + _pdfSectionSizeKeys.length] as String?,
         results[12 + _pdfSectionSizeKeys.length] as String?);
+    if (!mounted) return;
     final customLayouts =
         await ref.read(settingsRepositoryProvider).getCustomInvoiceLayouts();
+    if (!mounted) return;
     final activeLayoutRaw =
         await ref.read(settingsRepositoryProvider).getSetting(
               SettingKey.activeCustomLayout,
@@ -270,6 +272,7 @@ class _PdfSettingsScreenV2State extends ConsumerState<PdfSettingsScreenV2> {
         effectiveInvoiceTemplateForPageSize(saved, savedPageSize);
     final activeThemeColor =
         activeStoredLayout?.effectiveThemeColorHex ?? savedThemeColor;
+    if (!mounted) return;
     setState(() {
       _customLayouts = customLayouts;
       _selectedCustomLayoutId = activeStoredLayout?.id;

@@ -34,6 +34,7 @@ import 'package:invoiso/domain/supplier_statement.dart';
 import 'package:invoiso/models/purchase_bill.dart';
 
 import '../common/supported_currencies.dart';
+import 'package:invoiso/utils/error_handler.dart';
 import 'package:invoiso/utils/formatters.dart';
 import 'package:invoiso/widgets/apply_payment_dialog.dart' show paymentMethodLabel;
 
@@ -1539,10 +1540,30 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     );
   }
 
-  Widget _exportBtn(String label, VoidCallback onTap) {
+  bool _exporting = false;
+
+  /// One export at a time. The buttons are redrawn as busy first, because
+  /// building a large PDF keeps the window from redrawing.
+  Future<void> _runExport(Future<void> Function() export) async {
+    if (_exporting) return;
+    setState(() => _exporting = true);
+    try {
+      await WidgetsBinding.instance.endOfFrame;
+      await export();
+    } catch (e) {
+      if (mounted) {
+        AppError.show(context,
+            AppLocalizations.of(context)!.invoiceMgmtExportFailedMessage(e.toString()));
+      }
+    } finally {
+      if (mounted) setState(() => _exporting = false);
+    }
+  }
+
+  Widget _exportBtn(String label, Future<void> Function() onTap) {
     return TextButton.icon(
-      onPressed: onTap,
-      icon: const Icon(Icons.download_outlined, size: 16),
+      onPressed: _exporting ? null : () => _runExport(onTap),
+      icon: Icon(_exporting ? Icons.hourglass_top : Icons.download_outlined, size: 16),
       label: Text(label, style: const TextStyle(fontSize: 12)),
       style: TextButton.styleFrom(
         foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -3519,9 +3540,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               OutlinedButton.icon(
                 icon: const Icon(Icons.picture_as_pdf_outlined),
                 label: Text(l10n.customerMgmtExportPdfMenuLabel),
-                onPressed: _gstr1Loading
+                onPressed: _gstr1Loading || _exporting
                     ? null
-                    : () async {
+                    : () => _runExport(() async {
                         final (y, n) = _gstr1Period;
                         final bytes = await Gstr1PdfWriter.build(r,
                             periodLabel: _returnPeriodLabel(),
@@ -3536,14 +3557,14 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                             _gstr1Quarterly
                                 ? 'gstr1_$y-Q$n.pdf'
                                 : 'gstr1_$y-${n.toString().padLeft(2, '0')}.pdf');
-                      },
+                      }),
               ),
               FilledButton.icon(
                 icon: const Icon(Icons.table_view_outlined),
                 label: Text(l10n.gstr1ExportExcel),
-                onPressed: !r.companyGstinValid || _gstr1Loading
+                onPressed: !r.companyGstinValid || _gstr1Loading || _exporting
                     ? null
-                    : () async {
+                    : () => _runExport(() async {
                         final (y, n) = _gstr1Period;
                         final name = _gstr1Quarterly
                             ? 'gstr1_$y-Q$n.xlsx'
@@ -3554,7 +3575,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                             name,
                             'xlsx',
                             l10n.gstr1ExportExcel);
-                      },
+                      }),
               ),
                 ],
               ),

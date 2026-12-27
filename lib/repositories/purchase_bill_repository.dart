@@ -8,14 +8,17 @@ abstract class PurchaseBillRepository {
   /// The product's latest final purchase line (null if never purchased).
   Future<PurchaseBillItem?> getLatestPurchaseLine(String productId);
   Future<List<PurchaseBill>> getAllPurchaseBills();
+  /// [status]: all | paid | partial | unpaid | draft.
   Future<List<PurchaseBill>> getPurchaseBillsPaginated({
     int page = 0,
     int pageSize = 50,
     String searchQuery = '',
+    String status = 'all',
     String orderBy = 'bill_date',
     bool orderAscending = false,
   });
-  Future<int> getPurchaseBillCount({String searchQuery = ''});
+  Future<int> getPurchaseBillCount(
+      {String searchQuery = '', String status = 'all'});
   Future<void> softDeletePurchaseBill(String id);
   Future<void> restorePurchaseBill(String id);
   Future<List<PurchaseBill>> getDeletedPurchaseBills();

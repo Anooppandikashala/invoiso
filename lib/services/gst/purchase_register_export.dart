@@ -7,6 +7,7 @@ import 'package:invoiso/models/company_info.dart';
 import 'package:invoiso/models/purchase_gst_report.dart';
 import 'package:invoiso/services/pdf/pdf_font_service.dart';
 import 'package:invoiso/services/pdf/pdf_report_header.dart';
+import 'package:invoiso/services/pdf/pdf_table_widths.dart';
 import 'package:invoiso/utils/formatters.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -52,6 +53,7 @@ class PurchaseRegisterExport {
     pw.Widget table(List<String> headers, List<List<String>> rows,
             {required int firstNumber}) =>
         pw.TableHelper.fromTextArray(
+          defaultColumnWidth: MeasuredOnceColumnWidth(),
           headers: headers,
           data: rows,
           headerStyle: pw.TextStyle(

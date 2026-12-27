@@ -11,6 +11,7 @@ import 'package:invoiso/providers/markup_settings_provider.dart';
 import 'package:invoiso/providers/repositories.dart';
 import 'package:invoiso/providers/batch_stock_settings_provider.dart';
 import 'package:uuid/uuid.dart';
+import 'package:invoiso/services/pdf/pdf_table_widths.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:file_picker/file_picker.dart';
@@ -358,6 +359,7 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
   Future<void> _loadBusinessType() async {
     if(!mounted) return;
     final bt = await ref.read(settingsRepositoryProvider).getBusinessType();
+    if (!mounted) return;
     setState(() {
       _businessType = bt;
     });
@@ -366,6 +368,7 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
   Future<void> _loadCurrency() async {
     if(!mounted) return;
     final currency = await ref.read(settingsRepositoryProvider).getCurrency();
+    if (!mounted) return;
     setState(() {
       _currencySymbol = currency.symbol;
     });
@@ -1447,6 +1450,7 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
           ),
           build: (context) => [
             pw.TableHelper.fromTextArray(
+              defaultColumnWidth: MeasuredOnceColumnWidth(),
               context: context,
               data: [
                 ['#', 'Name', 'HSN/SAC', 'Description', 'Price', 'Tax Rate', 'Stock', 'Type', 'Discount', 'Unit'],

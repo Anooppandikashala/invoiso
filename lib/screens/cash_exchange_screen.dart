@@ -98,9 +98,12 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
     await Future.wait([_loadPeriodBalances(), _loadEntries()]);
   }
 
+  int _balancesRequest = 0;
+
   /// Opening / closing balances of the selected period. Only depends on the
   /// period, so it runs on open, after a write, and on a period change.
   Future<void> _loadPeriodBalances() async {
+    final request = ++_balancesRequest;
     final (from, to) = _range;
     final setup = _setupDate;
     final repo = ref.read(cashLedgerRepositoryProvider);
@@ -119,7 +122,7 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
         ? _balances
         : await repo.getBalances(
             before: DateTime(to.year, to.month, to.day + 1));
-    if (!mounted) return;
+    if (!mounted || request != _balancesRequest) return; // period changed
     setState(() {
       _periodOpening = opening;
       _periodClosing = closing;
@@ -163,8 +166,11 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
     _loadPeriodBalances();
   }
 
+  int _entriesRequest = 0;
+
   /// One page of history plus its total count (2 indexed queries).
   Future<void> _loadEntries() async {
+    final request = ++_entriesRequest;
     final repo = ref.read(cashLedgerRepositoryProvider);
     final (from, to) = _range;
     final paymentsFrom = _balances.trackingStart;
@@ -179,7 +185,7 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
       repo.countEntries(
           from: from, to: to, type: _typeFilter, paymentsFrom: paymentsFrom),
     ]);
-    if (!mounted) return;
+    if (!mounted || request != _entriesRequest) return; // filter changed
     final total = r[1] as int;
     // A delete can empty the last page; step back to the new last page.
     if (_page > 0 && _page * _pageSize >= total) {

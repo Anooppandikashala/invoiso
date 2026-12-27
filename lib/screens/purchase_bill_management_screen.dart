@@ -194,42 +194,26 @@ class _PurchaseBillListViewState extends ConsumerState<_PurchaseBillListView> {
           page: _currentPage,
           pageSize: _pageSize,
           searchQuery: _searchQuery,
+          status: _statusFilter,
           orderBy: _sortField,
           orderAscending: _sortAscending,
         ),
-        billRepo.getPurchaseBillCount(searchQuery: _searchQuery),
+        billRepo.getPurchaseBillCount(
+            searchQuery: _searchQuery, status: _statusFilter),
       ]);
-      var bills = results[0] as List<PurchaseBill>;
+      final bills = results[0] as List<PurchaseBill>;
       final count = results[1] as int;
+      if (!mounted) return;
+      // A payment or delete can empty the last page; go to the new last page.
+      if (bills.isEmpty && count > 0 && _currentPage > 0) {
+        _currentPage = (count - 1) ~/ _pageSize;
+        return _loadPage();
+      }
       final paidTotals = bills.isEmpty
           ? <String, double>{}
           : await ref
               .read(supplierPaymentRepositoryProvider)
               .getTotalPaidBatch(bills.map((b) => b.id).toList());
-      // Payment status isn't a DB column (derived from total vs paid), so —
-      // same tradeoff as InvoiceManagementScreenV2's own filters — it's
-      // applied to the already-paginated page rather than the query; a
-      // filtered page can show fewer than _pageSize rows.
-      if (_statusFilter != 'all') {
-        bills = bills.where((b) {
-          // Drafts only show under the Draft filter, never as paid/unpaid.
-          if (_statusFilter == 'draft' || b.isDraft) {
-            return _statusFilter == 'draft' && b.isDraft;
-          }
-          final paid = paidTotals[b.id] ?? 0.0;
-          final status = PurchaseBillCalculator.paymentStatus(total: b.total, paid: paid);
-          switch (_statusFilter) {
-            case 'paid':
-              return status == PaymentStatus.paid;
-            case 'partial':
-              return status == PaymentStatus.partial;
-            case 'unpaid':
-              return status == PaymentStatus.unpaid;
-            default:
-              return true;
-          }
-        }).toList();
-      }
       if (!mounted) return;
       setState(() {
         _bills = bills;
@@ -1010,7 +994,7 @@ class _PurchaseBillTrashDialogState extends ConsumerState<_PurchaseBillTrashDial
   Future<void> _restore(PurchaseBill bill) async {
     final l10n = AppLocalizations.of(context)!;
     await ref.read(purchaseBillRepositoryProvider).restorePurchaseBill(bill.id);
-    setState(() => _bills.removeWhere((b) => b.id == bill.id));
+    if (mounted) setState(() => _bills.removeWhere((b) => b.id == bill.id));
     widget.onRestored();
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
