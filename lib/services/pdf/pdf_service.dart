@@ -33,6 +33,7 @@ import 'pdf_template_gridclassic.dart';
 import 'package:invoiso_template_engine/invoiso_template_engine.dart';
 import 'template_data_adapter.dart';
 import 'pdf_attachments_page.dart';
+import 'pdf_notes_page.dart';
 import 'package:invoiso/utils/formatters.dart';
 import 'package:invoiso/services/templates/active_template_pack.dart';
 
@@ -312,6 +313,33 @@ class PDFService {
   static pw.Document generateInvoicePDFWithSettings(
       Invoice invoice, PdfGenerationSettings s,
       {double previousBalanceDue = 0.0}) {
+    final notes = invoice.notes ?? '';
+    if (notes.trim().isEmpty) {
+      return _generateInvoicePDF(invoice, s, previousBalanceDue: previousBalanceDue);
+    }
+    try {
+      return _generateInvoicePDF(invoice, s,
+          previousBalanceDue: previousBalanceDue, layoutErrorsThrow: true);
+    } catch (e) {
+      debugPrint('Invoice PDF failed, retrying with notes on their own page: ${e.runtimeType}');
+    }
+    // The notes box can't continue on a next page: notes too tall for it are
+    // printed on their own page(s) after the invoice (Issues.md #94).
+    invoice.notes = 'See "Notes" at the end of this document';
+    try {
+      final pdf = _generateInvoicePDF(invoice, s, previousBalanceDue: previousBalanceDue);
+      final pageFormat = pdf.document.pdfPageList.pages.first.pageFormat;
+      pdf.addPage(buildNotesPage(notes, s,
+          pageFormat: pageFormat, declined: invoice.status == 'declined'));
+      return pdf;
+    } finally {
+      invoice.notes = notes;
+    }
+  }
+
+  static pw.Document _generateInvoicePDF(
+      Invoice invoice, PdfGenerationSettings s,
+      {required double previousBalanceDue, bool layoutErrorsThrow = false}) {
     final pdf = pw.Document(theme: s.pdfTheme);
     final currencySymbol = invoice.currencySymbol;
     final effectivePreviousBalance =
@@ -530,6 +558,7 @@ class PDFService {
         }
         return blockPdf;
       } catch (e, st) {
+        if (layoutErrorsThrow) rethrow;
         // Type + stack only: the message could quote a template's layout (§9.5b).
         debugPrint('Custom layout failed, using built-in template: ${e.runtimeType}\n$st');
       }
