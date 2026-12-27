@@ -32,7 +32,8 @@ class BackupManager {
   // Tables excluded from JSON exports (contain sensitive data).
   static const Set<String> _excludedFromJsonExport = {'users'};
 
-  // Restore order ensures parent tables are inserted before child tables,
+  // The only tables a JSON restore writes; anything else in the file is never
+  // used as a table name. The order inserts parent tables before child tables,
   // preventing foreign-key constraint violations.
   static const List<String> _restoreTableOrder = [
     'customers',
@@ -358,7 +359,12 @@ class BackupManager {
     final backupDb =
         await openDatabase(backupPath, readOnly: true, singleInstance: false);
     final backupVersion = await backupDb.getVersion();
+    final ownTables = await backupDb.rawQuery("SELECT name FROM sqlite_master "
+        "WHERE type = 'table' AND name IN ('users', 'customers', 'invoices')");
     await backupDb.close();
+    if (ownTables.length != 3) {
+      throw Exception('This file is not a ${AppConfig.name} backup.');
+    }
     if (backupVersion > DatabaseHelper().dbVersion) {
       throw Exception(
         'This backup was created by a newer version of the app '
@@ -445,9 +451,13 @@ class BackupManager {
     for (final entry in backupData.entries) {
       // android_metadata is sqflite's own table on Android, not app data.
       if (entry.key.startsWith('_') || entry.key == 'android_metadata') continue;
-      final cols = (await database.rawQuery('PRAGMA table_info(${entry.key})'))
-          .map((c) => c['name'] as String)
-          .toSet();
+      // Old exports carried the logins; they are never restored.
+      if (_excludedFromJsonExport.contains(entry.key)) continue;
+      final cols = {
+        if (_restoreTableOrder.contains(entry.key))
+          for (final c in await database.rawQuery('PRAGMA table_info(${entry.key})'))
+            c['name'] as String,
+      };
       final unknown = cols.isEmpty
           ? entry.key
           : (entry.value as List<dynamic>)
@@ -466,8 +476,11 @@ class BackupManager {
     await database.transaction((txn) async {
       // Onboarding is device setup, not company data — a backup taken before
       // the wizard existed must not send the user through it again.
-      final onboarding = await txn.query('settings',
-          where: 'key = ?', whereArgs: ['onboarding_completed']);
+      // Recovery codes open the logins, which a JSON restore doesn't touch:
+      // keep this device's codes, never the file's.
+      final kept = await txn.query('settings',
+          where: 'key IN (?, ?)',
+          whereArgs: ['onboarding_completed', SettingKey.recoveryCodes.key]);
 
       // Clear existing data in reverse FK order
       for (final tableName in _restoreTableOrder.reversed) {
@@ -491,23 +504,11 @@ class BackupManager {
           );
         }
       }
-      if (onboarding.isNotEmpty) {
-        await txn.insert('settings', onboarding.first,
+      await txn.delete('settings',
+          where: 'key = ?', whereArgs: [SettingKey.recoveryCodes.key]);
+      for (final row in kept) {
+        await txn.insert('settings', row,
             conflictAlgorithm: ConflictAlgorithm.replace);
-      }
-
-      // Restore any tables not in the ordered list (excluding metadata keys)
-      for (final entry in backupData.entries) {
-        if (entry.key.startsWith('_') || entry.key == 'android_metadata') continue;
-        if (_restoreTableOrder.contains(entry.key)) continue;
-        final tableData = entry.value as List<dynamic>;
-        for (final row in tableData) {
-          await txn.insert(
-            entry.key,
-            row as Map<String, dynamic>,
-            conflictAlgorithm: ConflictAlgorithm.replace,
-          );
-        }
       }
       // Backups from before v67 have no stored totals.
       await InvoiceTotalService.store(txn);

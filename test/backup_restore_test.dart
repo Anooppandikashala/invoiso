@@ -184,6 +184,74 @@ void main() {
     expect(await db.query('customers', where: "id = 'keep'"), hasLength(1));
   });
 
+  // ── A backup file is not trusted (Issues.md #16) ──
+
+  test('JSON restore never adds a login or a recovery code', () async {
+    final db = await DatabaseHelper().database;
+    await db.insert('users', {'id': 'me', 'username': 'me', 'user_type': 'admin'});
+    final users = await db.query('users');
+    final path = writeJson('planted.json', {
+      'users': [
+        {'id': 'me', 'username': 'me', 'password': 'known', 'user_type': 'admin'},
+        {'id': 'evil', 'username': 'evil', 'password': 'known', 'user_type': 'admin'},
+      ],
+      'customers': [{'id': 'c1', 'name': 'Restored'}],
+      'settings': [
+        {'key': 'recovery_codes', 'value': '{"me":{"hash":"known","salt":"s"}}'},
+        {'key': 'currency', 'value': 'INR'},
+      ],
+    });
+    Future<List<Object?>> codes() async =>
+        (await db.query('settings', where: "key = 'recovery_codes'"))
+            .map((r) => r['value']).toList();
+
+    // No code on this device: the file's is not taken over.
+    var result = await BackupManager().restoreBackup(backupPath: path);
+    expect(result.success, isTrue, reason: result.message);
+    expect(await db.query('users'), users);
+    expect(await codes(), isEmpty);
+    expect((await db.query('customers')).single['name'], 'Restored');
+
+    // This device's own code survives the restore.
+    await db.insert('settings', {'key': 'recovery_codes', 'value': 'mine'});
+    result = await BackupManager().restoreBackup(backupPath: path);
+    expect(result.success, isTrue, reason: result.message);
+    expect(await codes(), ['mine']);
+  });
+
+  test('JSON table and column names cannot carry SQL', () async {
+    final db = await DatabaseHelper().database;
+    await db.insert('customers', {'id': 'keep', 'name': 'Keep Me'});
+    final users = await db.query('users');
+    for (final data in [
+      {'Users': [{'id': 'evil', 'username': 'evil'}]},
+      {'main.users': [{'id': 'evil', 'username': 'evil'}]},
+      {'users(id, username) VALUES ("evil", "evil") --': [{'id': 'x'}]},
+      {'sqlite_master': [{'name': 'x'}]},
+      {'customers': [{'id': 'c1', 'name) VALUES ("a", "b") --': 'x'}]},
+    ]) {
+      final result = await BackupManager()
+          .restoreBackup(backupPath: writeJson('sql.json', data));
+      expect(result.success, isFalse, reason: '$data');
+      expect(await db.query('users'), users);
+      expect((await db.query('customers')).single['id'], 'keep');
+    }
+  });
+
+  test('a database that is not from this app is refused, live data stays', () async {
+    final path = join(tmp.path, 'other.invoicedb');
+    final other = await openDatabase(path, version: DatabaseHelper().dbVersion,
+        onCreate: (db, _) => db.execute('CREATE TABLE notes (id TEXT)'));
+    await other.close();
+    await (await DatabaseHelper().database)
+        .insert('customers', {'id': 'keep', 'name': 'Keep Me'});
+
+    final result = await BackupManager().restoreBackup(backupPath: path);
+    expect(result.success, isFalse);
+    expect(result.message, contains('not a'));
+    expect((await (await DatabaseHelper().database).query('customers')).single['id'], 'keep');
+  });
+
   // ── Batch-wise stock (BatchStockPlan.md P8) ──
 
   Future<void> seedBatches() async {
