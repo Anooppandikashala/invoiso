@@ -34,6 +34,7 @@ import 'package:invoiso/models/invoice_payment.dart';
 import 'package:invoiso/models/product.dart';
 import 'package:invoiso/services/pdf/pdf_service.dart';
 import 'package:invoiso/services/pdf/pdf_settings.dart';
+import 'package:invoiso/services/templates/active_template_pack.dart';
 import 'package:invoiso/utils/formatters.dart';
 
 final _company = CompanyInfo(
@@ -342,6 +343,91 @@ Invoice _worstCaseInvoice() {
           amountPaid: 20000, taxAmountPaid: 0, previouslyPaid: 0, balanceAfter: 0, datePaid: DateTime(2026, 11, 26)),
     ],
   );
+}
+
+// Long format: the worst case with 60 lines, long names / addresses / terms
+// and lakh amounts (made-up data).
+final _longCompany = CompanyInfo(
+  name: 'EXAMPLE INTERNATIONAL TRADERS AND BUILDING MATERIALS PRIVATE LIMITED',
+  address: 'Door No. 12/345-A, Second Floor, Sample Commercial Complex, Near Example Junction, Market Road, '
+      'Kochi, Ernakulam District, Kerala - 682001',
+  phone: '+91 98765 00000, +91 98765 11111',
+  email: 'accounts.department@example-traders.com',
+  website: 'www.example-international-traders.com',
+  gstin: '32AAACE1234F1Z5',
+  panNumber: 'AAACE1234F',
+  fssaiCode: '11223344556677',
+  country: 'India',
+);
+
+Invoice _longInvoice() {
+  final invoice = _worstCaseInvoice();
+  final base = invoice.items;
+  const names = [
+    'Heavy duty stainless steel butt hinge 4 inch with ball bearing, satin finish, pack of 12 with screws',
+    'Paint brush 3 inch',
+    'SKU-EXAMPLE-LONG-CODE-WITHOUT-ANY-SPACES-0123456789',
+  ];
+  invoice
+    ..customer = Customer(
+      id: 'long-c1',
+      name: 'Sample Customer Construction and Infrastructure Projects Private Limited',
+      businessName: 'Sample Customer Group of Companies (South India Division)',
+      email: 'purchase.department@sample-customer.example.org',
+      phone: '+91 91234 00000',
+      address: 'Building No. 45/678, Third Floor, Example Nagar Extension, Behind Sample Bus Station, '
+          'Thrissur, Kerala - 680001',
+      gstin: '32AABCS5678K1Z2',
+      shippingSameAsBilling: false,
+      shippingName: 'Sample Customer Central Warehouse and Distribution Centre',
+      shippingPhone: '+91 91234 11111',
+      shippingAddress: 'Plot 7 and 8, Example Industrial Development Estate, Phase II, Kalamassery, '
+          'Ernakulam District, Kerala - 683104',
+      dob: '1990-06-15',
+      gender: 'female',
+      customFields: invoice.customer.customFields,
+    )
+    ..items = [
+      for (var i = 0; i < 60; i++)
+        () {
+          final item = base[i % base.length];
+          final price = item.product.price * 150;
+          return InvoiceItem(
+            product: Product(
+              id: 'long-p$i',
+              name: i < 28 && i % 4 == 0 ? names[i ~/ 4 % names.length] : item.product.name,
+              description: '',
+              price: price,
+              stock: 999,
+              hsncode: item.product.hsncode,
+              tax_rate: item.product.tax_rate,
+              unit: item.product.unit,
+              type: item.product.type,
+            ),
+            quantity: item.quantity,
+            unitPrice: price,
+            unit: item.unit,
+            description: i % 6 == 0
+                ? 'Batch B-${100 + i}, colour as per approved sample, supplied with manufacturer test '
+                    'certificate and one year replacement warranty against manufacturing defects'
+                : null,
+            discount: item.discount,
+            discountIsPercent: true,
+            metadata: item.metadata,
+          );
+        }(),
+    ]
+    ..notes = [
+      '1. Goods once sold will not be taken back or exchanged.',
+      '2. Payment is due within 15 days from the date of invoice. Interest at 18% per annum is charged on delayed payments.',
+      '3. Our responsibility ceases once the goods leave our premises.',
+      '4. Shortage or damage must be reported in writing within 24 hours of delivery.',
+      '5. Warranty is as per the manufacturer terms and does not cover misuse or wrong installation.',
+      '6. Cheques are subject to realisation. Bounced cheques attract a charge of Rs 500.',
+      '7. Unloading at site is to be arranged by the buyer.',
+      '8. All disputes are subject to Kochi jurisdiction only.',
+    ].join('\n');
+  return invoice;
 }
 
 /// Counts PDF text-showing operators; a blank page has none.
@@ -860,7 +946,7 @@ void main() {
   // an A4 invoice needs more than 3 pages.
   group('worst case', () {
     Future<void> render(String name, PdfGenerationSettings settings,
-        {required bool a4}) async {
+        {required bool a4, Invoice? invoice}) async {
       final failures = <String>[];
       final original = debugPrint;
       debugPrint = (String? message, {int? wrapWidth}) {
@@ -872,7 +958,7 @@ void main() {
       addTearDown(() => debugPrint = original);
 
       final pdf = PDFService.generateInvoicePDFWithSettings(
-          _worstCaseInvoice(), settings,
+          invoice ?? _worstCaseInvoice(), settings,
           previousBalanceDue: 1250);
       final bytes = await pdf.save();
       final out = File('output/worst_case/$name.pdf');
@@ -888,7 +974,7 @@ void main() {
     }
 
     Future<PdfGenerationSettings> worstSettings(InvoiceTemplate template,
-            PageSize pageSize, {Map<String, dynamic>? blockLayout}) async =>
+            PageSize pageSize, {Map<String, dynamic>? blockLayout, CompanyInfo? company}) async =>
         _settings(
           template: template,
           pageSize: pageSize,
@@ -896,7 +982,7 @@ void main() {
           logoBytes: await File('assets/images/demo_logo.png').readAsBytes(),
           watermarkBytes: await File('assets/images/watermark.png').readAsBytes(),
           signatureBytes: await File('assets/images/sig.jpeg').readAsBytes(),
-          company: _worstCompany,
+          company: company ?? _worstCompany,
           customerFields: _worstCustomerFields,
           metadataColumns: _worstMetadataColumns,
           showRoundOff: true,
@@ -930,6 +1016,24 @@ void main() {
                 blockLayout: layout),
             a4: true);
       });
+
+      // A5 layout inside the same template: worst case + long format.
+      final a5 = ActiveTemplatePack(
+          name, jsonDecode(file.readAsStringSync()) as Map<String, dynamic>, null);
+      if (!a5.pageSizes.contains(PageSize.a5)) continue;
+      for (final long in [false, true]) {
+        final a5Name = '${name}_a5${long ? '_long' : ''}';
+        test(a5Name, () async {
+          if (long) AmountFormat.style = AmountSeparator.indian;
+          addTearDown(() => AmountFormat.style = AmountSeparator.none);
+          await render(a5Name,
+              await worstSettings(InvoiceTemplate.classic, PageSize.a4,
+                  blockLayout: a5.layoutFor(PageSize.a5.key),
+                  company: long ? _longCompany : null),
+              a4: false,
+              invoice: long ? _longInvoice() : null);
+        });
+      }
     }
   });
 }

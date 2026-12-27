@@ -1,6 +1,6 @@
 {
-  "version": 23,
-  "updated_at": "2026-12-22",
+  "version": 24,
+  "updated_at": "2026-12-27",
   "screens": [
     { "key": "companies", "label": "Companies" },
     { "key": "company_info", "label": "Company Info" },
@@ -119,7 +119,7 @@
     { "id": "set_customer_custom_fields", "screen": "customer_details", "section": "Customer Fields", "question": "How do I add my own customer fields, like Patient ID?", "keywords": ["customer custom fields", "patient id", "blood group", "extra customer details"], "description": "Turn on **Customer Custom Fields** and add up to **5** fields with your own names, like Patient ID or Blood Group. Fill them in on each customer. The printer icon next to each field decides whether it prints on PDFs." },
     { "id": "set_customer_fields_pdf", "screen": "customer_details", "section": "Customer Fields", "question": "Why doesn't a customer field print on the invoice PDF?", "keywords": ["customer field not printing", "print on pdf", "hide customer field"], "description": "Each customer field has its own **Print on PDF** switch (a printer icon for custom fields). Turn it on for the fields you want printed; the rest are kept on the customer record only." },
 
-    { "id": "set_pdf_page_size", "screen": "pdf_settings", "section": "PDF Settings", "question": "How do I change the PDF page size?", "keywords": ["page size", "a4", "letter"], "description": "Use this to choose the paper size for your PDFs, like **A4** or **Letter**." },
+    { "id": "set_pdf_page_size", "screen": "pdf_settings", "section": "PDF Settings", "question": "How do I change the PDF page size?", "keywords": ["page size", "a4", "a5", "letter"], "description": "Use this to choose the paper size for your PDFs, like **A4** or **A5**. An installed Invoiso Template lists only the sizes it has." },
     { "id": "set_pdf_template", "screen": "pdf_settings", "section": "PDF Settings", "question": "How do I change the invoice PDF template?", "keywords": ["pdf template", "select template"], "description": "Picks the overall **look and layout** of your invoice and quotation PDFs." },
     { "id": "set_pdf_reset_default", "screen": "pdf_settings", "section": "PDF Settings", "question": "How do I reset PDF settings to default?", "keywords": ["reset pdf settings"], "description": "Resets your **template**, page size, and colors back to the original defaults. This can't be undone." },
     { "id": "set_pdf_save", "screen": "pdf_settings", "section": "PDF Settings", "question": "How do I save PDF settings?", "keywords": ["save pdf settings"], "description": "Saves the PDF settings you're currently previewing." },

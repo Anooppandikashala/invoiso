@@ -1,6 +1,6 @@
 {
-  "version": 22,
-  "updated_at": "2026-12-22",
+  "version": 23,
+  "updated_at": "2026-12-27",
   "categories": [
     { "id": "general", "label": "General" },
     { "id": "data-privacy", "label": "Data & Privacy" },
@@ -442,6 +442,13 @@
       "question": "How do I install an Invoiso Template?",
       "answer": "1. Download the `.invoiso` file — free ones from the template's page, bought ones from your **Account** page on the Invoiso Templates website.\n2. Open **Settings → PDF Settings → Add Template → Install template…** and pick the file.\n3. Choose **Use** (or select it later under **Invoiso Templates** in the template list) and press **Save Settings**.\n\nA template is installed once per computer and can be used by every company on it. A newer file for the same template updates it; an older one is refused.",
       "keywords": ["install template", ".invoiso", "import template", "template file", "update template"]
+    },
+    {
+      "id": "faq_template_a5",
+      "category": "features",
+      "question": "Can I print an Invoiso Template on A5?",
+      "answer": "Yes, if the template has an A5 layout. Its page on the Invoiso Templates website lists its page sizes.\n\n1. Open **Settings → PDF Settings** and select the template.\n2. Choose **A5** as the page size. Only the sizes that template has are listed.\n3. Press **Save Settings**.\n\nA4 and A5 come in the same file and the **same licence**, so you don't buy A5 separately. If you installed the template before A5 was added, download the newer file and install it again.\n\nThe text size options in PDF Settings work on A5 too. With many item columns switched on, A5 text gets small; use A4 or landscape for those invoices.",
+      "keywords": ["a5", "template a5", "page size", "paper size", "small paper", "half page"]
     },
     {
       "id": "faq_template_licence",
