@@ -30,7 +30,7 @@ abstract class ProductRepository {
   Future<int> getProductListCount({String query = '', String tab = 'all'});
   Future<ProductListStats> getProductListStats();
   Future<void> deleteProduct(String id);
-  Future<void> updateProductStock(String id, int newStock);
+  Future<void> updateProductStock(String id, num newStock);
   Future<bool> hasSufficientStock(String productId, int quantity);
   Future<Product?> findDuplicateByName(String name);
   Future<List<({String id, String name, String sku})>> findProductsBySku(List<String> skus);

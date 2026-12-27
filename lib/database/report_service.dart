@@ -20,6 +20,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import 'package:invoiso/common/constants.dart';
+import 'package:invoiso/utils/stock_qty.dart';
 export 'package:invoiso/models/report_models.dart';
 
 // ─── Internal row ─────────────────────────────────────────────────────────────
@@ -1624,7 +1625,7 @@ class ReportService {
     return InventoryValuationSummary(
       stockValue: (r['stock_value'] as num).toDouble(),
       retailValue: (r['retail_value'] as num).toDouble(),
-      totalUnits: (r['total_units'] as num).toInt(),
+      totalUnits: stockQty(r['total_units'] as num),
       productCount: (r['product_count'] as num).toInt(),
       excludedCount: (excludedRows.first['excluded_count'] as num).toInt(),
     );
@@ -1646,7 +1647,7 @@ class ReportService {
         .map((r) => InventoryValuationRow(
               productId: r['id'] as String? ?? '',
               name: r['name'] as String? ?? '',
-              stock: (r['stock'] as num?)?.toInt() ?? 0,
+              stock: r['stock'] as num? ?? 0,
               purchasePrice: (r['purchase_price'] as num?)?.toDouble() ?? 0.0,
               price: (r['price'] as num?)?.toDouble() ?? 0.0,
               unit: r['unit'] as String? ?? '',
@@ -1806,7 +1807,7 @@ class ReportService {
             rows[i].unitCost.toStringAsFixed(2),
             rows[i].value.toStringAsFixed(2),
           ],
-        ['', 'Total', '', '', '', rows.fold<int>(0, (s, r) => s + r.batch.stock), '',
+        ['', 'Total', '', '', '', stockQty(rows.fold<num>(0, (s, r) => s + r.batch.stock)), '',
           rows.fold<double>(0, (s, r) => s + r.value).toStringAsFixed(2)],
       ]);
 
@@ -1823,7 +1824,7 @@ class ReportService {
             rows[i].unitCost.toStringAsFixed(2),
             rows[i].value.toStringAsFixed(2),
           ],
-        ['', 'Total', '', '', '', rows.fold<int>(0, (s, r) => s + r.batch.stock), '',
+        ['', 'Total', '', '', '', stockQty(rows.fold<num>(0, (s, r) => s + r.batch.stock)), '',
           rows.fold<double>(0, (s, r) => s + r.value).toStringAsFixed(2)],
       ]);
 
@@ -1882,7 +1883,7 @@ class ReportService {
             money(rows[i].unitCost),
             money(rows[i].value),
           ],
-        ['', 'Total', '', '', '', '${rows.fold<int>(0, (s, r) => s + r.batch.stock)}', '',
+        ['', 'Total', '', '', '', '${stockQty(rows.fold<num>(0, (s, r) => s + r.batch.stock))}', '',
           money(rows.fold<double>(0, (s, r) => s + r.value))],
       ],
       showFooterBranding: showFooterBranding,

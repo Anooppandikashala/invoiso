@@ -4,35 +4,36 @@ import 'package:invoiso/utils/formatters.dart';
 import 'package:invoiso/l10n/app_localizations.dart';
 import 'package:invoiso/models/product_batch.dart';
 import 'package:invoiso/widgets/purchase_batch_fields.dart';
+import 'package:invoiso/utils/stock_qty.dart';
 
 /// Batch-wise stock (BatchStockPlan.md P4): one part of a sale line split
 /// across batches.
-typedef BatchPart = ({ProductBatch batch, int qty});
+typedef BatchPart = ({ProductBatch batch, num qty});
 
 /// Splits [qty] across [batches] (already earliest-expiry first), starting
 /// with [first]: each takes what it still has after [used] (qty already on
 /// other lines, by batch id); expired batches are skipped; what no batch
 /// covers stays on the first part (its batch goes negative — D5 / D8).
 List<BatchPart> splitAcrossBatches(
-    List<ProductBatch> batches, int qty, ProductBatch first,
-    {Map<String, int> used = const {}, DateTime? today}) {
+    List<ProductBatch> batches, num qty, ProductBatch first,
+    {Map<String, num> used = const {}, DateTime? today}) {
   final now = today ?? DateTime.now();
   final order = [
     first,
     ...batches.where((b) => b.id != first.id && !b.isExpired(now)),
   ];
   final parts = <BatchPart>[];
-  var left = qty;
+  num left = qty;
   for (final b in order) {
     if (left <= 0) break;
-    final free = b.stock - (used[b.id] ?? 0);
+    final free = stockQty(b.stock - (used[b.id] ?? 0));
     final take = free < left ? (free < 0 ? 0 : free) : left;
     if (take > 0) parts.add((batch: b, qty: take));
-    left -= take;
+    left = stockQty(left - take);
   }
   if (left > 0) {
     if (parts.isNotEmpty && parts.first.batch.id == first.id) {
-      parts[0] = (batch: first, qty: parts.first.qty + left);
+      parts[0] = (batch: first, qty: stockQty(parts.first.qty + left));
     } else {
       parts.insert(0, (batch: first, qty: left));
     }

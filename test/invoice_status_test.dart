@@ -108,7 +108,7 @@ void main() {
     await InvoiceService.declineInvoice('i2');
   }
 
-  Future<int> stockOf(String id) async =>
+  Future<num> stockOf(String id) async =>
       (await ProductService.getProductById(id))!.stock;
 
   test('quotation insert and edit do not touch stock', () async {

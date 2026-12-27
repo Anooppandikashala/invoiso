@@ -566,7 +566,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get labelProduct => 'उत्पाद';
 
   @override
-  String dashboardStockLabel(int count) {
+  String dashboardStockLabel(num count) {
     return 'स्टॉक: $count';
   }
 
@@ -730,7 +730,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get createInvoiceInsufficientStockTitle => 'अपर्याप्त स्टॉक';
 
   @override
-  String createInvoiceInsufficientStockMessage(int stock, double qty) {
+  String createInvoiceInsufficientStockMessage(num stock, double qty) {
     return 'केवल $stock इकाई(यां) उपलब्ध हैं। फिर भी $qty जोड़ें?';
   }
 
@@ -749,7 +749,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get createInvoiceUnlimitedStockLabel => 'असीमित स्टॉक';
 
   @override
-  String createInvoiceAvailableStockLabel(int stock) {
+  String createInvoiceAvailableStockLabel(num stock) {
     return 'उपलब्ध स्टॉक: $stock';
   }
 
@@ -5819,7 +5819,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String invoiceBatchShortMessage(String batch, int stock, int qty) {
+  String invoiceBatchShortMessage(String batch, num stock, num qty) {
     return 'बैच $batch में $qty के लिए केवल $stock बचा है। बाकी को अगले बैचों में बाँटें (पहले जल्दी समाप्त होने वाला), या फिर भी जोड़ें?';
   }
 

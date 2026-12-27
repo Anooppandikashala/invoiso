@@ -296,7 +296,7 @@
   "@dashboardStockLabel": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "num"
       }
     }
   },
@@ -400,7 +400,7 @@
   "@createInvoiceInsufficientStockMessage": {
     "placeholders": {
       "stock": {
-        "type": "int"
+        "type": "num"
       },
       "qty": {
         "type": "double"
@@ -422,7 +422,7 @@
   "@createInvoiceAvailableStockLabel": {
     "placeholders": {
       "stock": {
-        "type": "int"
+        "type": "num"
       }
     }
   },
@@ -3158,10 +3158,10 @@
         "type": "String"
       },
       "stock": {
-        "type": "int"
+        "type": "num"
       },
       "qty": {
-        "type": "int"
+        "type": "num"
       }
     }
   },

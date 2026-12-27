@@ -1096,7 +1096,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Stock: {count}'**
-  String dashboardStockLabel(int count);
+  String dashboardStockLabel(num count);
 
   /// No description provided for @actionUpdateStock.
   ///
@@ -1366,7 +1366,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Only {stock} unit(s) available. Add {qty} anyway?'**
-  String createInvoiceInsufficientStockMessage(int stock, double qty);
+  String createInvoiceInsufficientStockMessage(num stock, double qty);
 
   /// No description provided for @createInvoiceAddAnywayButton.
   ///
@@ -1396,7 +1396,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Available Stock: {stock}'**
-  String createInvoiceAvailableStockLabel(int stock);
+  String createInvoiceAvailableStockLabel(num stock);
 
   /// No description provided for @fieldDiscountLabel.
   ///
@@ -9928,7 +9928,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Batch {batch} has only {stock} left for {qty}. Split the rest across the next batches (earliest expiry first), or add anyway?'**
-  String invoiceBatchShortMessage(String batch, int stock, int qty);
+  String invoiceBatchShortMessage(String batch, num stock, num qty);
 
   /// No description provided for @invoiceBatchSplitButton.
   ///

@@ -88,7 +88,7 @@ void main() {
     await save(); // and goes through once stock can be written
   }
 
-  Future<List<int>> stocks() async => [
+  Future<List<num>> stocks() async => [
         for (final p in ['good', 'bad']) (await ProductService.getProductById(p))!.stock,
       ];
 

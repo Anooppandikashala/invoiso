@@ -214,6 +214,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
 
   // Formatting
   final _fmtInt = NumberFormat('#,##0');
+  final _fmtStock = NumberFormat('#,##0.###');
 
   String? get _reportCurrencyCode =>
       _currencyScope == _CurrencyScope.selected ? _currencyCode : null;
@@ -5138,7 +5139,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                           Expanded(
                               child: _kpiCard(
                                   l10n.reportsInventoryTotalUnitsLabel,
-                                  _fmtInt.format(_inventorySummary.totalUnits),
+                                  _fmtStock.format(_inventorySummary.totalUnits),
                                   const Color(0xFF0F766E),
                                   Icons.inventory_2_outlined)),
                           const SizedBox(width: 12),
@@ -5320,7 +5321,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                     color: r.batch.isExpired(today) ? red : null,
                     weight: r.batch.isExpired(today) ? FontWeight.w600 : null),
                 if (mrp) cell(r.batch.mrp == null ? '' : _money(r.batch.mrp!), 2, right: true),
-                cell(_fmtInt.format(r.batch.stock), 1,
+                cell(_fmtStock.format(r.batch.stock), 1,
                     right: true, color: r.batch.stock < 0 ? red : null),
                 cell(_money(r.unitCost), 2, right: true),
                 cell(_money(r.value), 2,
@@ -5533,7 +5534,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                   overflow: TextOverflow.ellipsis)),
           Expanded(
               flex: 2,
-              child: Text(_fmtInt.format(p.stock),
+              child: Text(_fmtStock.format(p.stock),
                   textAlign: TextAlign.right,
                   style: TextStyle(
                       fontSize: 13,

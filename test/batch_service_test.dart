@@ -182,7 +182,7 @@ void main() {
       }
     }
 
-    Future<int> stockOf(String id) async => (await db.query('products',
+    Future<num> stockOf(String id) async => (await db.query('products',
             columns: ['stock'], where: 'id = ?', whereArgs: [id]))
         .single['stock'] as int;
 
@@ -208,7 +208,7 @@ void main() {
       expect(await BatchService.listForProduct('p1'), isEmpty);
       for (final id in ['meta', 'plain', 'negative']) {
         expect(await stockOf(id),
-            (await BatchService.listForProduct(id)).fold<int>(0, (a, b) => a + b.stock));
+            (await BatchService.listForProduct(id)).fold<num>(0, (a, b) => a + b.stock));
       }
     });
 

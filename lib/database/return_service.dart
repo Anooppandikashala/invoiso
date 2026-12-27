@@ -20,6 +20,7 @@ import 'package:invoiso/models/invoice.dart';
 import 'package:invoiso/models/invoice_item.dart';
 import 'package:invoiso/models/refund.dart';
 import 'package:invoiso/utils/app_logger.dart';
+import 'package:invoiso/utils/stock_qty.dart';
 
 const _tag = 'ReturnService';
 const _eps = InvoiceCalculator.moneyEpsilon;
@@ -539,13 +540,13 @@ class ReturnService {
       if (await BatchService.tracksProduct(p.id, ex: txn)) {
         await BatchService.reconcileProduct(p.id, ex: txn);
         final batch = await BatchService.pickForReturn(p.id, batchId: item.batchId, ex: txn);
-        await BatchService.moveForSale(batch.id, direction * item.quantity.round(),
+        await BatchService.moveForSale(batch.id, direction * stockQty(item.quantity),
             invoiceId: cn.id, date: direction > 0 ? cn.date : DateTime.now(),
             notes: direction > 0 ? 'credit note' : 'credit note void', ex: txn);
         continue;
       }
       await ProductService.updateProductStock(
-          p.id, p.stock + direction * item.quantity.round(), ex: txn);
+          p.id, stockQty(p.stock + direction * stockQty(item.quantity)), ex: txn);
     }
   }
 

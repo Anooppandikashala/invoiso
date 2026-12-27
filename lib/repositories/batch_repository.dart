@@ -8,11 +8,11 @@ abstract class BatchRepository {
   /// batches first); null when the product isn't batch-tracked.
   Future<List<ProductBatch>?> batchesForSale(String productId);
   /// Set a batch's stock to [newQty] (logged adjustment with [reason]).
-  Future<void> adjustBatch(String batchId, int newQty, {String? reason});
+  Future<void> adjustBatch(String batchId, num newQty, {String? reason});
   /// Save a batch's details; false when its number is taken.
   Future<bool> updateBatch(ProductBatch batch);
   /// New batch with opening stock; false when its number is taken.
-  Future<bool> addBatch(ProductBatch batch, int openingQty);
+  Future<bool> addBatch(ProductBatch batch, num openingQty);
   /// Remove an empty batch; false when it still holds stock.
   Future<bool> deleteBatch(String batchId);
   /// Per-product opt-out flag (D1).

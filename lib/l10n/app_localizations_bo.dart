@@ -572,7 +572,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get labelProduct => 'ཐོན་རྫས།';
 
   @override
-  String dashboardStockLabel(int count) {
+  String dashboardStockLabel(num count) {
     return 'ཚོང་ཟོག: $count';
   }
 
@@ -734,7 +734,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get createInvoiceInsufficientStockTitle => 'ཉར་ཚགས་མི་འདང་བ།';
 
   @override
-  String createInvoiceInsufficientStockMessage(int stock, double qty) {
+  String createInvoiceInsufficientStockMessage(num stock, double qty) {
     return 'ཆ་ཚང $stock ཙམ་ཞིག་ཡོད། ཡིན་ནའང $qty སྤར་རམ།';
   }
 
@@ -753,7 +753,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get createInvoiceUnlimitedStockLabel => 'ཚད་མེད་ཉར་ཚགས།';
 
   @override
-  String createInvoiceAvailableStockLabel(int stock) {
+  String createInvoiceAvailableStockLabel(num stock) {
     return 'ཉར་ཚགས་ཡོད་པ: $stock';
   }
 
@@ -5808,7 +5808,7 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
-  String invoiceBatchShortMessage(String batch, int stock, int qty) {
+  String invoiceBatchShortMessage(String batch, num stock, num qty) {
     return 'ཚན་ཁག $batch ནང་ $qty ཡི་ཆེད་དུ་ $stock ཁོ་ན་ལྷག་ཡོད། ལྷག་མ་ཚན་ཁག་རྗེས་མར་བགོ་བའམ། ཡང་ན་ཇི་ལྟར་ཡང་སྣོན་ནམ།';
   }
 

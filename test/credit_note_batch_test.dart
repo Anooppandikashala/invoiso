@@ -61,8 +61,8 @@ void main() {
     await db.close();
   });
 
-  Future<int> batchStock(String id) async => (await BatchService.getById(id))!.stock;
-  Future<int> total() async => (await ProductService.getProductById('vac'))!.stock;
+  Future<num> batchStock(String id) async => (await BatchService.getById(id))!.stock;
+  Future<num> total() async => (await ProductService.getProductById('vac'))!.stock;
 
   test('return goes to the batch it was sold from; void takes it out again', () async {
     await InvoiceService.insertInvoice(

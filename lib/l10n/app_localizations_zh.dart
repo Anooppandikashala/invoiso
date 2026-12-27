@@ -550,7 +550,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get labelProduct => '产品';
 
   @override
-  String dashboardStockLabel(int count) {
+  String dashboardStockLabel(num count) {
     return '库存：$count';
   }
 
@@ -711,7 +711,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get createInvoiceInsufficientStockTitle => '库存不足';
 
   @override
-  String createInvoiceInsufficientStockMessage(int stock, double qty) {
+  String createInvoiceInsufficientStockMessage(num stock, double qty) {
     return '仅有 $stock 件库存。仍要添加 $qty 件吗？';
   }
 
@@ -730,7 +730,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get createInvoiceUnlimitedStockLabel => '无限库存';
 
   @override
-  String createInvoiceAvailableStockLabel(int stock) {
+  String createInvoiceAvailableStockLabel(num stock) {
     return '可用库存：$stock';
   }
 
@@ -5577,7 +5577,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String invoiceBatchShortMessage(String batch, int stock, int qty) {
+  String invoiceBatchShortMessage(String batch, num stock, num qty) {
     return '批次 $batch 仅剩 $stock，需要 $qty。将其余数量分配到后续批次（先到期的优先），还是仍然添加？';
   }
 

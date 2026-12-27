@@ -82,6 +82,13 @@ class AppFormatters {
   /// Tax rate input: 0–100 with up to 2 decimals.
   static final taxRateInputPattern = RegExp(r'^\d{0,3}(\.\d{0,2})?$');
 
+  /// Stock input: up to 3 decimals (see stockQty). The minus of a prefilled
+  /// negative stock goes on the first edit, else every edit would be refused.
+  static final stockInput = <TextInputFormatter>[
+    FilteringTextInputFormatter.deny('-'),
+    inputMatching(RegExp(r'^\d*(\.\d{0,3})?$')),
+  ];
+
   /// Ignores a keystroke that breaks [pattern] (e.g. a 3rd decimal). An
   /// "allow" filter with a whole-text pattern would clear the field instead.
   static TextInputFormatter inputMatching(RegExp pattern) =>

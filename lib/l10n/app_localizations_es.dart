@@ -577,7 +577,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get labelProduct => 'Producto';
 
   @override
-  String dashboardStockLabel(int count) {
+  String dashboardStockLabel(num count) {
     return 'Stock: $count';
   }
 
@@ -742,7 +742,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get createInvoiceInsufficientStockTitle => 'Stock insuficiente';
 
   @override
-  String createInvoiceInsufficientStockMessage(int stock, double qty) {
+  String createInvoiceInsufficientStockMessage(num stock, double qty) {
     return 'Solo hay $stock unidad(es) disponible(s). ¿Agregar $qty de todos modos?';
   }
 
@@ -761,7 +761,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get createInvoiceUnlimitedStockLabel => 'Stock ilimitado';
 
   @override
-  String createInvoiceAvailableStockLabel(int stock) {
+  String createInvoiceAvailableStockLabel(num stock) {
     return 'Stock disponible: $stock';
   }
 
@@ -5915,7 +5915,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String invoiceBatchShortMessage(String batch, int stock, int qty) {
+  String invoiceBatchShortMessage(String batch, num stock, num qty) {
     return 'El lote $batch solo tiene $stock para $qty. ¿Repartir el resto entre los siguientes lotes (primero el que vence antes) o añadir de todos modos?';
   }
 

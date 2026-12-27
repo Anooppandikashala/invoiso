@@ -48,9 +48,9 @@ void main() {
     await db.close();
   });
 
-  Future<int> total() async => (await ProductService.getProductById('vac'))!.stock;
-  Future<int> sum() async =>
-      (await BatchService.listForProduct('vac')).fold<int>(0, (s, b) => s + b.stock);
+  Future<num> total() async => (await ProductService.getProductById('vac'))!.stock;
+  Future<num> sum() async =>
+      (await BatchService.listForProduct('vac')).fold<num>(0, (s, b) => s + b.stock);
 
   test('adjust: stock set, adjustment row with no reference and the reason', () async {
     await BatchService.adjustBatch(soon, 7, reason: 'damaged');

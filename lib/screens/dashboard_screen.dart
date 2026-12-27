@@ -65,6 +65,7 @@ import 'package:invoiso/screens/reports_screen.dart';
 import 'package:invoiso/screens/purchase_bill_management_screen.dart';
 import 'package:invoiso/screens/supplier_management_screen.dart';
 import 'package:invoiso/widgets/load_error.dart';
+import 'package:invoiso/utils/stock_qty.dart';
 
 // invoice.type is a raw internal value ('Invoice'/'Quotation'/'Receipt') used
 // for comparisons throughout this file — only the displayed label is localized.
@@ -3167,7 +3168,7 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
           width: 300,
           child: TextField(
             controller: controller,
-            keyboardType: TextInputType.number,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
             autofocus: true,
             decoration: InputDecoration(
               labelText: l10n.dashboardNewStockQuantityLabel,
@@ -3183,7 +3184,7 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
               child: Text(l10n.actionCancel)),
           FilledButton(
             onPressed: () async {
-              final qty = int.tryParse(controller.text.trim());
+              final qty = parseStockQty(controller.text);
               if (qty == null || qty < 0) return;
               await ref
                   .read(productRepositoryProvider)

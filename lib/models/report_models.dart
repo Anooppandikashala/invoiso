@@ -434,7 +434,7 @@ class TopProduct {
 class InventoryValuationSummary {
   final double stockValue;
   final double retailValue;
-  final int totalUnits;
+  final num totalUnits;
   final int productCount;
   final int excludedCount;
 
@@ -460,7 +460,7 @@ class InventoryValuationSummary {
 class InventoryValuationRow {
   final String productId;
   final String name;
-  final int stock;
+  final num stock;
   final double purchasePrice;
   final double price;
   final String unit;

@@ -1184,9 +1184,8 @@ class DatabaseHelper {
             'CREATE INDEX IF NOT EXISTS idx_supplier_payments_supplier ON supplier_payments(supplier_id)');
       });
 
-      // D2: products.stock stays INTEGER (rounds) while purchase_bill_items
-      // .quantity / stock_transactions.quantity_change stay REAL, preserving
-      // full precision in the audit trail even though the stock counter rounds.
+      // products.stock is declared INTEGER but keeps decimals too (SQLite
+      // stores 9.6 in it as is) — see stockQty.
       await _runMigrationStep(db, 53, 'add_last_purchase_date_to_products',
           () async {
         await db.execute(
@@ -1549,7 +1548,7 @@ class DatabaseHelper {
       'CREATE INDEX IF NOT EXISTS idx_invoice_attachments_invoice ON invoice_attachments(invoice_id)';
 
   // One row per product + batch number (deleted rows included, so a deleted
-  // batch is revived instead of duplicated). stock is INTEGER like
+  // batch is revived instead of duplicated). stock keeps decimals like
   // products.stock; products.stock = SUM(stock) for batch-tracked products.
   static const _productBatchesSql = [
     '''

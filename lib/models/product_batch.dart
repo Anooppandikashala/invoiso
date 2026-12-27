@@ -14,7 +14,7 @@ class ProductBatch {
   final double? mrp;
   final double? purchaseCost; // tax-exclusive, after discount
   final double? salePrice; // null → product price
-  final int stock;
+  final num stock;
   final DateTime createdAt;
   final DateTime? updatedAt;
   final DateTime? deletedAt;
@@ -67,7 +67,7 @@ class ProductBatch {
         mrp: (map['mrp'] as num?)?.toDouble(),
         purchaseCost: (map['purchase_cost'] as num?)?.toDouble(),
         salePrice: (map['sale_price'] as num?)?.toDouble(),
-        stock: (map['stock'] as num?)?.toInt() ?? 0,
+        stock: map['stock'] as num? ?? 0,
         createdAt: DateTime.parse(map['created_at'] as String),
         updatedAt: map['updated_at'] == null
             ? null

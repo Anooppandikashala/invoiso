@@ -51,6 +51,7 @@ import 'package:invoiso/widgets/long_text_expand_button.dart';
 import 'package:invoiso/models/user.dart';
 import 'package:invoiso/services/refund_receipt_service.dart';
 import 'package:invoiso/services/backend_services.dart';
+import 'package:invoiso/utils/stock_qty.dart';
 
 /// Stamped on a credit note that puts at least one line back into stock.
 const salesReturnTitle = 'Credit Note (Sales Return)';
@@ -1072,15 +1073,14 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
       }
       if (batch != null) {
         final used = _batchQtyUsed();
-        final free = batch.stock - (used[batch.id] ?? 0);
-        final whole = qty == qty.roundToDouble();
+        final free = stockQty(batch.stock - (used[batch.id] ?? 0));
         Navigator.pop(context);
         if (qty <= free) {
           addInvoiceProduct(makeItem(), insertAt: insertAt);
           return;
         }
-        final parts = whole
-            ? splitAcrossBatches(batches, qty.round(), batch, used: used)
+        final parts = qty == stockQty(qty)
+            ? splitAcrossBatches(batches, stockQty(qty), batch, used: used)
             : const <BatchPart>[];
         final l10n = AppLocalizations.of(context)!;
         final choice = await showDialog<String>(
@@ -1088,7 +1088,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
           builder: (ctx) => AlertDialog(
             title: Text(l10n.createInvoiceInsufficientStockTitle),
             content: Text(l10n.invoiceBatchShortMessage(
-                batch.batchNumber, free < 0 ? 0 : free, qty.round())),
+                batch.batchNumber, free < 0 ? 0 : free, stockQty(qty))),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
@@ -5869,11 +5869,11 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
 
   /// Qty on this form's lines per batch, less what the saved (final) sale
   /// already took — it comes back before the edit is re-deducted.
-  Map<String, int> _batchQtyUsed() {
-    final used = <String, int>{};
+  Map<String, num> _batchQtyUsed() {
+    final used = <String, num>{};
     for (final i in invoiceItems) {
       if (i.batchId != null) {
-        used[i.batchId!] = (used[i.batchId!] ?? 0) + i.quantity.round();
+        used[i.batchId!] = (used[i.batchId!] ?? 0) + i.quantity;
       }
     }
     if (_invoice != null &&
@@ -5881,7 +5881,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
         (invoiceType == 'Invoice' || invoiceType == 'Receipt')) {
       for (final i in _invoice!.items) {
         if (i.batchId != null) {
-          used[i.batchId!] = (used[i.batchId!] ?? 0) - i.quantity.round();
+          used[i.batchId!] = (used[i.batchId!] ?? 0) - i.quantity;
         }
       }
     }
@@ -5932,9 +5932,9 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
         out.add(i);
         continue;
       }
-      final parts = i.quantity == i.quantity.roundToDouble()
-          ? splitAcrossBatches(batches, i.quantity.round(), batches.first, used: used)
-          : [(batch: batches.first, qty: i.quantity.round())];
+      final parts = i.quantity == stockQty(i.quantity)
+          ? splitAcrossBatches(batches, stockQty(i.quantity), batches.first, used: used)
+          : [(batch: batches.first, qty: stockQty(i.quantity))];
       // The batch's own cost, unless the line's was typed (differs from the
       // product's).
       final batchCost = _lineCostOn &&
@@ -5975,28 +5975,28 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
         : const <InvoiceItem>[];
     final shortLines = <String>[];
     // Batch-wise stock: lines with a batch are checked per batch (D5 warn).
-    final onForm = <String, int>{}, savedQty = <String, int>{};
+    final onForm = <String, num>{}, savedQty = <String, num>{};
     final batchProducts = <String, Product>{};
     for (final i in invoiceItems) {
       if (i.batchId == null) continue;
-      onForm[i.batchId!] = (onForm[i.batchId!] ?? 0) + i.quantity.round();
+      onForm[i.batchId!] = stockQty((onForm[i.batchId!] ?? 0) + i.quantity);
       batchProducts[i.product.id] = i.product;
     }
     for (final i in saved) {
       if (i.batchId != null) {
-        savedQty[i.batchId!] = (savedQty[i.batchId!] ?? 0) + i.quantity.round();
+        savedQty[i.batchId!] = (savedQty[i.batchId!] ?? 0) + i.quantity;
       }
     }
     for (final p in batchProducts.values) {
       for (final b in await ref.read(batchRepositoryProvider).listForProduct(p.id)) {
         final want = onForm[b.id];
         if (want == null) continue;
-        final available = b.stock + (savedQty[b.id] ?? 0);
+        final available = stockQty(b.stock + (savedQty[b.id] ?? 0));
         if (want > available) {
           final unit = p.unit.trim().isEmpty ? '' : ' ${p.unit.trim()}';
           shortLines.add(l10n.createInvoiceStockShortLine(
               '${p.name} (${b.batchNumber})',
-              '$available$unit', '$want$unit', '${want - available}$unit'));
+              '$available$unit', '$want$unit', '${stockQty(want - available)}$unit'));
         }
       }
     }
@@ -6018,9 +6018,9 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
         final unit = product.unit.trim().isEmpty ? '' : ' ${product.unit.trim()}';
         shortLines.add(l10n.createInvoiceStockShortLine(
             product.name,
-            '${_fmtQty(available)}$unit',
-            '${_fmtQty(e.value)}$unit',
-            '${_fmtQty(e.value - available)}$unit'));
+            '${stockQty(available)}$unit',
+            '${stockQty(e.value)}$unit',
+            '${stockQty(e.value - available)}$unit'));
       }
     }
     if (shortLines.isEmpty || !mounted) return mounted;

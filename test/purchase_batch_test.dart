@@ -63,12 +63,12 @@ void main() {
     await db.close();
   });
 
-  Future<int> stock() async => (await ProductService.getProductById('vac'))!.stock;
-  Future<int?> batchStock(String number) async =>
+  Future<num> stock() async => (await ProductService.getProductById('vac'))!.stock;
+  Future<num?> batchStock(String number) async =>
       (await BatchService.findByNumber('vac', number))?.stock;
   Future<void> expectInvariant() async => expect(await stock(),
       (await BatchService.listForProduct('vac', includeDeleted: true))
-          .fold<int>(0, (a, b) => a + b.stock));
+          .fold<num>(0, (a, b) => a + b.stock));
 
   test('% discount comes off before tax (matches the supplier bill)', () {
     final item = _line();

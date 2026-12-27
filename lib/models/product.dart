@@ -5,7 +5,7 @@ class Product {
   String name;
   String description;
   double price;
-  int stock;
+  num stock; // see stockQty
   String hsncode;
   // ignore: non_constant_identifier_names
   double tax_rate;

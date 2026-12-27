@@ -78,7 +78,7 @@ void main() {
     await batch('vac', 'NEG', -2, expiry: iso(5));
     final rows = await BatchService.batchStockRows();
     expect(rows.map((r) => r.productName).toSet(), {'vac'});
-    expect(rows.fold<int>(0, (s, r) => s + r.batch.stock),
+    expect(rows.fold<num>(0, (s, r) => s + r.batch.stock),
         (await ProductService.getProductById('vac'))!.stock);
     expect(BatchService.expiringWithin(rows, 90, today).map((r) => r.batch.batchNumber), ['A']);
   });
@@ -105,7 +105,7 @@ void main() {
     await db.update('products', {'stock': 10}, where: 'id = ?', whereArgs: ['late']);
     await Future.wait([BatchService.batchStockRows(), BatchService.batchStockRows()]);
     batches = await BatchService.listForProduct('late');
-    expect(batches.fold<int>(0, (s, b) => s + b.stock), 10);
+    expect(batches.fold<num>(0, (s, b) => s + b.stock), 10);
     expect((await ProductService.getProductById('late'))!.stock, 10);
   });
 

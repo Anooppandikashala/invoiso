@@ -23,6 +23,7 @@ import 'package:invoiso/utils/app_date.dart';
 import 'package:invoiso/utils/app_logger.dart';
 import 'database_helper.dart';
 import 'payment_service.dart';
+import 'package:invoiso/utils/stock_qty.dart';
 
 const _tag = 'InvoiceService';
 
@@ -152,7 +153,7 @@ class InvoiceService {
           if (await BatchService.tracksProduct(product.id, ex: txn)) {
             await _takeFromBatch(txn, invoice, item);
           } else {
-            final newStock = product.stock - item.quantity.round();
+            final newStock = stockQty(product.stock - stockQty(item.quantity));
             await ProductService.updateProductStock(product.id, newStock, ex: txn);
           }
         }
@@ -175,7 +176,7 @@ class InvoiceService {
     final batch = preBatch
         ? await BatchService.defaultBatch(productId, ex: txn)
         : await BatchService.pickForSale(productId, preferredBatchId: item.batchId, ex: txn);
-    await BatchService.moveForSale(batch.id, -item.quantity.round(),
+    await BatchService.moveForSale(batch.id, -stockQty(item.quantity),
         invoiceId: invoice.id, date: invoice.date, ex: txn);
     if (preBatch || batch.id == savedBatchId) return;
     item.batchId = batch.id;
@@ -360,8 +361,7 @@ class InvoiceService {
           final product = await ProductService.getProductById(
               oldItem['product_id'] as String, ex: txn);
           if (product != null && !product.unlimitedStock) {
-            final rawQty = oldItem['quantity'];
-            final oldQty = rawQty is int ? rawQty : (rawQty as double).round();
+            final oldQty = stockQty(oldItem['quantity'] as num);
             if (await BatchService.tracksProduct(product.id, ex: txn)) {
               await BatchService.reconcileProduct(product.id, ex: txn);
               final batch = await BatchService.pickForReturn(product.id,
@@ -370,7 +370,7 @@ class InvoiceService {
                   invoiceId: invoice.id, date: invoice.date,
                   notes: 'invoice update reversal', ex: txn);
             } else {
-              final restoredStock = product.stock + oldQty;
+              final restoredStock = stockQty(product.stock + oldQty);
               await ProductService.updateProductStock(product.id, restoredStock, ex: txn);
             }
           }
@@ -399,7 +399,7 @@ class InvoiceService {
                   savedBatchId: savedBatch[item.id],
                   preBatch: item.batchId == null && preBatchProducts.contains(product.id));
             } else {
-              final newStock = product.stock - item.quantity.round();
+              final newStock = stockQty(product.stock - stockQty(item.quantity));
               await ProductService.updateProductStock(product.id, newStock, ex: txn);
             }
           }
@@ -1035,14 +1035,14 @@ class InvoiceService {
           await BatchService.reconcileProduct(productId, ex: txn);
           final batch = await BatchService.pickForReturn(productId,
               batchId: item['batch_id'] as String?, ex: txn);
-          await BatchService.moveForSale(batch.id, (item['quantity'] as num).round(),
+          await BatchService.moveForSale(batch.id, stockQty(item['quantity'] as num),
               invoiceId: id, date: DateTime.now(), notes: 'invoice void', ex: txn);
           continue;
         }
         await txn.rawUpdate(
-          'UPDATE products SET stock = stock + ? '
+          'UPDATE products SET stock = ROUND(stock + ?, 3) '
           'WHERE id = ? AND (unlimited_stock IS NULL OR unlimited_stock = 0)',
-          [(item['quantity'] as num).round(), item['product_id']],
+          [stockQty(item['quantity'] as num), item['product_id']],
         );
       }
       await _unlinkSourceQuotation(txn, id);

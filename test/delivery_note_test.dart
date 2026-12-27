@@ -63,7 +63,7 @@ Future<String?> _status(String id) async =>
 Future<bool> _trashed(String id) async =>
     (await InvoiceService.getDeletedInvoices()).any((i) => i.id == id);
 
-Future<int> _stock() async =>
+Future<num> _stock() async =>
     (await ProductService.getProductById('p2'))!.stock;
 
 void main() {
