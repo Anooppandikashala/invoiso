@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:convert';
+import 'package:invoiso/database/invoice_total_service.dart';
 import 'package:invoiso/common/app_config.dart';
 import 'package:invoiso/database/company_registry_service.dart';
 import 'package:invoiso/database/database_helper.dart';
@@ -508,6 +509,8 @@ class BackupManager {
           );
         }
       }
+      // Backups from before v67 have no stored totals.
+      await InvoiceTotalService.store(txn);
     });
   }
 

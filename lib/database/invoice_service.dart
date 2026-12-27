@@ -6,9 +6,9 @@ import 'package:invoiso/common/common.dart';
 import 'package:invoiso/database/batch_service.dart';
 import 'package:invoiso/database/invoice_attachment_service.dart';
 import 'package:invoiso/database/invoice_item_service.dart';
+import 'package:invoiso/database/invoice_total_service.dart';
 import 'package:invoiso/database/settings_service.dart';
 import 'package:invoiso/domain/invoice_calculator.dart';
-import 'package:invoiso/domain/invoice_totals_calculator.dart';
 import 'package:invoiso/database/product_service.dart';
 import 'package:invoiso/models/additional_cost.dart';
 import 'package:invoiso/models/custom_field_value.dart';
@@ -121,6 +121,7 @@ class InvoiceService {
           'batch_id': item.batchId,
         });
       }
+      await InvoiceTotalService.store(txn, invoiceId: invoice.id);
 
       // Quotation→invoice conversion: stamp the source quotation in the same
       // transaction so the link can't be half-written.
@@ -345,6 +346,7 @@ class InvoiceService {
           'batch_id': item.batchId,
         });
       }
+      await InvoiceTotalService.store(txn, invoiceId: invoice.id);
 
       // Quotations never touched stock on creation, so editing one doesn't
       // touch it either — only a real Invoice's edit restores/re-deducts.
@@ -456,14 +458,7 @@ class InvoiceService {
     ];
     final invoiceRows = await db.query(
       'invoices',
-      columns: [
-        'id',
-        'tax_rate',
-        'tax_mode',
-        'additional_costs',
-        'invoice_discount_type',
-        'invoice_discount_value',
-      ],
+      columns: ['id', 'total_amount'],
       where: invoiceWhere,
       whereArgs: invoiceArgs,
     );
@@ -481,13 +476,6 @@ class InvoiceService {
     if (invoiceRows.isEmpty) return 0.0;
 
     // Subquery instead of one `?` per id — see Issues.md #36.
-    final itemRows = await db.rawQuery(
-      'SELECT invoice_id, unit_price, product_price, quantity, discount, '
-      'discount_per_unit, discount_is_percent, extra_cost, product_tax_rate, product_price_includes_tax '
-      'FROM invoice_items WHERE invoice_id IN '
-      '(SELECT id FROM invoices WHERE $invoiceWhere) ORDER BY rowid ASC',
-      invoiceArgs,
-    );
     final paymentRows = await db.rawQuery(
       'SELECT invoice_id, COALESCE(SUM(amount_paid), 0.0) as paid '
       'FROM invoice_payments WHERE invoice_id IN '
@@ -495,12 +483,6 @@ class InvoiceService {
       'GROUP BY invoice_id',
       invoiceArgs,
     );
-
-    final itemsByInvoice = <String, List<Map<String, dynamic>>>{};
-    for (final row in itemRows) {
-      final invoiceId = row['invoice_id'] as String;
-      itemsByInvoice.putIfAbsent(invoiceId, () => []).add(row);
-    }
 
     final paidByInvoice = <String, double>{};
     for (final row in paymentRows) {
@@ -511,24 +493,8 @@ class InvoiceService {
     double previousBalanceDue = 0.0;
     for (final row in invoiceRows) {
       final invoiceId = row['id'] as String;
-      final rowTaxMode = TaxModeExtension.fromKey(row['tax_mode'] as String?);
-      final rowTaxRate = (row['tax_rate'] as num?)?.toDouble() ?? 0.0;
-      final totals = InvoiceTotalsCalculator.totals(
-        lines: (itemsByInvoice[invoiceId] ?? []).map((r) =>
-            InvoiceTotalsCalculator.lineFromDbRow(r,
-                taxMode: rowTaxMode, globalTaxRatePercent: rowTaxRate * 100)),
-        taxMode: rowTaxMode,
-        globalTaxRate: rowTaxRate,
-        globalTaxRateFormat: TaxRateFormat.fraction,
-        additionalCosts:
-            AdditionalCost.listFromJson(row['additional_costs'] as String?),
-        invoiceDiscountType: InvoiceDiscountTypeExtension.fromKey(
-            row['invoice_discount_type'] as String?),
-        invoiceDiscountValue:
-            (row['invoice_discount_value'] as num?)?.toDouble() ?? 0.0,
-      );
       previousBalanceDue += InvoiceCalculator.outstanding(
-        total: totals.total,
+        total: (row['total_amount'] as num).toDouble(),
         paid: paidByInvoice[invoiceId] ?? 0.0,
       );
     }
@@ -783,23 +749,8 @@ class InvoiceService {
         _listWhere(searchQuery, filterType, customerId, filter);
     final order = orderAscending ? 'ASC' : 'DESC';
     final orderClause = orderBy == 'customer_name'
-        ? 'customer_name COLLATE NOCASE $order'
-        : '$orderBy $order';
-
-    if (filter.needsBalance) {
-      final ids = await _idsPassingBalanceFilter(
-          db, where, whereArgs, filter, orderClause);
-      final pageIds = ids.skip(page * pageSize).take(pageSize).toList();
-      if (pageIds.isEmpty) return [];
-      // pageIds <= pageSize (max 100) — well under the 999-variable limit.
-      final pageMaps = await db.query(
-        'invoices',
-        where: 'id IN (${List.filled(pageIds.length, '?').join(',')})',
-        whereArgs: pageIds,
-        orderBy: orderClause,
-      );
-      return _buildInvoiceList(pageMaps);
-    }
+        ? 'customer_name COLLATE NOCASE $order, id'
+        : '$orderBy $order, id'; // id: same names/dates keep their place across pages
 
     final invoiceMaps = await db.query(
       'invoices',
@@ -823,11 +774,6 @@ class InvoiceService {
 
     final (where, whereArgs) =
         _listWhere(searchQuery, filterType, customerId, filter);
-    if (filter.needsBalance) {
-      return (await _idsPassingBalanceFilter(
-              db, where, whereArgs, filter, 'id DESC'))
-          .length;
-    }
     final result = await db.rawQuery(
       'SELECT COUNT(*) FROM invoices WHERE $where',
       whereArgs.isEmpty ? null : whereArgs,
@@ -877,7 +823,7 @@ class InvoiceService {
         'due_today' => DateTime(today.year, today.month, today.day + 1),
         'due_week' => today.add(const Duration(days: 7)),
         'due_month' => DateTime(today.year, today.month + 1, today.day),
-        _ => null, // 'overdue': due before today; balance checked in Dart
+        _ => null, // 'overdue': due before today, with a balance (below)
       };
       whereParts.add('due_date IS NOT NULL');
       if (end == null) {
@@ -899,112 +845,28 @@ class InvoiceService {
     } else if (filter.hideDeclined) {
       whereParts.add("(status IS NULL OR status != 'declined')");
     }
+    // Balance filters — same rules as InvoiceCalculator. Paid includes
+    // write-offs.
+    const eps = InvoiceCalculator.moneyEpsilon;
+    const paid = '(SELECT COALESCE(SUM(ip.amount_paid), 0.0) '
+        'FROM invoice_payments ip WHERE ip.invoice_id = invoices.id)';
+    const settled = 'total_amount - $paid <= $eps';
+    final paymentFilter =
+        filter.paymentStatus != 'all' && filter.paymentStatus != 'declined';
+    // Declined invoices owe nothing.
+    if (filter.dueDate == 'overdue' || paymentFilter) {
+      whereParts.add("(status IS NULL OR status != 'declined')");
+    }
+    if (filter.dueDate == 'overdue') whereParts.add('NOT ($settled)');
+    if (filter.hidePaid) whereParts.add("NOT (type = 'Invoice' AND $settled)");
+    if (paymentFilter) {
+      whereParts.add(switch (filter.paymentStatus) {
+        'unpaid' => '$paid <= $eps',
+        'paid' => '$paid > $eps AND $settled',
+        _ => '$paid > $eps AND NOT ($settled)', // partial
+      });
+    }
     return (whereParts.join(' AND '), whereArgs);
-  }
-
-  /// Ids (in [orderClause] order) of invoices matching [where] whose balance
-  /// passes [filter]'s hidePaid / overdue / paymentStatus. Invoice totals
-  /// aren't stored, so they're computed here over the SQL-filtered set
-  /// (Issues.md #41 would make this plain SQL).
-  static Future<List<String>> _idsPassingBalanceFilter(
-    Database db,
-    String where,
-    List<Object?> whereArgs,
-    InvoiceListFilter filter,
-    String orderClause,
-  ) async {
-    final rows = await db.query(
-      'invoices',
-      columns: [
-        'id',
-        'type',
-        'status',
-        'due_date',
-        'tax_rate',
-        'tax_mode',
-        'additional_costs',
-        'invoice_discount_type',
-        'invoice_discount_value',
-      ],
-      where: where,
-      whereArgs: whereArgs,
-      orderBy: orderClause,
-    );
-    if (rows.isEmpty) return [];
-
-    final subquery = '(SELECT id FROM invoices WHERE $where)';
-    final itemRows = await db.rawQuery(
-      'SELECT invoice_id, unit_price, product_price, quantity, discount, '
-      'discount_per_unit, discount_is_percent, extra_cost, product_tax_rate, product_price_includes_tax '
-      'FROM invoice_items WHERE invoice_id IN $subquery ORDER BY rowid ASC',
-      whereArgs,
-    );
-    final paymentRows = await db.rawQuery(
-      'SELECT invoice_id, COALESCE(SUM(amount_paid), 0.0) as paid '
-      'FROM invoice_payments WHERE invoice_id IN $subquery '
-      'GROUP BY invoice_id',
-      whereArgs,
-    );
-
-    final itemsByInvoice = <String, List<Map<String, dynamic>>>{};
-    for (final row in itemRows) {
-      itemsByInvoice.putIfAbsent(row['invoice_id'] as String, () => []).add(row);
-    }
-    final paidByInvoice = <String, double>{
-      for (final row in paymentRows)
-        row['invoice_id'] as String: (row['paid'] as num).toDouble()
-    };
-
-    final ids = <String>[];
-    for (final row in rows) {
-      final id = row['id'] as String;
-      // Declined invoices owe nothing — keep them out of overdue/payment-status filters.
-      final paymentFilter = filter.paymentStatus != 'all' &&
-          filter.paymentStatus != 'declined'; // 'declined' is done in SQL
-      if (row['status'] == 'declined' &&
-          (filter.dueDate == 'overdue' || paymentFilter)) {
-        continue;
-      }
-      final taxMode = TaxModeExtension.fromKey(row['tax_mode'] as String?);
-      final taxRate = (row['tax_rate'] as num?)?.toDouble() ?? 0.0;
-      final total = InvoiceTotalsCalculator.totals(
-        lines: (itemsByInvoice[id] ?? []).map((r) =>
-            InvoiceTotalsCalculator.lineFromDbRow(r,
-                taxMode: taxMode, globalTaxRatePercent: taxRate * 100)),
-        taxMode: taxMode,
-        globalTaxRate: taxRate,
-        globalTaxRateFormat: TaxRateFormat.fraction,
-        additionalCosts:
-            AdditionalCost.listFromJson(row['additional_costs'] as String?),
-        invoiceDiscountType: InvoiceDiscountTypeExtension.fromKey(
-            row['invoice_discount_type'] as String?),
-        invoiceDiscountValue:
-            (row['invoice_discount_value'] as num?)?.toDouble() ?? 0.0,
-      ).total;
-      final paid = paidByInvoice[id] ?? 0.0;
-      final outstanding =
-          InvoiceCalculator.outstanding(total: total, paid: paid);
-
-      if (filter.hidePaid &&
-          row['type'] == 'Invoice' &&
-          outstanding <= InvoiceCalculator.moneyEpsilon) {
-        continue;
-      }
-      if (filter.dueDate == 'overdue' &&
-          !InvoiceCalculator.isOverdue(
-            dueDate: DateTime.tryParse(row['due_date'] as String? ?? ''),
-            outstanding: outstanding,
-          )) {
-        continue;
-      }
-      if (paymentFilter &&
-          InvoiceCalculator.paymentStatus(total: total, paid: paid).name !=
-              filter.paymentStatus) {
-        continue;
-      }
-      ids.add(id);
-    }
-    return ids;
   }
 
   // Used to gate whether numbering settings (prefix/starting number) can
@@ -1381,18 +1243,10 @@ class InvoiceService {
     );
     final revenue = (revenueResult.first['revenue'] as num?)?.toDouble() ?? 0.0;
 
-    // Outstanding: batch-load invoice rows + items + payments (3 queries, no N+1)
+    // Outstanding: invoice rows + payments (2 queries, no N+1)
     final invoiceRows = await db.query(
       'invoices',
-      columns: [
-        'id',
-        'tax_rate',
-        'tax_mode',
-        'additional_costs',
-        'invoice_discount_type',
-        'invoice_discount_value',
-        'due_date',
-      ],
+      columns: ['id', 'total_amount', 'due_date'],
       where: "type = ? AND deleted_at IS NULL AND is_draft = 0 "
           "AND (status IS NULL OR status != 'declined')",
       whereArgs: ['Invoice'],
@@ -1414,25 +1268,11 @@ class InvoiceService {
         "WHERE type = 'Invoice' AND deleted_at IS NULL "
         "AND (status IS NULL OR status != 'declined'))";
 
-    final itemRows = await db.rawQuery(
-      'SELECT invoice_id, unit_price, product_price, quantity, discount, '
-      'discount_per_unit, discount_is_percent, extra_cost, product_tax_rate, product_price_includes_tax '
-      'FROM invoice_items WHERE invoice_id IN $invoiceSubquery ORDER BY rowid ASC',
-    );
-
     final paymentSums = await db.rawQuery(
       'SELECT invoice_id, COALESCE(SUM(amount_paid), 0.0) as paid '
       'FROM invoice_payments WHERE invoice_id IN $invoiceSubquery '
       'GROUP BY invoice_id',
     );
-
-    final itemsByInvoice = <String, List<Map<String, dynamic>>>{};
-    for (final row in itemRows) {
-      final invId = row['invoice_id'] as String;
-      itemsByInvoice
-          .putIfAbsent(invId, () => [])
-          .add(row as Map<String, dynamic>);
-    }
 
     final paidByInvoice = <String, double>{};
     for (final row in paymentSums) {
@@ -1444,25 +1284,7 @@ class InvoiceService {
     final overdueIds = <String>[]; // oldest due date first
     for (final inv in invoiceRows) {
       final invId = inv['id'] as String;
-      final taxRate = (inv['tax_rate'] as num?)?.toDouble() ?? 0.0;
-      final taxMode = inv['tax_mode'] as String? ?? 'global';
-      final invTaxMode = TaxModeExtension.fromKey(taxMode);
-      final items = itemsByInvoice[invId] ?? [];
-
-      final totals = InvoiceTotalsCalculator.totals(
-        lines: items.map((r) => InvoiceTotalsCalculator.lineFromDbRow(r,
-            taxMode: invTaxMode, globalTaxRatePercent: taxRate * 100)),
-        taxMode: invTaxMode,
-        globalTaxRate: taxRate,
-        globalTaxRateFormat: TaxRateFormat.fraction,
-        additionalCosts:
-            AdditionalCost.listFromJson(inv['additional_costs'] as String?),
-        invoiceDiscountType: InvoiceDiscountTypeExtension.fromKey(
-            inv['invoice_discount_type'] as String?),
-        invoiceDiscountValue:
-            (inv['invoice_discount_value'] as num?)?.toDouble() ?? 0.0,
-      );
-      final total = totals.total;
+      final total = (inv['total_amount'] as num).toDouble();
       final paid = paidByInvoice[invId] ?? 0.0;
       final due = InvoiceCalculator.outstanding(total: total, paid: paid);
       outstanding += due;

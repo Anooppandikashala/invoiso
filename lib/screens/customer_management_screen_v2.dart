@@ -247,8 +247,7 @@ class _CustomerManagementScreenV2State extends ConsumerState<CustomerManagementS
       _activeTabV2 == 5 || _sortBy == 'outstanding';
 
   // Every matching customer id in list order (ids only). Outstanding tab and
-  // sort are applied here from _outstandingByCustomer until invoice totals
-  // are stored (Issues.md #41).
+  // sort are applied here from _outstandingByCustomer.
   Future<List<String>> _orderedIdsV2() async {
     var ids = await ref.read(customerRepositoryProvider).getCustomerListIds(
         query: _searchQuery,

@@ -247,7 +247,7 @@ class CustomerService
   }
 
   /// Ids only (not full rows) of every matching customer, in list order —
-  /// for orderings SQL can't do yet (outstanding, Issues.md #41).
+  /// for orderings done in Dart (outstanding).
   static Future<List<String>> getCustomerListIds({
     String query = '',
     String tab = 'all',

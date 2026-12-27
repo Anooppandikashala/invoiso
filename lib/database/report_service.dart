@@ -36,8 +36,11 @@ class _InvRow {
   final double outstanding;
   // Tax-exclusive product revenue after the invoice-level discount (its
   // net-subtotal share), and cost of goods sold — for profit reporting.
-  final double netRevenue;
-  final double cogs;
+  // Null unless loaded with `profit: true`.
+  final double? _netRevenue;
+  final double? _cogs;
+  double get netRevenue => _netRevenue!;
+  double get cogs => _cogs!;
   final String currencyCode;
   final String currencySymbol;
 
@@ -51,11 +54,12 @@ class _InvRow {
     required this.paid,
     this.writtenOff = 0.0,
     required this.outstanding,
-    required this.netRevenue,
-    required this.cogs,
+    required double? netRevenue,
+    required double? cogs,
     required this.currencyCode,
     required this.currencySymbol,
-  });
+  })  : _netRevenue = netRevenue,
+        _cogs = cogs;
 }
 
 class _StatementLineDraft {
@@ -106,7 +110,8 @@ class ReportService {
       'THEN ($_invoiceItemNetSql) / (1 + ii.product_tax_rate / 100.0) '
       'ELSE $_invoiceItemNetSql END';
 
-  // ── Batch loader: invoice totals computed in Dart (accurate, no N+1) ────────
+  // ── Batch loader: stored invoice totals + payments (no N+1). [profit] also
+  // loads the lines, for net revenue and cost of goods. ─────────────────────
 
   static Future<List<_InvRow>> _loadRows({
     String type = 'Invoice',
@@ -115,6 +120,7 @@ class ReportService {
     String? currencyCode,
     String? customerKey,
     (DateTime, DateTime)? writtenOffBetween, // only bills written off then
+    bool profit = false,
   }) async {
     final db = await _db.database;
 
@@ -155,6 +161,7 @@ class ReportService {
         'customer_name',
         'date',
         'due_date',
+        'total_amount',
         'tax_rate',
         'tax_mode',
         'additional_costs',
@@ -165,19 +172,22 @@ class ReportService {
       ],
       where: sb.toString(),
       whereArgs: args,
+      orderBy: 'id',
     );
     if (invRows.isEmpty) return [];
 
     // Subquery instead of one `?` per id — see Issues.md #36.
     final invSubquery = '(SELECT id FROM invoices WHERE $sb)';
 
-    final itemRows = await db.rawQuery(
-      'SELECT invoice_id, quantity, unit_price, product_price, discount, '
-      'discount_per_unit, discount_is_percent, extra_cost, product_tax_rate, product_price_includes_tax, '
-      'product_purchase_price '
-      'FROM invoice_items WHERE invoice_id IN $invSubquery',
-      args,
-    );
+    final itemRows = !profit
+        ? const <Map<String, Object?>>[]
+        : await db.rawQuery(
+            'SELECT invoice_id, quantity, unit_price, product_price, discount, '
+            'discount_per_unit, discount_is_percent, extra_cost, product_tax_rate, product_price_includes_tax, '
+            'product_purchase_price '
+            'FROM invoice_items WHERE invoice_id IN $invSubquery',
+            args,
+          );
 
     final payRows = await db.rawQuery(
       'SELECT invoice_id, '
@@ -207,43 +217,13 @@ class ReportService {
 
     return invRows.map((inv) {
       final id = inv['id'] as String;
-      final taxMode = TaxModeExtension.fromKey(inv['tax_mode'] as String?);
-      final taxRate = (inv['tax_rate'] as num?)?.toDouble() ?? 0.0;
-      final items = itemsByInv[id] ?? [];
       final paid = paidByInv[id] ?? 0.0;
       final writtenOff = writtenOffByInv[id] ?? 0.0;
 
-      final totals = InvoiceTotalsCalculator.totals(
-        lines: items.map((r) => InvoiceTotalsCalculator.lineFromDbRow(r,
-            taxMode: taxMode, globalTaxRatePercent: taxRate * 100)),
-        taxMode: taxMode,
-        globalTaxRate: taxRate,
-        globalTaxRateFormat: TaxRateFormat.fraction,
-        additionalCosts:
-            AdditionalCost.listFromJson(inv['additional_costs'] as String?),
-        invoiceDiscountType: InvoiceDiscountTypeExtension.fromKey(
-            inv['invoice_discount_type'] as String?),
-        invoiceDiscountValue:
-            (inv['invoice_discount_value'] as num?)?.toDouble() ?? 0.0,
-      );
-      final total = totals.total;
+      final total = (inv['total_amount'] as num).toDouble();
       final outstanding = InvoiceCalculator.outstanding(
           total: total, paid: paid + writtenOff);
-
-      // Invoice-level discount applies to the whole pre-discount total; give
-      // the tax-exclusive product-revenue portion its proportional share so
-      // profit stays consistent with `billed`.
-      final netRevenue = totals.preDiscountTotal <= 0
-          ? totals.subtotal
-          : totals.subtotal -
-              totals.invoiceDiscountAmount *
-                  (totals.subtotal / totals.preDiscountTotal);
-      final cogs = items.fold<double>(
-          0.0,
-          (s, r) =>
-              s +
-              (((r['quantity'] as num?)?.toDouble() ?? 0.0) *
-                  ((r['product_purchase_price'] as num?)?.toDouble() ?? 0.0)));
+      final sums = profit ? _profitParts(inv, itemsByInv[id] ?? []) : null;
 
       return _InvRow(
         id: id,
@@ -259,12 +239,48 @@ class ReportService {
         paid: paid,
         writtenOff: writtenOff,
         outstanding: outstanding,
-        netRevenue: netRevenue,
-        cogs: cogs,
+        netRevenue: sums?.netRevenue,
+        cogs: sums?.cogs,
         currencyCode: inv['currency_code'] as String? ?? 'INR',
         currencySymbol: inv['currency_symbol'] as String? ?? 'Rs.',
       );
     }).toList();
+  }
+
+  /// Net product revenue and cost of goods of one invoice, from its lines.
+  static ({double netRevenue, double cogs}) _profitParts(
+      Map<String, Object?> inv, List<Map<String, dynamic>> items) {
+    final taxMode = TaxModeExtension.fromKey(inv['tax_mode'] as String?);
+    final taxRate = (inv['tax_rate'] as num?)?.toDouble() ?? 0.0;
+    final totals = InvoiceTotalsCalculator.totals(
+      lines: items.map((r) => InvoiceTotalsCalculator.lineFromDbRow(r,
+          taxMode: taxMode, globalTaxRatePercent: taxRate * 100)),
+      taxMode: taxMode,
+      globalTaxRate: taxRate,
+      globalTaxRateFormat: TaxRateFormat.fraction,
+      additionalCosts:
+          AdditionalCost.listFromJson(inv['additional_costs'] as String?),
+      invoiceDiscountType: InvoiceDiscountTypeExtension.fromKey(
+          inv['invoice_discount_type'] as String?),
+      invoiceDiscountValue:
+          (inv['invoice_discount_value'] as num?)?.toDouble() ?? 0.0,
+    );
+
+    // Invoice-level discount applies to the whole pre-discount total; give
+    // the tax-exclusive product-revenue portion its proportional share so
+    // profit stays consistent with `billed`.
+    final netRevenue = totals.preDiscountTotal <= 0
+        ? totals.subtotal
+        : totals.subtotal -
+            totals.invoiceDiscountAmount *
+                (totals.subtotal / totals.preDiscountTotal);
+    final cogs = items.fold<double>(
+        0.0,
+        (s, r) =>
+            s +
+            (((r['quantity'] as num?)?.toDouble() ?? 0.0) *
+                ((r['product_purchase_price'] as num?)?.toDouble() ?? 0.0)));
+    return (netRevenue: netRevenue, cogs: cogs);
   }
 
   // ── Return adjustments (shared by the money reports) ───────────────────────
@@ -282,9 +298,9 @@ class ReportService {
       })> _returnAdjustments(DateTime from, DateTime to,
       {String? currencyCode}) async {
     final cn = await _loadRows(
-        type: 'Credit Note', from: from, to: to, currencyCode: currencyCode);
+        type: 'Credit Note', from: from, to: to, currencyCode: currencyCode, profit: true);
     final dn = await _loadRows(
-        type: 'Debit Note', from: from, to: to, currencyCode: currencyCode);
+        type: 'Debit Note', from: from, to: to, currencyCode: currencyCode, profit: true);
     double cnTotal = 0, cnMargin = 0, dnTotal = 0, dnMargin = 0, dnPaid = 0;
     for (final r in cn) {
       cnTotal += r.total;
@@ -445,7 +461,7 @@ class ReportService {
   static Future<RevenueKpi> getRevenueSummary(DateTime from, DateTime to,
       {String? currencyCode}) async {
     final rows =
-        await _loadRows(from: from, to: to, currencyCode: currencyCode);
+        await _loadRows(from: from, to: to, currencyCode: currencyCode, profit: true);
     final adj =
         await _returnAdjustments(from, to, currencyCode: currencyCode);
     final cash = await getCollections(from, to, currencyCode: currencyCode);
@@ -529,7 +545,7 @@ class ReportService {
       DateTime from, DateTime to,
       {String? currencyCode}) async {
     final rows =
-        await _loadRows(from: from, to: to, currencyCode: currencyCode);
+        await _loadRows(from: from, to: to, currencyCode: currencyCode, profit: true);
 
     // Collected by payment month, less refunds by refund month — same source
     // as the Revenue KPI and the Collections report.
@@ -561,7 +577,7 @@ class ReportService {
     for (final entry in {'Credit Note': -1.0, 'Debit Note': 1.0}.entries) {
       final sign = entry.value;
       final noteRows = await _loadRows(
-          type: entry.key, from: from, to: to, currencyCode: currencyCode);
+          type: entry.key, from: from, to: to, currencyCode: currencyCode, profit: true);
       for (final r in noteRows) {
         if (r.date.length < 7) continue;
         final m = r.date.substring(0, 7);
@@ -594,7 +610,7 @@ class ReportService {
       DateTime from, DateTime to,
       {String? currencyCode}) async {
     final rows =
-        await _loadRows(from: from, to: to, currencyCode: currencyCode);
+        await _loadRows(from: from, to: to, currencyCode: currencyCode, profit: true);
 
     // Sales = tax-exclusive product revenue after invoice discount; profit
     // subtracts COGS. Both keep the same basis as the Revenue-tab profit KPI.
@@ -613,7 +629,7 @@ class ReportService {
     for (final entry in {'Credit Note': -1.0, 'Debit Note': 1.0}.entries) {
       final sign = entry.value;
       final noteRows = await _loadRows(
-          type: entry.key, from: from, to: to, currencyCode: currencyCode);
+          type: entry.key, from: from, to: to, currencyCode: currencyCode, profit: true);
       for (final r in noteRows) {
         if (r.date.length < 10) continue;
         final d = r.date.substring(0, 10);

@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:sqflite/sqflite.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:invoiso/database/invoice_total_service.dart';
 import 'package:invoiso/common/common.dart';
 import 'package:invoiso/database/batch_service.dart';
 import 'package:invoiso/database/database_helper.dart';
@@ -56,6 +57,7 @@ class ReturnService {
       for (final item in creditNote.items) {
         await txn.insert('invoice_items', _itemRow(item, creditNote.id));
       }
+      await InvoiceTotalService.store(txn, invoiceId: creditNote.id);
       await _restock(txn, creditNote, direction: 1);
     });
 
@@ -118,6 +120,7 @@ class ReturnService {
       for (final item in debitNote.items) {
         await txn.insert('invoice_items', _itemRow(item, debitNote.id));
       }
+      await InvoiceTotalService.store(txn, invoiceId: debitNote.id);
     });
     AppLogger.d(_tag, 'Debit note ${debitNote.invoiceNumber} created');
   }
