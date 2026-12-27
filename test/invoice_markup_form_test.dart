@@ -14,6 +14,7 @@ import 'package:invoiso/database/database_helper.dart';
 import 'package:invoiso/database/invoice_service.dart';
 import 'package:invoiso/database/product_service.dart';
 import 'package:invoiso/database/report_service.dart';
+import 'package:invoiso/database/return_service.dart';
 import 'package:invoiso/database/settings_service.dart';
 import 'package:invoiso/common/common.dart';
 import 'package:invoiso/l10n/app_localizations.dart';
@@ -294,6 +295,70 @@ void main() {
     await saved(tester);
     final line = (await tester.runAsync(() => InvoiceService.getInvoiceById('i1')))!.items.single;
     expect([line.effectivePrice, line.product.purchasePrice], [200, 80]);
+    await tester.pump(const Duration(seconds: 10)); // snackbar timers
+  });
+
+  // Edit dialog of a line: cost 100, price 147.50 incl. tax, product at 18 %.
+  Future<void> openInclusive(WidgetTester tester, TaxMode mode) async {
+    await seed(tester);
+    final p = Product(id: 'inc', name: 'Incl', description: '', price: 147.5, purchasePrice: 100,
+        stock: 5, hsncode: '', tax_rate: 18, priceIncludesTax: true);
+    final src = Invoice(id: 'q', customer: customer, date: DateTime.now(), type: 'Quotation',
+        taxMode: mode, taxRate: 0.05, items: [InvoiceItem(product: p, quantity: 1)]);
+    await pumpForm(tester, CreateInvoiceScreenV2(
+        key: UniqueKey(), cloneFrom: src, cloneType: 'Invoice'), batches: false);
+    await tester.tap(find.byTooltip('Edit item'));
+    await waitFor(tester, find.text('Edit Item'));
+  }
+
+  testWidgets('price including tax, per-item tax: markup is before tax', (tester) async {
+    await openInclusive(tester, TaxMode.perItem);
+    expect(text(tester, 'Markup %'), '25');
+    await tester.enterText(input('Markup %'), '50');
+    expect(text(tester, 'Unit Price (override)'), '177.00');
+  });
+
+  testWidgets('price including tax, one rate for the invoice: that rate is used', (tester) async {
+    await openInclusive(tester, TaxMode.global);
+    expect(text(tester, 'Markup %'), '40.48'); // 147.50 / 1.05 over 100
+    await tester.enterText(input('Markup %'), '20');
+    expect(text(tester, 'Unit Price (override)'), '126.00');
+  });
+
+  // Quotation q1 (typed cost 90 on LATER) opened as [type].
+  Future<void> convert(WidgetTester tester, String type) async {
+    await seed(tester);
+    await tester.runAsync(() => InvoiceService.insertInvoice(source('q1',
+        [InvoiceItem(product: product.withPurchasePrice(90), quantity: 2, batchId: later)],
+        type: type == 'Credit Note' ? 'Invoice' : 'Quotation')));
+    final src = (await tester.runAsync(() => InvoiceService.getInvoiceById('q1')))!;
+    await pumpForm(tester, CreateInvoiceScreenV2(key: UniqueKey(), cloneFrom: src, cloneType: type,
+        convertFromQuotationId: type == 'Credit Note' ? null : 'q1'));
+  }
+
+  testWidgets('quotation → invoice keeps the typed cost; Cancel discards a cleared one', (tester) async {
+    await convert(tester, 'Invoice');
+    await tester.tap(find.byTooltip('Edit item'));
+    await waitFor(tester, find.text('Edit Item'));
+    expect(text(tester, 'Cost (excl. tax)'), '90.0');
+    await tester.enterText(input('Cost (excl. tax)'), '');
+    expect(text(tester, 'Markup %'), '');
+    expect(text(tester, 'Unit Price (override)'), '230.0');
+    await tester.tap(find.widgetWithText(TextButton, 'Cancel')); // cancelled: nothing changes
+    await settle(tester);
+    await tester.tap(find.byIcon(Icons.save_outlined));
+    await saved(tester);
+    final line = (await tester.runAsync(() => savedLines('q1')))!.single;
+    expect([line.effectivePrice, line.product.purchasePrice], [230, 90]);
+    await tester.pump(const Duration(seconds: 10)); // snackbar timers
+  });
+
+  testWidgets('credit note keeps the cost the line was sold at', (tester) async {
+    await convert(tester, 'Credit Note');
+    await tester.tap(find.byIcon(Icons.save_outlined));
+    await saved(tester);
+    final note = (await tester.runAsync(() => ReturnService.getNotesForInvoice('q1')))!.single;
+    expect(note.items.single.product.purchasePrice, 90);
     await tester.pump(const Duration(seconds: 10)); // snackbar timers
   });
 

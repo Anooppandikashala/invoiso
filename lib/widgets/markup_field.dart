@@ -137,7 +137,11 @@ class _MarkupFieldState extends State<MarkupField> {
       keyboardType:
           const TextInputType.numberWithOptions(decimal: true, signed: true),
       inputFormatters: [
-        FilteringTextInputFormatter.allow(RegExp(r'^-?\d*\.?\d{0,2}$')),
+        // Refuses a 3rd decimal; an "allow" filter would clear the field.
+        TextInputFormatter.withFunction((oldValue, newValue) =>
+            RegExp(r'^-?\d*\.?\d{0,2}$').hasMatch(newValue.text)
+                ? newValue
+                : oldValue),
         AppFormatters.amountInputCap,
       ],
       onChanged: _onMarkupTyped,

@@ -123,6 +123,33 @@ void main() {
       expect(shown(tester), '10');
     });
 
+    testWidgets('half-typed and out of range values do nothing odd', (tester) async {
+      init('100', '125');
+      await pump(tester);
+      await tester.enterText(markup, '-');
+      expect(price.text, '125');
+      await tester.enterText(markup, '-100');
+      expect(price.text, '0.00');
+      await tester.enterText(markup, '12.345'); // 2 decimals only
+      expect(shown(tester), '-100');
+      init('9999999999', '1');
+      await pump(tester);
+      await tester.enterText(markup, '50'); // over the 10-digit cap
+      expect(price.text, '1');
+    });
+
+    testWidgets('closed: stops listening, so the fields can be freed', (tester) async {
+      init('100', '125');
+      await pump(tester);
+      await tester.pumpWidget(const SizedBox());
+      for (final c in [cost, price, tax]) {
+        // ignore: invalid_use_of_protected_member
+        expect(c.hasListeners, isFalse);
+        c.dispose();
+      }
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('clearing the markup leaves the price', (tester) async {
       init('100', '125');
       await pump(tester);
