@@ -17,8 +17,8 @@ class CustomerService
     );
   }
 
-  static Future<void> updateCustomer(Customer customer) async {
-    final db = await dbHelper.database;
+  static Future<void> updateCustomer(Customer customer, {DatabaseExecutor? ex}) async {
+    final db = ex ?? await dbHelper.database;
 
     // Create a map without 'id' for update
     final updateMap = customer.toMap()..remove('id');
@@ -151,6 +151,20 @@ class CustomerService
     await db.transaction((txn) async {
       for (final c in customers) {
         await txn.insert('customers', c.toMap());
+      }
+    });
+  }
+
+  /// CSV import: all rows in one transaction — fast, and a failure saves none.
+  static Future<void> importBatch(
+      {required List<Customer> added, required List<Customer> updated}) async {
+    final db = await dbHelper.database;
+    await db.transaction((txn) async {
+      for (final c in added) {
+        await txn.insert('customers', c.toMap());
+      }
+      for (final c in updated) {
+        await updateCustomer(c, ex: txn);
       }
     });
   }

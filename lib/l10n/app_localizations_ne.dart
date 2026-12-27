@@ -142,6 +142,11 @@ class AppLocalizationsNe extends AppLocalizations {
   String get actionRetry => 'फेरि प्रयास गर्नुहोस्';
 
   @override
+  String loadFailedMessage(String error) {
+    return 'डाटा लोड गर्न सकिएन: $error';
+  }
+
+  @override
   String get splashInitializingMessage => 'एप सुरु हुँदैछ...';
 
   @override

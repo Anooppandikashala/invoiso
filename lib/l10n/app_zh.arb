@@ -36,6 +36,7 @@
   "splashInitErrorTitle": "初始化错误",
   "splashInitErrorMessage": "数据库初始化失败。\n\n{error}",
   "actionRetry": "重试",
+  "loadFailedMessage": "无法加载数据：{error}",
   "splashInitializingMessage": "正在初始化应用...",
   "testGateNoInternetTitle": "测试安装程序需要联网才能验证。",
   "testGateExpiredTitle": "此测试版本已过期。",

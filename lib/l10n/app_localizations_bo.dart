@@ -141,6 +141,11 @@ class AppLocalizationsBo extends AppLocalizations {
   String get actionRetry => 'སླར་ཚོད་ལྟ།';
 
   @override
+  String loadFailedMessage(String error) {
+    return 'གཞི་གྲངས་འདྲེན་མ་ཐུབ: $error';
+  }
+
+  @override
   String get splashInitializingMessage => 'ཉེར་སྤྱོད་འགོ་འཛུགས་བཞིན་པ...';
 
   @override

@@ -135,6 +135,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get actionRetry => '重试';
 
   @override
+  String loadFailedMessage(String error) {
+    return '无法加载数据：$error';
+  }
+
+  @override
   String get splashInitializingMessage => '正在初始化应用...';
 
   @override

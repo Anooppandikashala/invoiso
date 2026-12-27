@@ -64,6 +64,7 @@ import 'package:invoiso/screens/auth/login_screen.dart';
 import 'package:invoiso/screens/reports_screen.dart';
 import 'package:invoiso/screens/purchase_bill_management_screen.dart';
 import 'package:invoiso/screens/supplier_management_screen.dart';
+import 'package:invoiso/widgets/load_error.dart';
 
 // invoice.type is a raw internal value ('Invoice'/'Quotation'/'Receipt') used
 // for comparisons throughout this file — only the displayed label is localized.
@@ -1639,9 +1640,29 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
     _loadDashboardData();
   }
 
+  Object? _loadError;
+  int _loadRequest = 0;
+
   Future<void> _loadDashboardData() async {
     if (!mounted) return;
-    setState(() => isLoading = true);
+    final request = ++_loadRequest;
+    setState(() {
+      isLoading = true;
+      _loadError = null;
+    });
+    try {
+      await _fetchDashboardData();
+    } catch (e) {
+      if (mounted && request == _loadRequest) {
+        setState(() {
+          _loadError = e;
+          isLoading = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _fetchDashboardData() async {
 
     // Read here, not from the provider: it may still be loading at startup.
     final showDeliveryNotes = (await ref
@@ -1649,6 +1670,13 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
             .getSetting(SettingKey.deliveryNotesEnabled)) ==
         'true';
     if (!mounted) return;
+    final layout = await ref
+            .read(settingsRepositoryProvider)
+            .getSetting(SettingKey.dashboardLayout) ??
+        'default';
+    if (!mounted) return;
+    // The default layout has no chart or top lists.
+    final extras = layout != 'default';
     final results = await Future.wait([
       ref.read(customerRepositoryProvider).getTotalCustomerCount(), // 0
       ref.read(productRepositoryProvider).getTotalProductCount(), // 1
@@ -1657,12 +1685,19 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
           limit: 5, includeDeliveryNotes: showDeliveryNotes), // 3
       ref.read(invoiceRepositoryProvider).getDueSoonInvoices(), // 4
       ref.read(settingsRepositoryProvider).getCurrency(), // 5
-      ref.read(invoiceRepositoryProvider).getMonthlyRevenue(), // 6
-      ref
-          .read(settingsRepositoryProvider)
-          .getSetting(SettingKey.dashboardLayout), // 7
-      ref.read(invoiceRepositoryProvider).getTopCustomers(), // 8
-      ref.read(invoiceRepositoryProvider).getTopProducts(), // 9
+      if (extras)
+        ref.read(invoiceRepositoryProvider).getMonthlyRevenue() // 6
+      else
+        Future.value(<Map<String, dynamic>>[]),
+      Future.value(null), // 7: unused — layout is read first
+      if (extras)
+        ref.read(invoiceRepositoryProvider).getTopCustomers() // 8
+      else
+        Future.value(<Map<String, dynamic>>[]),
+      if (extras)
+        ref.read(invoiceRepositoryProvider).getTopProducts() // 9
+      else
+        Future.value(<Map<String, dynamic>>[]),
       ref
           .read(settingsRepositoryProvider)
           .getSetting(SettingKey.layoutBannerDismissed), // 10
@@ -1691,7 +1726,6 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
     final dueSoon = results[4] as List<Invoice>;
     final currency = results[5] as CurrencyOption;
     final monthly = results[6] as List<Map<String, dynamic>>;
-    final layout = results[7] as String?;
     final topCust = results[8] as List<Map<String, dynamic>>;
     final topProd = results[9] as List<Map<String, dynamic>>;
     final bannerDismissed = results[10] as String?;
@@ -1733,7 +1767,7 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
       _overdueCount = financials.overdueCount;
       _currencySymbol = currency.symbol;
       _monthlyRevenue = monthly;
-      _dashboardLayout = layout ?? 'default';
+      _dashboardLayout = layout;
       _topCustomers = topCust;
       _topProducts = topProd;
       _showLayoutBanner = bannerDismissed != '1';
@@ -2063,7 +2097,9 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
       ),
       body: isLoading
           ? const Center(child: CircularProgressIndicator())
-          : _buildContent(),
+          : _loadError != null
+              ? LoadError(error: _loadError!, onRetry: _loadDashboardData)
+              : _buildContent(),
     );
   }
 
@@ -3563,8 +3599,9 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
         await ref
             .read(settingsRepositoryProvider)
             .setSetting(SettingKey.dashboardLayout, value);
-        setState(() => _dashboardLayout = value);
+        if (!mounted) return;
         if (_showLayoutBanner) _dismissLayoutBanner();
+        _loadDashboardData(); // the other layouts show more data
       },
       itemBuilder: (ctx) {
         final l10n = AppLocalizations.of(context)!;

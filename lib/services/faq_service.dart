@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:invoiso/services/backend_services.dart';
@@ -9,45 +10,50 @@ class FaqService {
   static const _bundledAssetPath = 'assets/data/faq.json';
   static const _refreshIntervalHours = 6;
 
-  /// Returns the FAQ data as a decoded map ({version, categories, items}).
-  /// Tries the remote copy (refreshed at most every 6h, or on [force]),
-  /// falls back to the last cached copy, then to the bundled asset.
+  /// Returns the FAQ data as a decoded map ({version, categories, items}):
+  /// the newer of the last downloaded and the bundled copy. A new download
+  /// (at most every 6h) runs in the background and shows next time; [force]
+  /// waits for it.
   static Future<Map<String, dynamic>> load({bool force = false}) async {
-    if (!force) {
-      final lastFetch = await BackendServices.settings.getSetting(SettingKey.lastFaqFetch);
-      if (lastFetch != null) {
-        final last = DateTime.tryParse(lastFetch);
-        final withinWindow = last != null &&
-            DateTime.now().difference(last).inHours < _refreshIntervalHours;
-        if (withinWindow) {
-          final cached = await BackendServices.settings.getSetting(SettingKey.faqCache);
-          if (cached != null && cached.isNotEmpty) {
-            return jsonDecode(cached) as Map<String, dynamic>;
-          }
-        }
+    if (force) {
+      await _refresh();
+    } else {
+      final last = DateTime.tryParse(
+          await BackendServices.settings.getSetting(SettingKey.lastFaqFetch) ?? '');
+      if (last == null ||
+          DateTime.now().difference(last).inHours >= _refreshIntervalHours) {
+        unawaited(_refresh());
       }
     }
+    final bundled = jsonDecode(await rootBundle.loadString(_bundledAssetPath))
+        as Map<String, dynamic>;
+    final cached =
+        _decode(await BackendServices.settings.getSetting(SettingKey.faqCache));
+    int version(Map<String, dynamic> m) => (m['version'] as num?)?.toInt() ?? 0;
+    return cached != null && version(cached) >= version(bundled) ? cached : bundled;
+  }
 
+  static Future<void> _refresh() async {
     try {
       final response = await http
           .get(Uri.parse(_remoteUrl))
           .timeout(const Duration(seconds: 8));
-      if (response.statusCode == 200) {
-        await BackendServices.settings.setSetting(SettingKey.faqCache, response.body);
-        await BackendServices.settings.setSetting(
-            SettingKey.lastFaqFetch, DateTime.now().toIso8601String());
-        return jsonDecode(response.body) as Map<String, dynamic>;
-      }
+      // A login page or half a reply must not replace the saved copy.
+      if (response.statusCode != 200 || _decode(response.body) == null) return;
+      await BackendServices.settings.setSetting(SettingKey.faqCache, response.body);
+      await BackendServices.settings.setSetting(
+          SettingKey.lastFaqFetch, DateTime.now().toIso8601String());
     } catch (_) {
-      // Fall through to cache/bundled copy below.
+      // Offline: the saved or bundled copy is used.
     }
+  }
 
-    final cached = await BackendServices.settings.getSetting(SettingKey.faqCache);
-    if (cached != null && cached.isNotEmpty) {
-      return jsonDecode(cached) as Map<String, dynamic>;
+  static Map<String, dynamic>? _decode(String? raw) {
+    try {
+      final data = jsonDecode(raw ?? '');
+      return data is Map<String, dynamic> && data['items'] is List ? data : null;
+    } on FormatException {
+      return null;
     }
-
-    final bundled = await rootBundle.loadString(_bundledAssetPath);
-    return jsonDecode(bundled) as Map<String, dynamic>;
   }
 }

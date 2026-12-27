@@ -719,8 +719,7 @@ pw.MultiPage buildGridClassicTemplate(
       theme: pdfTheme,
       margin: pageMarginInsets,
       buildBackground: fullPageWatermark
-          ? (context) =>
-              buildFullPageWatermark(watermarkBytes, watermarkOpacity)
+          ? fullPageWatermarkBuilder(watermarkBytes, watermarkOpacity)
           : null,
       buildForeground: invoice.status == 'declined'
           ? (context) => buildDeclinedStamp()

@@ -36,6 +36,7 @@
   "splashInitErrorTitle": "Error de inicialización",
   "splashInitErrorMessage": "Error al inicializar la base de datos.\n\n{error}",
   "actionRetry": "Reintentar",
+  "loadFailedMessage": "No se pudieron cargar los datos: {error}",
   "splashInitializingMessage": "Inicializando la aplicación...",
   "testGateNoInternetTitle": "El instalador de prueba necesita acceso a internet para verificar.",
   "testGateExpiredTitle": "Esta compilación de prueba ha caducado.",

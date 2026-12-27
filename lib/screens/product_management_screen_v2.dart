@@ -404,6 +404,7 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
       ]);
       var result = results[0] as List<Product>;
       final total = results[1] as int;
+      if (requestId != _loadRequestId || !mounted) return;
       // Current page fell off the end (e.g. last row on the last page deleted).
       final maxPage = total == 0 ? 0 : (total - 1) ~/ _pageSize;
       if (_currentPage > maxPage) {
@@ -614,7 +615,6 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
 
     if (result == true) {
       await ref.read(productRepositoryProvider).deleteProduct(product.id);
-      await _loadProducts();
       _showSnackBar(l10n.productMgmtDeletedMessage);
     }
   }
@@ -1243,21 +1243,18 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
     final l10n = AppLocalizations.of(context)!;
     setState(() => _isLoading = true);
     try {
-      final repo = ref.read(productRepositoryProvider);
-      if (newProducts.isNotEmpty) {
-        await repo.insertBatch(newProducts);
-        for (final p in newProducts) {
-          final meta = metadataById[p.id];
-          if (meta != null) await repo.upsertProductMetadata(meta);
-        }
-      }
-      for (int i = 0; i < duplicates.length; i++) {
-        if (overwriteFlags[i]) {
-          await repo.updateProduct(duplicates[i]);
-          final meta = metadataById[duplicates[i].id];
-          if (meta != null) await repo.upsertProductMetadata(meta);
-        }
-      }
+      final updated = [
+        for (int i = 0; i < duplicates.length; i++)
+          if (overwriteFlags[i]) duplicates[i],
+      ];
+      await ref.read(productRepositoryProvider).importBatch(
+        added: newProducts,
+        updated: updated,
+        metadata: [
+          for (final p in [...newProducts, ...updated])
+            if (metadataById[p.id] case final meta?) meta,
+        ],
+      );
       await _loadProducts();
       final imported =
           newProducts.length + overwriteFlags.where((f) => f).length;
@@ -1580,9 +1577,8 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
     if (product == null || !mounted) return;
     final l10n = AppLocalizations.of(context)!;
     form.reset();
-    await _loadProducts();
     _showSnackBar(l10n.productMgmtAddedMessage);
-    await _loadStatsV2();
+    await _loadStatsV2(); // loads the list too
     if (!mounted) return;
     if (!_addAnotherAfterSavingV2) {
       setState(() => _showAddPanelV2 = false);
@@ -1602,8 +1598,7 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
         currencySymbol: _currencySymbol,
         canEdit: !_stockLocked,
         showCost: !_hidePurchasePrice);
-    await _loadProducts();
-    await _loadStatsV2();
+    await _loadStatsV2(); // loads the list too
   }
 
   Future<void> _viewProductV2(Product product) async {
@@ -3233,8 +3228,7 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
                                                 _parseIsoDate(freshMeta.manufactureDate);
                                           }
                                         });
-                                        await _loadProducts();
-                                        await _loadStatsV2();
+                                        await _loadStatsV2(); // loads the list too
                                       },
                                     ),
                                   ],

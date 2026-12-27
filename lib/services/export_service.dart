@@ -231,6 +231,7 @@ class ExportService {
         previousBalanceDue: previousBalanceDue,
       );
       final bytes = await pdf.save();
+      invoice.pdfAttachments = const []; // photos are in the PDF now
       final filename = PDFService.buildPdfFilename(invoice);
       await File(p.join(exportDir.path, filename)).writeAsBytes(bytes);
       onProgress?.call(i + 1, invoices.length);
@@ -266,6 +267,7 @@ class ExportService {
           previousBalanceDue: previousBalanceDue,
         );
         final bytes = await pdf.save();
+        invoice.pdfAttachments = const []; // photos are in the PDF now
         final filename = PDFService.buildPdfFilename(invoice);
         encoder
             .add(ArchiveFile(filename, bytes.length, Uint8List.fromList(bytes)));

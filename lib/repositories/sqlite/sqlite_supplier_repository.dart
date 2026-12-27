@@ -15,6 +15,11 @@ class SqliteSupplierRepository implements SupplierRepository {
   @override
   Future<void> insertBatch(List<Supplier> suppliers) =>
       SupplierService.insertBatch(suppliers);
+
+  @override
+  Future<void> importBatch(
+          {required List<Supplier> added, required List<Supplier> updated}) =>
+      SupplierService.importBatch(added: added, updated: updated);
   @override
   Future<List<Supplier>> getAllSuppliers() => SupplierService.getAllSuppliers();
   @override

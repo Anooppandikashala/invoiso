@@ -68,15 +68,15 @@ class ProductService {
     return null;
   }
 
-  static Future<void> updateProduct(Product product) async {
-    final db = await dbHelper.database;
+  static Future<void> updateProduct(Product product, {DatabaseExecutor? ex}) async {
+    final db = ex ?? await dbHelper.database;
 
     // Create a map without the 'id' field
     final updateMap = product.toMap();
     updateMap.remove('id');
     // Batch-wise stock: a batch-tracked product's stock is its batches' sum —
     // an edit or CSV overwrite (maybe from a stale copy) never writes it.
-    if (await BatchService.tracksProduct(product.id)) updateMap.remove('stock');
+    if (await BatchService.tracksProduct(product.id, ex: db)) updateMap.remove('stock');
 
     await db.update(
       'products',
@@ -85,9 +85,9 @@ class ProductService {
       whereArgs: [product.id],
     );
     // Unlimited → limited again: stock is what its batches still hold.
-    if (await BatchService.tracksProduct(product.id) &&
-        (await BatchService.listForProduct(product.id)).isNotEmpty) {
-      await BatchService.syncProductTotal(product.id);
+    if (await BatchService.tracksProduct(product.id, ex: db) &&
+        (await BatchService.listForProduct(product.id, ex: db)).isNotEmpty) {
+      await BatchService.syncProductTotal(product.id, ex: db);
     }
   }
 
@@ -334,25 +334,26 @@ class ProductService {
     };
   }
 
-  static Future<void> upsertProductMetadata(ProductMetadata metadata) async {
+  static Future<void> upsertProductMetadata(ProductMetadata metadata,
+      {DatabaseExecutor? ex}) async {
+    final db = ex ?? await dbHelper.database;
     if (metadata.isEmpty) {
-      await deleteProductMetadata(metadata.productId);
+      await deleteProductMetadata(metadata.productId, ex: db);
       return;
     }
-    final db = await dbHelper.database;
     await db.insert(
       'product_metadata',
       metadata.toMap(),
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
     // Batch-wise stock: batch / dates / MRP stay those of the next batch to sell.
-    if (await BatchService.tracksProduct(metadata.productId)) {
-      await BatchService.syncProductDetails(metadata.productId);
+    if (await BatchService.tracksProduct(metadata.productId, ex: db)) {
+      await BatchService.syncProductDetails(metadata.productId, ex: db);
     }
   }
 
-  static Future<void> deleteProductMetadata(String productId) async {
-    final db = await dbHelper.database;
+  static Future<void> deleteProductMetadata(String productId, {DatabaseExecutor? ex}) async {
+    final db = ex ?? await dbHelper.database;
     await db.delete('product_metadata', where: 'product_id = ?', whereArgs: [productId]);
   }
 
@@ -399,8 +400,8 @@ class ProductService {
     final db = await dbHelper.database;
     final maps = await db.query(
       'products',
-      where: 'LOWER(name) = ?',
-      whereArgs: [name.trim().toLowerCase()],
+      where: 'name = ? COLLATE NOCASE', // indexed
+      whereArgs: [name.trim()],
       limit: 1,
     );
     return maps.isNotEmpty ? Product.fromMap(maps.first) : null;
@@ -451,5 +452,25 @@ class ProductService {
         }
       });
     }
+  }
+
+  /// CSV import: all rows in one transaction — fast, and a failure saves none.
+  static Future<void> importBatch({
+    required List<Product> added,
+    required List<Product> updated,
+    required List<ProductMetadata> metadata,
+  }) async {
+    final db = await dbHelper.database;
+    await db.transaction((txn) async {
+      for (final p in added) {
+        await txn.insert('products', p.toMap());
+      }
+      for (final p in updated) {
+        await updateProduct(p, ex: txn);
+      }
+      for (final m in metadata) {
+        await upsertProductMetadata(m, ex: txn);
+      }
+    });
   }
 }

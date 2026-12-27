@@ -143,6 +143,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get actionRetry => 'Réessayer';
 
   @override
+  String loadFailedMessage(String error) {
+    return 'Impossible de charger les données : $error';
+  }
+
+  @override
   String get splashInitializingMessage => 'Initialisation de l\'application...';
 
   @override

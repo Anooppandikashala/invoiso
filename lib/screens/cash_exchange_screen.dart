@@ -12,6 +12,7 @@ import 'package:invoiso/providers/repositories.dart';
 import 'package:invoiso/services/exchange_receipt_service.dart';
 import 'package:invoiso/widgets/apply_payment_dialog.dart';
 import 'package:invoiso/utils/formatters.dart';
+import 'package:invoiso/widgets/load_error.dart';
 
 /// Cash / UPI-Bank exchange ledger: balances, entry actions and history.
 class CashExchangeScreen extends ConsumerStatefulWidget {
@@ -75,9 +76,22 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
   static DateTime _endOfDay(DateTime d) =>
       DateTime(d.year, d.month, d.day, 23, 59, 59, 999);
 
+  Object? _loadError;
+
   /// Balances + totals, then the current history page. Only needed on open
   /// and after a write; filter/page changes call [_loadEntries] alone.
-  Future<void> _load() async {
+  Future<void> _load() => _orError(_fetch);
+
+  Future<void> _orError(Future<void> Function() load) async {
+    if (_loadError != null) setState(() => _loadError = null);
+    try {
+      await load();
+    } catch (e) {
+      if (mounted) setState(() => _loadError = e);
+    }
+  }
+
+  Future<void> _fetch() async {
     final repo = ref.read(cashLedgerRepositoryProvider);
     final now = DateTime.now();
     final r = await Future.wait([
@@ -163,7 +177,7 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
       _customRange = picked;
     }
     _setFilter(() => _period = p);
-    _loadPeriodBalances();
+    _orError(_loadPeriodBalances);
   }
 
   int _entriesRequest = 0;
@@ -204,7 +218,7 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
       change();
       _page = 0;
     });
-    _loadEntries();
+    _orError(_loadEntries);
   }
 
   String _money(double v) =>
@@ -1422,7 +1436,7 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
                 onPressed: _page > 0
                     ? () {
                         setState(() => _page--);
-                        _loadEntries();
+                        _orError(_loadEntries);
                       }
                     : null,
               ),
@@ -1439,7 +1453,7 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
                 onPressed: _page < totalPages - 1
                     ? () {
                         setState(() => _page++);
-                        _loadEntries();
+                        _orError(_loadEntries);
                       }
                     : null,
               ),
@@ -1462,7 +1476,9 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
         elevation: 0,
         centerTitle: false,
       ),
-      body: _loading
+      body: _loadError != null
+          ? LoadError(error: _loadError!, onRetry: _load)
+          : _loading
           ? const Center(child: CircularProgressIndicator())
           : _body(l10n),
     );

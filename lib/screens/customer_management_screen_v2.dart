@@ -47,7 +47,7 @@ class _CustomerManagementScreenV2State extends ConsumerState<CustomerManagementS
   int _pageRequestId = 0;
   CustomerListStats _statsV2 =
       (all: 0, businesses: 0, individuals: 0, taxRegistered: 0);
-  int _withOutstandingCount = 0;
+  int? _withOutstandingCount; // null until the balances are loaded
   String _searchQuery = '';
   Timer? _searchDebounce;
   String _sortBy = 'name';
@@ -182,21 +182,20 @@ class _CustomerManagementScreenV2State extends ConsumerState<CustomerManagementS
           : (currencies.contains(defaultCurrency.code)
               ? defaultCurrency.code
               : (currencies.isNotEmpty ? currencies.first : defaultCurrency.code));
-      final outstanding = await reportRepo.getOutstandingByCustomer(currencyCode: selected);
-      final withOutstanding = await _countWithOutstanding(outstanding);
-
       if(!mounted) return;
       setState(() {
         _statsV2 = stats;
-        _withOutstandingCount = withOutstanding;
         _companyCountry = company?.country;
         _outstandingCurrencies = currencies;
         _selectedOutstandingCurrency = selected;
-        _outstandingByCustomer = outstanding;
-        _outstandingCurrencySymbol = SupportedCurrencies.fromCode(selected).symbol;
         _currentPage = 0;
       });
-      await _loadPageV2();
+      // Rows first; the balances add up every invoice and take longer.
+      if (!_needsOutstandingOrderV2) await _loadPageV2();
+      if (!mounted) return;
+      // Not `selected`: the currency may have been changed meanwhile.
+      await _loadOutstanding(_selectedOutstandingCurrency ?? selected);
+      if (_needsOutstandingOrderV2) await _loadPageV2();
     } catch (e) {
       if (!mounted) return;
       _showSnackBar(AppLocalizations.of(context)!.customerMgmtLoadErrorMessage(e.toString()), isError: true);
@@ -208,17 +207,27 @@ class _CustomerManagementScreenV2State extends ConsumerState<CustomerManagementS
   Future<void> _onOutstandingCurrencyChangedV2(String code) async {
     if (!mounted || code == _selectedOutstandingCurrency) return;
     setState(() => _selectedOutstandingCurrency = code);
+    await _loadOutstanding(code);
+    if (!mounted || code != _selectedOutstandingCurrency) return;
+    _currentPage = 0;
+    await _loadPageV2();
+  }
+
+  int _outstandingRequestId = 0;
+
+  Future<void> _loadOutstanding(String code) async {
+    final requestId = ++_outstandingRequestId;
     final outstanding =
         await ref.read(reportRepositoryProvider).getOutstandingByCustomer(currencyCode: code);
-    final withOutstanding = await _countWithOutstanding(outstanding);
     if (!mounted) return;
+    final withOutstanding = await _countWithOutstanding(outstanding);
+    // A newer load (other currency) has started: keep its result.
+    if (!mounted || requestId != _outstandingRequestId) return;
     setState(() {
       _outstandingByCustomer = outstanding;
       _withOutstandingCount = withOutstanding;
       _outstandingCurrencySymbol = SupportedCurrencies.fromCode(code).symbol;
-      _currentPage = 0;
     });
-    await _loadPageV2();
   }
 
   // Saved customers whose outstanding (built from invoices — Issues.md #41)
@@ -289,6 +298,7 @@ class _CustomerManagementScreenV2State extends ConsumerState<CustomerManagementS
       }
 
       var (page, total) = await load();
+      if (requestId != _pageRequestId || !mounted) return;
       // Current page fell off the end (e.g. last row on the last page deleted).
       final maxPage = total == 0 ? 0 : (total - 1) ~/ _pageSize;
       if (_currentPage > maxPage) {
@@ -1092,14 +1102,13 @@ class _CustomerManagementScreenV2State extends ConsumerState<CustomerManagementS
     final l10n = AppLocalizations.of(context)!;
     setState(() => _isLoading = true);
     try {
-      if (newCustomers.isNotEmpty) {
-        await ref.read(customerRepositoryProvider).insertBatch(newCustomers);
-      }
-      for (int i = 0; i < duplicates.length; i++) {
-        if (overwriteFlags[i]) {
-          await ref.read(customerRepositoryProvider).updateCustomer(duplicates[i]);
-        }
-      }
+      await ref.read(customerRepositoryProvider).importBatch(
+        added: newCustomers,
+        updated: [
+          for (int i = 0; i < duplicates.length; i++)
+            if (overwriteFlags[i]) duplicates[i],
+        ],
+      );
       await _loadCustomers();
       final imported = newCustomers.length + overwriteFlags.where((f) => f).length;
       _showSnackBar(l10n.customerMgmtImportedMessage(imported));
@@ -1290,7 +1299,7 @@ class _CustomerManagementScreenV2State extends ConsumerState<CustomerManagementS
   int get _individualsCountV2 => _statsV2.individuals;
   int get _gstRegisteredCountV2 => _statsV2.taxRegistered;
   int get _withoutGstCountV2 => _statsV2.all - _gstRegisteredCountV2;
-  int get _withOutstandingCountV2 => _withOutstandingCount;
+  int? get _withOutstandingCountV2 => _withOutstandingCount;
 
   void _onSearchChangedV2(String value) {
     // Debounced: each change queries the database (Issues.md #43).
@@ -1726,7 +1735,7 @@ class _CustomerManagementScreenV2State extends ConsumerState<CustomerManagementS
     );
   }
 
-  Widget _tabChipV2(String label, int count, int index) {
+  Widget _tabChipV2(String label, int? count, int index) {
     final selected = _activeTabV2 == index;
     return Padding(
       padding: const EdgeInsets.only(right: 8),
@@ -1744,7 +1753,9 @@ class _CustomerManagementScreenV2State extends ConsumerState<CustomerManagementS
           shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(AppBorderRadius.xsmall)),
         ),
-        child: Text(AppLocalizations.of(context)!.customerMgmtTabChipLabel(label, count)),
+        child: Text(count == null
+            ? '$label …'
+            : AppLocalizations.of(context)!.customerMgmtTabChipLabel(label, count)),
       ),
     );
   }
@@ -1871,7 +1882,7 @@ class _CustomerManagementScreenV2State extends ConsumerState<CustomerManagementS
               child: Text(
                 hasOutstanding
                     ? '$_outstandingCurrencySymbol ${AmountFormat.money(outstanding)}'
-                    : '—',
+                    : _withOutstandingCount == null ? '…' : '—',
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                     fontWeight: hasOutstanding ? FontWeight.w600 : FontWeight.normal,

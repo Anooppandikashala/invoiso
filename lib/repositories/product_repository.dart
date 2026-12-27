@@ -36,6 +36,13 @@ abstract class ProductRepository {
   Future<List<({String id, String name, String sku})>> findProductsBySku(List<String> skus);
   Future<void> deleteAllProducts();
   Future<void> insertBatch(List<Product> products, {int batchSize = 50});
+
+  /// CSV import, all or nothing.
+  Future<void> importBatch({
+    required List<Product> added,
+    required List<Product> updated,
+    required List<ProductMetadata> metadata,
+  });
   Future<List<Product>> getOutOfStockProducts();
   Future<List<Product>> getLowStockProducts();
   Future<ProductMetadata?> getProductMetadata(String productId);

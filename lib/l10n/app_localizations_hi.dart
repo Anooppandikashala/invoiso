@@ -139,6 +139,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get actionRetry => 'पुनः प्रयास करें';
 
   @override
+  String loadFailedMessage(String error) {
+    return 'डेटा लोड नहीं हो सका: $error';
+  }
+
+  @override
   String get splashInitializingMessage => 'ऐप आरंभ हो रहा है...';
 
   @override

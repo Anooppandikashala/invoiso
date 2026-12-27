@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
+import 'package:invoiso/widgets/load_error.dart';
 import 'package:invoiso/domain/invoice_calculator.dart';
 import 'package:invoiso/models/customer.dart';
 import 'package:invoiso/models/invoice.dart';
@@ -60,7 +61,18 @@ class _ApplyCustomerPaymentDialogState extends ConsumerState<ApplyCustomerPaymen
     super.dispose();
   }
 
+  Object? _loadError;
+
   Future<void> _load() async {
+    if (_loadError != null) setState(() => _loadError = null);
+    try {
+      await _fetch();
+    } catch (e) {
+      if (mounted) setState(() => _loadError = e);
+    }
+  }
+
+  Future<void> _fetch() async {
     final invoices =
         await ref.read(invoiceRepositoryProvider).getOpenInvoicesForCustomer(widget.customer.id);
     if (!mounted) return;
@@ -211,7 +223,11 @@ class _ApplyCustomerPaymentDialogState extends ConsumerState<ApplyCustomerPaymen
               ),
             ),
             Flexible(
-              child: _isLoading
+              child: _loadError != null
+                  ? Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [LoadError(error: _loadError!, onRetry: _load)])
+                  : _isLoading
                   ? const Padding(
                       padding: EdgeInsets.all(40),
                       child: Center(child: CircularProgressIndicator()),

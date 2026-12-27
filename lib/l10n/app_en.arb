@@ -51,6 +51,14 @@
     }
   },
   "actionRetry": "Retry",
+  "loadFailedMessage": "Could not load the data: {error}",
+  "@loadFailedMessage": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "splashInitializingMessage": "Initializing App...",
   "testGateNoInternetTitle": "Test installer needs internet access to verify.",
   "testGateExpiredTitle": "This test build has expired.",

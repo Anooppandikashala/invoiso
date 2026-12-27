@@ -68,16 +68,18 @@ class _WatermarkStripeImage extends pw.DecorationGraphic {
 
 /// Full-page watermark: one copy of [bytes] scaled to fit the page,
 /// centered, at [opacity]. Used when watermark mode is "full page"
-/// instead of the per-row items-table strip above.
-pw.Widget buildFullPageWatermark(Uint8List bytes, double opacity) {
-  return pw.FullPage(
+/// instead of the per-row items-table strip above. The image is made once, so
+/// the file holds one copy, not one per page.
+pw.BuildCallback fullPageWatermarkBuilder(Uint8List bytes, double opacity) {
+  final image = pw.MemoryImage(bytes);
+  return (_) => pw.FullPage(
     ignoreMargins: true,
     child: pw.Opacity(
       opacity: opacity,
       child: pw.Padding(
         padding: const pw.EdgeInsets.all(48),
         child: pw.Center(
-          child: pw.Image(pw.MemoryImage(bytes), fit: pw.BoxFit.contain),
+          child: pw.Image(image, fit: pw.BoxFit.contain),
         ),
       ),
     ),

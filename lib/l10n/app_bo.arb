@@ -36,6 +36,7 @@
   "splashInitErrorTitle": "འགོ་འཛུགས་འཛོལ་བ།",
   "splashInitErrorMessage": "གནས་ཚུལ་མཛོད་འགོ་འཛུགས་མ་ཐུབ།\n\n{error}",
   "actionRetry": "སླར་ཚོད་ལྟ།",
+  "loadFailedMessage": "གཞི་གྲངས་འདྲེན་མ་ཐུབ: {error}",
   "splashInitializingMessage": "ཉེར་སྤྱོད་འགོ་འཛུགས་བཞིན་པ...",
   "testGateNoInternetTitle": "ཚོད་ལྟའི་སྒྲིག་འཇུག་ལ་དྲྭ་རྒྱའི་འབྲེལ་མཐུད་དགོས།",
   "testGateExpiredTitle": "ཚོད་ལྟའི་པར་གཞི་འདིའི་དུས་ཚོད་ཟིན་སོང་།",

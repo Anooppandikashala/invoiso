@@ -140,6 +140,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionRetry => 'Retry';
 
   @override
+  String loadFailedMessage(String error) {
+    return 'Could not load the data: $error';
+  }
+
+  @override
   String get splashInitializingMessage => 'Initializing App...';
 
   @override

@@ -36,6 +36,7 @@
   "splashInitErrorTitle": "सुरुवात त्रुटि",
   "splashInitErrorMessage": "डेटाबेस सुरु गर्न असफल।\n\n{error}",
   "actionRetry": "फेरि प्रयास गर्नुहोस्",
+  "loadFailedMessage": "डाटा लोड गर्न सकिएन: {error}",
   "splashInitializingMessage": "एप सुरु हुँदैछ...",
   "testGateNoInternetTitle": "टेस्ट इन्स्टलरलाई प्रमाणित गर्न इन्टरनेट पहुँच चाहिन्छ।",
   "testGateExpiredTitle": "यो टेस्ट बिल्ड म्याद सकिएको छ।",

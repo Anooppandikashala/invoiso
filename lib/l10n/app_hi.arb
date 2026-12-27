@@ -36,6 +36,7 @@
   "splashInitErrorTitle": "आरंभीकरण त्रुटि",
   "splashInitErrorMessage": "डेटाबेस आरंभ करने में विफल।\n\n{error}",
   "actionRetry": "पुनः प्रयास करें",
+  "loadFailedMessage": "डेटा लोड नहीं हो सका: {error}",
   "splashInitializingMessage": "ऐप आरंभ हो रहा है...",
   "testGateNoInternetTitle": "टेस्ट इंस्टॉलर को सत्यापन के लिए इंटरनेट एक्सेस चाहिए।",
   "testGateExpiredTitle": "यह टेस्ट बिल्ड समाप्त हो चुका है।",

@@ -354,6 +354,12 @@ abstract class AppLocalizations {
   /// **'Retry'**
   String get actionRetry;
 
+  /// No description provided for @loadFailedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the data: {error}'**
+  String loadFailedMessage(String error);
+
   /// No description provided for @splashInitializingMessage.
   ///
   /// In en, this message translates to:

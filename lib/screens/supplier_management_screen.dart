@@ -73,8 +73,13 @@ class _SupplierManagementScreenState
 
   int get _totalPages => (_totalCount / _pageSize).ceil();
 
+  int _pageRequestId = 0;
+
   Future<void> _loadPage() async {
     if (!mounted) return;
+    final requestId = ++_pageRequestId;
+    // A newer load has started: its result is the one to show.
+    bool stale() => !mounted || requestId != _pageRequestId;
     setState(() => _isLoading = true);
     try {
       final repo = ref.read(supplierRepositoryProvider);
@@ -88,10 +93,16 @@ class _SupplierManagementScreenState
       ]);
       final suppliers = results[0] as List<Supplier>;
       final count = results[1] as int;
+      if (stale()) return;
+      // Current page fell off the end (e.g. last row on the last page deleted).
+      if (suppliers.isEmpty && count > 0 && _currentPage > 0) {
+        _currentPage = (count - 1) ~/ _pageSize;
+        return _loadPage();
+      }
       final balances = await Future.wait(
         suppliers.map((s) => repo.getOutstandingBalance(s.id)),
       );
-      if (!mounted) return;
+      if (stale()) return;
       setState(() {
         _suppliers = suppliers;
         _totalCount = count;
@@ -101,7 +112,7 @@ class _SupplierManagementScreenState
         _isLoading = false;
       });
     } catch (e) {
-      if (mounted) {
+      if (mounted && !stale()) {
         setState(() => _isLoading = false);
         AppError.show(context,
             AppLocalizations.of(context)!.supplierMgmtLoadErrorMessage(e.toString()),
@@ -544,12 +555,7 @@ class _SupplierManagementScreenState
     if (go != true || !mounted) return;
     try {
       final repo = ref.read(supplierRepositoryProvider);
-      if (newSuppliers.isNotEmpty) await repo.insertBatch(newSuppliers);
-      if (overwrite) {
-        for (final s in matched) {
-          await repo.updateSupplier(s);
-        }
-      }
+      await repo.importBatch(added: newSuppliers, updated: overwrite ? matched : const []);
       ref.invalidate(suppliersProvider);
       await _loadPage();
       if (mounted) {

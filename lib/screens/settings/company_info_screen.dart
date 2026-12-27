@@ -19,6 +19,7 @@ import 'package:invoiso/utils/window_title.dart';
 import 'package:invoiso/utils/cmyk_jpeg.dart';
 
 import 'package:invoiso/common/app_countries.dart';
+import 'package:invoiso/widgets/base64_image.dart';
 import 'package:uuid/uuid.dart';
 
 class CompanyInfoScreen extends ConsumerStatefulWidget {
@@ -516,8 +517,7 @@ class _CompanyInfoScreenState extends ConsumerState<CompanyInfoScreen> {
         : (_base64Logo != null
             ? ClipRRect(
                 borderRadius: BorderRadius.circular(AppBorderRadius.xsmall),
-                child: Image.memory(base64Decode(_base64Logo!),
-                    fit: BoxFit.contain),
+                child: Base64Image(_base64Logo!, fit: BoxFit.contain),
               )
             : Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -1264,12 +1264,11 @@ class _CompanyInfoScreenState extends ConsumerState<CompanyInfoScreen> {
                                   ClipRRect(
                                     borderRadius: BorderRadius.circular(
                                         AppBorderRadius.xsmall),
-                                    child: Image.memory(
-                                      base64Decode(row.imageBase64),
+                                    child: Base64Image(
+                                      row.imageBase64,
                                       width: 64,
                                       height: 64,
                                       fit: BoxFit.contain,
-                                      gaplessPlayback: true,
                                     ),
                                   ),
                                   const SizedBox(width: 12),

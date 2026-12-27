@@ -36,6 +36,7 @@
   "splashInitErrorTitle": "Erreur d'initialisation",
   "splashInitErrorMessage": "Échec de l'initialisation de la base de données.\n\n{error}",
   "actionRetry": "Réessayer",
+  "loadFailedMessage": "Impossible de charger les données : {error}",
   "splashInitializingMessage": "Initialisation de l'application...",
   "testGateNoInternetTitle": "Le programme d'installation de test nécessite un accès internet pour vérifier.",
   "testGateExpiredTitle": "Cette version de test a expiré.",

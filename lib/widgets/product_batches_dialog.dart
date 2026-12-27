@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:invoiso/widgets/load_error.dart';
 import 'package:invoiso/l10n/app_localizations.dart';
 import 'package:invoiso/models/product.dart';
 import 'package:invoiso/models/product_batch.dart';
@@ -68,7 +69,18 @@ class _ProductBatchesDialogState extends ConsumerState<_ProductBatchesDialog> {
     super.dispose();
   }
 
+  Object? _loadError;
+
   Future<void> _load() async {
+    if (_loadError != null) setState(() => _loadError = null);
+    try {
+      await _fetch();
+    } catch (e) {
+      if (mounted) setState(() => _loadError = e);
+    }
+  }
+
+  Future<void> _fetch() async {
     final repo = ref.read(batchRepositoryProvider);
     final tracking = await repo.isTrackingOn(widget.product.id);
     final batches = await repo.batchesForSale(widget.product.id);
@@ -516,7 +528,11 @@ class _ProductBatchesDialogState extends ConsumerState<_ProductBatchesDialog> {
       ),
       content: SizedBox(
         width: math.min(780.0, screen.width - 96),
-        child: _loading
+        child: _loadError != null
+            ? Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [LoadError(error: _loadError!, onRetry: _load)])
+            : _loading
             ? const SizedBox(height: 80, child: Center(child: CircularProgressIndicator()))
             : Column(
                 mainAxisSize: MainAxisSize.min,

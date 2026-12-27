@@ -139,6 +139,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
 
   Timer? _productSearchDebounce;
   int _productSearchRequestId = 0;
+  String _filteredProductsQuery = ''; // the text filteredProducts was found with
   static const int _productFetchLimit = 30;
   Timer? _customerSearchDebounce;
   int _customerSearchRequestId = 0;
@@ -899,6 +900,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
         filteredCustomers = List.from(c);
         products = p;
         filteredProducts = List.from(p);
+        _filteredProductsQuery = '';
         _productMetadata = productMetadata;
         if (invNumber != null) {
           currentInvoiceNumber = invNumber;
@@ -3118,6 +3120,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
     if (requestId != _productSearchRequestId || !mounted) return;
     setState(() {
       filteredProducts = results;
+      _filteredProductsQuery = query;
       _productMetadata = {..._productMetadata, ...metadata};
     });
   }
@@ -6910,12 +6913,13 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
                 });
               },
               onSubmitted: (_) async {
-                // Enter before the debounce fired (fast typing / scanner):
+                // Enter before the results are in (fast typing / scanner):
                 // search now so the stale list isn't picked from.
-                if (_productSearchDebounce?.isActive ?? false) {
-                  _productSearchDebounce!.cancel();
+                if ((_productSearchDebounce?.isActive ?? false) ||
+                    _filteredProductsQuery != searchController.text) {
+                  _productSearchDebounce?.cancel();
                   await _runProductSearch(searchController.text);
-                  if (!mounted) return;
+                  if (!mounted || _filteredProductsQuery != searchController.text) return;
                 }
                 if (_showProductDropdownV2 && filteredProducts.isNotEmpty) {
                   final index = _highlightedProductIndexV2.clamp(

@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -8,6 +7,7 @@ import 'package:invoiso/l10n/app_localizations.dart';
 import 'package:invoiso/providers/repositories.dart';
 import 'package:invoiso/providers/theme_provider.dart';
 import 'package:invoiso/widgets/language_picker.dart';
+import 'package:invoiso/widgets/base64_image.dart';
 
 /// Step 1 of the onboarding wizard: language, theme, and core company
 /// details. All values live in [OnboardingScreen]'s state — this widget
@@ -44,7 +44,7 @@ class OnboardingStepCompany extends ConsumerWidget {
     } else if (base64Logo != null && base64Logo!.isNotEmpty) {
       logoPreview = ClipRRect(
         borderRadius: BorderRadius.circular(8),
-        child: Image.memory(base64Decode(base64Logo!), fit: BoxFit.contain),
+        child: Base64Image(base64Logo!, fit: BoxFit.contain),
       );
     } else {
       logoPreview = Icon(Icons.add_photo_alternate_outlined,

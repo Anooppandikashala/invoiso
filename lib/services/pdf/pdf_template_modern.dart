@@ -121,8 +121,7 @@ pw.MultiPage buildModernTemplate(
       theme: pdfTheme,
       margin: pw.EdgeInsets.only(top: pageMargins.letterheadTopPoints),
       buildBackground: fullPageWatermark
-          ? (context) =>
-              buildFullPageWatermark(watermarkBytes, watermarkOpacity)
+          ? fullPageWatermarkBuilder(watermarkBytes, watermarkOpacity)
           : null,
       buildForeground: invoice.status == 'declined'
           ? (context) => buildDeclinedStamp()

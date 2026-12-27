@@ -37,6 +37,7 @@ import '../common/supported_currencies.dart';
 import 'package:invoiso/utils/error_handler.dart';
 import 'package:invoiso/utils/formatters.dart';
 import 'package:invoiso/widgets/apply_payment_dialog.dart' show paymentMethodLabel;
+import 'package:invoiso/widgets/load_error.dart';
 
 // ─── Date preset enum ─────────────────────────────────────────────────────────
 
@@ -435,8 +436,33 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     _loadTab(_selectedIndex);
   }
 
+  // Failed first load of a tab / of the open sub-tab.
+  final Map<int, Object> _tabError = {};
+  final Map<int, Object> _sectionError = {}; // by tab
+
+  Future<void> _loadSection(int tab, Future<void> Function() load) async {
+    if (_sectionError[tab] != null) setState(() => _sectionError.remove(tab));
+    final epoch = _loadEpoch;
+    try {
+      await load();
+    } catch (e) {
+      if (mounted && epoch == _loadEpoch) setState(() => _sectionError[tab] = e);
+    }
+  }
+
+  Widget _sectionLoading(int tab, VoidCallback retry,
+          [EdgeInsets padding = const EdgeInsets.only(bottom: 24)]) =>
+      _sectionError[tab] != null
+          ? LoadError(error: _sectionError[tab]!, onRetry: retry)
+          : Padding(
+              padding: padding,
+              child: const Center(child: CircularProgressIndicator()),
+            );
+
   /// Aging summary + aged invoices, the first time an aging sub-tab shows.
-  Future<void> _loadArSection() async {
+  Future<void> _loadArSection() => _loadSection(1, _fetchArSection);
+
+  Future<void> _fetchArSection() async {
     if (_arSection == 0 || _agedLoaded) return;
     final epoch = _loadEpoch;
     final repo = ref.read(reportRepositoryProvider);
@@ -453,7 +479,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   }
 
   /// HSN summary / Documents issued, the first time their sub-tab shows.
-  Future<void> _loadTaxSection() async {
+  Future<void> _loadTaxSection() => _loadSection(2, _fetchTaxSection);
+
+  Future<void> _fetchTaxSection() async {
     final (from, to) = _range;
     final epoch = _loadEpoch;
     final repo = ref.read(reportRepositoryProvider);
@@ -492,6 +520,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             : null,
       );
       if (mounted && !changed()) setState(() => _gstr3b = summary);
+    } catch (_) {
+      if (!changed()) rethrow; // else the new period is loaded below
     } finally {
       if (mounted) setState(() => _gstr3bLoading = false);
     }
@@ -500,7 +530,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   }
 
   /// Purchases → Payables: unpaid bills aged by due date, as of today.
-  Future<void> _loadPayables() async {
+  Future<void> _loadPayables() => _loadSection(9, _fetchPayables);
+
+  Future<void> _fetchPayables() async {
     final bills =
         await ref.read(purchaseBillRepositoryProvider).getAllPurchaseBills();
     if (!mounted) return;
@@ -528,6 +560,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         companyInfo: ref.read(companyInfoRepositoryProvider),
       );
       if (mounted && !changed()) setState(() => _gstr1Report = report);
+    } catch (_) {
+      if (!changed()) rethrow; // else the new period is loaded below
     } finally {
       if (mounted) setState(() => _gstr1Loading = false);
     }
@@ -537,7 +571,10 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
 
   Future<void> _loadTab(int index) async {
     if (_tabLoading[index] == true || !mounted) return;
-    setState(() => _tabLoading[index] = true);
+    setState(() {
+      _tabLoading[index] = true;
+      _tabError.remove(index);
+    });
     final (from, to) = _range;
     final epoch = _loadEpoch;
     bool stale() => !mounted || epoch != _loadEpoch;
@@ -729,8 +766,13 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           _tabLoading[index] = false;
         });
       }
-    } catch (_) {
-      if (!stale()) setState(() => _tabLoading[index] = false);
+    } catch (e) {
+      if (!stale()) {
+        setState(() {
+          _tabLoading[index] = false;
+          _tabError[index] = e;
+        });
+      }
     }
   }
 
@@ -757,8 +799,12 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         _statementCurrencyCode = _resolvedStatementCurrency(statements);
         _tabLoading[3] = false;
       });
-    } catch (_) {
-      if (!stale()) setState(() => _tabLoading[3] = false);
+    } catch (e) {
+      if (mounted && !stale()) {
+        setState(() => _tabLoading[3] = false);
+        AppError.show(context, AppLocalizations.of(context)!.loadFailedMessage('$e'),
+            onRetry: () => _loadCustomerStatement(customerKey));
+      }
     }
   }
 
@@ -1141,7 +1187,11 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                   : Theme.of(context).colorScheme.surfaceContainer,
               child: isCurrentTabLoading
                   ? const Center(child: CircularProgressIndicator())
-                  : _buildContent(),
+                  : _tabError[_selectedIndex] != null
+                      ? LoadError(
+                          error: _tabError[_selectedIndex]!,
+                          onRetry: () => _loadTab(_selectedIndex))
+                      : _buildContent(),
             ),
           ),
         ],
@@ -2119,10 +2169,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 ),
               ),
               if (_arSection != 0 && !_agedLoaded)
-                const Padding(
-                  padding: EdgeInsets.all(32),
-                  child: Center(child: CircularProgressIndicator()),
-                ),
+                _sectionLoading(1, _loadArSection, const EdgeInsets.all(32)),
               // Donut chart + legend row
               if (_arSection == 0)
               _sectionCard(
@@ -3024,10 +3071,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             ),
           ),
           if (all == null)
-            const Padding(
-              padding: EdgeInsets.only(bottom: 24),
-              child: Center(child: CircularProgressIndicator()),
-            )
+            _sectionLoading(2, _loadTaxSection)
           else if (all.isEmpty)
             Padding(
               padding: const EdgeInsets.only(bottom: 20),
@@ -3123,10 +3167,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     final l10n = AppLocalizations.of(context)!;
     final p = _payables;
     if (p == null) {
-      return const Padding(
-        padding: EdgeInsets.all(32),
-        child: Center(child: CircularProgressIndicator()),
-      );
+      return _sectionLoading(9, _loadPayables, const EdgeInsets.all(32));
     }
     Future<void> pdf() async {
       final bytes = await ReportService.exportAgedReceivablesPdf(
@@ -3240,10 +3281,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     final l10n = AppLocalizations.of(context)!;
     final bills = _allPurchaseBills;
     if (bills == null) {
-      return const Padding(
-        padding: EdgeInsets.all(32),
-        child: Center(child: CircularProgressIndicator()),
-      );
+      return _sectionLoading(9, _loadPayables, const EdgeInsets.all(32));
     }
     // Suppliers with saved bills: key → (name, bill count), by name.
     final suppliers = <String, (String, int)>{};
@@ -3479,10 +3517,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           ),
           _returnPeriodPicker(),
           if (r == null)
-            const Padding(
-              padding: EdgeInsets.only(bottom: 24),
-              child: Center(child: CircularProgressIndicator()),
-            )
+            _sectionLoading(2, _loadTaxSection)
           else ...[
             if (!r.companyGstinValid)
               Padding(
@@ -3929,10 +3964,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           ),
           _returnPeriodPicker(),
           if (r == null)
-            const Padding(
-              padding: EdgeInsets.only(bottom: 24),
-              child: Center(child: CircularProgressIndicator()),
-            )
+            _sectionLoading(2, _loadTaxSection)
           else ...[
             if (!r.companyGstinValid)
               Padding(
@@ -4065,10 +4097,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             ),
           ),
           if (_docRows == null)
-            const Padding(
-              padding: EdgeInsets.only(bottom: 24),
-              child: Center(child: CircularProgressIndicator()),
-            )
+            _sectionLoading(2, _loadTaxSection)
           else if (_docRows!.isEmpty)
             Padding(
               padding: const EdgeInsets.only(bottom: 20),
