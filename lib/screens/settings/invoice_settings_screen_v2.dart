@@ -119,6 +119,21 @@ class _InvoiceSettingsScreenV2State
   int _selectedSectionV2 = 0;
 
   @override
+  void dispose() {
+    invoicePrefixController.dispose();
+    invoiceStartingNumberController.dispose();
+    additionalInfoController.dispose();
+    thankYouController.dispose();
+    defaultTaxRateController.dispose();
+    creditNotePrefixController.dispose();
+    debitNotePrefixController.dispose();
+    deliveryNotePrefixController.dispose();
+    quotationPrefixController.dispose();
+    receiptPrefixController.dispose();
+    super.dispose();
+  }
+
+  @override
   void initState() {
     super.initState();
     _loadSettings();

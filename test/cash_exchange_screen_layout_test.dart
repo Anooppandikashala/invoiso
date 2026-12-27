@@ -192,6 +192,18 @@ void main() {
     }
   }
 
+  testWidgets('amount: a 3rd decimal is ignored, not clearing the field',
+      (tester) async {
+    await _pump(tester, 1400, 1.0, 'user');
+    await tester.tap(find.text('Withdrawal'));
+    await tester.pumpAndSettle();
+    final input = find.descendant(
+        of: find.byType(AlertDialog), matching: find.byType(TextField)).first;
+    await tester.enterText(input, '12.34');
+    await tester.enterText(input, '12.345');
+    expect(tester.widget<TextField>(input).controller!.text, '12.34');
+  });
+
   testWidgets('regular user: no balances toggle', (tester) async {
     await _pump(tester, 1400, 1.0, 'user');
     expect(find.text('Hide balances'), findsNothing);

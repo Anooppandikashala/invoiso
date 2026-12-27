@@ -18,6 +18,7 @@ import 'package:invoiso/providers/markup_settings_provider.dart';
 import 'package:invoiso/providers/sqlite_repository_overrides.dart';
 import 'package:invoiso/screens/product_management_screen_v2.dart';
 import 'package:invoiso/screens/settings/accessibility_screen.dart';
+import 'package:invoiso/screens/settings/invoice_settings_screen_v2.dart';
 import 'package:invoiso/widgets/markup_field.dart';
 
 void main() {
@@ -91,6 +92,13 @@ void main() {
         of: find.widgetWithText(TextFormField, label), matching: find.byType(TextField));
     expect(text(markupInput), '25');
 
+    // A 3rd decimal is ignored, not clearing the field.
+    for (final label in ['Price', 'Purchase Price', 'Tax Rate (%)']) {
+      final before = text(input(label));
+      await tester.enterText(input(label), '12.345');
+      expect(text(input(label)), before, reason: label);
+    }
+
     await tester.enterText(input('Purchase Price'), '110');
     expect(text(input('Price')), '125.0');
     expect(text(markupInput), '13.64');
@@ -106,6 +114,24 @@ void main() {
     expect(saved!.price, 165);
     expect(saved.purchasePrice, 110);
     await tester.pump(const Duration(seconds: 1)); // the dialog frees its controllers
+  });
+
+  testWidgets('Invoice Settings frees its text controllers when closed', (tester) async {
+    tester.view.physicalSize = const Size(1600, 2400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(app(const Scaffold(body: InvoiceSettingsScreenV2())));
+    await settle(tester);
+    final controllers = [
+      for (final f in tester.widgetList<TextField>(find.byType(TextField))) f.controller!,
+    ];
+    expect(controllers, isNotEmpty);
+    await tester.pumpWidget(const SizedBox());
+    await settle(tester);
+    expect(tester.takeException(), isNull);
+    for (final c in controllers) {
+      expect(() => c.addListener(() {}), throwsFlutterError); // disposed
+    }
   });
 
   testWidgets('Accessibility switch is off by default and is saved', (tester) async {

@@ -525,9 +525,9 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
       keyboardType: keyboardType,
       onFieldSubmitted: onSubmitted == null ? null : (_) => onSubmitted(),
       inputFormatters: isPrice
-          ? [FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}$'))]
+          ? [AppFormatters.inputMatching(RegExp(r'^\d*\.?\d{0,2}$'))]
           : isTaxRate
-              ? [FilteringTextInputFormatter.allow(AppFormatters.taxRateInputPattern)]
+              ? [AppFormatters.inputMatching(AppFormatters.taxRateInputPattern)]
               : isStock
                   ? [FilteringTextInputFormatter.digitsOnly]
                   : null,

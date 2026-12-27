@@ -101,6 +101,18 @@ void main() {
     return saved;
   }
 
+  testWidgets('a 3rd decimal is ignored, not clearing the field', (tester) async {
+    await pumpForm(tester, admin);
+    for (final label in ['Sale Price', 'Purchase Price', 'Tax (%)']) {
+      final input = find.descendant(of: field(label), matching: find.byType(TextField));
+      await tester.enterText(input, '12.34');
+      await tester.enterText(input, '12.345');
+      expect(tester.widget<TextField>(input).controller!.text, '12.34', reason: label);
+      await tester.enterText(input, ''); // still clearable
+      expect(tester.widget<TextField>(input).controller!.text, '', reason: label);
+    }
+  });
+
   testWidgets('required fields block saving', (tester) async {
     final key = await pumpForm(tester, admin);
     expect(await submit(tester, key), isNull);

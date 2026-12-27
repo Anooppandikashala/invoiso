@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:invoiso/common/common.dart';
@@ -236,9 +235,9 @@ class _CashExchangeScreenState extends ConsumerState<CashExchangeScreen> {
   // ── Dialog helpers ──────────────────────────────────────────────────────
 
   static final _amountFormatter =
-      FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}$'));
+      AppFormatters.inputMatching(RegExp(r'^\d*\.?\d{0,2}$'));
   static final _signedFormatter =
-      FilteringTextInputFormatter.allow(RegExp(r'^-?\d*\.?\d{0,2}$'));
+      AppFormatters.inputMatching(RegExp(r'^-?\d*\.?\d{0,2}$'));
 
   Widget _numField(TextEditingController c, String label,
           {bool signed = false, ValueChanged<String>? onChanged}) =>
