@@ -144,11 +144,7 @@ final testAdmin = User(id: 'admin-1', username: 'admin', password: '', userType:
         [{'key': 'onboarding_completed', 'value': 'true'}]);
   });
 
-<<<<<<< HEAD
   test('JSON restore replaces only tables the backup carries (absent tables keep their rows)',
-=======
-  test('JSON restore replaces only tables present in the backup (absent tables keep rows)',
->>>>>>> fix/invoice-number-unique
       () async {
     final live = await DatabaseHelper().database;
     const kept = {'users', '_migration_log', 'sqlite_sequence', 'android_metadata'};
@@ -174,19 +170,11 @@ final testAdmin = User(id: 'admin-1', username: 'admin', password: '', userType:
     // A partial backup carrying only an (empty) settings table.
     final path = writeJson('partial.json', {'settings': <Map<String, dynamic>>[]});
 
-<<<<<<< HEAD
-=======
-    // M2: restoreBackup() requires the acting user. M8 (rebase 4.5.4):
-    // upstream 4.5.4 added this test asserting the old wipe-everything
-    // behaviour; a partial backup now replaces only the tables it carries
-    // and absent tables keep their live rows.
->>>>>>> fix/invoice-number-unique
     final result = await BackupManager()
         .restoreBackup(backupPath: path, actingUser: testAdmin);
     expect(result.success, isTrue, reason: result.message);
 
     final db = await DatabaseHelper().database;
-<<<<<<< HEAD
     // The one carried table was replaced (empty in the backup, so empty live).
     expect(await db.query('settings'), isEmpty,
         reason: 'settings was carried by the backup and must be replaced');
@@ -195,12 +183,6 @@ final testAdmin = User(id: 'admin-1', username: 'admin', password: '', userType:
     for (final t in tables.where((t) => t != 'settings')) {
       expect(await db.query(t), hasLength(before[t]!),
           reason: '$t lost rows after restore');
-=======
-    expect(await db.query('settings'), isEmpty,
-        reason: 'settings was in the backup and must be replaced');
-    for (final t in tables.where((t) => t != 'settings')) {
-      expect(await db.query(t), isNotEmpty, reason: '$t lost rows after restore');
->>>>>>> fix/invoice-number-unique
     }
   });
 
