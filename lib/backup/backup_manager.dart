@@ -72,7 +72,11 @@ class BackupManager {
   // set to "any existing table". Currently empty: product_metadata,
   // cash_ledger and cash_ledger_history moved into [_restoreTableOrder]
   // upstream (4.5.4), so listing them here too would insert them twice.
-  static const List<String> _extraJsonRestoreTables = [];
+  static const List<String> _extraJsonRestoreTables = [
+    // L9 audit rows: deleting them on restore would erase the deletion
+    // history, so payment_deletes restores like any other app-data table.
+    'payment_deletes',
+  ];
 
   // The ONLY tables a JSON backup may restore. Every key of a parsed JSON
   // backup is checked against this set before any SQL runs (see
@@ -99,6 +103,527 @@ class BackupManager {
     'stock_transactions',
     'product_metadata',
     'product_batches',
+    'cash_ledger',
+    'cash_ledger_history',
+    'payment_deletes',
+  };
+
+  @visibleForTesting
+  static Set<String> get allowedJsonRestoreTablesForTest =>
+      _allowedJsonRestoreTables;
+
+  // Throws if [backupData] carries any key that is not an allowed restore
+  // table (or the '_metadata' block). Runs before any table name from the
+  // file is interpolated into SQL, so a crafted backup can never plant a
+  // row in 'users' or any other table outside the allowlist.
+  static void _validateJsonRestoreKeys(Map<String, dynamic> backupData) {
+    for (final key in backupData.keys) {
+      if (key == '_metadata') continue;
+      if (_allowedJsonRestoreTables.contains(key)) continue;
+      if (key == 'users') {
+        throw Exception(
+          'Refused to restore JSON backup: the "users" table is never '
+          'included in a JSON backup, so this file looks tampered with.',
+        );
+      }
+      throw Exception(
+        'This backup was created by a newer version of the app '
+        '(unknown table "$key"). Update the app to restore it.',
+      );
+    }
+  }
+
+  // Create backup of the entire database
+  Future<BackupResult> createBackup({
+    required String companyId,
+    required String companyName,
+    String? customPath,
+    BackupType type = BackupType.database,
+  }) async {
+    try {
+      final timestamp = DateTime.now().toIso8601String().replaceAll(':', '-');
+      final backupName =
+          'invoice_backup_${_sanitizeForFilename(companyName)}_$timestamp';
+
+      String backupPath;
+
+      if (type == BackupType.database) {
+        backupPath =
+            await _createDatabaseBackup(backupName, customPath, companyId);
+      } else {
+        backupPath =
+            await _createJsonBackup(backupName, customPath, companyId);
+      }
+
+      return BackupResult(
+        success: true,
+        message: 'Backup created successfully',
+        filePath: backupPath,
+        timestamp: DateTime.now(),
+      );
+    } catch (e) {
+      return BackupResult(
+        success: false,
+        message: 'Backup failed: ${e.toString()}',
+      );
+    }
+  }
+
+  // Create database file backup — copies the live DB file while it is open.
+  // SQLite WAL mode on desktop keeps the file consistent during a copy.
+  Future<String> _createDatabaseBackup(
+      String backupName,
+      String? customPath,
+      String companyId,
+      ) async {
+    final dbPath = DatabaseHelper.path!;
+    final backupDir = customPath != null
+        ? (await ensureDirectory(customPath)).path
+        : await _getBackupDirectory(companyId);
+    final backupPath = join(backupDir, '$backupName$_backupExtension');
+
+    final photos = await _attachmentFiles();
+    final template = await _activeTemplateFile();
+    if (photos.isEmpty && template == null) {
+      // No photos or template: a bare SQLite file, exactly as before — older
+      // app versions can still restore it.
+      return _writeWhole(backupPath, (part) => File(dbPath).copy(part));
+    }
+
+    // With photos: a zip (same .invoicedb extension) holding the database and
+    // this company's attachments folder. Told apart from a bare SQLite file
+    // by its first bytes (_isZip).
+    return _writeWhole(backupPath, (part) async {
+      final encoder = ZipFileEncoder();
+      encoder.create(part);
+      try {
+        await encoder.addFile(File(dbPath), _zipDbName);
+        final root = InvoiceAttachmentService.companyDir;
+        for (final f in photos) {
+          await encoder.addFile(
+              f, posix.joinAll([_zipAttachmentsDir, ...split(relative(f.path, from: root))]));
+        }
+        if (template != null) {
+          encoder.addArchiveFile(ArchiveFile(
+              '$_zipTemplatesDir/${template.$1}.invoiso', template.$2.length, template.$2));
+        }
+      } catch (_) {
+        try {
+          await encoder.close(); // or Windows can't delete the file
+        } catch (_) {}
+        rethrow;
+      }
+      await encoder.close();
+    });
+  }
+
+  // Writes to a .part file, renamed when complete, so a failed backup (disk
+  // full, unreadable photo) never leaves a broken file in the list.
+  Future<String> _writeWhole(
+      String path, Future<void> Function(String part) write) async {
+    final part = File('$path.part');
+    try {
+      await write(part.path);
+      await part.rename(path);
+    } catch (_) {
+      try {
+        if (await part.exists()) await part.delete();
+      } catch (_) {}
+      rethrow;
+    }
+    return path;
+  }
+
+  // Every file in the active company's attachments folder.
+  Future<List<File>> _attachmentFiles() async {
+    final dir = Directory(InvoiceAttachmentService.companyDir);
+    if (!await dir.exists()) return [];
+    return dir.list(recursive: true).where((e) => e is File).cast<File>().toList();
+  }
+
+  // The installed .invoiso template this company prints with (id + file bytes
+  // exactly as stored), or null. Licences are never backed up (§17.5 Q3).
+  Future<(String, List<int>)?> _activeTemplateFile() async {
+    final rows = await (await DatabaseHelper().database).query('settings',
+        where: 'key = ?', whereArgs: [SettingKey.activeTemplatePack.key]);
+    final id = rows.isEmpty ? null : rows.first['value'] as String?;
+    if (id == null || id.isEmpty) return null;
+    final bytes = await TemplatePackStore().bytesOf(id);
+    return bytes == null ? null : (id, bytes);
+  }
+
+  // Installs templates from a restored zip through the normal install rules
+  // (missing → installed, older here → updated, newer here → kept). A
+  // template problem never fails the restore.
+  Future<void> _installBackedUpTemplates(String dir) async {
+    final folder = Directory(dir);
+    if (!await folder.exists()) return;
+    final store = TemplatePackStore();
+    await for (final f in folder.list()) {
+      if (f is! File || !f.path.endsWith('.invoiso')) continue;
+      try {
+        await store.install(await f.readAsBytes());
+      } catch (_) {}
+    }
+  }
+
+  // A zip starts with "PK"; a bare SQLite backup with "SQLite format 3".
+  Future<bool> _isZip(String path) async {
+    final raf = await File(path).open();
+    try {
+      final header = await raf.read(2);
+      return header.length == 2 && header[0] == 0x50 && header[1] == 0x4B;
+    } finally {
+      await raf.close();
+    }
+  }
+
+  // Extracts a zip backup into [outDir]: only the database, files under
+  // attachments/ and templates/*.invoiso — anything else, or any path
+  // escaping [outDir] ("zip slip"), is ignored. Returns the extracted database file.
+  Future<File> _extractZip(String zipPath, String outDir,
+      {bool databaseOnly = false}) async {
+    final input = InputFileStream(zipPath);
+    try {
+      final archive = ZipDecoder().decodeStream(input);
+      for (final entry in archive.files) {
+        if (!entry.isFile) continue;
+        final name = entry.name;
+        if (databaseOnly && name != _zipDbName) continue;
+        final isTemplate = name.startsWith('$_zipTemplatesDir/') && name.endsWith('.invoiso');
+        if (name != _zipDbName && !name.startsWith('$_zipAttachmentsDir/') && !isTemplate) {
+          continue;
+        }
+        final target = normalize(join(outDir, joinAll(posix.split(name))));
+        if (!isWithin(outDir, target)) continue;
+        await Directory(dirname(target)).create(recursive: true);
+        final out = OutputFileStream(target);
+        entry.writeContent(out);
+        await out.close();
+      }
+    } finally {
+      await input.close();
+    }
+    final db = File(join(outDir, _zipDbName));
+    if (!await db.exists()) {
+      throw const FormatException('Backup archive has no database');
+    }
+    return db;
+  }
+
+  // Create JSON export backup (excludes sensitive tables such as 'users')
+  Future<String> _createJsonBackup(
+      String backupName,
+      String? customPath,
+      String companyId,
+      ) async {
+    final backupDir = customPath != null
+        ? (await ensureDirectory(customPath)).path
+        : await _getBackupDirectory(companyId);
+    final backupPath = join(backupDir, '$backupName$_jsonExtension');
+
+    final backupData = await _exportDataToJson(await DatabaseHelper().database);
+
+    return _writeWhole(backupPath,
+        (part) => File(part).writeAsString(jsonEncode(backupData)));
+  }
+
+  // Export database data to JSON format (sensitive tables excluded)
+  Future<Map<String, dynamic>> _exportDataToJson(Database database) async {
+    final backupData = <String, dynamic>{};
+
+    final tables = await database.rawQuery(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
+    );
+
+    for (final table in tables) {
+      final tableName = table['name'] as String;
+      if (_excludedFromJsonExport.contains(tableName)) continue;
+      final tableData = await database.query(tableName);
+      backupData[tableName] = tableData;
+    }
+
+    backupData['_metadata'] = {
+      'created_at': DateTime.now().toIso8601String(),
+      'version': '1.0',
+      'app_name': AppConfig.name,
+      'backup_type': 'json_export',
+      'record_count': backupData.length - 1,
+    };
+
+    return backupData;
+  }
+
+  // Restore from backup. Phase-1 service-layer admin check (M2): a
+  // non-admin actor is refused with a failed [BackupResult] before any file
+  // is read or the live database is touched. The UI gate stays in place as
+  // well (defence in depth).
+  Future<BackupResult> restoreBackup({
+    required String backupPath,
+    required User actingUser,
+  }) async {
+    if (!actingUser.isAdmin()) {
+      return BackupResult(
+        success: false,
+        message: 'Admin only',
+      );
+    }
+    try {
+      final backupFile = File(backupPath);
+      if (!await backupFile.exists()) {
+        return BackupResult(
+          success: false,
+          message: 'Backup file not found',
+        );
+      }
+
+      // Verify integrity before touching the live database
+      if (!await verifyBackup(backupPath)) {
+        // verifyBackup only answers yes/no; recover the specific reason for
+        // a JSON file so the refusal still names the problem (e.g. the
+        // unknown table) instead of the generic corruption message.
+        final reason = backupPath.endsWith(_jsonExtension)
+            ? await _jsonRefusalMessage(backupPath)
+            : null;
+        return BackupResult(
+          success: false,
+          message: reason ?? 'Backup file is corrupted or invalid',
+        );
+      }
+
+      final extension = backupPath.split('.').last;
+
+      if (extension == _backupExtension.replaceAll('.', '')) {
+        await _restoreFromDatabaseBackup(backupPath);
+      } else if (extension == _jsonExtension.replaceAll('.', '')) {
+        await _restoreFromJsonBackup(backupPath);
+      } else {
+        return BackupResult(
+          success: false,
+          message: 'Unsupported backup format',
+        );
+      }
+
+      return BackupResult(
+        success: true,
+        message: 'Backup restored successfully',
+        filePath: backupPath,
+        timestamp: DateTime.now(),
+      );
+    } catch (e) {
+      return BackupResult(
+        success: false,
+        message: 'Restore failed: ${e.toString()}',
+      );
+    }
+  }
+
+  // Restore from database backup.
+  // Takes a safety copy first, then replaces the file and re-initializes the
+  // singleton so all subsequent DB calls get a live connection.
+  Future<void> _restoreFromDatabaseBackup(String backupPath) async {
+    final dbPath = DatabaseHelper.path!;
+    // A zip backup is unpacked next to the database (same disk, so its
+    // attachments folder can simply be renamed into place).
+    final stamp = DateTime.now().millisecondsSinceEpoch;
+    final unpackDir = join(dirname(dbPath), '.restore_$stamp');
+    try {
+      final isZip = await _isZip(backupPath);
+      final sourceDb =
+          isZip ? (await _extractZip(backupPath, unpackDir)).path : backupPath;
+      await _restoreDatabaseFile(sourceDb,
+          attachmentsFrom: isZip ? join(unpackDir, _zipAttachmentsDir) : null);
+      if (isZip) await _installBackedUpTemplates(join(unpackDir, _zipTemplatesDir));
+    } finally {
+      final unpacked = Directory(unpackDir);
+      if (await unpacked.exists()) await unpacked.delete(recursive: true);
+    }
+  }
+
+  // Swaps in [backupPath] as the live database and the photos in
+  // [attachmentsFrom] (none for an old / photo-less backup) as this
+  // company's attachments folder. Both current copies are kept aside until
+  // the new database opens, and put back if anything fails.
+  Future<void> _restoreDatabaseFile(String backupPath,
+      {String? attachmentsFrom}) async {
+    // Reopening a newer file would silently stamp it down to our version
+    // (no onDowngrade) and run the app on a schema it doesn't know.
+    final backupDb =
+        await openDatabase(backupPath, readOnly: true, singleInstance: false);
+    final backupVersion = await backupDb.getVersion();
+    await backupDb.close();
+    if (backupVersion > DatabaseHelper().dbVersion) {
+      throw Exception(
+        'This backup was created by a newer version of the app '
+        '(database v$backupVersion). Update the app to restore it.',
+      );
+    }
+
+    final dbPath = DatabaseHelper.path!;
+    // Timestamped so a copy kept by an earlier failed restore isn't overwritten.
+    final stamp = DateTime.now().millisecondsSinceEpoch;
+    final safetyPath = '$dbPath.pre_restore_backup_$stamp';
+
+    // Safety copy of current database
+    await File(dbPath).copy(safetyPath);
+    // Current photos belong to the database being replaced: set them aside.
+    final photosDir = Directory(InvoiceAttachmentService.companyDir);
+    final photosSafety = Directory('${photosDir.path}.pre_restore_$stamp');
+    if (await photosDir.exists()) await photosDir.rename(photosSafety.path);
+
+    var keepSafetyCopy = false;
+    try {
+      // Close singleton and null its reference
+      await DatabaseHelper().close();
+
+      // Replace the database file on disk
+      await File(backupPath).copy(dbPath);
+      if (attachmentsFrom != null && await Directory(attachmentsFrom).exists()) {
+        await photosDir.parent.create(recursive: true);
+        await Directory(attachmentsFrom).rename(photosDir.path);
+      }
+
+      // Re-initialize through the singleton — runs migrations if needed
+      await DatabaseHelper().reinitialize();
+    } catch (e) {
+      // Restore safety copy on failure
+      try {
+        await DatabaseHelper().close();
+        await File(safetyPath).copy(dbPath);
+        if (await photosDir.exists()) await photosDir.delete(recursive: true);
+        if (await photosSafety.exists()) await photosSafety.rename(photosDir.path);
+        await DatabaseHelper().reinitialize();
+      } catch (rollbackError) {
+        // Rollback failed — the safety copy is now the only good copy of the
+        // user's data, so keep it and tell the user where it is.
+        keepSafetyCopy = true;
+        throw Exception(
+          'Restore failed ($e) and rollback failed ($rollbackError). '
+          'Your previous data is saved at: $safetyPath',
+        );
+      }
+      rethrow;
+    } finally {
+      // Clean up safety copy only once the live DB is known-good
+      if (!keepSafetyCopy) {
+        final safetyFile = File(safetyPath);
+        if (await safetyFile.exists()) await safetyFile.delete();
+        if (await photosSafety.exists()) await photosSafety.delete(recursive: true);
+      }
+    }
+  }
+
+  // Restore from JSON backup
+  Future<void> _restoreFromJsonBackup(String backupPath) async {
+    final jsonContent = await File(backupPath).readAsString();
+    final backupData = jsonDecode(jsonContent) as Map<String, dynamic>;
+
+    // Allowlist first: refuse any key outside the set before a JSON-supplied
+    // table name can reach SQL at all.
+    _validateJsonRestoreKeys(backupData);
+
+    // Validate metadata version
+    const supportedVersion = '1.0';
+    final metadata = backupData['_metadata'] as Map<String, dynamic>?;
+    if (metadata != null) {
+      final backupVersion = metadata['version'] as String?;
+      if (backupVersion != null && backupVersion != supportedVersion) {
+        throw Exception(
+          'Incompatible backup version: $backupVersion. '
+          'This backup was created with a newer version of the app.',
+        );
+      }
+    }
+
+    final database = await DatabaseHelper().database;
+
+    // A backup from a newer build can carry tables/columns we don't have —
+    // refuse up front instead of failing mid-restore with a raw SQL error.
+    // Every key here has already passed the allowlist, so interpolating it
+    // is safe; '_metadata' is the exporter's own block, not a table.
+    for (final entry in backupData.entries) {
+      if (entry.key == '_metadata') continue;
+      final cols = (await database.rawQuery('PRAGMA table_info(${entry.key})'))
+          .map((c) => c['name'] as String)
+          .toSet();
+      final unknown = cols.isEmpty
+          ? entry.key
+          : (entry.value as List<dynamic>)
+              .expand((row) => (row as Map<String, dynamic>).keys)
+              .where((k) => !cols.contains(k))
+              .map((k) => '${entry.key}.$k')
+              .firstOrNull;
+      if (unknown != null) {
+        throw Exception(
+          'This backup was created by a newer version of the app '
+          '(unknown $unknown). Update the app to restore it.',
+        );
+      }
+    }
+
+    // Same timestamped safety copy of the live DB as _restoreDatabaseFile
+    // takes: kept if the restore fails, deleted once it succeeds.
+    final dbPath = DatabaseHelper.path!;
+    final stamp = DateTime.now().millisecondsSinceEpoch;
+    final safetyPath = '$dbPath.pre_restore_backup_$stamp';
+    await File(dbPath).copy(safetyPath);
+    var keepSafetyCopy = false;
+    try {
+      await database.transaction((txn) async {
+        // Onboarding is device setup, not company data — a backup taken before
+        // the wizard existed must not send the user through it again.
+        final onboarding = await txn.query('settings',
+            where: 'key = ?', whereArgs: ['onboarding_completed']);
+
+        // Clear existing data in reverse FK order — but ONLY for tables the
+        // backup actually carries. Tables absent from the file keep their
+        // live data: a partial backup must never wipe a table it says
+        // nothing about.
+        for (final tableName in [..._restoreTableOrder, ..._extraJsonRestoreTables].reversed) {
+          if (!backupData.containsKey(tableName)) continue;
+          await txn.delete(tableName);
+        }
+
+        // Restore in FK-safe order (parents before children)
+        for (final tableName in _restoreTableOrder) {
+          if (!backupData.containsKey(tableName)) continue;
+          final tableData = backupData[tableName] as List<dynamic>;
+          for (final row in tableData) {
+            final values = Map<String, dynamic>.from(row as Map<String, dynamic>);
+            // Pre-v37 backups have no invoice_items.id.
+            if (tableName == 'invoice_items' && values['id'] == null) {
+              values['id'] = const Uuid().v4();
+            }
+            await txn.insert(
+              tableName,
+              values,
+              conflictAlgorithm: ConflictAlgorithm.replace,
+            );
+          }
+        }
+        // Extra app-data tables (no FK order to respect).
+        for (final tableName in _extraJsonRestoreTables) {
+          if (!backupData.containsKey(tableName)) continue;
+          final tableData = backupData[tableName] as List<dynamic>;
+          for (final row in tableData) {
+            await txn.insert(
+              tableName,
+              Map<String, dynamic>.from(row as Map<String, dynamic>),
+              conflictAlgorithm: ConflictAlgorithm.replace,
+            );
+          }
+        }
+        // A backup from before batch-wise stock carries products but no
+        // product_batches: the live batches belong to the products being
+        // replaced, so they go too (and the mode setting with them, when
+        // settings were restored). A partial backup with no products
+        // says nothing about batches and leaves them alone.
+        if (backupData.containsKey('products') &&
+            !backupData.containsKey('product_batches')) {
+          await txn.delete('product_batches');
+          await txn.delete('settings',
+              where: 'key = ?', whereArgs: ['batch_stock_mode']);
+        }
         if (onboarding.isNotEmpty) {
           await txn.insert('settings', onboarding.first,
               conflictAlgorithm: ConflictAlgorithm.replace);
