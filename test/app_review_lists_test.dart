@@ -359,10 +359,10 @@ class _FailingReports extends SqliteReportRepository {
   final _Failing f;
   _FailingReports(this.f);
   @override
-  Future<int> getMissingCostItemCount(DateTime from, DateTime to, {String? currencyCode}) =>
+  Future<int> getMissingCostItemCount(DateTime from, DateTime to, {required String currencyCode}) =>
       f.run(() => super.getMissingCostItemCount(from, to, currencyCode: currencyCode));
   @override
-  Future<List<AgedReceivableSummaryRow>> getAgedReceivableSummary({String? currencyCode}) =>
+  Future<List<AgedReceivableSummaryRow>> getAgedReceivableSummary({required String currencyCode}) =>
       f.run(() => super.getAgedReceivableSummary(currencyCode: currencyCode));
 }
 
