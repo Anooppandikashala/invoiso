@@ -642,6 +642,13 @@ class BackupManager {
         // the wizard existed must not send the user through it again.
         final onboarding = await txn.query('settings',
             where: 'key = ?', whereArgs: ['onboarding_completed']);
+        // H4: recovery-code hashes live in settings, so a crafted JSON
+        // backup could otherwise plant a code for a known admin id and
+        // reset that admin's password from the forgot-password screen.
+        // The live row is kept (like onboarding) and the file's row is
+        // never imported; a database-file backup still carries it.
+        final recoveryCodes = await txn.query('settings',
+            where: 'key = ?', whereArgs: ['recovery_codes']);
 
         // Clear existing data in reverse FK order — but ONLY for tables the
         // backup actually carries. Tables absent from the file keep their
@@ -658,6 +665,10 @@ class BackupManager {
           final tableData = backupData[tableName] as List<dynamic>;
           for (final row in tableData) {
             final values = Map<String, dynamic>.from(row as Map<String, dynamic>);
+            if (tableName == 'settings' &&
+                values['key'] == 'recovery_codes') {
+              continue;
+            }
             // Pre-v37 backups have no invoice_items.id.
             if (tableName == 'invoice_items' && values['id'] == null) {
               values['id'] = const Uuid().v4();
@@ -681,14 +692,34 @@ class BackupManager {
             );
           }
         }
+        // A backup from before batch-wise stock carries products but no
+        // product_batches: the live batches belong to the products being
+        // replaced, so they go too (and the mode setting with them, when
+        // settings were restored). A partial backup with no products
+        // says nothing about batches and leaves them alone.
+        if (backupData.containsKey('products') &&
+            !backupData.containsKey('product_batches')) {
+          await txn.delete('product_batches');
+          await txn.delete('settings',
+              where: 'key = ?', whereArgs: ['batch_stock_mode']);
+        }
         if (onboarding.isNotEmpty) {
           await txn.insert('settings', onboarding.first,
               conflictAlgorithm: ConflictAlgorithm.replace);
         }
+        if (recoveryCodes.isNotEmpty) {
+          await txn.insert('settings', recoveryCodes.first,
+              conflictAlgorithm: ConflictAlgorithm.replace);
+        }
         // Backups from before v67 have no stored totals, and a planted
         // total_amount must never be trusted: recompute inside the
-        // restore transaction.
-        await InvoiceTotalService.store(txn);
+        // restore transaction. A partial backup carrying neither
+        // invoices nor items says nothing about totals, so it leaves
+        // them alone (M8 partial-restore contract).
+        if (backupData.containsKey('invoices') ||
+            backupData.containsKey('invoice_items')) {
+          await InvoiceTotalService.store(txn);
+        }
       });
     } catch (e) {
       // The transaction rolled back, so live data is intact — but keep the

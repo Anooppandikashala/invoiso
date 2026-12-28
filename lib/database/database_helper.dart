@@ -1485,6 +1485,10 @@ class DatabaseHelper {
       await _runMigrationStep(db, 68, 'payment_deletes_table', () async {
         await db.execute(_paymentDeletesTableSql);
       });
+      // Totals stored by an upstream v67 build used the pre-H3 discount
+      // rule; recompute every total with the fixed calculator.
+      await _runMigrationStep(db, 68, 'recalculate_invoice_totals',
+          () => InvoiceTotalService.store(db));
       await _runMigrationStep(db, 68, 'unique_invoice_number', () async {
         // Returns false for synthetic fixtures whose invoices table lacks
         // the columns (see _renumberDuplicateInvoiceNumbers); the index

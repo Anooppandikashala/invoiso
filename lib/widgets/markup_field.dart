@@ -202,7 +202,7 @@ class LineCostMarkup extends StatelessWidget {
                 prefixText: '$currencySymbol '),
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: [
-              FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+              AppFormatters.inputMatching(RegExp(r'^\d*\.?\d{0,2}$')),
               AppFormatters.amountInputCap,
             ],
             onSubmitted: (_) => onSubmitted == null
