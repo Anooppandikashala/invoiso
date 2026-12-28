@@ -143,6 +143,8 @@ enum SettingKey {
   companyRegistrations, // JSON list of CompanyRegistration (label, value, show), max 4 (CompanyRegistrationsPlan.md)
   batchStockMode, // 'true' → stock kept per batch (BatchStockPlan.md); default false
   markupEnabled, // 'true' → Markup % fields shown (MarkupPlan.md); default false
+  analyticsEnabled, // whether the anonymous usage heartbeat may be sent (default false — privacy-first, opt-in)
+  analyticsNoticeShown, // '1' once the first-run analytics notice has been shown
 }
 
 extension SettingKeyExtension on SettingKey {
@@ -436,6 +438,10 @@ extension SettingKeyExtension on SettingKey {
         return 'batch_stock_mode';
       case SettingKey.markupEnabled:
         return 'markup_enabled';
+      case SettingKey.analyticsEnabled:
+        return 'analytics_enabled';
+      case SettingKey.analyticsNoticeShown:
+        return 'analytics_notice_shown';
 
     }
   }
