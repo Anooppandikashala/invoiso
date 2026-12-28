@@ -72,9 +72,6 @@ class BackupManager {
   // plus [_restoreTableOrder] plus the '_metadata' block — never widen this
   // set to "any existing table".
   static const List<String> _extraJsonRestoreTables = [
-    'product_metadata',
-    'cash_ledger',
-    'cash_ledger_history',
     // L9 audit rows: deleting them on restore would erase the deletion
     // history, so payment_deletes restores like any other app-data table.
     'payment_deletes',
@@ -107,6 +104,7 @@ class BackupManager {
     'cash_ledger',
     'cash_ledger_history',
     'payment_deletes',
+    'product_batches',
   };
 
   @visibleForTesting

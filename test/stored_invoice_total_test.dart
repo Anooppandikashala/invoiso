@@ -13,6 +13,7 @@ import 'package:invoiso/models/invoice.dart';
 import 'package:invoiso/models/invoice_item.dart';
 import 'package:invoiso/models/invoice_list_filter.dart';
 import 'package:invoiso/models/product.dart';
+import 'package:invoiso/models/user.dart';
 
 void main() {
   late Database db;
@@ -92,7 +93,10 @@ void main() {
       }
       if (writeOff) {
         await PaymentService.writeOff(
-            invoice: (await InvoiceService.getInvoiceById(id))!, date: past);
+            invoice: (await InvoiceService.getInvoiceById(id))!,
+            date: past,
+            actingUser: User(
+                id: 'admin-1', username: 'admin', password: '', userType: 'admin'));
       }
     }
 

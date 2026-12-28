@@ -1691,16 +1691,20 @@ class InvoiceService {
         "SELECT id FROM invoices WHERE type = ? AND is_draft = 0 ORDER BY id DESC LIMIT 1",
         [type]);
     final numResult = await db.rawQuery(
-        "SELECT invoice_number FROM invoices WHERE type = ? AND invoice_number IS NOT NULL ORDER BY invoice_number DESC LIMIT 1",
+        "SELECT invoice_number FROM invoices WHERE type = ? AND invoice_number IS NOT NULL",
         [type]);
 
     int fromId = 0;
     if (idResult.isNotEmpty) {
       fromId = _parseInvoiceNumber(idResult.first['id']);
     }
+    // Max by parsed value, not text order: a legacy non-numeric number
+    // sorts above '00000001' as text and parses to 0, which would hand
+    // out 00000001 again and hit the unique index.
     int fromNum = 0;
-    if (numResult.isNotEmpty) {
-      fromNum = _parseInvoiceNumber(numResult.first['invoice_number']);
+    for (final row in numResult) {
+      final n = _parseInvoiceNumber(row['invoice_number']);
+      if (n > fromNum) fromNum = n;
     }
 
     String? startStr;
@@ -1721,7 +1725,7 @@ class InvoiceService {
         "SELECT id FROM invoices WHERE type = ? AND is_draft = 0 ORDER BY id DESC LIMIT 1",
         [type]);
     final numResult = await txn.rawQuery(
-        "SELECT invoice_number FROM invoices WHERE type = ? AND invoice_number IS NOT NULL ORDER BY invoice_number DESC LIMIT 1",
+        "SELECT invoice_number FROM invoices WHERE type = ? AND invoice_number IS NOT NULL",
         [type]);
 
     int fromId = 0;
@@ -1729,8 +1733,9 @@ class InvoiceService {
       fromId = _parseInvoiceNumber(idResult.first['id']);
     }
     int fromNum = 0;
-    if (numResult.isNotEmpty) {
-      fromNum = _parseInvoiceNumber(numResult.first['invoice_number']);
+    for (final row in numResult) {
+      final n = _parseInvoiceNumber(row['invoice_number']);
+      if (n > fromNum) fromNum = n;
     }
 
     String? startStr;
@@ -1744,8 +1749,18 @@ class InvoiceService {
       startStr =
           startRows.isNotEmpty ? startRows.first['value'] as String? : null;
     }
-    return _deriveNextNumber(
+    var candidate = _deriveNextNumber(
         fromId: fromId, fromNum: fromNum, type: type, startStr: startStr);
+    // Never hand out a number this type already carries (legacy rows can
+    // hold numbers the sequence derivation cannot see).
+    final taken = {
+      for (final row in numResult) row['invoice_number'] as String?,
+    };
+    while (taken.contains(candidate)) {
+      candidate =
+          (int.parse(candidate) + 1).toString().padLeft(8, '0');
+    }
+    return candidate;
   }
 
   /// Custom invoice numbers are display-only (shown in the PDF when

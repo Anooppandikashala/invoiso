@@ -327,12 +327,17 @@ class PaymentService {
   /// Closes the whole remaining balance of [invoice] as bad debt: one
   /// [badDebtPaymentMethod] row, [reason] in its notes. Not money received —
   /// reports leave it out of every collected figure. Refused on a draft,
-  /// a declined invoice or one with nothing outstanding.
+  /// a declined invoice or one with nothing outstanding. Admin only
+  /// (M2 service-layer check, same as [deletePayment]).
   static Future<InvoicePayment> writeOff({
     required Invoice invoice,
     required DateTime date,
     String? reason,
+    required User actingUser,
   }) async {
+    if (!actingUser.isAdmin()) {
+      throw StateError('Admin only');
+    }
     if (invoice.status == 'declined') {
       throw StateError('Declined ${invoice.id} cannot be written off');
     }

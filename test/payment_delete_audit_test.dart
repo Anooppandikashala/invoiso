@@ -115,7 +115,11 @@ void main() {
     await db.execute(
         'CREATE TABLE product_metadata (product_id TEXT PRIMARY KEY)');
     await db.execute('CREATE TABLE products (id TEXT PRIMARY KEY)');
-    await db.execute('CREATE TABLE invoice_items (id TEXT PRIMARY KEY, invoice_id TEXT)');
+    await db.execute('CREATE TABLE invoice_items (id TEXT PRIMARY KEY, '
+        'invoice_id TEXT, quantity REAL, product_price REAL, '
+        'product_tax_rate REAL, product_price_includes_tax INTEGER, '
+        'discount REAL, discount_per_unit INTEGER, '
+        'discount_is_percent INTEGER, unit_price REAL, extra_cost REAL)');
     await db.execute(
         'CREATE TABLE purchase_bill_items (id TEXT PRIMARY KEY)');
     await db.execute('CREATE TABLE stock_transactions (id TEXT PRIMARY KEY)');
