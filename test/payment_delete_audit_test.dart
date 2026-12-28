@@ -108,7 +108,7 @@ void main() {
 
   test('v64 -> v68 upgrade creates payment_deletes and logs the step',
       () async {
-    final db = await openDatabase(inMemoryDatabasePath, version: 64);
+    final db = await openDatabase(inMemoryDatabasePath, version: 64, singleInstance: false);
     // A v64 database from the earlier audit build: product_metadata has
     // no mrp column and there are no batch tables yet, so the v68 block
     // must add both.
@@ -123,6 +123,12 @@ void main() {
     await db.execute(
         'CREATE TABLE purchase_bill_items (id TEXT PRIMARY KEY)');
     await db.execute('CREATE TABLE stock_transactions (id TEXT PRIMARY KEY)');
+    await db.execute('CREATE TABLE invoices (id TEXT PRIMARY KEY, '
+        'invoice_number TEXT, type TEXT, is_draft INTEGER DEFAULT 0, '
+        'tax_rate REAL DEFAULT 0, tax_mode TEXT, invoice_discount_type TEXT, '
+        'invoice_discount_value REAL DEFAULT 0, additional_costs TEXT)');
+    await db.execute(
+        'CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT)');
     await DatabaseHelper().upgradeDbForTest(db, 64, 68);
     final cols = await db.rawQuery('PRAGMA table_info(product_metadata)');
     expect(cols.map((c) => c['name']), contains('mrp'));
@@ -143,6 +149,7 @@ void main() {
     final db = await openDatabase(
       inMemoryDatabasePath,
       version: DatabaseHelper().dbVersion,
+      singleInstance: false,
       onCreate: (db, v) => DatabaseHelper().createDbForTest(db, v),
     );
     expect(DatabaseHelper().dbVersion, 68);

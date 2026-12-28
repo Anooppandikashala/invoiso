@@ -145,7 +145,7 @@ void main() {
         sale('future', 1, due: DateTime.now().add(const Duration(days: 5))));
     await InvoiceService.insertInvoice(sale('noDue', 1));
 
-    final f = await InvoiceService.getDashboardFinancials();
+    final f = await InvoiceService.getDashboardFinancials(currencyCode: 'INR');
     expect(f.overdueCount, 12);
     expect(f.overdue.map((i) => i.id), [for (var i = 0; i < 10; i++) 'late$i']);
     expect(f.overdue.first.outstandingBalance, 200);
