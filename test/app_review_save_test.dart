@@ -130,8 +130,9 @@ void main() {
   }
 
   test('dashboard overdue: all counted, oldest 10 listed, paid ones skipped', () async {
-    await ProductService.insertProduct(product('good'));
-    await ProductService.insertProduct(product('bad'));
+    // 54 sales of 1 each: seed enough stock for the negative-stock floor.
+    await ProductService.insertProduct(product('good')..stock = 500);
+    await ProductService.insertProduct(product('bad')..stock = 500);
     for (var i = 0; i < 40; i++) {
       final old = sale('paid$i', 1, due: DateTime(2020, 1, 1 + i));
       await InvoiceService.insertInvoice(old);

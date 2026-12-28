@@ -275,7 +275,7 @@ void main() {
     });
     testWidgets('payment dialog', (tester) async {
       await failThenRetry(tester, ApplyPaymentDialog(
-          invoice: invoice('x', customer('a')), onPaymentRecorded: () {}),
+          invoice: invoice('x', customer('a')), onPaymentRecorded: () {}, currentUser: admin),
           _Failing.payments(), find.byType(TextField));
     });
 
@@ -287,7 +287,7 @@ void main() {
         await InvoiceService.insertInvoice(inv);
       });
       final f = _Failing.payments()..fail = false;
-      await pumpScreen(tester, ApplyPaymentDialog(invoice: inv, onPaymentRecorded: () => f.fail = true),
+      await pumpScreen(tester, ApplyPaymentDialog(invoice: inv, onPaymentRecorded: () => f.fail = true, currentUser: admin),
           overrides: [f.override]);
       await settle(tester);
       final l10n = lookupAppLocalizations(const Locale('en'));
@@ -417,7 +417,7 @@ class _SlowProducts extends SqliteProductRepository {
 class _SlowReports extends SqliteReportRepository {
   final gate = Completer<void>();
   @override
-  Future<Map<String, double>> getOutstandingByCustomer({String? currencyCode}) async {
+  Future<Map<String, double>> getOutstandingByCustomer({required String currencyCode}) async {
     if (currencyCode == 'INR') await gate.future;
     return super.getOutstandingByCustomer(currencyCode: currencyCode);
   }

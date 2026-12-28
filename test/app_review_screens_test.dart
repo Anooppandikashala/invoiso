@@ -19,6 +19,7 @@ import 'package:invoiso/models/customer.dart';
 import 'package:invoiso/models/invoice.dart';
 import 'package:invoiso/models/invoice_item.dart';
 import 'package:invoiso/models/product.dart';
+import 'package:invoiso/models/user.dart';
 import 'package:invoiso/providers/batch_stock_settings_provider.dart';
 import 'package:invoiso/providers/repositories.dart';
 import 'package:invoiso/providers/sqlite_repository_overrides.dart';
@@ -202,10 +203,10 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     final l10n = lookupAppLocalizations(const Locale('en'));
-    await tester.pumpWidget(const MaterialApp(
+    await tester.pumpWidget(MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: BackupManagementScreen(),
+      home: BackupManagementScreen(currentUser: User(id: 'u1', username: 'admin', password: '', userType: 'admin')),
     ));
     await settle(tester);
     await tester.tap(find.byType(PopupMenuButton<String>).first);

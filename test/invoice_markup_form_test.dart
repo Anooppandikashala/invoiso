@@ -195,7 +195,8 @@ void main() {
     expect(await tester.runAsync(() => costOf('vac')), 100); // product untouched
     final now = DateTime.now();
     final day = (await tester.runAsync(() => ReportService.getDailyRevenueTrend(
-            DateTime(now.year, now.month, now.day), DateTime(now.year, now.month, now.day, 23, 59, 59))))!;
+            DateTime(now.year, now.month, now.day), DateTime(now.year, now.month, now.day, 23, 59, 59),
+            currencyCode: 'INR')))!;
     expect(day.fold<double>(0, (s, d) => s + d.cogs), 300);
     await tester.pump(const Duration(seconds: 10)); // snackbar timers
   });

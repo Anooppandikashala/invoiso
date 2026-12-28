@@ -125,7 +125,7 @@ void main() {
     await db.execute('CREATE TABLE stock_transactions (id TEXT PRIMARY KEY)');
     await db.execute('CREATE TABLE invoices (id TEXT PRIMARY KEY, '
         'invoice_number TEXT, type TEXT, is_draft INTEGER DEFAULT 0, '
-        'tax_rate REAL DEFAULT 0, tax_mode TEXT, invoice_discount_type TEXT, '
+        'tax_rate REAL DEFAULT 0, tax_mode TEXT, deleted_at TEXT, date TEXT, invoice_discount_type TEXT, '
         'invoice_discount_value REAL DEFAULT 0, additional_costs TEXT)');
     await db.execute(
         'CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT)');
