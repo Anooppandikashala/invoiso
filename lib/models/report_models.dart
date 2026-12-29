@@ -232,14 +232,14 @@ class StatusBreakdown {
 }
 
 class AgedReceivable {
-  final String invoiceId;
+  final String documentNumber; // invoice, or supplier bill in payables
   final String customerName;
   final double outstanding;
   final int daysOverdue;
   final bool hasNoDueDate;
 
   const AgedReceivable({
-    required this.invoiceId,
+    required this.documentNumber,
     required this.customerName,
     required this.outstanding,
     required this.daysOverdue,
@@ -498,7 +498,7 @@ class QuotationStats {
 }
 
 class InvoiceStatusRow {
-  final String id;
+  final String invoiceNumber;
   final String date;
   final String? dueDate;
   final String customerName;
@@ -511,7 +511,7 @@ class InvoiceStatusRow {
   final bool isOverdue;
 
   const InvoiceStatusRow({
-    required this.id,
+    required this.invoiceNumber,
     required this.date,
     this.dueDate,
     required this.customerName,

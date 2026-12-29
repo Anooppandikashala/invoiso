@@ -45,7 +45,7 @@ void main() {
       _bill('7', 700, due: DateTime(2026, 10, 1), draft: true), // draft → skip
     ], asOf: _today);
 
-    expect(r.detail.map((x) => x.invoiceId), ['B-3', 'B-5', 'B-2', 'B-1', 'B-4']);
+    expect(r.detail.map((x) => x.documentNumber), ['B-3', 'B-5', 'B-2', 'B-1', 'B-4']);
     expect(r.detail[2].outstanding, 150);
     expect(r.detail[2].daysOverdue, 10);
     expect(r.detail.last.hasNoDueDate, isTrue);
@@ -67,6 +67,6 @@ void main() {
     );
     final r = PayablesAging.build([bill], asOf: _today);
     expect(r.detail.single.outstanding, 1000);
-    expect(r.detail.single.invoiceId, '—'); // no bill number
+    expect(r.detail.single.documentNumber, '—'); // no bill number
   });
 }

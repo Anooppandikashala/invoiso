@@ -3242,7 +3242,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get reportsRankByRevenueLabel => 'གོ་རིམ། འབབ་འོང་།';
 
   @override
-  String get reportsReferenceColumnLabel => 'གཞི་བསྟུན།';
+  String get reportsReferenceColumnLabel => 'ཡིག་ཆའི་ཨང་གྲངས།';
 
   @override
   String get reportsSalesColumnLabel => 'ཚོང་འབྲེལ།';

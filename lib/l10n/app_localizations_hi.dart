@@ -2998,7 +2998,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get reportsInvoiceIdLabel => 'इनवॉइस आईडी';
+  String get reportsInvoiceIdLabel => 'इनवॉइस नंबर';
 
   @override
   String get reportsInvoicedLabel => 'इनवॉइस किया गया';
@@ -3251,7 +3251,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get reportsRankByRevenueLabel => 'रैंक: राजस्व';
 
   @override
-  String get reportsReferenceColumnLabel => 'संदर्भ';
+  String get reportsReferenceColumnLabel => 'दस्तावेज़ नंबर';
 
   @override
   String get reportsSalesColumnLabel => 'बिक्री';

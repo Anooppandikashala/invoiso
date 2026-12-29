@@ -829,7 +829,7 @@
   "reportsQuotationsIssuedLabel": "Devis émis",
   "reportsRankByProfitLabel": "Classement : Bénéfice",
   "reportsRankByRevenueLabel": "Classement : Revenus",
-  "reportsReferenceColumnLabel": "Référence",
+  "reportsReferenceColumnLabel": "Numéro de document",
   "reportsSalesColumnLabel": "Ventes",
   "reportsSaveCsvReportTitle": "Enregistrer le rapport CSV",
   "reportsSavePdfReportTitle": "Enregistrer le rapport PDF",

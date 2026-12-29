@@ -829,7 +829,7 @@
   "reportsQuotationsIssuedLabel": "已开报价单",
   "reportsRankByProfitLabel": "排序：利润",
   "reportsRankByRevenueLabel": "排序：收入",
-  "reportsReferenceColumnLabel": "参考",
+  "reportsReferenceColumnLabel": "单据编号",
   "reportsSalesColumnLabel": "销售额",
   "reportsSaveCsvReportTitle": "保存CSV报告",
   "reportsSavePdfReportTitle": "保存PDF报告",

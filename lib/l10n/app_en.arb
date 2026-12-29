@@ -1885,7 +1885,7 @@
       }
     }
   },
-  "reportsInvoiceIdLabel": "Invoice ID",
+  "reportsInvoiceIdLabel": "Invoice Number",
   "reportsInvoicedLabel": "Invoiced",
   "reportsInvoicesColumnLabel": "Invoices",
   "reportsInvoicesInPeriodLabel": "Invoices in Period",
@@ -1989,7 +1989,7 @@
   "reportsQuotationsIssuedLabel": "Quotations Issued",
   "reportsRankByProfitLabel": "Rank: Profit",
   "reportsRankByRevenueLabel": "Rank: Revenue",
-  "reportsReferenceColumnLabel": "Reference",
+  "reportsReferenceColumnLabel": "Document Number",
   "reportsSalesColumnLabel": "Sales",
   "reportsSaveCsvReportTitle": "Save CSV Report",
   "reportsSavePdfReportTitle": "Save PDF Report",

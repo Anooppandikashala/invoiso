@@ -1017,6 +1017,8 @@ void main() {
     expect(statements, hasLength(1));
     final types = statements.first.lines.map((l) => l.type).toList();
     expect(types, containsAll(['Invoice', 'Payment', 'Credit Note', 'Refund']));
+    expect(statements.first.lines.singleWhere((l) => l.type == 'Refund').reference,
+        'CN-cn1');
     // invoice 1000 - payment 1000 - CN 300 + refund 300 = 0
     expect(statements.first.closingBalance, closeTo(0, 0.001));
   });
@@ -1059,6 +1061,10 @@ void main() {
       expect(s.lines.map((l) => l.type), ['Invoice', 'Credit Note', 'Payment']);
       expect(s.paid, 200);
       expect(s.closingBalance, 500);
+      // Document numbers, not the internal ids i1 / cn1.
+      expect(s.lines[0].reference, '00000001');
+      expect(s.lines[1].reference, 'CN-cn1');
+      expect(s.lines[2].description, startsWith('Payment for 00000001'));
       expect((await InvoiceService.getInvoiceById('i1'))!.outstandingBalance, 500);
 
       // Everything before the range: same once-only rule in the opening.

@@ -3035,7 +3035,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get reportsInvoiceIdLabel => 'ID de factura';
+  String get reportsInvoiceIdLabel => 'Número de factura';
 
   @override
   String get reportsInvoicedLabel => 'Facturado';
@@ -3295,7 +3295,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get reportsRankByRevenueLabel => 'Clasificación: Ingresos';
 
   @override
-  String get reportsReferenceColumnLabel => 'Referencia';
+  String get reportsReferenceColumnLabel => 'Número de documento';
 
   @override
   String get reportsSalesColumnLabel => 'Ventas';

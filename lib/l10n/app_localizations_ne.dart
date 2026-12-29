@@ -3010,7 +3010,7 @@ class AppLocalizationsNe extends AppLocalizations {
   }
 
   @override
-  String get reportsInvoiceIdLabel => 'बीजक आईडी';
+  String get reportsInvoiceIdLabel => 'बीजक नम्बर';
 
   @override
   String get reportsInvoicedLabel => 'बीजक गरिएको';
@@ -3263,7 +3263,7 @@ class AppLocalizationsNe extends AppLocalizations {
   String get reportsRankByRevenueLabel => 'क्रम: राजस्व';
 
   @override
-  String get reportsReferenceColumnLabel => 'सन्दर्भ';
+  String get reportsReferenceColumnLabel => 'कागजात नम्बर';
 
   @override
   String get reportsSalesColumnLabel => 'बिक्री';

@@ -3128,7 +3128,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reportsRankByRevenueLabel => '排序：收入';
 
   @override
-  String get reportsReferenceColumnLabel => '参考';
+  String get reportsReferenceColumnLabel => '单据编号';
 
   @override
   String get reportsSalesColumnLabel => '销售额';

@@ -3301,7 +3301,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get reportsRankByRevenueLabel => 'Classement : Revenus';
 
   @override
-  String get reportsReferenceColumnLabel => 'Référence';
+  String get reportsReferenceColumnLabel => 'Numéro de document';
 
   @override
   String get reportsSalesColumnLabel => 'Ventes';

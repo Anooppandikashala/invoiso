@@ -4983,7 +4983,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportsInvoiceIdLabel.
   ///
   /// In en, this message translates to:
-  /// **'Invoice ID'**
+  /// **'Invoice Number'**
   String get reportsInvoiceIdLabel;
 
   /// No description provided for @reportsInvoicedLabel.
@@ -5421,7 +5421,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportsReferenceColumnLabel.
   ///
   /// In en, this message translates to:
-  /// **'Reference'**
+  /// **'Document Number'**
   String get reportsReferenceColumnLabel;
 
   /// No description provided for @reportsSalesColumnLabel.
