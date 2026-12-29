@@ -12,6 +12,7 @@ import 'package:invoiso/domain/invoice_calculator.dart';
 import 'package:invoiso/database/product_service.dart';
 import 'package:invoiso/models/additional_cost.dart';
 import 'package:invoiso/models/custom_field_value.dart';
+import 'package:invoiso/models/draft_payment.dart';
 import 'package:invoiso/models/invoice.dart';
 import 'package:invoiso/models/product.dart';
 import 'package:invoiso/models/customer.dart';
@@ -87,6 +88,7 @@ class InvoiceService {
         'converted_to_invoice_id': invoice.convertedToInvoiceId,
         'converted_from_invoice_id': invoice.convertedFromInvoiceId,
         'is_draft': invoice.isDraft ? 1 : 0,
+        'draft_payment': invoice.isDraft ? invoice.draftPayment?.toJson() : null,
       });
 
       for (var item in invoice.items) {
@@ -301,6 +303,7 @@ class InvoiceService {
           'credit_settlement': invoice.creditSettlement?.key,
           'invoice_number': invoice.invoiceNumber,
           'is_draft': invoice.isDraft ? 1 : 0,
+          'draft_payment': invoice.isDraft ? invoice.draftPayment?.toJson() : null,
         },
         where: 'id = ?',
         whereArgs: [invoice.id],
@@ -632,6 +635,7 @@ class InvoiceService {
       creditSettlement:
           CreditSettlementExtension.fromKey(i['credit_settlement'] as String?),
       isDraft: (i['is_draft'] as int?) == 1,
+      draftPayment: DraftPayment.fromJson(i['draft_payment'] as String?),
     );
   }
 
@@ -835,7 +839,8 @@ class InvoiceService {
       }
     }
     // Drafts owe nothing yet — keep them out of due-date / payment filters.
-    if (filter.dueDate != 'all' ||
+    if (filter.hideDrafts ||
+        filter.dueDate != 'all' ||
         (filter.paymentStatus != 'all' && filter.paymentStatus != 'declined')) {
       whereParts.add('is_draft = 0');
     }
@@ -1180,6 +1185,7 @@ class InvoiceService {
           convertedToInvoiceId: map['converted_to_invoice_id'] as String?,
           convertedFromInvoiceId: map['converted_from_invoice_id'] as String?,
           isDraft: (map['is_draft'] as int?) == 1,
+          draftPayment: DraftPayment.fromJson(map['draft_payment'] as String?),
         ),
       );
     }

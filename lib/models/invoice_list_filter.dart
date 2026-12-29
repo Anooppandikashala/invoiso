@@ -19,6 +19,8 @@ class InvoiceListFilter {
   /// Drop declined invoices. Ignored when [paymentStatus] is 'declined'.
   final bool hideDeclined;
 
+  final bool hideDrafts;
+
   const InvoiceListFilter({
     this.dateFrom,
     this.dateTo,
@@ -28,5 +30,6 @@ class InvoiceListFilter {
     this.paymentStatus = 'all',
     this.hidePaid = false,
     this.hideDeclined = false,
+    this.hideDrafts = false,
   });
 }

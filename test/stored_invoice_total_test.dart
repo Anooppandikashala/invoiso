@@ -121,6 +121,16 @@ void main() {
         ['1unpaid', '2partial', '7declined']);
   });
 
+  test('hideDrafts leaves drafts out before the page limit', () async {
+    for (var n = 1; n <= 6; n++) {
+      await InvoiceService.insertInvoice(Invoice(id: '$n', customer: customer, type: 'Invoice',
+          date: DateTime(2026, 12, n), items: [], isDraft: n > 3)); // newest are drafts
+    }
+    final page = await InvoiceService.getInvoicesPaginated(
+        pageSize: 3, filter: const InvoiceListFilter(hideDrafts: true));
+    expect([for (final i in page) i.id], ['3', '2', '1']);
+  });
+
   test('same name or date: pages neither repeat nor skip an invoice', () async {
     for (var i = 10; i < 40; i++) {
       await InvoiceService.insertInvoice(doc('$i', items: []));

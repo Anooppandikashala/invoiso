@@ -21,6 +21,7 @@ import 'package:invoiso/providers/markup_settings_provider.dart';
 import 'package:invoiso/providers/repositories.dart';
 import 'package:uuid/uuid.dart';
 import 'package:invoiso/models/customer.dart';
+import 'package:invoiso/models/draft_payment.dart';
 import 'package:invoiso/models/invoice.dart';
 import 'package:invoiso/models/invoice_attachment.dart';
 import 'package:invoiso/screens/invoice_attachments_screen.dart';
@@ -411,6 +412,13 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
       _customFieldValues = {
         for (final cf in _invoice!.customFields) cf.defId: cf.value,
       };
+      final pay = _invoice!.draftPayment;
+      if (pay != null) {
+        _payStatus = pay.status;
+        if (paymentMethods.contains(pay.method)) _payMethod = pay.method;
+        _payAmountController.text = pay.amount;
+        _applyCustomerCredit = pay.applyCredit;
+      }
       _invoiceDiscountType = _invoice!.invoiceDiscountType;
       if (_invoice!.invoiceDiscountValue > 0) {
         _invoiceDiscountController.text =
@@ -698,6 +706,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
       'payStatus': _payStatus.name,
       'payMethod': _payMethod,
       'payAmount': _payAmountController.text.trim(),
+      'applyCredit': _applyCustomerCredit,
     });
   }
 
@@ -1998,6 +2007,17 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
     }
   }
 
+  /// Payment section as kept on a draft; null when nothing is chosen.
+  DraftPayment? _draftPaymentChoice() => invoiceType != 'Invoice' ||
+          (_payStatus == PaymentStatus.unpaid && !_applyCustomerCredit)
+      ? null
+      : DraftPayment(
+          status: _payStatus,
+          method: _payMethod,
+          amount: _payAmountController.text.trim(),
+          applyCredit: _applyCustomerCredit,
+        );
+
   /// Payment section: amount to record on save, or null (error shown) when
   /// the partial amount is invalid.
   double? _paymentChoiceAmount(double total) {
@@ -2073,8 +2093,21 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
     if (_finalizing) return;
     _finalizing = true;
     try {
+      final date = _selectedOrderDate, due = _selectedDueDate;
+      final dateText = dateController.text, dueText = dueDateController.text;
       if (!await _confirmFinalizeDate()) return;
-      _isReturnDoc ? await _createInvoice() : await _updateInvoice(finalize: true);
+      final done = _isReturnDoc
+          ? await _createInvoice()
+          : await _updateInvoice(finalize: true);
+      // Not finalized: "Use today" is taken back, or the draft would keep it.
+      if (!done && mounted) {
+        setState(() {
+          _selectedOrderDate = date;
+          _selectedDueDate = due;
+          dateController.text = dateText;
+          dueDateController.text = dueText;
+        });
+      }
     } finally {
       _finalizing = false;
     }
@@ -2215,6 +2248,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
         creditSettlement:
             invoiceType == 'Credit Note' ? _creditSettlement : null,
         isDraft: true,
+        draftPayment: _draftPaymentChoice(),
       );
 
       if (isNewRow) {
@@ -4738,6 +4772,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
         originalInvoiceDate:
             _isDeliveryNote ? _invoice!.originalInvoiceDate : null,
         isDraft: finalize ? false : _invoice!.isDraft,
+        draftPayment: _draftPaymentChoice(),
       );
 
       // Block edits that drop the total below what's already been paid.
@@ -5536,16 +5571,14 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
     }
     // DB search (newest 50 matches) so every invoice is reachable.
     // Drafts have no number and no committed sale yet — nothing to return.
-    Future<List<Invoice>> search(String q) async => (await ref
-            .read(invoiceRepositoryProvider)
-            .getInvoicesPaginated(
-              searchQuery: q.trim(),
-              filterType: 'Invoice',
-              customerId: customerId,
-              filter: const InvoiceListFilter(hideDeclined: true),
-            ))
-        .where((i) => !i.isDraft)
-        .toList();
+    Future<List<Invoice>> search(String q) => ref
+        .read(invoiceRepositoryProvider)
+        .getInvoicesPaginated(
+          searchQuery: q.trim(),
+          filterType: 'Invoice',
+          customerId: customerId,
+          filter: const InvoiceListFilter(hideDeclined: true, hideDrafts: true),
+        );
     var shown = await search('');
     if (!mounted) return;
     var query = '';
