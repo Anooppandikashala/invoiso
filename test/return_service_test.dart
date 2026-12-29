@@ -1021,6 +1021,123 @@ void main() {
     expect(statements.first.closingBalance, closeTo(0, 0.001));
   });
 
+  group('customer statement', () {
+    Future<CustomerStatement> statement({DateTime? from}) async =>
+        (await ReportService.getCustomerStatements(
+                'c1', from ?? DateTime(2026, 1, 1), DateTime(2026, 12, 31),
+                currencyCode: 'INR'))
+            .single;
+
+    Future<Invoice> seedUnpaid(DateTime date) async {
+      final p = _prod(price: 100, stock: 50);
+      await ProductService.insertProduct(p);
+      await InvoiceService.insertInvoice(_invoice(
+          id: 'i1',
+          number: '00000001',
+          customer: _cust(),
+          items: [_item(p, 10)], // 1000
+          date: date));
+      return (await InvoiceService.getInvoiceById('i1'))!;
+    }
+
+    test('credit note that reduces the invoice counts once', () async {
+      final inv = await seedUnpaid(DateTime(2026, 3, 1));
+      await ReturnService.createCreditNote(
+        creditNote: _creditNote(
+            id: 'cn1',
+            original: inv,
+            items: [_item(inv.items.first.product, 3)], // 300
+            settlement: CreditSettlement.reduceInvoice),
+        originalInvoice: inv,
+      );
+      await PaymentService.addPayment(
+          invoice: (await InvoiceService.getInvoiceById('i1'))!,
+          amountPaid: 200,
+          datePaid: DateTime(2026, 3, 12));
+
+      final s = await statement();
+      expect(s.lines.map((l) => l.type), ['Invoice', 'Credit Note', 'Payment']);
+      expect(s.paid, 200);
+      expect(s.closingBalance, 500);
+      expect((await InvoiceService.getInvoiceById('i1'))!.outstandingBalance, 500);
+
+      // Everything before the range: same once-only rule in the opening.
+      final later = await statement(from: DateTime(2026, 6, 1));
+      expect(later.openingBalance, 500);
+      expect(later.closingBalance, 500);
+    });
+
+    test('customer credit applied to another invoice counts once', () async {
+      final inv = await seedUnpaid(DateTime(2026, 3, 1));
+      final product = inv.items.first.product;
+      await ReturnService.createCreditNote(
+        creditNote: _creditNote(
+            id: 'cn1',
+            original: inv,
+            items: [_item(product, 3)], // 300
+            settlement: CreditSettlement.customerCredit),
+        originalInvoice: inv,
+      );
+      await InvoiceService.insertInvoice(_invoice(
+          id: 'i2',
+          number: '00000002',
+          customer: _cust(),
+          items: [_item(product, 5)], // 500
+          date: DateTime(2026, 3, 15)));
+      expect((await statement()).closingBalance, 1200);
+      await ReturnService.applyCustomerCreditToInvoice(
+          invoice: (await InvoiceService.getInvoiceById('i2'))!, amount: 300);
+
+      final s = await statement();
+      expect(s.closingBalance, 1200);
+      expect(s.paid, 0);
+    });
+
+    test('same-day payment is listed after its invoice, also on the first day',
+        () async {
+      final day = DateTime(2026, 3, 1, 18, 30);
+      final inv = await seedUnpaid(day);
+      await PaymentService.addPayment(
+          invoice: inv, amountPaid: 200, datePaid: day);
+
+      for (final from in [DateTime(2026, 1, 1), DateTime(2026, 3, 1)]) {
+        final s = await statement(from: from);
+        expect(s.lines.map((l) => l.type), ['Invoice', 'Payment'],
+            reason: '$from');
+        expect(s.openingBalance, 0);
+        expect(s.paid, 200);
+        expect(s.closingBalance, 800);
+      }
+    });
+  });
+
+  test('credit note list: latest added first, also with old random ids',
+      () async {
+    // Notes from builds before the shared id sequence have a UUID id.
+    for (final id in ['aa284e4b-da00', '8c1fc895-6ac5', '00000007', '00000008']) {
+      await InvoiceService.insertInvoice(_invoice(
+          id: id,
+          number: id,
+          customer: _cust(),
+          items: const [],
+          type: 'Credit Note'));
+    }
+    const newestFirst = ['00000008', '00000007', '8c1fc895-6ac5', 'aa284e4b-da00'];
+    Future<List<String>> ids({bool asc = false, int page = 0, int size = 50}) async => [
+          for (final i in await InvoiceService.getInvoicesPaginated(
+              filterType: 'Credit Note',
+              orderAscending: asc,
+              page: page,
+              pageSize: size))
+            i.id
+        ];
+    expect(await ids(), newestFirst);
+    expect(await ids(asc: true), newestFirst.reversed);
+    expect([...await ids(size: 3), ...await ids(size: 3, page: 1)], newestFirst);
+    expect([for (final i in await InvoiceService.getRecentInvoices()) i.id],
+        newestFirst);
+  });
+
   group('reports net off returns', () {
     Future<void> seedSale({int taxRate = 0}) async {
       final p = _prod(price: 100, stock: 50, taxRate: taxRate);

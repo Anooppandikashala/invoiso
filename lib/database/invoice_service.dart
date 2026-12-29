@@ -752,9 +752,12 @@ class InvoiceService {
     final (where, whereArgs) =
         _listWhere(searchQuery, filterType, customerId, filter);
     final order = orderAscending ? 'ASC' : 'DESC';
-    final orderClause = orderBy == 'customer_name'
-        ? 'customer_name COLLATE NOCASE $order, id'
-        : '$orderBy $order, id'; // id: same names/dates keep their place across pages
+    final orderClause = switch (orderBy) {
+      'customer_name' => 'customer_name COLLATE NOCASE $order, id',
+      // Recently added: old notes have a random id, which sorts above every number.
+      'id' => 'rowid $order',
+      _ => '$orderBy $order, id', // id: same names/dates keep their place across pages
+    };
 
     final invoiceMaps = await db.query(
       'invoices',
@@ -1363,7 +1366,7 @@ class InvoiceService {
       where: includeDeliveryNotes
           ? 'deleted_at IS NULL'
           : "deleted_at IS NULL AND type != 'Delivery Note'",
-      orderBy: 'id DESC',
+      orderBy: 'rowid DESC', // as in getInvoicesPaginated
       limit: limit,
     );
     return _buildInvoiceList(rows);

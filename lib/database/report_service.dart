@@ -1331,7 +1331,9 @@ class ReportService {
     if (rows.isEmpty) return [];
 
     final db = await _db.database;
-    final f = AppDate.dateKeyStart(from);
+    // Bare day key: payment / refund dates have no time, so a `T00:00` key would
+    // put the first day's into the opening balance.
+    final f = AppDate.dateKey(from);
     final t = AppDate.dateKeyEnd(to);
     final byCurrency = <String, List<_InvRow>>{};
     for (final row in rows) {
@@ -1403,12 +1405,14 @@ class ReportService {
       for (final payment in paymentRows) {
         final invoice = invoicesById[payment['invoice_id'] as String];
         if (invoice == null) continue;
+        final method = payment['payment_method'] as String?;
+        // The credit note's own line below already lowers the balance.
+        if (method == 'Credit Note' || method == 'Customer Credit') continue;
         final date = payment['date_paid'] as String? ?? '';
         final amount = (payment['amount_paid'] as num?)?.toDouble() ?? 0;
         if (date.compareTo(f) < 0) {
           opening -= amount;
         } else if (date.compareTo(t) <= 0) {
-          final method = payment['payment_method'] as String?;
           if (method == badDebtPaymentMethod) {
             final reason = payment['notes'] as String? ?? '';
             drafts.add(_StatementLineDraft(
@@ -1509,9 +1513,11 @@ class ReportService {
       }
 
       drafts.sort((a, b) {
-        final byDate = a.date.compareTo(b.date);
-        if (byDate != 0) return byDate;
-        return a.order.compareTo(b.order);
+        // By day: payments have no time, so they sorted above their invoice.
+        final byDay = a.date.split('T').first.compareTo(b.date.split('T').first);
+        if (byDay != 0) return byDay;
+        final byOrder = a.order.compareTo(b.order);
+        return byOrder != 0 ? byOrder : a.date.compareTo(b.date);
       });
 
       var running = opening;
