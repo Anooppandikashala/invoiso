@@ -1729,7 +1729,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
             want > left + InvoiceCalculator.moneyEpsilon) {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text(AppLocalizations.of(context)!
-                .returnValidationMaxQty(i.product.name, _fmtQty(left))),
+                .returnValidationMaxQty(i.product.name, '${stockQty(left)}')),
             backgroundColor: Colors.red,
             behavior: SnackBarBehavior.floating,
             showCloseIcon: true,
@@ -1971,6 +1971,25 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
       }
       if (!mounted) return false;
       setState(() => isLoading = false);
+      if (e is ReturnExceedsLeftException) {
+        // Another credit note was saved since this form opened: new Left.
+        final repo = ref.read(returnRepositoryProvider);
+        final returned = await repo.getReturnedQtyByLine(_againstInvoice!.id);
+        final byBatch = await repo.getReturnedQtyByBatch(_againstInvoice!.id);
+        if (!mounted) return false;
+        setState(() {
+          _returnedByProduct = returned;
+          _returnedByBatch = byBatch;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(AppLocalizations.of(context)!
+              .returnValidationMaxQty(e.productName, _fmtQty(e.left))),
+          backgroundColor: Colors.red,
+          behavior: SnackBarBehavior.floating,
+          showCloseIcon: true,
+        ));
+        return false;
+      }
       if (kDebugMode)  print(e);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(AppLocalizations.of(context)!.createInvoiceErrorCreatingMessage(e.toString())),showCloseIcon: true,),

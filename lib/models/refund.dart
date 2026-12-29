@@ -59,3 +59,13 @@ class Refund {
         notes: map['notes'] as String?,
       );
 }
+
+/// A credit note returns more of [productName] than its invoice has left.
+class ReturnExceedsLeftException implements Exception {
+  final String productName;
+  final double left;
+  const ReturnExceedsLeftException(this.productName, this.left);
+
+  @override
+  String toString() => '$productName: only $left left to return';
+}

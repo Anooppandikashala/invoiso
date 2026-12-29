@@ -15,6 +15,7 @@ import 'package:invoiso/models/customer.dart';
 import 'package:invoiso/models/invoice.dart';
 import 'package:invoiso/models/invoice_item.dart';
 import 'package:invoiso/models/product.dart';
+import 'package:invoiso/models/refund.dart';
 import 'package:invoiso/repositories/sqlite/sqlite_company_info_repository.dart';
 import 'package:invoiso/repositories/sqlite/sqlite_installation_repository.dart';
 import 'package:invoiso/repositories/sqlite/sqlite_invoice_attachment_repository.dart';
@@ -267,6 +268,35 @@ void main() {
         await ReturnService.getRemainingCustomerCredit(
             customerId: 'c1', currencyCode: 'INR'),
         200);
+  });
+
+  test('reduceInvoice from a stale form: only what is still owed, rest is credit',
+      () async {
+    final p = _prod();
+    await ProductService.insertProduct(p);
+    await InvoiceService.insertInvoice(_invoice(
+        id: 'x', number: '9', customer: _cust(), items: [_item(p, 5)]));
+    await PaymentService.addPayment(
+        invoice: (await InvoiceService.getInvoiceById('x'))!,
+        amountPaid: 250,
+        datePaid: DateTime(2026, 3, 2));
+    final stale = (await InvoiceService.getInvoiceById('x'))!; // owes 250
+    for (final id in ['a', 'b']) {
+      await ReturnService.createCreditNote(
+          creditNote: _creditNote(
+              id: id,
+              original: stale,
+              items: [_item(p, 2)],
+              settlement: CreditSettlement.reduceInvoice),
+          originalInvoice: stale);
+    }
+    final now = (await InvoiceService.getInvoiceById('x'))!;
+    expect(now.amountPaid, 500);
+    expect(now.outstandingBalance, 0);
+    expect(
+        await ReturnService.getRemainingCustomerCredit(
+            customerId: 'c1', currencyCode: 'INR'),
+        150);
   });
 
   test('refund settlement with immediate full payout drains the credit', () async {
@@ -680,6 +710,50 @@ void main() {
     expect(finalNote.isDraft, isFalse);
     expect(finalNote.items.single.quantity, 3);
     expect(await db.query('invoices', where: "id = 'cn1'"), hasLength(1));
+  });
+
+  test('a second draft finalized from a stale form cannot return more than sold',
+      () async {
+    final original = await seedPaidInvoice(stock: 50, qty: 5); // stock 45
+    final product = original.items.first.product;
+    Invoice note(String id, List<double> qtys) => _creditNote(
+          id: id,
+          original: original,
+          items: [for (final q in qtys) _item(product, q)],
+          settlement: CreditSettlement.customerCredit,
+        );
+    for (final id in ['a', 'b']) {
+      await InvoiceService.insertInvoice(note(id, [5])
+        ..invoiceNumber = null
+        ..isDraft = true);
+    }
+    Future<void> finalize(String id, List<double> qtys) =>
+        ReturnService.createCreditNote(
+            creditNote: note(id, qtys), originalInvoice: original, replaceDraft: true);
+    Matcher left(double qty) => throwsA(
+        isA<ReturnExceedsLeftException>().having((e) => e.left, 'left', qty));
+
+    await finalize('a', [3]);
+    await expectLater(finalize('b', [5]), left(2));
+    // Two lines of one product count together.
+    await expectLater(finalize('b', [1.5, 1]), left(0.5));
+    expect((await InvoiceService.getInvoiceById('b'))!.isDraft, isTrue);
+    expect((await ProductService.getProductById('p1'))!.stock, 48);
+    expect(
+        await ReturnService.getRemainingCustomerCredit(
+            customerId: 'c1', currencyCode: 'INR'),
+        300);
+
+    await finalize('b', [2]);
+    expect((await ProductService.getProductById('p1'))!.stock, 50);
+    // Voiding one frees its quantity again.
+    await ReturnService.voidCreditNote('a');
+    // No float tail in the message: 3 - 2.7 is 0.3.
+    await ReturnService.createCreditNote(creditNote: note('d', [2.7]));
+    await expectLater(ReturnService.createCreditNote(creditNote: note('e', [1])), left(0.3));
+    await ReturnService.voidCreditNote('d');
+    await ReturnService.createCreditNote(creditNote: note('c', [3]));
+    expect((await ProductService.getProductById('p1'))!.stock, 50);
   });
 
   test('draft credit note: void / trash only trash it; restore brings it back',
