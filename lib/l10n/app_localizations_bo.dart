@@ -273,6 +273,32 @@ class AppLocalizationsBo extends AppLocalizations {
   String get buyMeCoffeeLabel => 'Buy me a coffee';
 
   @override
+  String get supportInvoisoTitle => 'Invoiso གོང་འཕེལ་ལ་རོགས་རམ་གནང་རོགས།';
+
+  @override
+  String get supportInvoisoMessage =>
+      'Invoiso ཡིས་ཁྱེད་ཀྱི་ལས་ཀ་ལས་སླ་རུ་བཏང་ན, འདིའི་གོང་འཕེལ་ལ་ཞལ་འདེབས་གནང་བར་བསམ་བློ་གཏོང་རོགས། ཞལ་འདེབས་རེ་རེས་ལས་གཞི་ལེགས་བཅོས་དང་ཚང་མར་རིན་མེད་དུ་འཇོག་པར་ཕན་ཐོགས་ཡོད།';
+
+  @override
+  String get supportCoffeeHint => 'བྱང་བུའི་སྤྲོད་ཐབས། རྒྱལ་ཁབ་གང་ནས་ཀྱང་ཆོག';
+
+  @override
+  String get supportGithubLabel => 'GitHub ཐོག་རོགས་སྐྱོར།';
+
+  @override
+  String get supportGithubHint => 'GitHub རྩིས་ཁྲ་དགོས།';
+
+  @override
+  String get supportUpiLabel => 'UPI ཐོག་ཞལ་འདེབས།';
+
+  @override
+  String get supportUpiHint => 'རྒྱ་གར། UPI ཉེར་སྤྱོད་གང་རུང་།';
+
+  @override
+  String get supportLinkFailedMessage =>
+      'བརྡ་འཚོལ་ཆས་ཁ་ཕྱེ་མ་ཐུབ། སྦྲེལ་ཐག་འདི་འདྲ་བཤུས་བྱས་ནས་རང་གིས་ཁ་ཕྱེ་རོགས།';
+
+  @override
   String get dashboardLogoutTooltip => 'ཕྱིར་འཐོན།';
 
   @override
@@ -339,7 +365,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get dashboardReviewAction => 'བསྐྱར་ཞིབ།';
 
   @override
-  String get dashboardSupportAction => 'རོགས་སྐྱོར།';
+  String get dashboardSupportAction => 'ཞལ་འདེབས།';
 
   @override
   String get dashboardOverviewTitle => 'ཚོད་ལྟའི་ངོས་སྤྱི་བཤད།';

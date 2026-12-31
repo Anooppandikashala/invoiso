@@ -7,12 +7,12 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:invoiso/l10n/app_localizations.dart';
 import 'package:invoiso/widgets/product_batches_dialog.dart';
 import 'package:invoiso/widgets/discovery_banner.dart';
+import 'package:invoiso/widgets/support_options.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:invoiso/common/constants.dart';
-import 'package:invoiso/common/app_config.dart';
 import 'package:invoiso/services/licensing/licence_service.dart';
 import 'package:invoiso/services/templates/template_pack_store.dart';
 import 'package:invoiso/providers/app_config_provider.dart';
@@ -1070,11 +1070,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                             ),
                             Tooltip(
                               message: AppLocalizations.of(context)!
-                                  .buyMeCoffeeLabel,
+                                  .supportInvoisoTitle,
                               child: InkWell(
-                                onTap: () => launchUrl(
-                                    Uri.parse(AppConfig.buyMeCoffee),
-                                    mode: LaunchMode.externalApplication),
+                                onTap: () => showSupportDialog(context),
                                 borderRadius: BorderRadius.circular(6),
                                 child: const Padding(
                                   padding: EdgeInsets.all(6),
@@ -1182,11 +1180,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       Center(
                         child: Tooltip(
                           message: AppLocalizations.of(context)!
-                              .buyMeCoffeeLabel,
+                              .supportInvoisoTitle,
                           child: InkWell(
-                            onTap: () => launchUrl(
-                                Uri.parse(AppConfig.buyMeCoffee),
-                                mode: LaunchMode.externalApplication),
+                            onTap: () => showSupportDialog(context),
                             borderRadius: BorderRadius.circular(6),
                             child: const Padding(
                               padding: EdgeInsets.all(6),
@@ -2078,9 +2074,8 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
           ? AppLocalizations.of(context)!.dashboardReviewAction
           : AppLocalizations.of(context)!.dashboardSupportAction,
       onAction: () async {
-        final uri = Uri.parse(isReviewMilestone
-            ? 'https://invoiso.co.in/review.html'
-            : 'https://buymeacoffee.com/anoopp');
+        if (!isReviewMilestone) return showSupportDialog(context);
+        final uri = Uri.parse('https://invoiso.co.in/review.html');
         if (await canLaunchUrl(uri)) await launchUrl(uri);
       },
       actionColor: const Color(0xFF92400E),

@@ -263,6 +263,31 @@ class AppLocalizationsZh extends AppLocalizations {
   String get buyMeCoffeeLabel => 'Buy me a coffee';
 
   @override
+  String get supportInvoisoTitle => '帮助 Invoiso 成长';
+
+  @override
+  String get supportInvoisoMessage =>
+      '如果 Invoiso 让您的工作更轻松，欢迎为它的开发出一份力。每一份捐助都能帮助我们改进项目，并让它对所有人保持免费。';
+
+  @override
+  String get supportCoffeeHint => '银行卡付款，任何国家/地区';
+
+  @override
+  String get supportGithubLabel => '在 GitHub 上赞助';
+
+  @override
+  String get supportGithubHint => '需要 GitHub 账号';
+
+  @override
+  String get supportUpiLabel => '通过 UPI 捐助';
+
+  @override
+  String get supportUpiHint => '印度，任意 UPI 应用';
+
+  @override
+  String get supportLinkFailedMessage => '无法打开浏览器。请复制此链接并自行打开：';
+
+  @override
   String get dashboardLogoutTooltip => '退出登录';
 
   @override
@@ -326,7 +351,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dashboardReviewAction => '评价';
 
   @override
-  String get dashboardSupportAction => '支持';
+  String get dashboardSupportAction => '捐助';
 
   @override
   String get dashboardOverviewTitle => '仪表盘概览';
