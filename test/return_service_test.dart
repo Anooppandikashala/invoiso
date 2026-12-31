@@ -486,6 +486,84 @@ void main() {
         0);
   });
 
+  // #164: note, restock and settlement are saved together or not at all.
+  Future<void> failInsertsInto(String table) => db.execute(
+      'CREATE TRIGGER fail_$table BEFORE INSERT ON $table '
+      "BEGIN SELECT RAISE(ABORT, 'boom'); END");
+
+  for (final (settlement, table) in [
+    (CreditSettlement.reduceInvoice, 'invoice_payments'),
+    // 300 returned, 200 owed: the payment saves, then the excess credit fails.
+    (CreditSettlement.reduceInvoice, 'customer_credits'),
+    (CreditSettlement.customerCredit, 'customer_credits'),
+    (CreditSettlement.refund, 'refunds'),
+  ]) {
+    test('${settlement.key}: failed $table write saves nothing, retry saves one note',
+        () async {
+      final p = _prod(price: 100, stock: 50);
+      await ProductService.insertProduct(p);
+      await InvoiceService.insertInvoice(_invoice(
+          id: 'i1', number: '00000001', customer: _cust(), items: [_item(p, 10)]));
+      var original = (await InvoiceService.getInvoiceById('i1'))!;
+      await PaymentService.addPayment(
+          invoice: original, amountPaid: 800, datePaid: DateTime(2026, 3, 2));
+      original = (await InvoiceService.getInvoiceById('i1'))!;
+
+      Future<void> save() => ReturnService.createCreditNote(
+            creditNote: _creditNote(
+                id: 'cn1',
+                original: original,
+                items: [_item(p, 3)],
+                settlement: settlement),
+            originalInvoice: original,
+            immediateRefund: settlement == CreditSettlement.refund
+                ? (amount: 300, method: 'Cash', date: DateTime(2026, 3, 10), notes: null)
+                : null,
+          );
+
+      await failInsertsInto(table);
+      await expectLater(save(), throwsA(isA<DatabaseException>()));
+      expect(await InvoiceService.getInvoiceById('cn1'), isNull);
+      expect((await ProductService.getProductById('p1'))!.stock, 40);
+      expect((await InvoiceService.getInvoiceById('i1'))!.amountPaid, 800);
+      expect(await db.query('customer_credits'), isEmpty);
+      expect(await db.query('refunds'), isEmpty);
+
+      await db.execute('DROP TRIGGER fail_$table');
+      await save();
+      expect((await ProductService.getProductById('p1'))!.stock, 43);
+      expect(await db.query('invoices', where: "type = 'Credit Note'"),
+          hasLength(1));
+    });
+  }
+
+  test('failed payment leaves the customer credit unused', () async {
+    final original = await seedPaidInvoice(price: 100, qty: 10);
+    await ReturnService.createCreditNote(
+      creditNote: _creditNote(
+        id: 'cn1',
+        original: original,
+        items: [_item(original.items.first.product, 5)], // 500 credit
+        settlement: CreditSettlement.customerCredit,
+      ),
+      originalInvoice: original,
+    );
+    final p2 = _prod(id: 'p2', price: 100, stock: 20);
+    await ProductService.insertProduct(p2);
+    await InvoiceService.insertInvoice(_invoice(
+        id: 'i2', number: '00000002', customer: _cust(), items: [_item(p2, 8)]));
+    final inv2 = (await InvoiceService.getInvoiceById('i2'))!;
+
+    await failInsertsInto('invoice_payments');
+    await expectLater(
+        ReturnService.applyCustomerCreditToInvoice(invoice: inv2, amount: 500),
+        throwsA(isA<DatabaseException>()));
+    expect(
+        await ReturnService.getRemainingCustomerCredit(
+            customerId: 'c1', currencyCode: 'INR'),
+        500);
+  });
+
   test('voidCreditNote reverses stock and settlement', () async {
     final original = await seedPaidInvoice(stock: 50, qty: 10); // stock 40
     final cn = _creditNote(

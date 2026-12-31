@@ -1,3 +1,4 @@
+import 'package:sqflite/sqflite.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:invoiso/common/common.dart';
@@ -18,21 +19,22 @@ class PaymentService {
   // ─────────────────────────────────────────────
   // Add a payment — all snapshot fields computed inside a transaction.
   // Returns the fully populated InvoicePayment that was persisted.
+  // [ex]: the caller's open transaction, to save the payment as part of it.
   static Future<InvoicePayment> addPayment({
     required Invoice invoice,
     required double amountPaid,
     required DateTime datePaid,
     String? paymentMethod,
     String? notes,
+    DatabaseExecutor? ex,
   }) async {
     // A draft isn't a committed sale — it takes money once finalized.
     if (invoice.isDraft) {
       throw StateError('Draft ${invoice.id} cannot take payments; finalize it first');
     }
-    final db = await _dbHelper.database;
     late InvoicePayment saved;
 
-    await db.transaction((txn) async {
+    Future<void> save(DatabaseExecutor txn) async {
       // 1. Snapshot: total already paid before this installment
       final sumResult = await txn.rawQuery(
         'SELECT COALESCE(SUM(amount_paid), 0.0) AS total FROM invoice_payments WHERE invoice_id = ?',
@@ -78,8 +80,11 @@ class PaymentService {
 
       await txn.insert('invoice_payments', saved.toMap());
       AppLogger.d(_tag, 'Payment added: ${saved.receiptNumber} — ₹$amountPaid');
-    });
+    }
 
+    await (ex != null
+        ? save(ex)
+        : (await _dbHelper.database).transaction(save));
     return saved;
   }
 
@@ -206,8 +211,8 @@ class PaymentService {
   // ─────────────────────────────────────────────
   // Fetch all payments for an invoice, oldest first
   static Future<List<InvoicePayment>> getPaymentsForInvoice(
-      String invoiceId) async {
-    final db = await _dbHelper.database;
+      String invoiceId, {DatabaseExecutor? ex}) async {
+    final db = ex ?? await _dbHelper.database;
     final rows = await db.query(
       'invoice_payments',
       where: 'invoice_id = ?',

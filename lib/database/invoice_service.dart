@@ -511,8 +511,8 @@ class InvoiceService {
 
   // ─────────────────────────────────────────────
   // Fetch Invoice with Items
-  static Future<Invoice?> getInvoiceById(String id) async {
-    final db = await dbHelper.database;
+  static Future<Invoice?> getInvoiceById(String id, {DatabaseExecutor? ex}) async {
+    final db = ex ?? await dbHelper.database;
 
     final invoiceData = await db.query(
       'invoices',
@@ -584,7 +584,7 @@ class InvoiceService {
       }
     }
 
-    final payments = await PaymentService.getPaymentsForInvoice(id);
+    final payments = await PaymentService.getPaymentsForInvoice(id, ex: ex);
 
     return Invoice(
       id: id,

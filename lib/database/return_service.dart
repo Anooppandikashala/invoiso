@@ -64,49 +64,52 @@ class ReturnService {
       }
       await InvoiceTotalService.store(txn, invoiceId: creditNote.id);
       await _restock(txn, creditNote, direction: 1);
-    });
 
-    // Settlement — each step is self-contained, run after the row is committed.
-    switch (settlement) {
-      case CreditSettlement.reduceInvoice:
-        // As it is now: it may have been paid since the form loaded it.
-        final current = originalInvoice == null
-            ? null
-            : await InvoiceService.getInvoiceById(originalInvoice.id);
-        final applied = current == null
-            ? 0.0
-            : math.min(total, current.outstandingBalance);
-        if (current != null && applied > _eps) {
-          await PaymentService.addPayment(
-            invoice: current,
-            amountPaid: applied,
-            datePaid: creditNote.date,
-            paymentMethod: 'Credit Note',
-            notes: _creditNoteRef(creditNote),
-          );
-        }
-        if (total - applied > _eps) {
-          await _insertCredit(db, creditNote, total - applied);
-        }
-        break;
-      case CreditSettlement.customerCredit:
-        await _insertCredit(db, creditNote, total);
-        break;
-      case CreditSettlement.refund:
-        await _insertCredit(db, creditNote, total);
-        if (immediateRefund != null && immediateRefund.amount > _eps) {
-          await recordRefund(
-            creditNote: creditNote,
-            amount: immediateRefund.amount,
-            method: immediateRefund.method,
-            date: immediateRefund.date,
-            notes: immediateRefund.notes,
-          );
-        }
-        break;
-      case null:
-        break;
-    }
+      // Settlement — in the same transaction: a failure here leaves no note
+      // and no restock behind, so Save can simply be pressed again (#164).
+      switch (settlement) {
+        case CreditSettlement.reduceInvoice:
+          // As it is now: it may have been paid since the form loaded it.
+          final current = originalInvoice == null
+              ? null
+              : await InvoiceService.getInvoiceById(originalInvoice.id, ex: txn);
+          final applied = current == null
+              ? 0.0
+              : math.min(total, current.outstandingBalance);
+          if (current != null && applied > _eps) {
+            await PaymentService.addPayment(
+              invoice: current,
+              amountPaid: applied,
+              datePaid: creditNote.date,
+              paymentMethod: 'Credit Note',
+              notes: _creditNoteRef(creditNote),
+              ex: txn,
+            );
+          }
+          if (total - applied > _eps) {
+            await _insertCredit(txn, creditNote, total - applied);
+          }
+          break;
+        case CreditSettlement.customerCredit:
+          await _insertCredit(txn, creditNote, total);
+          break;
+        case CreditSettlement.refund:
+          await _insertCredit(txn, creditNote, total);
+          if (immediateRefund != null && immediateRefund.amount > _eps) {
+            await recordRefund(
+              creditNote: creditNote,
+              amount: immediateRefund.amount,
+              method: immediateRefund.method,
+              date: immediateRefund.date,
+              notes: immediateRefund.notes,
+              ex: txn,
+            );
+          }
+          break;
+        case null:
+          break;
+      }
+    });
 
     AppLogger.d(
         _tag, 'Credit note ${creditNote.invoiceNumber} (${settlement?.key})');
@@ -137,6 +140,7 @@ class ReturnService {
   // ─────────────────────────────────────────────────────────────────────
   // Refund against a credit note. Also serves "convert customer credit to a
   // refund" — both consume the credit note's unused credit and pay out.
+  // [ex]: the caller's open transaction.
   // ─────────────────────────────────────────────────────────────────────
   static Future<Refund> recordRefund({
     required Invoice creditNote,
@@ -144,14 +148,14 @@ class ReturnService {
     required DateTime date,
     String? method,
     String? notes,
+    DatabaseExecutor? ex,
   }) async {
     if (amount <= _eps) {
       throw ArgumentError.value(amount, 'amount', 'must be positive');
     }
-    final db = await _dbHelper.database;
     late Refund saved;
 
-    await db.transaction((txn) async {
+    Future<void> save(DatabaseExecutor txn) async {
       final creditRows = await txn.query('customer_credits',
           where: 'source_id = ?',
           whereArgs: [creditNote.id],
@@ -191,7 +195,11 @@ class ReturnService {
         notes: notes,
       );
       await txn.insert('refunds', saved.toMap());
-    });
+    }
+
+    await (ex != null
+        ? save(ex)
+        : (await _dbHelper.database).transaction(save));
 
     AppLogger.d(_tag, 'Refund ${saved.receiptNumber} — $amount');
     return saved;
@@ -239,17 +247,17 @@ class ReturnService {
         orderBy: 'created_at ASC, rowid ASC',
       );
       consumed = await _consume(txn, rows, amount);
+      if (consumed > _eps) {
+        await PaymentService.addPayment(
+          invoice: invoice,
+          amountPaid: consumed,
+          datePaid: invoice.date,
+          paymentMethod: 'Customer Credit',
+          notes: 'Applied from credit note(s)',
+          ex: txn,
+        );
+      }
     });
-
-    if (consumed > _eps) {
-      await PaymentService.addPayment(
-        invoice: invoice,
-        amountPaid: consumed,
-        datePaid: invoice.date,
-        paymentMethod: 'Customer Credit',
-        notes: 'Applied from credit note(s)',
-      );
-    }
     return consumed;
   }
 
