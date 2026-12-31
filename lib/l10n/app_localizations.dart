@@ -594,6 +594,54 @@ abstract class AppLocalizations {
   /// **'Buy me a coffee'**
   String get buyMeCoffeeLabel;
 
+  /// No description provided for @supportInvoisoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Help Invoiso Grow'**
+  String get supportInvoisoTitle;
+
+  /// No description provided for @supportInvoisoMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'If Invoiso makes your work easier, consider contributing to its development. Every contribution helps us improve the project and keep it free for everyone.'**
+  String get supportInvoisoMessage;
+
+  /// No description provided for @supportCoffeeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Card payment, any country'**
+  String get supportCoffeeHint;
+
+  /// No description provided for @supportGithubLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sponsor on GitHub'**
+  String get supportGithubLabel;
+
+  /// No description provided for @supportGithubHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs a GitHub account'**
+  String get supportGithubHint;
+
+  /// No description provided for @supportUpiLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Contribute via UPI'**
+  String get supportUpiLabel;
+
+  /// No description provided for @supportUpiHint.
+  ///
+  /// In en, this message translates to:
+  /// **'India, any UPI app'**
+  String get supportUpiHint;
+
+  /// No description provided for @supportLinkFailedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the browser. Copy this link and open it yourself:'**
+  String get supportLinkFailedMessage;
+
   /// No description provided for @dashboardLogoutTooltip.
   ///
   /// In en, this message translates to:
@@ -711,7 +759,7 @@ abstract class AppLocalizations {
   /// No description provided for @dashboardSupportAction.
   ///
   /// In en, this message translates to:
-  /// **'Support'**
+  /// **'Contribute'**
   String get dashboardSupportAction;
 
   /// No description provided for @dashboardOverviewTitle.

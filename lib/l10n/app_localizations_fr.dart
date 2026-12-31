@@ -276,6 +276,32 @@ class AppLocalizationsFr extends AppLocalizations {
   String get buyMeCoffeeLabel => 'Buy me a coffee';
 
   @override
+  String get supportInvoisoTitle => 'Aidez Invoiso à grandir';
+
+  @override
+  String get supportInvoisoMessage =>
+      'Si Invoiso vous facilite le travail, envisagez de contribuer à son développement. Chaque contribution nous aide à améliorer le projet et à le garder gratuit pour tous.';
+
+  @override
+  String get supportCoffeeHint => 'Paiement par carte, tous pays';
+
+  @override
+  String get supportGithubLabel => 'Sponsoriser sur GitHub';
+
+  @override
+  String get supportGithubHint => 'Compte GitHub nécessaire';
+
+  @override
+  String get supportUpiLabel => 'Contribuer via UPI';
+
+  @override
+  String get supportUpiHint => 'Inde, toute application UPI';
+
+  @override
+  String get supportLinkFailedMessage =>
+      'Impossible d\'ouvrir le navigateur. Copiez ce lien et ouvrez-le vous-même :';
+
+  @override
   String get dashboardLogoutTooltip => 'Déconnexion';
 
   @override
@@ -343,7 +369,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dashboardReviewAction => 'Avis';
 
   @override
-  String get dashboardSupportAction => 'Soutenir';
+  String get dashboardSupportAction => 'Contribuer';
 
   @override
   String get dashboardOverviewTitle => 'Aperçu du tableau de bord';

@@ -274,6 +274,32 @@ class AppLocalizationsNe extends AppLocalizations {
   String get buyMeCoffeeLabel => 'Buy me a coffee';
 
   @override
+  String get supportInvoisoTitle => 'Invoiso लाई अघि बढ्न मद्दत गर्नुहोस्';
+
+  @override
+  String get supportInvoisoMessage =>
+      'Invoiso ले तपाईंको काम सजिलो बनाउँछ भने, यसको विकासमा योगदान गर्ने विचार गर्नुहोस्। हरेक योगदानले प्रोजेक्टलाई अझ राम्रो बनाउन र सबैका लागि निःशुल्क राख्न मद्दत गर्छ।';
+
+  @override
+  String get supportCoffeeHint => 'कार्डबाट भुक्तानी, जुनसुकै देशबाट';
+
+  @override
+  String get supportGithubLabel => 'GitHub मा स्पोन्सर गर्नुहोस्';
+
+  @override
+  String get supportGithubHint => 'GitHub खाता चाहिन्छ';
+
+  @override
+  String get supportUpiLabel => 'UPI बाट योगदान गर्नुहोस्';
+
+  @override
+  String get supportUpiHint => 'भारत, जुनसुकै UPI एप';
+
+  @override
+  String get supportLinkFailedMessage =>
+      'ब्राउजर खोल्न सकिएन। यो लिङ्क कपी गरेर आफैं खोल्नुहोस्:';
+
+  @override
   String get dashboardLogoutTooltip => 'लगआउट';
 
   @override
@@ -339,7 +365,7 @@ class AppLocalizationsNe extends AppLocalizations {
   String get dashboardReviewAction => 'समीक्षा गर्नुहोस्';
 
   @override
-  String get dashboardSupportAction => 'सहयोग गर्नुहोस्';
+  String get dashboardSupportAction => 'योगदान गर्नुहोस्';
 
   @override
   String get dashboardOverviewTitle => 'ड्यासबोर्ड अवलोकन';
