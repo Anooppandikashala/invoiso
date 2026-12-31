@@ -23,7 +23,7 @@ class PayablesAging {
       if (owed <= InvoiceCalculator.moneyEpsilon) continue;
       final d = InvoiceCalculator.daysOverdue(dueDate: b.dueDate, asOf: now);
       detail.add(AgedReceivable(
-        invoiceId: (b.billNumber ?? '').isEmpty ? '—' : b.billNumber!,
+        documentNumber: (b.billNumber ?? '').isEmpty ? '—' : b.billNumber!,
         customerName: b.supplierName,
         outstanding: owed,
         daysOverdue: d,

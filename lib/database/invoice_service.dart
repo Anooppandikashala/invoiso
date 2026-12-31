@@ -12,17 +12,19 @@ import 'package:invoiso/domain/invoice_calculator.dart';
 import 'package:invoiso/database/product_service.dart';
 import 'package:invoiso/models/additional_cost.dart';
 import 'package:invoiso/models/custom_field_value.dart';
+import 'package:invoiso/models/draft_payment.dart';
 import 'package:invoiso/models/invoice.dart';
 import 'package:invoiso/models/product.dart';
 import 'package:invoiso/models/customer.dart';
 import 'package:invoiso/models/invoice_item.dart';
 import 'package:invoiso/models/invoice_list_filter.dart';
 import 'package:invoiso/models/invoice_payment.dart';
-import 'package:invoiso/repositories/invoice_repository.dart' show DashboardFinancials;
+import 'package:invoiso/repositories/invoice_repository.dart' show CurrencyTotals, DashboardFinancials;
 import 'package:invoiso/utils/app_date.dart';
 import 'package:invoiso/utils/app_logger.dart';
 import 'database_helper.dart';
 import 'payment_service.dart';
+import 'package:invoiso/utils/stock_qty.dart';
 
 const _tag = 'InvoiceService';
 
@@ -86,6 +88,7 @@ class InvoiceService {
         'converted_to_invoice_id': invoice.convertedToInvoiceId,
         'converted_from_invoice_id': invoice.convertedFromInvoiceId,
         'is_draft': invoice.isDraft ? 1 : 0,
+        'draft_payment': invoice.isDraft ? invoice.draftPayment?.toJson() : null,
       });
 
       for (var item in invoice.items) {
@@ -152,7 +155,7 @@ class InvoiceService {
           if (await BatchService.tracksProduct(product.id, ex: txn)) {
             await _takeFromBatch(txn, invoice, item);
           } else {
-            final newStock = product.stock - item.quantity.round();
+            final newStock = stockQty(product.stock - stockQty(item.quantity));
             await ProductService.updateProductStock(product.id, newStock, ex: txn);
           }
         }
@@ -175,7 +178,7 @@ class InvoiceService {
     final batch = preBatch
         ? await BatchService.defaultBatch(productId, ex: txn)
         : await BatchService.pickForSale(productId, preferredBatchId: item.batchId, ex: txn);
-    await BatchService.moveForSale(batch.id, -item.quantity.round(),
+    await BatchService.moveForSale(batch.id, -stockQty(item.quantity),
         invoiceId: invoice.id, date: invoice.date, ex: txn);
     if (preBatch || batch.id == savedBatchId) return;
     item.batchId = batch.id;
@@ -300,6 +303,7 @@ class InvoiceService {
           'credit_settlement': invoice.creditSettlement?.key,
           'invoice_number': invoice.invoiceNumber,
           'is_draft': invoice.isDraft ? 1 : 0,
+          'draft_payment': invoice.isDraft ? invoice.draftPayment?.toJson() : null,
         },
         where: 'id = ?',
         whereArgs: [invoice.id],
@@ -360,8 +364,7 @@ class InvoiceService {
           final product = await ProductService.getProductById(
               oldItem['product_id'] as String, ex: txn);
           if (product != null && !product.unlimitedStock) {
-            final rawQty = oldItem['quantity'];
-            final oldQty = rawQty is int ? rawQty : (rawQty as double).round();
+            final oldQty = stockQty(oldItem['quantity'] as num);
             if (await BatchService.tracksProduct(product.id, ex: txn)) {
               await BatchService.reconcileProduct(product.id, ex: txn);
               final batch = await BatchService.pickForReturn(product.id,
@@ -370,7 +373,7 @@ class InvoiceService {
                   invoiceId: invoice.id, date: invoice.date,
                   notes: 'invoice update reversal', ex: txn);
             } else {
-              final restoredStock = product.stock + oldQty;
+              final restoredStock = stockQty(product.stock + oldQty);
               await ProductService.updateProductStock(product.id, restoredStock, ex: txn);
             }
           }
@@ -399,7 +402,7 @@ class InvoiceService {
                   savedBatchId: savedBatch[item.id],
                   preBatch: item.batchId == null && preBatchProducts.contains(product.id));
             } else {
-              final newStock = product.stock - item.quantity.round();
+              final newStock = stockQty(product.stock - stockQty(item.quantity));
               await ProductService.updateProductStock(product.id, newStock, ex: txn);
             }
           }
@@ -632,6 +635,7 @@ class InvoiceService {
       creditSettlement:
           CreditSettlementExtension.fromKey(i['credit_settlement'] as String?),
       isDraft: (i['is_draft'] as int?) == 1,
+      draftPayment: DraftPayment.fromJson(i['draft_payment'] as String?),
     );
   }
 
@@ -748,9 +752,12 @@ class InvoiceService {
     final (where, whereArgs) =
         _listWhere(searchQuery, filterType, customerId, filter);
     final order = orderAscending ? 'ASC' : 'DESC';
-    final orderClause = orderBy == 'customer_name'
-        ? 'customer_name COLLATE NOCASE $order, id'
-        : '$orderBy $order, id'; // id: same names/dates keep their place across pages
+    final orderClause = switch (orderBy) {
+      'customer_name' => 'customer_name COLLATE NOCASE $order, id',
+      // Recently added: old notes have a random id, which sorts above every number.
+      'id' => 'rowid $order',
+      _ => '$orderBy $order, id', // id: same names/dates keep their place across pages
+    };
 
     final invoiceMaps = await db.query(
       'invoices',
@@ -835,7 +842,8 @@ class InvoiceService {
       }
     }
     // Drafts owe nothing yet — keep them out of due-date / payment filters.
-    if (filter.dueDate != 'all' ||
+    if (filter.hideDrafts ||
+        filter.dueDate != 'all' ||
         (filter.paymentStatus != 'all' && filter.paymentStatus != 'declined')) {
       whereParts.add('is_draft = 0');
     }
@@ -1035,14 +1043,14 @@ class InvoiceService {
           await BatchService.reconcileProduct(productId, ex: txn);
           final batch = await BatchService.pickForReturn(productId,
               batchId: item['batch_id'] as String?, ex: txn);
-          await BatchService.moveForSale(batch.id, (item['quantity'] as num).round(),
+          await BatchService.moveForSale(batch.id, stockQty(item['quantity'] as num),
               invoiceId: id, date: DateTime.now(), notes: 'invoice void', ex: txn);
           continue;
         }
         await txn.rawUpdate(
-          'UPDATE products SET stock = stock + ? '
+          'UPDATE products SET stock = ROUND(stock + ?, 3) '
           'WHERE id = ? AND (unlimited_stock IS NULL OR unlimited_stock = 0)',
-          [(item['quantity'] as num).round(), item['product_id']],
+          [stockQty(item['quantity'] as num), item['product_id']],
         );
       }
       await _unlinkSourceQuotation(txn, id);
@@ -1180,6 +1188,7 @@ class InvoiceService {
           convertedToInvoiceId: map['converted_to_invoice_id'] as String?,
           convertedFromInvoiceId: map['converted_from_invoice_id'] as String?,
           isDraft: (map['is_draft'] as int?) == 1,
+          draftPayment: DraftPayment.fromJson(map['draft_payment'] as String?),
         ),
       );
     }
@@ -1217,7 +1226,7 @@ class InvoiceService {
   // ─────────────────────────────────────────────
   // Dashboard-specific targeted queries
 
-  /// Returns invoice count, total revenue collected, and total outstanding
+  /// Returns invoice count, and revenue collected + outstanding per currency,
   /// using batch SQL — avoids loading full Invoice objects for summary data.
   /// Also every overdue invoice's count and the 10 oldest of them.
   static Future<DashboardFinancials> getDashboardFinancials() async {
@@ -1233,20 +1242,25 @@ class InvoiceService {
 
     // Revenue: pure SQL — no item loading needed
     final revenueResult = await db.rawQuery(
-      'SELECT COALESCE(SUM(ip.amount_paid), 0.0) as revenue '
+      "SELECT COALESCE(i.currency_code, 'INR') as code, "
+      'COALESCE(SUM(ip.amount_paid), 0.0) as revenue '
       'FROM invoice_payments ip '
       'JOIN invoices i ON ip.invoice_id = i.id '
       'WHERE i.type = ? AND i.deleted_at IS NULL '
       "AND i.is_draft = 0 AND (i.status IS NULL OR i.status != 'declined') "
-      "AND (ip.payment_method IS NULL OR ip.payment_method != '$badDebtPaymentMethod')",
+      "AND (ip.payment_method IS NULL OR ip.payment_method != '$badDebtPaymentMethod') "
+      'GROUP BY code',
       ['Invoice'],
     );
-    final revenue = (revenueResult.first['revenue'] as num?)?.toDouble() ?? 0.0;
+    final revenue = {
+      for (final r in revenueResult)
+        r['code'] as String: (r['revenue'] as num).toDouble(),
+    };
 
     // Outstanding: invoice rows + payments (2 queries, no N+1)
     final invoiceRows = await db.query(
       'invoices',
-      columns: ['id', 'total_amount', 'due_date'],
+      columns: ['id', 'total_amount', 'due_date', 'currency_code', 'currency_symbol'],
       where: "type = ? AND deleted_at IS NULL AND is_draft = 0 "
           "AND (status IS NULL OR status != 'declined')",
       whereArgs: ['Invoice'],
@@ -1256,8 +1270,7 @@ class InvoiceService {
     if (invoiceRows.isEmpty) {
       return (
         count: count,
-        revenue: revenue,
-        outstanding: 0.0,
+        totals: <CurrencyTotals>[],
         overdueCount: 0,
         overdue: <Invoice>[],
       );
@@ -1280,14 +1293,17 @@ class InvoiceService {
           (row['paid'] as num).toDouble();
     }
 
-    double outstanding = 0.0;
+    final outstanding = <String, double>{};
+    final symbols = <String, String>{};
     final overdueIds = <String>[]; // oldest due date first
     for (final inv in invoiceRows) {
       final invId = inv['id'] as String;
       final total = (inv['total_amount'] as num).toDouble();
       final paid = paidByInvoice[invId] ?? 0.0;
       final due = InvoiceCalculator.outstanding(total: total, paid: paid);
-      outstanding += due;
+      final code = inv['currency_code'] as String? ?? 'INR';
+      symbols[code] ??= inv['currency_symbol'] as String? ?? '₹';
+      outstanding[code] = (outstanding[code] ?? 0) + due;
       if (InvoiceCalculator.isOverdue(
           dueDate: DateTime.tryParse(inv['due_date'] as String? ?? ''),
           outstanding: due)) {
@@ -1307,8 +1323,15 @@ class InvoiceService {
 
     return (
       count: count,
-      revenue: revenue,
-      outstanding: outstanding,
+      totals: [
+        for (final MapEntry(key: code, value: symbol) in symbols.entries)
+          (
+            code: code,
+            symbol: symbol,
+            revenue: revenue[code] ?? 0.0,
+            outstanding: outstanding[code]!,
+          ),
+      ],
       overdueCount: overdueIds.length,
       overdue: overdue,
     );
@@ -1343,7 +1366,7 @@ class InvoiceService {
       where: includeDeliveryNotes
           ? 'deleted_at IS NULL'
           : "deleted_at IS NULL AND type != 'Delivery Note'",
-      orderBy: 'id DESC',
+      orderBy: 'rowid DESC', // as in getInvoicesPaginated
       limit: limit,
     );
     return _buildInvoiceList(rows);
@@ -1412,7 +1435,8 @@ class InvoiceService {
   }
 
   /// Revenue grouped by month for the last [months] calendar months.
-  /// Returns rows with keys 'month' (YYYY-MM string) and 'revenue' (double).
+  /// Returns rows with keys 'month' (YYYY-MM string), 'revenue' (double) and
+  /// 'currency_code' — one row per month and currency.
   static Future<List<Map<String, dynamic>>> getMonthlyRevenue(
       {int months = 6}) async {
     final db = await dbHelper.database;
@@ -1421,6 +1445,7 @@ class InvoiceService {
         '${cutoff.year.toString().padLeft(4, '0')}-${cutoff.month.toString().padLeft(2, '0')}-01';
     final rows = await db.rawQuery(
       "SELECT substr(ip.date_paid, 1, 7) as month, "
+      "COALESCE(i.currency_code, 'INR') as currency_code, "
       "COALESCE(SUM(ip.amount_paid), 0.0) as revenue "
       "FROM invoice_payments ip "
       "JOIN invoices i ON ip.invoice_id = i.id "
@@ -1428,24 +1453,27 @@ class InvoiceService {
       "AND (i.status IS NULL OR i.status != 'declined') "
       "AND (ip.payment_method IS NULL OR ip.payment_method != '$badDebtPaymentMethod') "
       "AND substr(ip.date_paid, 1, 10) >= ? "
-      "GROUP BY substr(ip.date_paid, 1, 7) "
+      "GROUP BY 1, 2 "
       "ORDER BY month ASC",
       [cutoffStr],
     );
     return rows
         .map((r) => {
               'month': r['month'] as String,
-              'revenue': (r['revenue'] as num).toDouble()
+              'revenue': (r['revenue'] as num).toDouble(),
+              'currency_code': r['currency_code'] as String,
             })
         .toList();
   }
 
-  /// Top [limit] customers by total payments received.
+  /// Top [limit] customers of each currency by total payments received.
   static Future<List<Map<String, dynamic>>> getTopCustomers(
       {int limit = 5}) async {
     final db = await dbHelper.database;
     final rows = await db.rawQuery(
-      'SELECT i.customer_name, '
+      // MAX(i.date): customer_name comes from the customer's latest invoice.
+      'SELECT i.customer_name, MAX(i.date), '
+      "COALESCE(i.currency_code, 'INR') as currency_code, "
       "COALESCE(SUM(CASE WHEN ip.payment_method = '$badDebtPaymentMethod' "
       'THEN 0 ELSE ip.amount_paid END), 0.0) as total_paid, '
       'COUNT(DISTINCT i.id) as invoice_count '
@@ -1453,16 +1481,19 @@ class InvoiceService {
       'LEFT JOIN invoice_payments ip ON i.id = ip.invoice_id '
       "WHERE i.type = 'Invoice' AND i.deleted_at IS NULL AND i.is_draft = 0 "
       "AND (i.status IS NULL OR i.status != 'declined') "
-      'GROUP BY i.customer_name '
-      'ORDER BY total_paid DESC, invoice_count DESC '
-      'LIMIT ?',
-      [limit],
+      "GROUP BY COALESCE(NULLIF(i.customer_id, ''), i.customer_name), 3 "
+      'ORDER BY total_paid DESC, invoice_count DESC',
     );
+    final perCurrency = <Object?, int>{};
     return rows
+        .where((r) => (perCurrency[r['currency_code']] =
+                (perCurrency[r['currency_code']] ?? 0) + 1) <=
+            limit)
         .map((r) => {
               'customer_name': r['customer_name'] as String? ?? '',
               'total_paid': (r['total_paid'] as num).toDouble(),
               'invoice_count': (r['invoice_count'] as int?) ?? 0,
+              'currency_code': r['currency_code'] as String,
             })
         .toList();
   }

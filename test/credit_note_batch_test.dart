@@ -13,6 +13,7 @@ import 'package:invoiso/models/customer.dart';
 import 'package:invoiso/models/invoice.dart';
 import 'package:invoiso/models/invoice_item.dart';
 import 'package:invoiso/models/product.dart';
+import 'package:invoiso/models/refund.dart';
 
 final _product = Product(
     id: 'vac', name: 'PPR Vaccine', description: '', price: 230, stock: 0,
@@ -61,8 +62,8 @@ void main() {
     await db.close();
   });
 
-  Future<int> batchStock(String id) async => (await BatchService.getById(id))!.stock;
-  Future<int> total() async => (await ProductService.getProductById('vac'))!.stock;
+  Future<num> batchStock(String id) async => (await BatchService.getById(id))!.stock;
+  Future<num> total() async => (await ProductService.getProductById('vac'))!.stock;
 
   test('return goes to the batch it was sold from; void takes it out again', () async {
     await InvoiceService.insertInvoice(
@@ -80,6 +81,18 @@ void main() {
     await ReturnService.voidCreditNote('cn1');
     expect(await batchStock(later), 6);
     expect(await total(), 16);
+  });
+
+  test('returns are capped per batch, not only per product', () async {
+    await InvoiceService.insertInvoice(_sale('i1', [
+      InvoiceItem(product: _product, quantity: 2, batchId: soon),
+      InvoiceItem(product: _product, quantity: 3, batchId: later),
+    ]));
+    await expectLater(
+        ReturnService.createCreditNote(creditNote: _cn('cn1',
+            [InvoiceItem(product: _product, quantity: 3, batchId: soon)], against: 'i1')),
+        throwsA(isA<ReturnExceedsLeftException>().having((e) => e.left, 'left', 2)));
+    expect(await total(), 15);
   });
 
   test('not restocked: no batch moves', () async {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:invoiso/backup/auto_backup.dart';
 import 'package:invoiso/backup/backup_manager.dart';
 import 'package:invoiso/common/common.dart';
 import 'package:invoiso/database/company_registry_service.dart';
@@ -18,6 +19,7 @@ class _BackupManagementScreenState extends State<BackupManagementScreen> {
   final BackupManager _backupManager = BackupManager();
   List<BackupInfo> _backups = [];
   bool _isLoading = false;
+  AutoBackupSchedule _schedule = const AutoBackupSchedule();
 
   @override
   void initState() {
@@ -32,7 +34,13 @@ class _BackupManagementScreenState extends State<BackupManagementScreen> {
       final companyId =
           await CompanyRegistryService.getActiveCompanyId() ?? defaultCompanyId;
       final backups = await _backupManager.getBackupList(companyId);
-      if (mounted) setState(() => _backups = backups);
+      final schedule = await AutoBackup.schedule();
+      if (mounted) {
+        setState(() {
+          _backups = backups;
+          _schedule = schedule;
+        });
+      }
     } catch (e) {
       if (!mounted) return;
       _showErrorDialog(AppLocalizations.of(context)!.backupLoadErrorMessage(e.toString()));
@@ -251,6 +259,8 @@ class _BackupManagementScreenState extends State<BackupManagementScreen> {
                   ),
                 ),
 
+                _buildAutoBackupCard(),
+
                 const Divider(),
 
                 // Backup list
@@ -277,6 +287,117 @@ class _BackupManagementScreenState extends State<BackupManagementScreen> {
                 ),
               ],
             ),
+    );
+  }
+
+  Future<void> _setSchedule(AutoBackupSchedule schedule) async {
+    setState(() => _schedule = schedule);
+    try {
+      await AutoBackup.saveSchedule(schedule);
+    } catch (e) {
+      _showErrorDialog(e.toString());
+    }
+  }
+
+  // Automatic backups: how often, then the day and time that fit it.
+  Widget _buildAutoBackupCard() {
+    final l10n = AppLocalizations.of(context)!;
+    final muted = TextStyle(
+        fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant);
+    final last = _backupManager.lastAutoBackup(_backups);
+    final error = AutoBackup.lastError;
+    final s = _schedule;
+    final time = TimeOfDay(hour: s.hour, minute: s.minute);
+    final lang = Localizations.localeOf(context).languageCode;
+    final weekday =
+        DateFormat.EEEE(DateFormat.localeExists(lang) ? lang : 'en');
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 900),
+        child: Card(
+          margin: const EdgeInsets.fromLTRB(32, 4, 32, 12),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: 16,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    const Icon(Icons.schedule),
+                    Text(l10n.backupAutoTitle,
+                        style: const TextStyle(fontWeight: FontWeight.w600)),
+                    DropdownButton<AutoBackupEvery>(
+                      value: s.every,
+                      items: [
+                        for (final (every, label) in [
+                          (AutoBackupEvery.off, l10n.backupAutoOff),
+                          (AutoBackupEvery.hourly, l10n.backupAutoHourly),
+                          (AutoBackupEvery.daily, l10n.backupAutoDaily),
+                          (AutoBackupEvery.weekly, l10n.backupAutoWeekly),
+                          (AutoBackupEvery.monthly, l10n.backupAutoMonthly),
+                        ])
+                          DropdownMenuItem(value: every, child: Text(label)),
+                      ],
+                      onChanged: (v) => _setSchedule(s.copyWith(every: v)),
+                    ),
+                    if (s.every == AutoBackupEvery.weekly)
+                      DropdownButton<int>(
+                        value: s.weekday,
+                        items: [
+                          for (var d = 1; d <= 7; d++)
+                            // 1 January 2024 was a Monday.
+                            DropdownMenuItem(
+                                value: d,
+                                child: Text(weekday.format(DateTime(2024, 1, d)))),
+                        ],
+                        onChanged: (v) => _setSchedule(s.copyWith(weekday: v)),
+                      ),
+                    if (s.every == AutoBackupEvery.monthly)
+                      DropdownButton<int>(
+                        value: s.monthDay,
+                        items: [
+                          for (var d = 1; d <= 31; d++)
+                            DropdownMenuItem(
+                                value: d, child: Text(l10n.backupAutoDayOfMonth(d))),
+                        ],
+                        onChanged: (v) => _setSchedule(s.copyWith(monthDay: v)),
+                      ),
+                    if (s.every != AutoBackupEvery.off &&
+                        s.every != AutoBackupEvery.hourly)
+                      OutlinedButton.icon(
+                        icon: const Icon(Icons.access_time, size: 18),
+                        label: Text(time.format(context)),
+                        onPressed: () async {
+                          final picked = await showTimePicker(
+                              context: context, initialTime: time);
+                          if (picked == null || !mounted) return;
+                          _setSchedule(s.copyWith(
+                              hour: picked.hour, minute: picked.minute));
+                        },
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(l10n.backupAutoNote, style: muted),
+                const SizedBox(height: 4),
+                error != null
+                    ? Text(l10n.backupAutoFailedMessage(error),
+                        style: muted.copyWith(
+                            color: Theme.of(context).colorScheme.error))
+                    : Text(
+                        last == null
+                            ? l10n.backupAutoNoneYet
+                            : l10n.backupAutoLast(
+                                DateFormat('MMM dd, yyyy HH:mm').format(last)),
+                        style: muted),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 

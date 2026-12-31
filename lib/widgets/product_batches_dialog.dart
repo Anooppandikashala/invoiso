@@ -11,6 +11,7 @@ import 'package:invoiso/models/product_batch.dart';
 import 'package:invoiso/providers/repositories.dart';
 import 'package:invoiso/utils/formatters.dart';
 import 'package:invoiso/widgets/purchase_batch_fields.dart';
+import 'package:invoiso/utils/stock_qty.dart';
 
 /// Batch-wise stock (BatchStockPlan.md P6): a product's batches — list, add,
 /// edit, adjust stock (logged), remove an empty one, and the product's
@@ -124,12 +125,12 @@ class _ProductBatchesDialogState extends ConsumerState<_ProductBatchesDialog> {
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // A count: whole number, zero or more.
+              // A count: zero or more.
               TextField(
                 controller: qty,
                 autofocus: true,
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: AppFormatters.stockInput,
                 decoration: InputDecoration(
                     labelText: l10n.productBatchesNewStockLabel, errorText: error),
               ),
@@ -143,7 +144,7 @@ class _ProductBatchesDialogState extends ConsumerState<_ProductBatchesDialog> {
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.actionCancel)),
             FilledButton(
-                onPressed: () => int.tryParse(qty.text.trim()) == null
+                onPressed: () => parseStockQty(qty.text) == null
                     ? setDialogState(() => error = l10n.purchaseBillMgmtInvalidValueMessage)
                     : Navigator.pop(ctx, true),
                 child: Text(l10n.actionSave)),
@@ -151,7 +152,7 @@ class _ProductBatchesDialogState extends ConsumerState<_ProductBatchesDialog> {
         ),
       ),
     );
-    final n = int.tryParse(qty.text.trim());
+    final n = parseStockQty(qty.text);
     if (ok == true && n != null) {
       await ref.read(batchRepositoryProvider).adjustBatch(b.id, n,
           reason: reason.text.trim().isEmpty ? null : reason.text.trim());
@@ -210,8 +211,8 @@ class _ProductBatchesDialogState extends ConsumerState<_ProductBatchesDialog> {
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: opening,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      inputFormatters: AppFormatters.stockInput,
                       decoration: InputDecoration(
                           labelText: l10n.productBatchesOpeningStockLabel,
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(8))),
@@ -244,7 +245,7 @@ class _ProductBatchesDialogState extends ConsumerState<_ProductBatchesDialog> {
                       : b?.purchaseCost,
                 );
                 final repo = ref.read(batchRepositoryProvider);
-                final openingQty = int.tryParse(opening.text.trim()) ?? 0;
+                final openingQty = parseStockQty(opening.text) ?? 0;
                 final saved = b == null
                     ? await repo.addBatch(details, openingQty)
                     : await repo.updateBatch(details);
@@ -551,7 +552,7 @@ class _ProductBatchesDialogState extends ConsumerState<_ProductBatchesDialog> {
                   else ...[
                     Text(
                         '${l10n.productColumnsStockLabel}: '
-                        '${batches.fold<int>(0, (s, b) => s + b.stock)}',
+                        '${stockQty(batches.fold<num>(0, (s, b) => s + b.stock))}',
                         style: const TextStyle(fontWeight: FontWeight.w600)),
                     const SizedBox(height: 12),
                     table(batches),

@@ -566,7 +566,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get labelProduct => 'Product';
 
   @override
-  String dashboardStockLabel(int count) {
+  String dashboardStockLabel(num count) {
     return 'Stock: $count';
   }
 
@@ -730,7 +730,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createInvoiceInsufficientStockTitle => 'Insufficient Stock';
 
   @override
-  String createInvoiceInsufficientStockMessage(int stock, double qty) {
+  String createInvoiceInsufficientStockMessage(num stock, double qty) {
     return 'Only $stock unit(s) available. Add $qty anyway?';
   }
 
@@ -749,7 +749,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createInvoiceUnlimitedStockLabel => 'Unlimited Stock';
 
   @override
-  String createInvoiceAvailableStockLabel(int stock) {
+  String createInvoiceAvailableStockLabel(num stock) {
     return 'Available Stock: $stock';
   }
 
@@ -2985,7 +2985,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get reportsInvoiceIdLabel => 'Invoice ID';
+  String get reportsInvoiceIdLabel => 'Invoice Number';
 
   @override
   String get reportsInvoicedLabel => 'Invoiced';
@@ -3237,7 +3237,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportsRankByRevenueLabel => 'Rank: Revenue';
 
   @override
-  String get reportsReferenceColumnLabel => 'Reference';
+  String get reportsReferenceColumnLabel => 'Document Number';
 
   @override
   String get reportsSalesColumnLabel => 'Sales';
@@ -5800,7 +5800,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String invoiceBatchShortMessage(String batch, int stock, int qty) {
+  String invoiceBatchShortMessage(String batch, num stock, num qty) {
     return 'Batch $batch has only $stock left for $qty. Split the rest across the next batches (earliest expiry first), or add anyway?';
   }
 
@@ -8063,4 +8063,76 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fieldNotOnInvoiceHelper => 'Not shown on invoice';
+
+  @override
+  String get accessibilityIdleLogoutLabel => 'Log Out When Idle';
+
+  @override
+  String get accessibilityIdleLogoutSubtitle =>
+      'Logs out after this long without a click, key press or scroll. Unsaved work is lost. None = stay logged in.';
+
+  @override
+  String accessibilityIdleLogoutMinutes(int count) {
+    return '$count minutes';
+  }
+
+  @override
+  String get accessibilityIdleLogoutOneHour => '1 hour';
+
+  @override
+  String get backupAutoTitle => 'Automatic backup';
+
+  @override
+  String get backupAutoOff => 'Off';
+
+  @override
+  String get backupAutoHourly => 'Every hour';
+
+  @override
+  String get backupAutoDaily => 'Every day';
+
+  @override
+  String get backupAutoWeekly => 'Every week';
+
+  @override
+  String get backupAutoMonthly => 'Every month';
+
+  @override
+  String backupAutoDayOfMonth(int day) {
+    return 'Day $day';
+  }
+
+  @override
+  String get backupAutoNote =>
+      'Runs while the app is open; if one is missed, you are asked at the next login. The newest 5 are kept, plus one for each of the last 7 days. Backups you create yourself are never deleted.';
+
+  @override
+  String get backupAutoNoneYet => 'No automatic backup yet';
+
+  @override
+  String backupAutoLast(String date) {
+    return 'Last automatic backup: $date';
+  }
+
+  @override
+  String backupAutoFailedMessage(String error) {
+    return 'Automatic backup failed: $error';
+  }
+
+  @override
+  String get backupMissedTitle => 'Backup missed';
+
+  @override
+  String get backupFailedTitle => 'Backup failed';
+
+  @override
+  String backupMissedBody(String date) {
+    return 'The automatic backup planned for $date was not made, because this company was not open in the app at that time.';
+  }
+
+  @override
+  String get backupNowQuestion => 'Do you want to back up now?';
+
+  @override
+  String get backupNowButton => 'Back Up Now';
 }

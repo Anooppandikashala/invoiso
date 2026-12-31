@@ -1,11 +1,18 @@
 import 'package:invoiso/models/invoice.dart';
 import 'package:invoiso/models/invoice_list_filter.dart';
 
-/// Dashboard totals; [overdue] = the 10 oldest of the [overdueCount].
-typedef DashboardFinancials = ({
-  int count,
+/// Money collected and still owed in one currency.
+typedef CurrencyTotals = ({
+  String code,
+  String symbol,
   double revenue,
   double outstanding,
+});
+
+/// Dashboard totals, one [CurrencyTotals] per currency used; [overdue] = the 10 oldest of the [overdueCount].
+typedef DashboardFinancials = ({
+  int count,
+  List<CurrencyTotals> totals,
   int overdueCount,
   List<Invoice> overdue,
 });

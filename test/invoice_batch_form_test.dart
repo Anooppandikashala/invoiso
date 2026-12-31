@@ -136,7 +136,7 @@ void main() {
           .expand((i) => i.items)
           .toList();
 
-  Future<int> stockOf(String id) async => (await BatchService.getById(id))!.stock;
+  Future<num> stockOf(String id) async => (await BatchService.getById(id))!.stock;
 
   Invoice source(String id, List<InvoiceItem> items, {String type = 'Invoice', bool draft = false}) =>
       Invoice(id: id, customer: customer, items: items, date: DateTime.now(),

@@ -168,6 +168,29 @@ void main() {
     expect(File(quoteDraft.path).existsSync(), isTrue); // quotation keeps its own
   });
 
+  test('ids and names from a crafted backup never delete outside the photos', () async {
+    final decoy = File(join(tmp.path, 'decoy', 'keep.txt'));
+    await decoy.create(recursive: true);
+    final photo = File(join(tmp.path, 'company_a', '7', 'a.jpg'));
+    await photo.create(recursive: true);
+
+    for (final id in [join('..', 'decoy'), decoy.parent.path, '']) {
+      await InvoiceAttachmentService.deleteAll(id);
+      expect(await decoy.exists(), isTrue, reason: id);
+      expect(await photo.exists(), isTrue, reason: id);
+    }
+
+    await db.insert('invoice_attachments', InvoiceAttachment(
+        id: 'x', invoiceId: '7', fileName: join('..', '..', 'decoy', 'keep.txt'),
+        isPublic: false, sortOrder: 0, createdAt: DateTime(2026)).toMap());
+    await InvoiceAttachmentService.sync('7', []);
+    expect(await InvoiceAttachmentService.listFor('7'), isEmpty);
+    expect(await decoy.exists(), isTrue);
+
+    await InvoiceAttachmentService.deleteAll('7');
+    expect(await photo.exists(), isFalse);
+  });
+
   test('countsFor and deleteAll', () async {
     final path = await picked('a.jpg', w: 50, h: 50);
     await InvoiceAttachmentService.sync('1', [

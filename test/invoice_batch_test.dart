@@ -63,8 +63,8 @@ void main() {
     await db.close();
   });
 
-  Future<int> batchStock(String id) async => (await BatchService.getById(id))!.stock;
-  Future<int> total() async => (await ProductService.getProductById('vac'))!.stock;
+  Future<num> batchStock(String id) async => (await BatchService.getById(id))!.stock;
+  Future<num> total() async => (await ProductService.getProductById('vac'))!.stock;
 
   test('no batch picked: earliest expiry; batch and its details saved on the line', () async {
     await InvoiceService.insertInvoice(_doc('i1', [InvoiceItem(product: _product, quantity: 4)]));

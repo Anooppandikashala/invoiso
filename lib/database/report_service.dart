@@ -20,12 +20,14 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import 'package:invoiso/common/constants.dart';
+import 'package:invoiso/utils/stock_qty.dart';
 export 'package:invoiso/models/report_models.dart';
 
 // ─── Internal row ─────────────────────────────────────────────────────────────
 
 class _InvRow {
   final String id;
+  final String number; // shown to the user; [id] is internal
   final String customerKey;
   final String customerName;
   final String date;
@@ -46,6 +48,7 @@ class _InvRow {
 
   const _InvRow({
     required this.id,
+    required this.number,
     required this.customerKey,
     required this.customerName,
     required this.date,
@@ -157,6 +160,7 @@ class ReportService {
       'invoices',
       columns: [
         'id',
+        'invoice_number',
         'customer_id',
         'customer_name',
         'date',
@@ -227,6 +231,7 @@ class ReportService {
 
       return _InvRow(
         id: id,
+        number: inv['invoice_number'] as String? ?? id,
         customerKey: CustomerIdentity.key(
           id: inv['customer_id'] as String?,
           name: inv['customer_name'] as String?,
@@ -743,7 +748,7 @@ class ReportService {
       final daysOverdue =
           InvoiceCalculator.daysOverdue(dueDate: dueDate, asOf: now);
       result.add(AgedReceivable(
-        invoiceId: r.id,
+        documentNumber: r.number,
         customerName: r.customerName,
         outstanding: r.outstanding,
         daysOverdue: daysOverdue,
@@ -1330,7 +1335,9 @@ class ReportService {
     if (rows.isEmpty) return [];
 
     final db = await _db.database;
-    final f = AppDate.dateKeyStart(from);
+    // Bare day key: payment / refund dates have no time, so a `T00:00` key would
+    // put the first day's into the opening balance.
+    final f = AppDate.dateKey(from);
     final t = AppDate.dateKeyEnd(to);
     final byCurrency = <String, List<_InvRow>>{};
     for (final row in rows) {
@@ -1383,7 +1390,7 @@ class ReportService {
             date: invoice.date,
             order: 0,
             type: 'Invoice',
-            reference: invoice.id,
+            reference: invoice.number,
             description: 'Invoice raised',
             debit: invoice.total,
             credit: 0,
@@ -1402,22 +1409,24 @@ class ReportService {
       for (final payment in paymentRows) {
         final invoice = invoicesById[payment['invoice_id'] as String];
         if (invoice == null) continue;
+        final method = payment['payment_method'] as String?;
+        // The credit note's own line below already lowers the balance.
+        if (method == 'Credit Note' || method == 'Customer Credit') continue;
         final date = payment['date_paid'] as String? ?? '';
         final amount = (payment['amount_paid'] as num?)?.toDouble() ?? 0;
         if (date.compareTo(f) < 0) {
           opening -= amount;
         } else if (date.compareTo(t) <= 0) {
-          final method = payment['payment_method'] as String?;
           if (method == badDebtPaymentMethod) {
             final reason = payment['notes'] as String? ?? '';
             drafts.add(_StatementLineDraft(
               date: date,
               order: 1,
               type: 'Written off',
-              reference: invoice.id,
+              reference: invoice.number,
               description: reason.isEmpty
-                  ? 'Written off for ${invoice.id}'
-                  : 'Written off for ${invoice.id} ($reason)',
+                  ? 'Written off for ${invoice.number}'
+                  : 'Written off for ${invoice.number} ($reason)',
               debit: 0,
               credit: amount,
             ));
@@ -1428,10 +1437,10 @@ class ReportService {
             date: date,
             order: 1,
             type: 'Payment',
-            reference: payment['receipt_number'] as String? ?? invoice.id,
+            reference: payment['receipt_number'] as String? ?? invoice.number,
             description: method == null || method.isEmpty
-                ? 'Payment for ${invoice.id}'
-                : 'Payment for ${invoice.id} ($method)',
+                ? 'Payment for ${invoice.number}'
+                : 'Payment for ${invoice.number} ($method)',
             debit: 0,
             credit: amount,
           ));
@@ -1448,7 +1457,7 @@ class ReportService {
             date: cn.date,
             order: 2,
             type: 'Credit Note',
-            reference: cn.id,
+            reference: cn.number,
             description: 'Credit note',
             debit: 0,
             credit: cn.total,
@@ -1467,7 +1476,7 @@ class ReportService {
             date: dn.date,
             order: 2,
             type: 'Debit Note',
-            reference: dn.id,
+            reference: dn.number,
             description: 'Debit note',
             debit: dn.total,
             credit: 0,
@@ -1478,6 +1487,7 @@ class ReportService {
       // Refunds against those credit notes → debit lines (cash paid back)
       if (cnRows.isNotEmpty) {
         final cnIds = cnRows.map((r) => r.id).toList();
+        final cnNumbers = {for (final r in cnRows) r.id: r.number};
         final cnPh = List.filled(cnIds.length, '?').join(',');
         final refundRows = await db.rawQuery(
           'SELECT credit_note_id, amount, date_refunded, refund_method '
@@ -1496,7 +1506,7 @@ class ReportService {
               date: date,
               order: 3,
               type: 'Refund',
-              reference: r['credit_note_id'] as String? ?? '',
+              reference: cnNumbers[r['credit_note_id']] ?? '',
               description: method == null || method.isEmpty
                   ? 'Refund'
                   : 'Refund ($method)',
@@ -1508,9 +1518,11 @@ class ReportService {
       }
 
       drafts.sort((a, b) {
-        final byDate = a.date.compareTo(b.date);
-        if (byDate != 0) return byDate;
-        return a.order.compareTo(b.order);
+        // By day: payments have no time, so they sorted above their invoice.
+        final byDay = a.date.split('T').first.compareTo(b.date.split('T').first);
+        if (byDay != 0) return byDay;
+        final byOrder = a.order.compareTo(b.order);
+        return byOrder != 0 ? byOrder : a.date.compareTo(b.date);
       });
 
       var running = opening;
@@ -1624,7 +1636,7 @@ class ReportService {
     return InventoryValuationSummary(
       stockValue: (r['stock_value'] as num).toDouble(),
       retailValue: (r['retail_value'] as num).toDouble(),
-      totalUnits: (r['total_units'] as num).toInt(),
+      totalUnits: stockQty(r['total_units'] as num),
       productCount: (r['product_count'] as num).toInt(),
       excludedCount: (excludedRows.first['excluded_count'] as num).toInt(),
     );
@@ -1646,7 +1658,7 @@ class ReportService {
         .map((r) => InventoryValuationRow(
               productId: r['id'] as String? ?? '',
               name: r['name'] as String? ?? '',
-              stock: (r['stock'] as num?)?.toInt() ?? 0,
+              stock: r['stock'] as num? ?? 0,
               purchasePrice: (r['purchase_price'] as num?)?.toDouble() ?? 0.0,
               price: (r['price'] as num?)?.toDouble() ?? 0.0,
               unit: r['unit'] as String? ?? '',
@@ -1806,7 +1818,7 @@ class ReportService {
             rows[i].unitCost.toStringAsFixed(2),
             rows[i].value.toStringAsFixed(2),
           ],
-        ['', 'Total', '', '', '', rows.fold<int>(0, (s, r) => s + r.batch.stock), '',
+        ['', 'Total', '', '', '', stockQty(rows.fold<num>(0, (s, r) => s + r.batch.stock)), '',
           rows.fold<double>(0, (s, r) => s + r.value).toStringAsFixed(2)],
       ]);
 
@@ -1823,7 +1835,7 @@ class ReportService {
             rows[i].unitCost.toStringAsFixed(2),
             rows[i].value.toStringAsFixed(2),
           ],
-        ['', 'Total', '', '', '', rows.fold<int>(0, (s, r) => s + r.batch.stock), '',
+        ['', 'Total', '', '', '', stockQty(rows.fold<num>(0, (s, r) => s + r.batch.stock)), '',
           rows.fold<double>(0, (s, r) => s + r.value).toStringAsFixed(2)],
       ]);
 
@@ -1882,7 +1894,7 @@ class ReportService {
             money(rows[i].unitCost),
             money(rows[i].value),
           ],
-        ['', 'Total', '', '', '', '${rows.fold<int>(0, (s, r) => s + r.batch.stock)}', '',
+        ['', 'Total', '', '', '', '${stockQty(rows.fold<num>(0, (s, r) => s + r.batch.stock))}', '',
           money(rows.fold<double>(0, (s, r) => s + r.value))],
       ],
       showFooterBranding: showFooterBranding,
@@ -2121,7 +2133,7 @@ class ReportService {
         [
           'Date',
           'Type',
-          'Reference',
+          'Document Number',
           'Description',
           'Debit',
           'Credit',
@@ -2179,10 +2191,10 @@ class ReportService {
     return buildQuotedCsv([
       payables
           ? ['Bill No', 'Supplier', 'Outstanding', 'Days Overdue']
-          : ['Invoice ID', 'Customer', 'Outstanding', 'Days Overdue'],
+          : ['Invoice Number', 'Customer', 'Outstanding', 'Days Overdue'],
       for (final r in list)
         [
-          r.invoiceId,
+          r.documentNumber,
           r.customerName,
           r.outstanding.toStringAsFixed(2),
           r.hasNoDueDate ? '' : r.daysOverdue,
@@ -2307,7 +2319,7 @@ class ReportService {
       );
 
       return InvoiceStatusRow(
-        id: r.id,
+        invoiceNumber: r.number,
         date: r.date,
         dueDate: r.dueDate,
         customerName: r.customerName,
@@ -2331,7 +2343,7 @@ class ReportService {
     return buildQuotedCsv([
       [
         'Date',
-        'Invoice ID',
+        'Invoice Number',
         'Customer',
         'Total',
         'Paid',
@@ -2342,7 +2354,7 @@ class ReportService {
       for (final r in list)
         [
           r.date,
-          r.id,
+          r.invoiceNumber,
           r.customerName,
           r.total.toStringAsFixed(2),
           r.paid.toStringAsFixed(2),
@@ -3017,7 +3029,7 @@ class ReportService {
             defaultColumnWidth: MeasuredOnceColumnWidth(),
             headers: [
               party,
-              payables ? 'Bill No' : 'Invoice ID',
+              payables ? 'Bill No' : 'Invoice Number',
               'Outstanding',
               'Days Overdue'
             ],
@@ -3025,7 +3037,7 @@ class ReportService {
               for (final r in detail)
                 [
                   r.customerName,
-                  r.invoiceId,
+                  r.documentNumber,
                   money(r.outstanding),
                   r.hasNoDueDate ? '-' : '${r.daysOverdue}',
                 ],
@@ -3419,7 +3431,7 @@ class ReportService {
             headers: [
               'SL',
               'Date',
-              'Invoice ID',
+              'Invoice Number',
               'Customer',
               'Total',
               'Paid',
@@ -3431,7 +3443,7 @@ class ReportService {
                 [
                   '${i + 1}',
                   fmtDate(list[i].date),
-                  list[i].id,
+                  list[i].invoiceNumber,
                   list[i].customerName,
                   money(list[i].total),
                   money(list[i].paid),

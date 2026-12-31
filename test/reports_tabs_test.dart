@@ -34,6 +34,7 @@ import 'package:invoiso/repositories/sqlite/sqlite_return_repository.dart';
 import 'package:invoiso/repositories/sqlite/sqlite_settings_repository.dart';
 import 'package:invoiso/screens/reports_screen.dart';
 import 'package:invoiso/services/backend_services.dart';
+import 'package:invoiso/widgets/copyable_text.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -512,7 +513,8 @@ void main() {
     expect(find.text('PERIOD'), findsNothing); // aging is as of today
     expect(find.text('Payables aging by supplier (as of today)'), findsOneWidget);
     expect(find.text('DUE-9'), findsOneWidget);
-    final row = find.ancestor(of: find.text('DUE-9'), matching: find.byType(Row)).first;
+    final row = find.ancestor(of: find.widgetWithText(CopyableText, 'DUE-9'),
+        matching: find.byType(Row)).first;
     expect(find.descendant(of: row, matching: find.text('31–60 days')), findsOneWidget);
   });
 
@@ -555,10 +557,30 @@ void main() {
     await settle(tester);
     await tester.tap(find.text('Statement Traders (1)').last);
     await settle(tester);
+    // Customer and supplier statements share the table: numbers are copyable.
+    expect(find.text('DOCUMENT NUMBER'), findsOneWidget);
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') copied = call.arguments['text'];
+      return null;
+    });
+    addTearDown(() => tester.binding.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, null));
+    tester
+        .widget<InkWell>(find
+            .descendant(
+                of: find.widgetWithText(CopyableText, 'ST-1'),
+                matching: find.byType(InkWell))
+            .first)
+        .onTap!();
+    await tester.pump();
+    expect(copied, 'ST-1');
 
     expect(find.text('Billed'), findsOneWidget);
     expect(find.text('ST-1'), findsOneWidget);
-    final row = find.ancestor(of: find.text('ST-1'), matching: find.byType(Row)).first;
+    final row = find.ancestor(of: find.widgetWithText(CopyableText, 'ST-1'),
+        matching: find.byType(Row)).first;
     expect(find.descendant(of: row, matching: find.textContaining('700')),
         findsNWidgets(2)); // credit + balance
   });

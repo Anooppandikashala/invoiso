@@ -550,7 +550,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get labelProduct => '产品';
 
   @override
-  String dashboardStockLabel(int count) {
+  String dashboardStockLabel(num count) {
     return '库存：$count';
   }
 
@@ -711,7 +711,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get createInvoiceInsufficientStockTitle => '库存不足';
 
   @override
-  String createInvoiceInsufficientStockMessage(int stock, double qty) {
+  String createInvoiceInsufficientStockMessage(num stock, double qty) {
     return '仅有 $stock 件库存。仍要添加 $qty 件吗？';
   }
 
@@ -730,7 +730,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get createInvoiceUnlimitedStockLabel => '无限库存';
 
   @override
-  String createInvoiceAvailableStockLabel(int stock) {
+  String createInvoiceAvailableStockLabel(num stock) {
     return '可用库存：$stock';
   }
 
@@ -3128,7 +3128,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reportsRankByRevenueLabel => '排序：收入';
 
   @override
-  String get reportsReferenceColumnLabel => '参考';
+  String get reportsReferenceColumnLabel => '单据编号';
 
   @override
   String get reportsSalesColumnLabel => '销售额';
@@ -5577,7 +5577,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String invoiceBatchShortMessage(String batch, int stock, int qty) {
+  String invoiceBatchShortMessage(String batch, num stock, num qty) {
     return '批次 $batch 仅剩 $stock，需要 $qty。将其余数量分配到后续批次（先到期的优先），还是仍然添加？';
   }
 
@@ -7759,4 +7759,76 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get fieldNotOnInvoiceHelper => '不显示在发票上';
+
+  @override
+  String get accessibilityIdleLogoutLabel => '闲置时自动退出登录';
+
+  @override
+  String get accessibilityIdleLogoutSubtitle =>
+      '在此时间内没有点击、按键或滚动则退出登录，未保存的内容会丢失。无 = 保持登录。';
+
+  @override
+  String accessibilityIdleLogoutMinutes(int count) {
+    return '$count 分钟';
+  }
+
+  @override
+  String get accessibilityIdleLogoutOneHour => '1 小时';
+
+  @override
+  String get backupAutoTitle => '自动备份';
+
+  @override
+  String get backupAutoOff => '关闭';
+
+  @override
+  String get backupAutoHourly => '每小时';
+
+  @override
+  String get backupAutoDaily => '每天';
+
+  @override
+  String get backupAutoWeekly => '每周';
+
+  @override
+  String get backupAutoMonthly => '每月';
+
+  @override
+  String backupAutoDayOfMonth(int day) {
+    return '$day 日';
+  }
+
+  @override
+  String get backupAutoNote =>
+      '应用打开时运行；如果错过备份，下次登录时会询问您。保留最新的 5 个，以及最近 7 天每天各一个。您自己创建的备份永远不会被删除。';
+
+  @override
+  String get backupAutoNoneYet => '尚无自动备份';
+
+  @override
+  String backupAutoLast(String date) {
+    return '上次自动备份：$date';
+  }
+
+  @override
+  String backupAutoFailedMessage(String error) {
+    return '自动备份失败：$error';
+  }
+
+  @override
+  String get backupMissedTitle => '错过了备份';
+
+  @override
+  String get backupFailedTitle => '备份失败';
+
+  @override
+  String backupMissedBody(String date) {
+    return '计划于 $date 的自动备份未完成，因为当时应用中未打开此公司。';
+  }
+
+  @override
+  String get backupNowQuestion => '现在要备份吗？';
+
+  @override
+  String get backupNowButton => '立即备份';
 }

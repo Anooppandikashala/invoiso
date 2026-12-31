@@ -37,6 +37,7 @@ import '../common/supported_currencies.dart';
 import 'package:invoiso/utils/error_handler.dart';
 import 'package:invoiso/utils/formatters.dart';
 import 'package:invoiso/widgets/apply_payment_dialog.dart' show paymentMethodLabel;
+import 'package:invoiso/widgets/copyable_text.dart';
 import 'package:invoiso/widgets/load_error.dart';
 
 // ─── Date preset enum ─────────────────────────────────────────────────────────
@@ -214,6 +215,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
 
   // Formatting
   final _fmtInt = NumberFormat('#,##0');
+  final _fmtStock = NumberFormat('#,##0.###');
 
   String? get _reportCurrencyCode =>
       _currencyScope == _CurrencyScope.selected ? _currencyCode : null;
@@ -848,7 +850,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                               child: Text(
                                   l10n.reportsNoCustomersMatchSearchMessage,
                                   style: TextStyle(
-                                      fontSize: 13,
+                                      fontSize: 14,
                                       color: Theme.of(context)
                                           .colorScheme
                                           .onSurfaceVariant)),
@@ -1227,7 +1229,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
               child: Text(AppLocalizations.of(context)!.reportsGstr1PanelNote,
                   style: TextStyle(
-                      fontSize: 12,
+                      fontSize: 14,
                       color: Theme.of(context).colorScheme.onSurfaceVariant)),
             ),
           // ── Currency scope ── (inventory is a single-currency snapshot)
@@ -1237,7 +1239,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               child: Text(
                   AppLocalizations.of(context)!.reportsCurrencySectionLabel,
                   style: TextStyle(
-                      fontSize: 11,
+                      fontSize: 13,
                       fontWeight: FontWeight.bold,
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                       letterSpacing: 0.8)),
@@ -1263,7 +1265,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               child: Text(
                   AppLocalizations.of(context)!.reportsPeriodSectionLabel,
                   style: TextStyle(
-                      fontSize: 11,
+                      fontSize: 13,
                       fontWeight: FontWeight.bold,
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                       letterSpacing: 0.8)),
@@ -1280,7 +1282,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                     child: Text(
                       '${_formatDate(_customFrom!)} –\n${_formatDate(_customTo!)}',
                       style: TextStyle(
-                          fontSize: 11,
+                          fontSize: 13,
                           color: Theme.of(context)
                               .colorScheme
                               .onSurfaceVariant,
@@ -1320,7 +1322,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             Expanded(
               child: Text(label,
                   style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       color: sel
                           ? Theme.of(context).colorScheme.onSurface
                           : Theme.of(context).colorScheme.onSurfaceVariant,
@@ -1361,7 +1363,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             const SizedBox(width: 10),
             Text(label,
                 style: TextStyle(
-                    fontSize: 13,
+                    fontSize: 14,
                     fontWeight: sel ? FontWeight.w600 : FontWeight.normal,
                     color: sel
                         ? primary
@@ -1393,7 +1395,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                     ? AppLocalizations.of(context)!.commonCustomEllipsisLabel
                     : _presetLabel(p),
                 style: TextStyle(
-                    fontSize: 13,
+                    fontSize: 14,
                     color: sel
                         ? Theme.of(context).colorScheme.onSurface
                         : Theme.of(context).colorScheme.onSurfaceVariant,
@@ -1485,7 +1487,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 Expanded(
                   child: Text(label,
                       style: TextStyle(
-                          fontSize: 12,
+                          fontSize: 14,
                           color:
                               Theme.of(context).colorScheme.onSurfaceVariant)),
                 ),
@@ -1542,7 +1544,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               Text(l10n.invoiceMgmtRowsPerPageLabel,
                   style: TextStyle(
                       color: Theme.of(context).colorScheme.onSurface,
-                      fontSize: 13)),
+                      fontSize: 14)),
               const SizedBox(width: 8),
               DropdownButton<int>(
                 value: pageSize,
@@ -1558,7 +1560,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               Text(l10n.reportsShowingRangeLabel(start, end, total),
                   style: TextStyle(
                       color: Theme.of(context).colorScheme.onSurface,
-                      fontSize: 13)),
+                      fontSize: 14)),
             ],
           ),
           Row(
@@ -1574,7 +1576,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               Text(l10n.invoiceMgmtPageOfLabel(currentPage + 1, totalPages),
                   style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      fontSize: 13,
+                      fontSize: 14,
                       color: Theme.of(context).colorScheme.onSurface)),
               IconButton(
                 icon: const Icon(Icons.chevron_right),
@@ -1614,7 +1616,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     return TextButton.icon(
       onPressed: _exporting ? null : () => _runExport(onTap),
       icon: Icon(_exporting ? Icons.hourglass_top : Icons.download_outlined, size: 16),
-      label: Text(label, style: const TextStyle(fontSize: 12)),
+      label: Text(label, style: const TextStyle(fontSize: 14)),
       style: TextButton.styleFrom(
         foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -1640,7 +1642,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             child: Text(
               message ?? AppLocalizations.of(context)!
                   .reportsMissingCostBannerMessage(_missingCostItemCount),
-              style: const TextStyle(fontSize: 12, color: Color(0xFF92400E)),
+              style: const TextStyle(fontSize: 14, color: Color(0xFF92400E)),
             ),
           ),
         ],
@@ -1794,7 +1796,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                       l10n.reportsInvoiceCountInPeriodLabel(
                           _kpi.invoiceCount, _currencyScopeLabel),
                       style: TextStyle(
-                          fontSize: 12,
+                          fontSize: 14,
                           color:
                               Theme.of(context).colorScheme.onSurfaceVariant),
                     ),
@@ -1893,7 +1895,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         child: Text(text,
             textAlign: TextAlign.right,
             style: TextStyle(
-                fontSize: 13,
+                fontSize: 14,
                 fontWeight: weight,
                 color: color ??
                     Theme.of(context).colorScheme.onSurfaceVariant)),
@@ -1912,7 +1914,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               flex: 2,
               child: Text(_formatMonthKey(p.month),
                   style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       color: Theme.of(context).colorScheme.onSurface))),
           _revenueCell(_fmtInt.format(p.invoiceCount), flex: 1),
           _revenueCell(_money(p.billed),
@@ -1957,7 +1959,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               flex: 2,
               child: Text(l10n.reportsTotalRowLabel,
                   style: const TextStyle(
-                      fontSize: 13, fontWeight: FontWeight.w700))),
+                      fontSize: 14, fontWeight: FontWeight.w700))),
           _revenueCell(_fmtInt.format(invoices),
               flex: 1, weight: FontWeight.w700),
           _revenueCell(_money(billed), weight: FontWeight.w700),
@@ -1995,7 +1997,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         const SizedBox(width: 6),
         Text(label,
             style: TextStyle(
-                fontSize: 12,
+                fontSize: 14,
                 color: Theme.of(context).colorScheme.onSurfaceVariant)),
       ],
     );
@@ -2076,7 +2078,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               getTitlesWidget: (value, _) => Text(
                 _abbreviateNum(value),
                 style: TextStyle(
-                    fontSize: 10,
+                    fontSize: 11,
                     color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
             ),
@@ -2098,13 +2100,13 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                     child: Text(
                       DateFormat('MMM yy').format(dt),
                       style: TextStyle(
-                          fontSize: 10,
+                          fontSize: 11,
                           color:
                               Theme.of(context).colorScheme.onSurfaceVariant),
                     ),
                   );
                 } catch (_) {
-                  return Text(m, style: const TextStyle(fontSize: 9));
+                  return Text(m, style: const TextStyle(fontSize: 10));
                 }
               },
             ),
@@ -2119,7 +2121,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                   : l10n.dashboardCollectedLabel;
               return BarTooltipItem(
                 '$label\n${_money(rod.toY)}',
-                const TextStyle(color: Colors.white, fontSize: 12),
+                const TextStyle(color: Colors.white, fontSize: 14),
               );
             },
           ),
@@ -2215,7 +2217,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                                 l10n.reportsTotalInvoicesCountLabel(
                                     _status.total),
                                 style: TextStyle(
-                                    fontSize: 12,
+                                    fontSize: 14,
                                     color: Theme.of(context)
                                         .colorScheme
                                         .onSurfaceVariant),
@@ -2381,7 +2383,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               color: const Color(0xFF22C55E),
               title: '${(_status.paid / total * 100).toStringAsFixed(0)}%',
               titleStyle: const TextStyle(
-                  fontSize: 12,
+                  fontSize: 14,
                   fontWeight: FontWeight.bold,
                   color: Colors.white),
               radius: 50,
@@ -2392,7 +2394,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               color: const Color(0xFFF59E0B),
               title: '${(_status.partial / total * 100).toStringAsFixed(0)}%',
               titleStyle: const TextStyle(
-                  fontSize: 12,
+                  fontSize: 14,
                   fontWeight: FontWeight.bold,
                   color: Colors.white),
               radius: 50,
@@ -2403,7 +2405,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               color: const Color(0xFFEF4444),
               title: '${(_status.unpaid / total * 100).toStringAsFixed(0)}%',
               titleStyle: const TextStyle(
-                  fontSize: 12,
+                  fontSize: 14,
                   fontWeight: FontWeight.bold,
                   color: Colors.white),
               radius: 50,
@@ -2425,10 +2427,10 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         const SizedBox(width: 8),
         Text('$label  ',
             style: TextStyle(
-                fontSize: 13, color: Theme.of(context).colorScheme.onSurface)),
+                fontSize: 14, color: Theme.of(context).colorScheme.onSurface)),
         Text('$count  ($pct%)',
             style: TextStyle(
-                fontSize: 13,
+                fontSize: 14,
                 fontWeight: FontWeight.bold,
                 color: Theme.of(context).colorScheme.onSurface)),
       ],
@@ -2497,23 +2499,21 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               flex: 3,
               child: Text(r.customerName,
                   style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       color: Theme.of(context).colorScheme.onSurface),
                   overflow: TextOverflow.ellipsis)),
           Expanded(
               flex: 3,
-              child: Text(r.invoiceId,
+              child: CopyableText(r.documentNumber,
                   style: TextStyle(
-                      fontSize: 12,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      fontFamily: 'monospace'),
-                  overflow: TextOverflow.ellipsis)),
+                      fontSize: 14,
+                      color: Theme.of(context).colorScheme.onSurface))),
           Expanded(
               flex: 2,
               child: Text(_money(r.outstanding),
                   textAlign: TextAlign.right,
                   style: const TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       fontWeight: FontWeight.w600,
                       color: Color(0xFFDC2626)))),
           Expanded(
@@ -2521,7 +2521,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               child: Text(r.hasNoDueDate ? '—' : l10n.reportsDaysCountLabel(d),
                   textAlign: TextAlign.right,
                   style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       color: Theme.of(context).colorScheme.onSurfaceVariant))),
           Expanded(
             flex: 2,
@@ -2535,7 +2535,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 ),
                 child: Text(bucketLabel,
                     style: TextStyle(
-                        fontSize: 11,
+                        fontSize: 13,
                         fontWeight: FontWeight.w600,
                         color: bucketColor)),
               ),
@@ -2589,7 +2589,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         child: Text(v == 0 ? '—' : _money(v),
             textAlign: TextAlign.right,
             style: TextStyle(
-                fontSize: 13,
+                fontSize: 14,
                 fontWeight: weight,
                 color: color ??
                     Theme.of(context).colorScheme.onSurfaceVariant)),
@@ -2610,7 +2610,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               child: Text(r.customerName,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       color: Theme.of(context).colorScheme.onSurface))),
           _agedMoneyCell(r.current),
           _agedMoneyCell(r.d0to30),
@@ -2652,7 +2652,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               flex: 3,
               child: Text(l10n.reportsTotalRowLabel,
                   style: const TextStyle(
-                      fontSize: 13, fontWeight: FontWeight.w700))),
+                      fontSize: 14, fontWeight: FontWeight.w700))),
           _agedMoneyCell(c, weight: FontWeight.w700),
           _agedMoneyCell(a30, weight: FontWeight.w700),
           _agedMoneyCell(a60, weight: FontWeight.w700),
@@ -2683,14 +2683,14 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               flex: 3,
               child: Text(l10n.reportsTotalRowLabel,
                   style: const TextStyle(
-                      fontSize: 13, fontWeight: FontWeight.w700))),
+                      fontSize: 14, fontWeight: FontWeight.w700))),
           const Expanded(flex: 3, child: SizedBox()),
           Expanded(
               flex: 2,
               child: Text(_money(total),
                   textAlign: TextAlign.right,
                   style: const TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       fontWeight: FontWeight.w700,
                       color: Color(0xFFDC2626)))),
           const Expanded(flex: 2, child: SizedBox()),
@@ -2845,7 +2845,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                       child: Text(
                         l10n.reportsTaxAccrualNote,
                         style: TextStyle(
-                            fontSize: 12,
+                            fontSize: 14,
                             color:
                                 Theme.of(context).colorScheme.onSurfaceVariant),
                       ),
@@ -2946,7 +2946,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               child: Text('$share%',
                   textAlign: TextAlign.right,
                   style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       color: Theme.of(context).colorScheme.onSurfaceVariant))),
         ],
       ),
@@ -2992,7 +2992,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               child: Text('100%',
                   textAlign: TextAlign.right,
                   style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       fontWeight: FontWeight.bold,
                       color: Theme.of(context).colorScheme.onSurfaceVariant))),
         ],
@@ -3022,7 +3022,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                   : Text(text,
                       textAlign: right ? TextAlign.right : TextAlign.left,
                       style: TextStyle(
-                          fontSize: 13,
+                          fontSize: 14,
                           fontWeight: bold ? FontWeight.w600 : FontWeight.normal,
                           color: cs.onSurface)),
             ),
@@ -3484,7 +3484,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 padding: const EdgeInsets.fromLTRB(56, 0, 20, 6),
                 child: Align(
                     alignment: Alignment.centerLeft,
-                    child: Text(issue(i), style: const TextStyle(fontSize: 13))),
+                    child: Text(issue(i), style: const TextStyle(fontSize: 14))),
               ),
             if (list.length > 50)
               Padding(
@@ -3512,7 +3512,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
             child: Text(l10n.reportsGstr1Subtitle,
                 style: TextStyle(
-                    fontSize: 12,
+                    fontSize: 14,
                     color: Theme.of(context).colorScheme.onSurfaceVariant)),
           ),
           _returnPeriodPicker(),
@@ -3787,7 +3787,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                                 child: Align(
                                     alignment: Alignment.centerLeft,
                                     child: Text(issue(i),
-                                        style: const TextStyle(fontSize: 13))),
+                                        style: const TextStyle(fontSize: 14))),
                               ),
                           ],
                         ),
@@ -3959,7 +3959,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
             child: Text(l10n.gstr3bSubtitle,
                 style: TextStyle(
-                    fontSize: 12,
+                    fontSize: 14,
                     color: Theme.of(context).colorScheme.onSurfaceVariant)),
           ),
           _returnPeriodPicker(),
@@ -4028,7 +4028,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               padding: const EdgeInsets.fromLTRB(20, 6, 20, 0),
               child: Text(l10n.gstr3bBlockedNote,
                   style: TextStyle(
-                      fontSize: 12,
+                      fontSize: 14,
                       color: Theme.of(context).colorScheme.onSurfaceVariant)),
             ),
             heading(l10n.gstr3b5Title),
@@ -4174,7 +4174,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       selected: selected,
       selectedColor: Theme.of(context).primaryColor.withValues(alpha: 0.12),
       labelStyle: TextStyle(
-        fontSize: 12,
+        fontSize: 14,
         fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
         color: selected
             ? Theme.of(context).primaryColor
@@ -4250,7 +4250,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                           width: 140,
                           child: Text(c.name,
                               style: TextStyle(
-                                  fontSize: 13,
+                                  fontSize: 14,
                                   color:
                                       Theme.of(context).colorScheme.onSurface),
                               overflow: TextOverflow.ellipsis),
@@ -4288,7 +4288,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                             _money(c.collected),
                             textAlign: TextAlign.right,
                             style: TextStyle(
-                                fontSize: 13,
+                                fontSize: 14,
                                 fontWeight: FontWeight.w600,
                                 color: Theme.of(context).primaryColor),
                           ),
@@ -4469,7 +4469,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 ),
                 child: Text(statement.currencyCode,
                     style: TextStyle(
-                        fontSize: 11,
+                        fontSize: 13,
                         fontWeight: FontWeight.w700,
                         color: Theme.of(context).primaryColor)),
               ),
@@ -4592,19 +4592,19 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               width: 48,
               child: Text('$rank',
                   style: TextStyle(
-                      fontSize: 12,
+                      fontSize: 14,
                       color: Theme.of(context).colorScheme.onSurfaceVariant))),
           Expanded(
               flex: 2,
               child: Text(_formatStoredDate(line.date),
                   style: TextStyle(
-                      fontSize: 12,
+                      fontSize: 14,
                       color: Theme.of(context).colorScheme.onSurfaceVariant))),
           Expanded(
               flex: 2,
               child: Text(line.type,
                   style: TextStyle(
-                      fontSize: 12,
+                      fontSize: 14,
                       fontWeight: FontWeight.w600,
                       color: line.type == 'Payment'
                           ? const Color(0xFF16A34A)
@@ -4613,26 +4613,26 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                               : Theme.of(context).primaryColor))),
           Expanded(
               flex: 3,
-              child: Text(line.reference,
+              child: CopyableText(line.reference,
                   style: TextStyle(
-                      fontSize: 12,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      fontFamily: 'monospace'),
-                  overflow: TextOverflow.ellipsis)),
+                      fontSize: 14,
+                      color: Theme.of(context).colorScheme.onSurface))),
           Expanded(
               flex: 4,
-              child: Text(line.description,
-                  style: TextStyle(
-                      fontSize: 12,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant),
-                  overflow: TextOverflow.ellipsis)),
+              // Selectable: a payment's invoice number is only here.
+              child: SelectionArea(
+                  child: Text(line.description,
+                      style: TextStyle(
+                          fontSize: 14,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant),
+                      overflow: TextOverflow.ellipsis))),
           Expanded(
               flex: 2,
               child: Text(
                   line.debit > 0 ? _statementMoney(statement, line.debit) : '-',
                   textAlign: TextAlign.right,
                   style: TextStyle(
-                      fontSize: 12,
+                      fontSize: 14,
                       color: Theme.of(context).colorScheme.onSurfaceVariant))),
           Expanded(
               flex: 2,
@@ -4642,13 +4642,13 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                       : '-',
                   textAlign: TextAlign.right,
                   style:
-                      const TextStyle(fontSize: 12, color: Color(0xFF16A34A)))),
+                      const TextStyle(fontSize: 14, color: Color(0xFF16A34A)))),
           Expanded(
               flex: 2,
               child: Text(_statementMoney(statement, line.balance),
                   textAlign: TextAlign.right,
                   style: TextStyle(
-                      fontSize: 12,
+                      fontSize: 14,
                       color: Theme.of(context).colorScheme.onSurface))),
         ],
       ),
@@ -4693,13 +4693,13 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               width: 48,
               child: Text('$rank',
                   style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       color: Theme.of(context).colorScheme.onSurfaceVariant))),
           Expanded(
               flex: 4,
               child: Text(c.name,
                   style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       color: Theme.of(context).colorScheme.onSurface),
                   overflow: TextOverflow.ellipsis)),
           Expanded(
@@ -4707,21 +4707,21 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               child: Text('${c.invoiceCount}',
                   textAlign: TextAlign.right,
                   style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       color: Theme.of(context).colorScheme.onSurfaceVariant))),
           Expanded(
               flex: 2,
               child: Text(_money(c.billed),
                   textAlign: TextAlign.right,
                   style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       color: Theme.of(context).colorScheme.onSurfaceVariant))),
           Expanded(
               flex: 2,
               child: Text(_money(c.collected),
                   textAlign: TextAlign.right,
                   style: const TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       fontWeight: FontWeight.w600,
                       color: Color(0xFF16A34A)))),
           Expanded(
@@ -4729,7 +4729,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               child: Text(c.outstanding > 0 ? _money(c.outstanding) : '—',
                   textAlign: TextAlign.right,
                   style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       color: c.outstanding > 0
                           ? const Color(0xFFDC2626)
                           : Theme.of(context).colorScheme.onSurfaceVariant))),
@@ -4793,7 +4793,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                                                 .reportsRankByProfitLabel
                                             : AppLocalizations.of(context)!
                                                 .reportsRankByRevenueLabel,
-                                        style: const TextStyle(fontSize: 12)),
+                                        style: const TextStyle(fontSize: 14)),
                                     style: TextButton.styleFrom(
                                       foregroundColor: Theme.of(context)
                                           .colorScheme
@@ -4859,7 +4859,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                                           width: 160,
                                           child: Text(p.name,
                                               style: TextStyle(
-                                                  fontSize: 13,
+                                                  fontSize: 14,
                                                   color: Theme.of(context)
                                                       .colorScheme
                                                       .onSurface),
@@ -4903,7 +4903,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                                             _money(p.revenue),
                                             textAlign: TextAlign.right,
                                             style: const TextStyle(
-                                                fontSize: 13,
+                                                fontSize: 14,
                                                 fontWeight: FontWeight.w600,
                                                 color: Color(0xFF7C3AED)),
                                           ),
@@ -4997,13 +4997,13 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               width: 48,
               child: Text('$rank',
                   style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       color: Theme.of(context).colorScheme.onSurfaceVariant))),
           Expanded(
               flex: 4,
               child: Text(p.name,
                   style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       color: Theme.of(context).colorScheme.onSurface),
                   overflow: TextOverflow.ellipsis)),
           Expanded(
@@ -5011,14 +5011,14 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               child: Text(_fmtInt.format(p.unitsSold),
                   textAlign: TextAlign.right,
                   style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       color: Theme.of(context).colorScheme.onSurfaceVariant))),
           Expanded(
               flex: 2,
               child: Text(_money(p.revenue),
                   textAlign: TextAlign.right,
                   style: const TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       fontWeight: FontWeight.w600,
                       color: Color(0xFF7C3AED)))),
           Expanded(
@@ -5026,7 +5026,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               child: Text(p.discountGiven > 0 ? _money(p.discountGiven) : '—',
                   textAlign: TextAlign.right,
                   style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       color: Theme.of(context).colorScheme.onSurfaceVariant))),
           if (!_hideCost) ...[
           Expanded(
@@ -5034,7 +5034,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               child: Text(_money(p.profit),
                   textAlign: TextAlign.right,
                   style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       fontWeight: FontWeight.w600,
                       color: p.profit < 0
                           ? const Color(0xFFDC2626)
@@ -5044,7 +5044,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               child: Text('${p.marginPercent.toStringAsFixed(0)}%',
                   textAlign: TextAlign.right,
                   style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       color: Theme.of(context).colorScheme.onSurfaceVariant))),
           ],
         ],
@@ -5072,7 +5072,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             child: Text(
               AppLocalizations.of(context)!.reportsInventoryExcludedBannerMessage(
                   _inventorySummary.excludedCount),
-              style: const TextStyle(fontSize: 12, color: Color(0xFF92400E)),
+              style: const TextStyle(fontSize: 14, color: Color(0xFF92400E)),
             ),
           ),
         ],
@@ -5138,7 +5138,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                           Expanded(
                               child: _kpiCard(
                                   l10n.reportsInventoryTotalUnitsLabel,
-                                  _fmtInt.format(_inventorySummary.totalUnits),
+                                  _fmtStock.format(_inventorySummary.totalUnits),
                                   const Color(0xFF0F766E),
                                   Icons.inventory_2_outlined)),
                           const SizedBox(width: 12),
@@ -5284,7 +5284,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             child: Text(text,
                 textAlign: right ? TextAlign.right : null,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 13, color: color ?? muted, fontWeight: weight)));
+                style: TextStyle(fontSize: 14, color: color ?? muted, fontWeight: weight)));
     return Column(
       children: [
         Container(
@@ -5320,7 +5320,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                     color: r.batch.isExpired(today) ? red : null,
                     weight: r.batch.isExpired(today) ? FontWeight.w600 : null),
                 if (mrp) cell(r.batch.mrp == null ? '' : _money(r.batch.mrp!), 2, right: true),
-                cell(_fmtInt.format(r.batch.stock), 1,
+                cell(_fmtStock.format(r.batch.stock), 1,
                     right: true, color: r.batch.stock < 0 ? red : null),
                 cell(_money(r.unitCost), 2, right: true),
                 cell(_money(r.value), 2,
@@ -5528,29 +5528,29 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               flex: 4,
               child: Text(p.name,
                   style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       color: Theme.of(context).colorScheme.onSurface),
                   overflow: TextOverflow.ellipsis)),
           Expanded(
               flex: 2,
-              child: Text(_fmtInt.format(p.stock),
+              child: Text(_fmtStock.format(p.stock),
                   textAlign: TextAlign.right,
                   style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       color: Theme.of(context).colorScheme.onSurfaceVariant))),
           Expanded(
               flex: 2,
               child: Text(_money(p.purchasePrice),
                   textAlign: TextAlign.right,
                   style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       color: Theme.of(context).colorScheme.onSurfaceVariant))),
           Expanded(
               flex: 2,
               child: Text(_money(p.stockValue),
                   textAlign: TextAlign.right,
                   style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       fontWeight: FontWeight.w600,
                       color: Theme.of(context).primaryColor))),
           Expanded(
@@ -5558,7 +5558,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               child: Text(_money(p.retailValue),
                   textAlign: TextAlign.right,
                   style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       color: Theme.of(context).colorScheme.onSurfaceVariant))),
         ],
       ),
@@ -5780,7 +5780,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           if (mode == _DailyMode.custom && customRangeLabel != null)
             Text(customRangeLabel,
                 style: TextStyle(
-                    fontSize: 12,
+                    fontSize: 14,
                     color: Theme.of(context).colorScheme.onSurfaceVariant)),
           // Clear the picked range → back to the default (Today).
           if (mode == _DailyMode.custom && onCustomClear != null)
@@ -5837,7 +5837,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         ),
         child: Text(label,
             style: TextStyle(
-                fontSize: 12,
+                fontSize: 14,
                 fontWeight: sel ? FontWeight.w600 : FontWeight.normal,
                 color: sel
                     ? const Color(0xFF1D4ED8)
@@ -6014,7 +6014,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             child: Text(text,
                 textAlign: TextAlign.right,
                 style: TextStyle(
-                    fontSize: 13,
+                    fontSize: 14,
                     fontWeight: bold ? FontWeight.w600 : null,
                     color: color ?? muted)));
     Color signed(double v) => v < 0
@@ -6039,7 +6039,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 flex: 2,
                 child: Text(showDate ? _formatStoredDate(d.date) : '',
                     style: TextStyle(
-                        fontSize: 13,
+                        fontSize: 14,
                         color: Theme.of(context).colorScheme.onSurface))),
             if (_cashUpi)
               Expanded(
@@ -6047,7 +6047,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                   child: Text(
                       ex ? l10n.reportsCashExchangeTypeLabel : l10n.navInvoices,
                       style: TextStyle(
-                          fontSize: 13,
+                          fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: ex
                               ? const Color(0xFF0F766E)
@@ -6131,7 +6131,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                       Padding(
                         padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
                         child: Text(l10n.reportsCollectionsHint,
-                            style: TextStyle(fontSize: 12, color: muted)),
+                            style: TextStyle(fontSize: 14, color: muted)),
                       ),
                       _rangeModeSelector(
                         mode: _colMode,
@@ -6212,7 +6212,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                                 Text(
                                     '${paymentMethodLabel(l10n, e.key)}: ${_money(e.value)}',
                                     style: TextStyle(
-                                        fontSize: 13,
+                                        fontSize: 14,
                                         fontWeight: FontWeight.w600,
                                         color: Theme.of(context)
                                             .colorScheme
@@ -6286,7 +6286,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 overflow: TextOverflow.ellipsis,
                 maxLines: 2,
                 style: TextStyle(
-                    fontSize: 13,
+                    fontSize: 14,
                     fontWeight: bold ? FontWeight.w600 : null,
                     color: color ?? scheme.onSurfaceVariant)));
     Widget line(List<Widget> cells, {Color? bg}) => Container(
@@ -6335,7 +6335,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                         padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
                         child: Text(l10n.reportsWrittenOffHint,
                             style: TextStyle(
-                                fontSize: 12, color: scheme.onSurfaceVariant)),
+                                fontSize: 14, color: scheme.onSurfaceVariant)),
                       ),
                       if (rows.isEmpty)
                         Padding(
@@ -6408,17 +6408,16 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text('#${r.invoiceNumber}',
-                                      overflow: TextOverflow.ellipsis,
+                                  CopyableText('#${r.invoiceNumber}',
+                                      copyValue: r.invoiceNumber,
                                       style: TextStyle(
-                                          fontSize: 12,
-                                          fontFamily: 'monospace',
+                                          fontSize: 14,
                                           color: scheme.onSurface)),
                                   Text(
                                       l10n.reportsCollectionsBillDateLabel(
                                           _formatStoredDate(r.invoiceDate)),
                                       style: TextStyle(
-                                          fontSize: 11,
+                                          fontSize: 13,
                                           color: scheme.onSurfaceVariant)),
                                 ],
                               ),
@@ -6464,7 +6463,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             child: Text(text,
                 textAlign: TextAlign.right,
                 style: TextStyle(
-                    fontSize: 13,
+                    fontSize: 14,
                     fontWeight: bold ? FontWeight.w600 : null,
                     color: color ?? scheme.onSurfaceVariant)));
     return Column(
@@ -6489,7 +6488,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                         flex: 2,
                         child: Text(_formatStoredDate(d.date),
                             style:
-                                TextStyle(fontSize: 13, color: scheme.onSurface))),
+                                TextStyle(fontSize: 14, color: scheme.onSurface))),
                     cell(1, _fmtInt.format(d.count)),
                     cell(2, _money(d.received),
                         color: const Color(0xFF16A34A), bold: true),
@@ -6520,7 +6519,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                                 '${paymentMethodLabel(l10n, e.key)} ${_money(e.value)}')
                             .join('  ·  '),
                         style: TextStyle(
-                            fontSize: 12, color: scheme.onSurfaceVariant)),
+                            fontSize: 14, color: scheme.onSurfaceVariant)),
                   ),
               ],
             ),
@@ -6545,7 +6544,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                               p.customerName,
                             ].where((s) => s.isNotEmpty).join(' · '),
                             style: TextStyle(
-                                fontSize: 13, color: scheme.onSurface)),
+                                fontSize: 14, color: scheme.onSurface)),
                         Text(
                             [
                               p.receiptNumber,
@@ -6554,7 +6553,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                                     _formatStoredDate(p.invoiceDate)),
                             ].where((s) => s.isNotEmpty).join(' · '),
                             style: TextStyle(
-                                fontSize: 11,
+                                fontSize: 13,
                                 color: p.isEarlierBill
                                     ? const Color(0xFFEA580C)
                                     : scheme.onSurfaceVariant)),
@@ -6565,13 +6564,13 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                       flex: 2,
                       child: Text(paymentMethodLabel(l10n, p.method),
                           style: TextStyle(
-                              fontSize: 12, color: scheme.onSurfaceVariant))),
+                              fontSize: 14, color: scheme.onSurfaceVariant))),
                   Expanded(
                       flex: 2,
                       child: Text(_money(p.amount),
                           textAlign: TextAlign.right,
                           style: TextStyle(
-                              fontSize: 13,
+                              fontSize: 14,
                               fontWeight: FontWeight.w600,
                               color: scheme.onSurface))),
                 ],
@@ -6638,7 +6637,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                           Text(
                             l10n.reportsConversionRateExplanationBody,
                             style: TextStyle(
-                                fontSize: 13,
+                                fontSize: 14,
                                 color: Theme.of(context)
                                     .colorScheme
                                     .onSurfaceVariant,
@@ -6710,7 +6709,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                         l10n.reportsShowingInvoicesDatedLabel(
                             _invoiceStatusRangeLabel),
                         style: TextStyle(
-                            fontSize: 12,
+                            fontSize: 14,
                             color: Theme.of(context)
                                 .colorScheme
                                 .onSurfaceVariant)),
@@ -6729,7 +6728,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                           l10n.reportsFilteredToDateLabel(
                               _formatDate(_invoiceExactDay!)),
                           style: const TextStyle(
-                              fontSize: 12,
+                              fontSize: 14,
                               fontWeight: FontWeight.w600,
                               color: Color(0xFF1D4ED8))),
                       TextButton(
@@ -6739,7 +6738,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                           _loadTab(6);
                         },
                         child: Text(l10n.actionClear,
-                            style: const TextStyle(fontSize: 12)),
+                            style: const TextStyle(fontSize: 14)),
                       ),
                     ],
                   ),
@@ -6935,7 +6934,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       selected: sel,
       selectedColor: color.withValues(alpha: 0.12),
       labelStyle: TextStyle(
-        fontSize: 12,
+        fontSize: 14,
         fontWeight: sel ? FontWeight.w700 : FontWeight.w500,
         color: sel ? color : Theme.of(context).colorScheme.onSurfaceVariant,
       ),
@@ -7005,27 +7004,25 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               width: 32,
               child: Text('$rank',
                   style: TextStyle(
-                      fontSize: 12,
+                      fontSize: 14,
                       color: Theme.of(context).colorScheme.onSurfaceVariant))),
           Expanded(
               flex: 2,
               child: Text(_formatStoredDate(r.date),
                   style: TextStyle(
-                      fontSize: 12,
+                      fontSize: 14,
                       color: Theme.of(context).colorScheme.onSurfaceVariant))),
           Expanded(
               flex: 3,
-              child: Text(r.id,
+              child: CopyableText(r.invoiceNumber,
                   style: TextStyle(
-                      fontSize: 12,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      fontFamily: 'monospace'),
-                  overflow: TextOverflow.ellipsis)),
+                      fontSize: 14,
+                      color: Theme.of(context).colorScheme.onSurface))),
           Expanded(
               flex: 4,
               child: Text(r.customerName,
                   style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       color: Theme.of(context).colorScheme.onSurface),
                   overflow: TextOverflow.ellipsis)),
           Expanded(
@@ -7033,20 +7030,20 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               child: Text(_money(r.total),
                   textAlign: TextAlign.right,
                   style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       color: Theme.of(context).colorScheme.onSurfaceVariant))),
           Expanded(
               flex: 2,
               child: Text(_money(r.paid),
                   textAlign: TextAlign.right,
                   style:
-                      const TextStyle(fontSize: 13, color: Color(0xFF16A34A)))),
+                      const TextStyle(fontSize: 14, color: Color(0xFF16A34A)))),
           Expanded(
               flex: 2,
               child: Text(r.outstanding > 0 ? _money(r.outstanding) : '—',
                   textAlign: TextAlign.right,
                   style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       color: r.outstanding > 0
                           ? const Color(0xFFDC2626)
                           : Theme.of(context).colorScheme.onSurfaceVariant))),
@@ -7067,7 +7064,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                       ),
                       child: Text(_statusDisplayLabel(r.status),
                           style: TextStyle(
-                              fontSize: 11,
+                              fontSize: 13,
                               fontWeight: FontWeight.w600,
                               color: statusColor)),
                     ),
@@ -7085,7 +7082,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                             AppLocalizations.of(context)!
                                 .dashboardOverdueSectionTitle,
                             style: TextStyle(
-                                fontSize: 10,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w600,
                                 color: Color(0xFFDC2626))),
                       ),
@@ -7113,7 +7110,7 @@ class _TableHead extends StatelessWidget {
       text.toUpperCase(),
       textAlign: right ? TextAlign.right : TextAlign.left,
       style: TextStyle(
-        fontSize: 11,
+        fontSize: 12,
         fontWeight: FontWeight.bold,
         color: Theme.of(context).colorScheme.onSurfaceVariant,
         letterSpacing: 0.5,

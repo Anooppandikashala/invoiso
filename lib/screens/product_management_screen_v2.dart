@@ -31,6 +31,7 @@ import 'package:invoiso/widgets/long_text_expand_button.dart';
 import 'package:invoiso/widgets/markup_field.dart';
 import 'package:invoiso/widgets/product_form.dart';
 import 'package:invoiso/widgets/product_batches_dialog.dart';
+import 'package:invoiso/utils/stock_qty.dart';
 
 class ProductManagementScreenV2 extends ConsumerStatefulWidget {
   final User user;
@@ -533,7 +534,7 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
           : isTaxRate
               ? [AppFormatters.inputMatching(AppFormatters.taxRateInputPattern)]
               : isStock
-                  ? [FilteringTextInputFormatter.digitsOnly]
+                  ? AppFormatters.stockInput
                   : null,
       decoration: InputDecoration(
         labelText: label,
@@ -573,7 +574,7 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
           if (price == null || price < 0) return l10n.fieldEnterValidPriceMessage;
         }
         if (isStock) {
-          final stock = int.tryParse(value);
+          final stock = parseStockQty(value);
           if (stock == null || stock < 0) return l10n.fieldEnterValidStockMessage;
         }
         if (isTaxRate) {
@@ -950,7 +951,7 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
         final priceIncludesTaxStr = getField(row, 'price_includes_tax');
         final lowStockLimit = int.tryParse(getField(row, 'low_stock_limit'));
         final taxRate = taxStr.isEmpty ? 0.0 : (double.tryParse(taxStr) ?? 0.0);
-        final stock = stockStr.isEmpty ? 0 : (int.tryParse(stockStr) ?? 0);
+        final stock = stockStr.isEmpty ? 0 : (parseStockQty(stockStr) ?? 0);
         final unlimitedStock = unlimitedStockStr == '1' || unlimitedStockStr.toLowerCase() == 'true';
         final priceIncludesTax = priceIncludesTaxStr == '1' || priceIncludesTaxStr.toLowerCase() == 'true';
         final discount = discountStr.isEmpty ? 0.0 : (double.tryParse(discountStr) ?? 0.0);
@@ -2826,7 +2827,7 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
                 price: price,
                 stock: _stockLocked
                     ? product.stock
-                    : unlimitedStock ? 0 : int.parse(stockCtrl.text.trim()),
+                    : unlimitedStock ? 0 : parseStockQty(stockCtrl.text)!,
                 hsncode: hsnCtrl.text.trim(),
                 tax_rate: double.parse(taxCtrl.text.trim()),
                 type: itemType,
@@ -3158,7 +3159,7 @@ class _ProductManagementScreenV2State extends ConsumerState<ProductManagementScr
                                   children: [
                                     Expanded(
                                       child: field(stockCtrl, l10n.labelStock, Icons.inventory,
-                                          keyboardType: TextInputType.number,
+                                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                           isStock: !unlimitedStock,
                                           isRequired: !unlimitedStock,
                                           locked: _stockLocked ||

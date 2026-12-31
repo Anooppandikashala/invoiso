@@ -28,6 +28,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'package:invoiso/providers/app_config_provider.dart';
 import 'package:invoiso/utils/post_auth_navigation.dart';
+import 'package:invoiso/widgets/backup_missed_dialog.dart';
 import 'package:invoiso/utils/window_title.dart';
 import 'package:invoiso/widgets/company_avatar.dart';
 
@@ -257,6 +258,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     else{
       if (!mounted) return;
       await maybeOfferRecoveryCode(context, ref, user);
+      if (!mounted) return;
+      await maybeOfferMissedBackup(context);
       if (!mounted) return;
       await navigateAfterAuth(context, ref, user);
     }

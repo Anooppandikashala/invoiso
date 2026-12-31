@@ -938,6 +938,44 @@ void main() {
       });
     }
   });
+  // Notes too tall for the box beside the totals go to their own page(s) at
+  // the end; notes that fit stay in the box (Issues.md #94).
+  for (final (template, pageSize, landscape, scale) in [
+    (InvoiceTemplate.classic, PageSize.a4, true, 1.4),
+    (InvoiceTemplate.modern, PageSize.a4, true, 1.4),
+    (InvoiceTemplate.minimal, PageSize.a4, true, 1.4),
+    (InvoiceTemplate.executive, PageSize.a4, true, 1.4),
+    (InvoiceTemplate.gridClassic, PageSize.a4, true, 1.4),
+    (InvoiceTemplate.gridClassic, PageSize.a5, true, 1.0),
+    (InvoiceTemplate.gridClassic, PageSize.a6, true, 1.0),
+  ]) {
+    test('${template.name} ${pageSize.name} prints long notes on their own page',
+        () async {
+      final settings = _settings(
+        template: template,
+        pageSize: pageSize,
+        landscape: landscape,
+        fontSizeScale: scale,
+        pdfTheme: await TestPdfFontService.loadTheme(),
+        logoBytes: await File('assets/images/demo_logo.png').readAsBytes(),
+        watermarkBytes: await File('assets/images/watermark.png').readAsBytes(),
+        signatureBytes: await File('assets/images/sig.jpeg').readAsBytes(),
+      );
+      int pages(String notes) {
+        final invoice = _sampleInvoice()..notes = notes;
+        final pdf = PDFService.generateInvoicePDFWithSettings(invoice, settings);
+        expect(invoice.notes, notes); // put back after the PDF is built
+        return pdf.document.pdfPageList.pages.length;
+      }
+
+      // 40 lines: under the 1000-character limit, too tall for the box.
+      final long = List.generate(40, (i) => '${i + 1}. Short term line').join('\n');
+      final pointer = pages('See "Notes" at the end of this document');
+      expect(pages(long), greaterThan(pointer));
+      expect(pages('Goods once sold will not be taken back.'), pointer);
+    });
+  }
+
   // Worst case: every template (built-in at each page size it supports, and
   // the newest JSON of every marketplace template) with all optional data on.
   // PDFs land in output/worst_case/ to eyeball clipped/overlapping text, which

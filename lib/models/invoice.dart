@@ -4,6 +4,7 @@ import 'package:invoiso/domain/invoice_totals_calculator.dart';
 import 'additional_cost.dart';
 import 'custom_field_value.dart';
 import 'customer.dart';
+import 'draft_payment.dart';
 import 'invoice_item.dart';
 import 'invoice_payment.dart';
 import 'refund.dart';
@@ -62,6 +63,7 @@ class Invoice {
   // before rendering (PDFService.attachPdfAttachments). Not stored on the row.
   List<PdfAttachmentImage> pdfAttachments = const [];
   bool isDraft; // saved as a draft — no invoiceNumber yet, excluded from revenue/tax/stock
+  DraftPayment? draftPayment; // drafts only: payment to record on finalize
 
   Invoice({
     required this.id,
@@ -102,6 +104,7 @@ class Invoice {
     this.convertedToInvoiceId,
     this.convertedFromInvoiceId,
     this.isDraft = false,
+    this.draftPayment,
   });
 
   bool get isConverted => status == 'converted';

@@ -319,4 +319,50 @@ void main() {
           'Credit Note');
     });
   });
+
+  testWidgets('another credit note saved while the form is open: refused, '
+      'message shows what is left', (tester) async {
+    final inv = (await tester.runAsync(() async {
+      await InvoiceService.insertInvoice(Invoice(
+        id: 'i8', invoiceNumber: '00000008', customer: customer,
+        items: [InvoiceItem(product: product, quantity: 5)],
+        date: DateTime(2026, 1, 8), type: 'Invoice',
+      ));
+      return InvoiceService.getInvoiceById('i8');
+    }))!;
+    tester.view.physicalSize = const Size(1800, 1400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(ProviderScope(
+      overrides: sqliteRepositoryOverrides,
+      child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+            body: CreateInvoiceScreenV2(
+                key: UniqueKey(), cloneFrom: inv, cloneType: 'Credit Note')),
+      ),
+    ));
+    await settle(tester);
+
+    await tester.runAsync(() => ReturnService.createCreditNote(
+          creditNote: Invoice(
+            id: 'cn8', invoiceNumber: '00000080', customer: customer,
+            items: [InvoiceItem(product: product, quantity: 4)],
+            date: DateTime(2026, 1, 9), type: 'Credit Note',
+            originalInvoiceId: 'i8',
+            creditSettlement: CreditSettlement.customerCredit,
+          ),
+        ));
+
+    // Refused by the save, then by the form itself from the refreshed Left.
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.byIcon(Icons.save_outlined));
+      await tester.pump();
+      await settle(tester);
+      expect(find.text('Widget: cannot return more than 1.'), findsWidgets);
+    }
+    expect((await tester.runAsync(() => ReturnService.getNotesForInvoice('i8')))!
+        .single.id, 'cn8');
+  });
 }

@@ -5,6 +5,7 @@ import 'package:invoiso/common/setting_key.dart';
 import 'package:invoiso/models/product_batch.dart';
 import 'package:invoiso/models/stock_transaction.dart';
 import 'database_helper.dart';
+import 'package:invoiso/utils/stock_qty.dart';
 
 /// Batch-wise stock (BatchStockPlan.md). Owns every write to
 /// product_batches and keeps products.stock = SUM(batch stock) for the
@@ -116,7 +117,7 @@ class BatchService {
 
   /// Adds [delta] (negative = take out; may go below 0, like products.stock)
   /// to the batch, revives it if deleted, and resyncs the product total.
-  static Future<void> addStock(String batchId, int delta,
+  static Future<void> addStock(String batchId, num delta,
       {DatabaseExecutor? ex}) async {
     if (ex == null) {
       return (await dbHelper.database)
@@ -126,7 +127,7 @@ class BatchService {
     final batch = await getById(batchId, ex: db);
     if (batch == null) return;
     await db.rawUpdate(
-        'UPDATE product_batches SET stock = stock + ?, updated_at = ?, deleted_at = NULL WHERE id = ?',
+        'UPDATE product_batches SET stock = ROUND(stock + ?, 3), updated_at = ?, deleted_at = NULL WHERE id = ?',
         [delta, DateTime.now().toIso8601String(), batchId]);
     await syncProductTotal(batch.productId, ex: db);
   }
@@ -138,7 +139,7 @@ class BatchService {
       {DatabaseExecutor? ex}) async {
     final db = await _db(ex);
     await db.rawUpdate(
-        'UPDATE products SET stock = (SELECT COALESCE(SUM(stock), 0) FROM product_batches WHERE product_id = ?) WHERE id = ?',
+        'UPDATE products SET stock = (SELECT ROUND(COALESCE(SUM(stock), 0), 3) FROM product_batches WHERE product_id = ?) WHERE id = ?',
         [productId, productId]);
     await syncProductDetails(productId, ex: db);
   }
@@ -269,7 +270,7 @@ class BatchService {
 
   /// Sale stock movement (BatchStockPlan.md P4, D10): [delta] into the batch
   /// (negative = sold) and a 'sale' ledger row with the product totals.
-  static Future<void> moveForSale(String batchId, int delta,
+  static Future<void> moveForSale(String batchId, num delta,
       {required String invoiceId, required DateTime date, String? notes,
       DatabaseExecutor? ex}) async {
     if (ex == null) {
@@ -281,7 +282,7 @@ class BatchService {
   }
 
   // [delta] into the batch + one ledger row with the product totals.
-  static Future<void> _moveLogged(String batchId, int delta,
+  static Future<void> _moveLogged(String batchId, num delta,
       {required String type, String? referenceId, required DateTime date,
       String? notes, required DatabaseExecutor ex}) async {
     final batch = await getById(batchId, ex: ex);
@@ -309,11 +310,11 @@ class BatchService {
   /// Manual stock count of a batch (product Batches dialog, BatchStockPlan.md
   /// P6): sets it to [newQty] and logs an 'adjustment' with no reference
   /// (how StockLedgerPlan tells manual changes apart) and [reason].
-  static Future<void> adjustBatch(String batchId, int newQty, {String? reason}) async {
+  static Future<void> adjustBatch(String batchId, num newQty, {String? reason}) async {
     await (await dbHelper.database).transaction((txn) async {
       final batch = await getById(batchId, ex: txn);
       if (batch == null || batch.stock == newQty) return;
-      await _moveLogged(batchId, newQty - batch.stock,
+      await _moveLogged(batchId, stockQty(newQty - batch.stock),
           type: 'adjustment', date: DateTime.now(), notes: reason, ex: txn);
     });
   }
@@ -345,7 +346,7 @@ class BatchService {
   /// New batch from the Batches dialog with [openingQty] (an adjustment).
   /// False when the number is taken by a live batch; a deleted one with
   /// that number comes back.
-  static Future<bool> addBatch(ProductBatch batch, int openingQty) async {
+  static Future<bool> addBatch(ProductBatch batch, num openingQty) async {
     final number = batch.batchNumber.trim();
     final existing = await findByNumber(batch.productId, number);
     if (number.isEmpty || (existing != null && existing.deletedAt == null)) return false;
@@ -428,7 +429,7 @@ class BatchService {
         'SELECT COUNT(*) AS n, COALESCE(SUM(stock), 0) AS s FROM product_batches WHERE product_id = ?',
         [productId]);
     final count = sums.first['n'] as int;
-    final diff = (p['stock'] as int? ?? 0) - (sums.first['s'] as int);
+    final diff = stockQty((p['stock'] as num? ?? 0) - (sums.first['s'] as num));
 
     ProductBatch? batch;
     if (count == 0) {
@@ -508,7 +509,7 @@ class BatchService {
     const keeps = "COALESCE(p.unlimited_stock, 0) = 0 AND COALESCE(p.batch_tracking, 1) = 1 "
         "AND COALESCE(p.type, 'product') != 'service'";
     final stale = await db.rawQuery('SELECT p.id FROM products p WHERE $keeps AND '
-        'COALESCE(p.stock, 0) != (SELECT COALESCE(SUM(b.stock), 0) FROM product_batches b '
+        'COALESCE(p.stock, 0) != (SELECT ROUND(COALESCE(SUM(b.stock), 0), 3) FROM product_batches b '
         'WHERE b.product_id = p.id)');
     for (final r in stale) {
       await reconcileProduct(r['id'] as String);

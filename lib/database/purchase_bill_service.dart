@@ -11,6 +11,7 @@ import 'package:invoiso/models/purchase_bill_item.dart';
 import 'package:invoiso/models/stock_transaction.dart';
 import 'package:invoiso/models/supplier_payment.dart';
 import 'database_helper.dart';
+import 'package:invoiso/utils/stock_qty.dart';
 
 class PurchaseBillService {
   static final dbHelper = DatabaseHelper();
@@ -159,12 +160,9 @@ class PurchaseBillService {
     final product = await ProductService.getProductById(item.productId!, ex: txn);
     if (product == null || product.unlimitedStock) return;
 
-    // D2: products.stock stays INTEGER (rounds), while purchase_bill_items
-    // .quantity / stock_transactions.quantity_change stay REAL so the audit
-    // trail keeps full precision even though the stock counter rounds.
     final stockBefore = product.stock;
     String? batchId;
-    int stockAfter;
+    num stockAfter;
     if (await BatchService.tracksProduct(product.id, ex: txn)) {
       // Batch-wise stock: into the typed batch (blank → OPENING), after the
       // product's current stock is in its batches (never wiped).
@@ -193,13 +191,13 @@ class PurchaseBillService {
               salePrice: item.salePrice,
               ex: txn,
             );
-      await BatchService.addStock(batch.id, item.quantity.round(), ex: txn);
+      await BatchService.addStock(batch.id, stockQty(item.quantity), ex: txn);
       batchId = item.batchId = batch.id;
       await txn.update('purchase_bill_items', {'batch_id': batch.id},
           where: 'id = ?', whereArgs: [item.id]);
       stockAfter = (await ProductService.getProductById(product.id, ex: txn))!.stock;
     } else {
-      stockAfter = stockBefore + item.quantity.round();
+      stockAfter = stockQty(stockBefore + stockQty(item.quantity));
       await ProductService.updateProductStock(product.id, stockAfter, ex: txn);
     }
     await _writeStockTransaction(
@@ -343,7 +341,7 @@ class PurchaseBillService {
     if (product == null || product.unlimitedStock) return;
 
     final stockBefore = product.stock;
-    int stockAfter;
+    num stockAfter;
     if (await BatchService.tracksProduct(product.id, ex: txn)) {
       // Out of the batch it went into; a line from before batch mode → the
       // product's default batch (where its stock was moved at turn-on).
@@ -351,11 +349,11 @@ class PurchaseBillService {
       if (batchId == null || await BatchService.getById(batchId, ex: txn) == null) {
         batchId = (await BatchService.defaultBatch(product.id, ex: txn)).id;
       }
-      await BatchService.addStock(batchId, -quantity.round(), ex: txn);
+      await BatchService.addStock(batchId, -stockQty(quantity), ex: txn);
       stockAfter = (await ProductService.getProductById(product.id, ex: txn))!.stock;
     } else {
       batchId = null;
-      stockAfter = stockBefore - quantity.round();
+      stockAfter = stockQty(stockBefore - stockQty(quantity));
       await ProductService.updateProductStock(product.id, stockAfter, ex: txn);
     }
     await _writeStockTransaction(

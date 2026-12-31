@@ -296,7 +296,7 @@
   "@dashboardStockLabel": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "num"
       }
     }
   },
@@ -400,7 +400,7 @@
   "@createInvoiceInsufficientStockMessage": {
     "placeholders": {
       "stock": {
-        "type": "int"
+        "type": "num"
       },
       "qty": {
         "type": "double"
@@ -422,7 +422,7 @@
   "@createInvoiceAvailableStockLabel": {
     "placeholders": {
       "stock": {
-        "type": "int"
+        "type": "num"
       }
     }
   },
@@ -1885,7 +1885,7 @@
       }
     }
   },
-  "reportsInvoiceIdLabel": "Invoice ID",
+  "reportsInvoiceIdLabel": "Invoice Number",
   "reportsInvoicedLabel": "Invoiced",
   "reportsInvoicesColumnLabel": "Invoices",
   "reportsInvoicesInPeriodLabel": "Invoices in Period",
@@ -1989,7 +1989,7 @@
   "reportsQuotationsIssuedLabel": "Quotations Issued",
   "reportsRankByProfitLabel": "Rank: Profit",
   "reportsRankByRevenueLabel": "Rank: Revenue",
-  "reportsReferenceColumnLabel": "Reference",
+  "reportsReferenceColumnLabel": "Document Number",
   "reportsSalesColumnLabel": "Sales",
   "reportsSaveCsvReportTitle": "Save CSV Report",
   "reportsSavePdfReportTitle": "Save PDF Report",
@@ -3158,10 +3158,10 @@
         "type": "String"
       },
       "stock": {
-        "type": "int"
+        "type": "num"
       },
       "qty": {
-        "type": "int"
+        "type": "num"
       }
     }
   },
@@ -4350,5 +4350,30 @@
   "accessibilityMarkupSubtitle": "Works out sale prices from cost: type a markup % and the price is filled in. Never printed on invoices.",
   "fieldMarkupPercentLabel": "Markup %",
   "fieldLineCostLabel": "Cost (excl. tax)",
-  "fieldNotOnInvoiceHelper": "Not shown on invoice"
+  "fieldNotOnInvoiceHelper": "Not shown on invoice",
+  "accessibilityIdleLogoutLabel": "Log Out When Idle",
+  "accessibilityIdleLogoutSubtitle": "Logs out after this long without a click, key press or scroll. Unsaved work is lost. None = stay logged in.",
+  "accessibilityIdleLogoutMinutes": "{count} minutes",
+  "@accessibilityIdleLogoutMinutes": {"placeholders": {"count": {"type": "int"}}},
+  "accessibilityIdleLogoutOneHour": "1 hour",
+  "backupAutoTitle": "Automatic backup",
+  "backupAutoOff": "Off",
+  "backupAutoHourly": "Every hour",
+  "backupAutoDaily": "Every day",
+  "backupAutoWeekly": "Every week",
+  "backupAutoMonthly": "Every month",
+  "backupAutoDayOfMonth": "Day {day}",
+  "@backupAutoDayOfMonth": {"placeholders": {"day": {"type": "int"}}},
+  "backupAutoNote": "Runs while the app is open; if one is missed, you are asked at the next login. The newest 5 are kept, plus one for each of the last 7 days. Backups you create yourself are never deleted.",
+  "backupAutoNoneYet": "No automatic backup yet",
+  "backupAutoLast": "Last automatic backup: {date}",
+  "@backupAutoLast": {"placeholders": {"date": {"type": "String"}}},
+  "backupAutoFailedMessage": "Automatic backup failed: {error}",
+  "@backupAutoFailedMessage": {"placeholders": {"error": {"type": "String"}}},
+  "backupMissedTitle": "Backup missed",
+  "backupFailedTitle": "Backup failed",
+  "backupMissedBody": "The automatic backup planned for {date} was not made, because this company was not open in the app at that time.",
+  "@backupMissedBody": {"placeholders": {"date": {"type": "String"}}},
+  "backupNowQuestion": "Do you want to back up now?",
+  "backupNowButton": "Back Up Now"
 }

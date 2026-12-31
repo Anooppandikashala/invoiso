@@ -16,6 +16,7 @@ import 'package:invoiso/repositories/product_repository.dart';
 import 'package:invoiso/utils/formatters.dart';
 import 'package:invoiso/widgets/long_text_expand_button.dart';
 import 'package:invoiso/widgets/markup_field.dart';
+import 'package:invoiso/utils/stock_qty.dart';
 
 /// The "add product" form, shared by Product Management (side panel) and the
 /// "New product" dialog on the Create Invoice / Purchase Bill pages, so every
@@ -227,7 +228,7 @@ class ProductFormState extends ConsumerState<ProductForm> {
         price: price,
         stock: _unlimitedStock || _stockLocked
             ? 0
-            : int.parse(_stockController.text.trim()),
+            : parseStockQty(_stockController.text)!,
         hsncode: _hsnCodeController.text.trim(),
         tax_rate: double.parse(_taxRateController.text.trim()),
         type: _newItemType,
@@ -501,7 +502,7 @@ class ProductFormState extends ConsumerState<ProductForm> {
                 children: [
                   Expanded(
                     child: _buildFormField(_stockController, l10n.labelStock, Icons.inventory,
-                        keyboardType: TextInputType.number,
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
                         isStock: true,
                         required: !_unlimitedStock && !_stockLocked,
                         enabled: !_unlimitedStock && !_stockLocked,
@@ -532,6 +533,7 @@ class ProductFormState extends ConsumerState<ProductForm> {
                   l10n.productMgmtLowStockLimitLabel, Icons.notification_important_outlined,
                   keyboardType: TextInputType.number,
                   isStock: true,
+                  wholeNumber: true,
                   required: false,
                   enabled: !_stockLocked,
                   helperText: l10n.productMgmtLowStockLimitHelper),
@@ -646,6 +648,7 @@ class ProductFormState extends ConsumerState<ProductForm> {
     bool required = true,
     bool isPrice = false,
     bool isStock = false,
+    bool wholeNumber = false,
     bool isTaxRate = false,
     String? prefixText,
     String? helperText,
@@ -673,7 +676,13 @@ class ProductFormState extends ConsumerState<ProductForm> {
           : isTaxRate
               ? [AppFormatters.inputMatching(AppFormatters.taxRateInputPattern)]
               : isStock
-                  ? [FilteringTextInputFormatter.digitsOnly, AppFormatters.amountInputCap]
+                  ? [
+                      if (wholeNumber)
+                        FilteringTextInputFormatter.digitsOnly
+                      else
+                        ...AppFormatters.stockInput,
+                      AppFormatters.amountInputCap,
+                    ]
                   : null,
       decoration: InputDecoration(
         labelText: label,
@@ -698,7 +707,7 @@ class ProductFormState extends ConsumerState<ProductForm> {
           if (price == null || price < 0) return l10n.fieldEnterValidPriceMessage;
         }
         if (isStock) {
-          final stock = int.tryParse(value);
+          final stock = parseStockQty(value);
           if (stock == null || stock < 0) return l10n.fieldEnterValidStockMessage;
         }
         if (isTaxRate) {

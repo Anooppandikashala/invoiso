@@ -10,6 +10,13 @@ import 'template_options.dart';
 
 part 'blocks_v2.dart';
 
+/// Call in every page footer. A block taller than a page makes MultiPage add
+/// pages for ever; the pdf package only notices in debug builds, so a release
+/// app would freeze. Throws instead (Issues.md #94).
+void stopEndlessPages(pw.Context context) {
+  if (context.pageNumber > 500) throw Exception('PDF has more than 500 pages');
+}
+
 /// Renders a user-imported block layout document.
 ///
 /// The document shape is `{ page, theme, layout: [ ...blocks ] }`, where each
@@ -55,6 +62,7 @@ pw.MultiPage buildBlockLayoutPage({
             renderer.pageSection('pageHeader', context) ?? pw.SizedBox()
         : null,
     footer: (context) {
+      stopEndlessPages(context);
       // App-owned branding follows the app setting, never the layout JSON.
       final footerStyle = pw.TextStyle(
           fontSize: options.footerFontSize * options.fontScale, color: PdfColors.grey600);

@@ -13,7 +13,9 @@ import 'package:invoiso/database/database_helper.dart';
 import 'package:invoiso/database/invoice_service.dart';
 import 'package:invoiso/database/product_service.dart';
 import 'package:invoiso/l10n/app_localizations.dart';
+import 'package:invoiso/common/common.dart';
 import 'package:invoiso/models/customer.dart';
+import 'package:invoiso/models/draft_payment.dart';
 import 'package:invoiso/models/invoice.dart';
 import 'package:invoiso/models/invoice_item.dart';
 import 'package:invoiso/models/product.dart';
@@ -141,12 +143,13 @@ void main() {
     ));
     await settle(tester);
 
-    // Finalize → back-dated draft asks about the date (keep it), then the
-    // warning lists the short product; Cancel keeps the draft.
+    // Finalize → back-dated draft asks about the date (use today), then the
+    // warning lists the short product; Cancel keeps the draft and its date
+    // (the next finalize still asks about it).
     await tester.tap(find.byIcon(Icons.task_alt));
     await tester.pump();
-    await waitFor(tester, find.textContaining('Keep '));
-    await tester.tap(find.textContaining('Keep '));
+    await waitFor(tester, find.text('Use today'));
+    await tester.tap(find.text('Use today'));
     await tester.pump();
     await waitFor(tester, find.text('Go back'));
     expect(find.textContaining('Product A: in stock 2, on invoice 5 (short by 3)'),
@@ -239,5 +242,63 @@ void main() {
     final now = DateTime.now();
     expect(DateTime(saved.date.year, saved.date.month, saved.date.day),
         DateTime(now.year, now.month, now.day));
+  });
+
+  testWidgets('a draft keeps its payment choice; finalizing records it',
+      (tester) async {
+    final draft = (await tester.runAsync(() async {
+      await InvoiceService.insertInvoice(Invoice(
+        id: '00000004',
+        customer: customer,
+        items: [
+          InvoiceItem(
+              product: Product(
+                  id: 'pC', name: 'Product C', description: '', price: 100,
+                  stock: 0, hsncode: '', tax_rate: 0, unlimitedStock: true),
+              quantity: 1)
+        ],
+        date: DateTime.now(),
+        type: 'Invoice',
+        isDraft: true,
+        draftPayment: const DraftPayment(
+            status: PaymentStatus.partial, method: 'UPI', amount: '40'),
+      ));
+      return InvoiceService.getInvoiceById('00000004');
+    }))!;
+    tester.view.physicalSize = const Size(1800, 1400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(ProviderScope(
+      overrides: sqliteRepositoryOverrides,
+      child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: CreateInvoiceScreenV2(invoiceToEdit: draft)),
+      ),
+    ));
+    await settle(tester);
+
+    // Reopened with the choice; changed and saved as a draft again.
+    final amount = find.widgetWithText(TextField, '40');
+    await tester.ensureVisible(amount);
+    await tester.enterText(amount, '60');
+    await tester.tap(find.text('Save Draft'));
+    await tester.pump();
+    Future<Invoice> stored() async =>
+        (await InvoiceService.getInvoiceById('00000004'))!;
+    await waitUntil(tester, () async => (await stored()).draftPayment?.amount == '60');
+    final kept = (await tester.runAsync(stored))!;
+    expect([kept.draftPayment!.status, kept.draftPayment!.method, kept.draftPayment!.amount],
+        [PaymentStatus.partial, 'UPI', '60']);
+    expect(kept.payments, isEmpty);
+    await settle(tester);
+
+    await tester.tap(find.byIcon(Icons.task_alt));
+    await tester.pump();
+    await waitUntil(tester, () async => (await stored()).payments.isNotEmpty);
+    final done = (await tester.runAsync(stored))!;
+    expect(done.isDraft, isFalse);
+    expect(done.draftPayment, isNull);
+    expect([done.payments.single.amountPaid, done.payments.single.paymentMethod], [60, 'UPI']);
   });
 }

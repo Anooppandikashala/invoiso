@@ -63,7 +63,7 @@ Future<String?> _status(String id) async =>
 Future<bool> _trashed(String id) async =>
     (await InvoiceService.getDeletedInvoices()).any((i) => i.id == id);
 
-Future<int> _stock() async =>
+Future<num> _stock() async =>
     (await ProductService.getProductById('p2'))!.stock;
 
 void main() {
@@ -419,7 +419,7 @@ void main() {
           reports: SqliteReportRepository(),
           companyInfo: SqliteCompanyInfoRepository());
       return [
-        'fin ${fin.count} ${fin.revenue} ${fin.outstanding}',
+        'fin ${fin.count} ${fin.totals}',
         'monthly ${await InvoiceService.getMonthlyRevenue()}',
         'due ${(await InvoiceService.getDueSoonInvoices()).map((i) => i.id)}',
         'overdue ${fin.overdue.map((i) => i.id)}',
@@ -427,7 +427,7 @@ void main() {
         for (final m in await ReportService.getMonthlyRevenueTrend(from, to))
           'trend ${m.month} ${m.billed} ${m.invoiceCount}',
         for (final a in await ReportService.getAgedReceivables())
-          'aged ${a.invoiceId} ${a.outstanding}',
+          'aged ${a.documentNumber} ${a.outstanding}',
         for (final t in await ReportService.getTaxByRate(from, to))
           'tax ${t.rate} ${t.taxCollected} ${t.taxableAmount}',
         for (final h in await ReportService.getHsnSummary(from, to))
@@ -440,7 +440,7 @@ void main() {
           'topp ${t.name} ${t.unitsSold} ${t.revenue}',
         'status ${(await ReportService.getPaymentStatusBreakdown(from, to)).unpaid}',
         for (final r in await ReportService.getInvoiceStatusList(from, to))
-          'list ${r.id} ${r.total}',
+          'list ${r.invoiceNumber} ${r.total}',
         'owed ${await ReportService.getOutstandingByCustomer()}',
         for (final k in statementKeys) ...[
           'stmt ${k.key} ${k.invoiceCount}',

@@ -572,7 +572,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get labelProduct => 'ཐོན་རྫས།';
 
   @override
-  String dashboardStockLabel(int count) {
+  String dashboardStockLabel(num count) {
     return 'ཚོང་ཟོག: $count';
   }
 
@@ -734,7 +734,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get createInvoiceInsufficientStockTitle => 'ཉར་ཚགས་མི་འདང་བ།';
 
   @override
-  String createInvoiceInsufficientStockMessage(int stock, double qty) {
+  String createInvoiceInsufficientStockMessage(num stock, double qty) {
     return 'ཆ་ཚང $stock ཙམ་ཞིག་ཡོད། ཡིན་ནའང $qty སྤར་རམ།';
   }
 
@@ -753,7 +753,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get createInvoiceUnlimitedStockLabel => 'ཚད་མེད་ཉར་ཚགས།';
 
   @override
-  String createInvoiceAvailableStockLabel(int stock) {
+  String createInvoiceAvailableStockLabel(num stock) {
     return 'ཉར་ཚགས་ཡོད་པ: $stock';
   }
 
@@ -3242,7 +3242,7 @@ class AppLocalizationsBo extends AppLocalizations {
   String get reportsRankByRevenueLabel => 'གོ་རིམ། འབབ་འོང་།';
 
   @override
-  String get reportsReferenceColumnLabel => 'གཞི་བསྟུན།';
+  String get reportsReferenceColumnLabel => 'ཡིག་ཆའི་ཨང་གྲངས།';
 
   @override
   String get reportsSalesColumnLabel => 'ཚོང་འབྲེལ།';
@@ -5808,7 +5808,7 @@ class AppLocalizationsBo extends AppLocalizations {
   }
 
   @override
-  String invoiceBatchShortMessage(String batch, int stock, int qty) {
+  String invoiceBatchShortMessage(String batch, num stock, num qty) {
     return 'ཚན་ཁག $batch ནང་ $qty ཡི་ཆེད་དུ་ $stock ཁོ་ན་ལྷག་ཡོད། ལྷག་མ་ཚན་ཁག་རྗེས་མར་བགོ་བའམ། ཡང་ན་ཇི་ལྟར་ཡང་སྣོན་ནམ།';
   }
 
@@ -8072,4 +8072,76 @@ class AppLocalizationsBo extends AppLocalizations {
 
   @override
   String get fieldNotOnInvoiceHelper => 'ཁྲལ་ཤོག་ཐོག་མི་མངོན།';
+
+  @override
+  String get accessibilityIdleLogoutLabel => 'ལས་མི་བྱེད་སྐབས་ཕྱིར་འཐེན།';
+
+  @override
+  String get accessibilityIdleLogoutSubtitle =>
+      'དུས་ཡུན་འདིའི་རིང་ལས་ཀ་གང་ཡང་མ་བྱས་ན་ཕྱིར་འཐེན་བྱེད། ཉར་ཚགས་མ་བྱས་པའི་ལས་ཀ་བརླག་འགྲོ། གང་ཡང་མེད། = ནང་འཛུལ་གནས་སྐབས་མུ་མཐུད།';
+
+  @override
+  String accessibilityIdleLogoutMinutes(int count) {
+    return 'སྐར་མ་ $count';
+  }
+
+  @override
+  String get accessibilityIdleLogoutOneHour => 'ཆུ་ཚོད་ ༡';
+
+  @override
+  String get backupAutoTitle => 'རང་འགུལ་ཉར་ཚགས།';
+
+  @override
+  String get backupAutoOff => 'སྒོ་རྒྱག';
+
+  @override
+  String get backupAutoHourly => 'ཆུ་ཚོད་རེ་རེ།';
+
+  @override
+  String get backupAutoDaily => 'ཉིན་རེ།';
+
+  @override
+  String get backupAutoWeekly => 'བདུན་ཕྲག་རེ།';
+
+  @override
+  String get backupAutoMonthly => 'ཟླ་བ་རེ།';
+
+  @override
+  String backupAutoDayOfMonth(int day) {
+    return 'ཚེས་ $day';
+  }
+
+  @override
+  String get backupAutoNote =>
+      'མཉེན་ཆས་ཁ་ཕྱེ་ཡོད་སྐབས་ལས་ཀ་བྱེད། ཉར་ཚགས་ཆད་ན་ནང་འཛུལ་རྗེས་མའི་སྐབས་འདྲི། གསར་ཤོས་ ༥ དང་ཉིན་ ༧ རྗེས་མའི་ཉིན་རེར་གཅིག་ཉར། ཁྱེད་རང་གིས་བཟོས་པ་རྣམས་ནམ་ཡང་མི་བསུབ།';
+
+  @override
+  String get backupAutoNoneYet => 'ད་ལྟ་རང་འགུལ་ཉར་ཚགས་མེད།';
+
+  @override
+  String backupAutoLast(String date) {
+    return 'རང་འགུལ་ཉར་ཚགས་མཐའ་མ། $date';
+  }
+
+  @override
+  String backupAutoFailedMessage(String error) {
+    return 'རང་འགུལ་ཉར་ཚགས་མ་ཐུབ། $error';
+  }
+
+  @override
+  String get backupMissedTitle => 'ཉར་ཚགས་ཆད་སོང་།';
+
+  @override
+  String get backupFailedTitle => 'ཉར་ཚགས་མ་ཐུབ།';
+
+  @override
+  String backupMissedBody(String date) {
+    return '$date ལ་འཆར་བའི་རང་འགུལ་ཉར་ཚགས་མ་བྱུང་། དུས་དེར་ཀུང་སི་འདི་མཉེན་ཆས་ནང་ཁ་ཕྱེ་མེད་པས་རེད།';
+  }
+
+  @override
+  String get backupNowQuestion => 'ད་ལྟ་ཉར་ཚགས་བྱེད་དམ།';
+
+  @override
+  String get backupNowButton => 'ད་ལྟ་ཉར་ཚགས་བྱོས།';
 }

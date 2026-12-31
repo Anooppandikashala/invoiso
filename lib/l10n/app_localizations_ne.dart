@@ -568,7 +568,7 @@ class AppLocalizationsNe extends AppLocalizations {
   String get labelProduct => 'उत्पादन';
 
   @override
-  String dashboardStockLabel(int count) {
+  String dashboardStockLabel(num count) {
     return 'स्टक: $count';
   }
 
@@ -732,7 +732,7 @@ class AppLocalizationsNe extends AppLocalizations {
   String get createInvoiceInsufficientStockTitle => 'अपर्याप्त स्टक';
 
   @override
-  String createInvoiceInsufficientStockMessage(int stock, double qty) {
+  String createInvoiceInsufficientStockMessage(num stock, double qty) {
     return 'केवल $stock इकाई उपलब्ध छ। फेरि पनि $qty थप्ने?';
   }
 
@@ -751,7 +751,7 @@ class AppLocalizationsNe extends AppLocalizations {
   String get createInvoiceUnlimitedStockLabel => 'असीमित स्टक';
 
   @override
-  String createInvoiceAvailableStockLabel(int stock) {
+  String createInvoiceAvailableStockLabel(num stock) {
     return 'उपलब्ध स्टक: $stock';
   }
 
@@ -3010,7 +3010,7 @@ class AppLocalizationsNe extends AppLocalizations {
   }
 
   @override
-  String get reportsInvoiceIdLabel => 'बीजक आईडी';
+  String get reportsInvoiceIdLabel => 'बीजक नम्बर';
 
   @override
   String get reportsInvoicedLabel => 'बीजक गरिएको';
@@ -3263,7 +3263,7 @@ class AppLocalizationsNe extends AppLocalizations {
   String get reportsRankByRevenueLabel => 'क्रम: राजस्व';
 
   @override
-  String get reportsReferenceColumnLabel => 'सन्दर्भ';
+  String get reportsReferenceColumnLabel => 'कागजात नम्बर';
 
   @override
   String get reportsSalesColumnLabel => 'बिक्री';
@@ -5847,7 +5847,7 @@ class AppLocalizationsNe extends AppLocalizations {
   }
 
   @override
-  String invoiceBatchShortMessage(String batch, int stock, int qty) {
+  String invoiceBatchShortMessage(String batch, num stock, num qty) {
     return 'ब्याच $batch मा $qty का लागि $stock मात्र बाँकी छ। बाँकी अर्को ब्याचहरूमा बाँड्ने (पहिले चाँडो म्याद सकिने), वा तैपनि थप्ने?';
   }
 
@@ -8111,4 +8111,76 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get fieldNotOnInvoiceHelper => 'इनभ्वाइसमा देखिँदैन';
+
+  @override
+  String get accessibilityIdleLogoutLabel => 'निष्क्रिय हुँदा लग आउट';
+
+  @override
+  String get accessibilityIdleLogoutSubtitle =>
+      'यति समयसम्म क्लिक, कुञ्जी वा स्क्रोल नभएमा लग आउट हुन्छ। सेभ नगरेको काम हराउँछ। कुनै पनि होइन = लग इन नै रहन्छ।';
+
+  @override
+  String accessibilityIdleLogoutMinutes(int count) {
+    return '$count मिनेट';
+  }
+
+  @override
+  String get accessibilityIdleLogoutOneHour => '१ घण्टा';
+
+  @override
+  String get backupAutoTitle => 'स्वचालित ब्याकअप';
+
+  @override
+  String get backupAutoOff => 'बन्द';
+
+  @override
+  String get backupAutoHourly => 'हरेक घण्टा';
+
+  @override
+  String get backupAutoDaily => 'हरेक दिन';
+
+  @override
+  String get backupAutoWeekly => 'हरेक हप्ता';
+
+  @override
+  String get backupAutoMonthly => 'हरेक महिना';
+
+  @override
+  String backupAutoDayOfMonth(int day) {
+    return 'गते $day';
+  }
+
+  @override
+  String get backupAutoNote =>
+      'एप खुला हुँदा चल्छ; ब्याकअप छुटेमा अर्को लगइनमा सोधिन्छ। सबैभन्दा नयाँ ५ र पछिल्ला ७ दिनमध्ये प्रत्येक दिनको एउटा राखिन्छ। तपाईंले बनाएका ब्याकअप कहिल्यै मेटिँदैनन्।';
+
+  @override
+  String get backupAutoNoneYet => 'अहिलेसम्म स्वचालित ब्याकअप छैन';
+
+  @override
+  String backupAutoLast(String date) {
+    return 'पछिल्लो स्वचालित ब्याकअप: $date';
+  }
+
+  @override
+  String backupAutoFailedMessage(String error) {
+    return 'स्वचालित ब्याकअप असफल: $error';
+  }
+
+  @override
+  String get backupMissedTitle => 'ब्याकअप छुट्यो';
+
+  @override
+  String get backupFailedTitle => 'ब्याकअप असफल';
+
+  @override
+  String backupMissedBody(String date) {
+    return '$date को स्वचालित ब्याकअप बनेन, किनभने त्यो समयमा यो कम्पनी एपमा खुला थिएन।';
+  }
+
+  @override
+  String get backupNowQuestion => 'अहिले ब्याकअप गर्न चाहनुहुन्छ?';
+
+  @override
+  String get backupNowButton => 'अहिले ब्याकअप गर्नुहोस्';
 }

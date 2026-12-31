@@ -20,6 +20,7 @@ import 'package:invoiso/models/invoice.dart';
 import 'package:invoiso/models/invoice_item.dart';
 import 'package:invoiso/models/refund.dart';
 import 'package:invoiso/utils/app_logger.dart';
+import 'package:invoiso/utils/stock_qty.dart';
 
 const _tag = 'ReturnService';
 const _eps = InvoiceCalculator.moneyEpsilon;
@@ -40,6 +41,9 @@ class ReturnService {
   ///
   /// [replaceDraft]: finalizing a saved draft note — its draft row + lines
   /// (same id) are swapped for the final ones in the same transaction.
+  ///
+  /// Throws [ReturnExceedsLeftException], saving nothing, when a line returns
+  /// more than its invoice has left.
   static Future<void> createCreditNote({
     required Invoice creditNote,
     Invoice? originalInvoice,
@@ -52,6 +56,7 @@ class ReturnService {
     final total = creditNote.total;
 
     await db.transaction((txn) async {
+      await _checkQtyLeft(txn, creditNote);
       if (replaceDraft) await _deleteDraftRow(txn, creditNote.id);
       await txn.insert('invoices', _invoiceRow(creditNote));
       for (final item in creditNote.items) {
@@ -64,12 +69,16 @@ class ReturnService {
     // Settlement — each step is self-contained, run after the row is committed.
     switch (settlement) {
       case CreditSettlement.reduceInvoice:
-        final applied = originalInvoice == null
+        // As it is now: it may have been paid since the form loaded it.
+        final current = originalInvoice == null
+            ? null
+            : await InvoiceService.getInvoiceById(originalInvoice.id);
+        final applied = current == null
             ? 0.0
-            : math.min(total, originalInvoice.outstandingBalance);
-        if (originalInvoice != null && applied > _eps) {
+            : math.min(total, current.outstandingBalance);
+        if (current != null && applied > _eps) {
           await PaymentService.addPayment(
-            invoice: originalInvoice,
+            invoice: current,
             amountPaid: applied,
             datePaid: creditNote.date,
             paymentMethod: 'Credit Note',
@@ -358,8 +367,9 @@ class ReturnService {
   /// Like [getReturnedQtyByLine], keyed `productId|batchId` (batch empty for
   /// lines without one) — credit-note prefill per batch line.
   static Future<Map<String, double>> getReturnedQtyByBatch(
-      String originalInvoiceId) async {
-    final db = await _dbHelper.database;
+      String originalInvoiceId,
+      {DatabaseExecutor? ex}) async {
+    final db = ex ?? await _dbHelper.database;
     final rows = await db.rawQuery('''
       SELECT ii.product_id AS pid, ii.batch_id AS bid,
              COALESCE(SUM(ii.quantity), 0.0) AS q
@@ -525,6 +535,46 @@ class ReturnService {
     await db.insert('customer_credits', credit.toMap());
   }
 
+  // The form's "Left" is read when it opens; another credit note for the same
+  // invoice may have been saved since. Per product, and per batch when the
+  // invoice sold from batches and the line names one.
+  static Future<void> _checkQtyLeft(DatabaseExecutor txn, Invoice cn) async {
+    final originalId = cn.originalInvoiceId;
+    if (originalId == null) return;
+    final soldRows = await txn.query('invoice_items',
+        columns: ['product_id', 'batch_id', 'quantity'],
+        where: 'invoice_id = ?', whereArgs: [originalId]);
+    if (soldRows.isEmpty) return; // the invoice was deleted for good
+    final left = <String, double>{}; // by product, and by 'product|batch'
+    final batchSold = <String>{};
+    void add(String key, double qty) => left[key] = (left[key] ?? 0) + qty;
+    for (final r in soldRows) {
+      final pid = r['product_id'] as String? ?? '';
+      if (r['batch_id'] != null) batchSold.add(pid);
+      add(pid, (r['quantity'] as num).toDouble());
+      add('$pid|${r['batch_id'] ?? ''}', (r['quantity'] as num).toDouble());
+    }
+    (await getReturnedQtyByBatch(originalId, ex: txn)).forEach((key, qty) {
+      add(key, -qty);
+      add(key.substring(0, key.lastIndexOf('|')), -qty);
+    });
+    for (final i in cn.items) {
+      final pid = i.product.id;
+      final keys = [
+        pid,
+        if (i.batchId != null && batchSold.contains(pid)) '$pid|${i.batchId}'
+      ];
+      final free = keys.map((k) => left[k] ?? 0).reduce(math.min);
+      if (i.quantity > free + _eps) {
+        throw ReturnExceedsLeftException(
+            i.product.name, stockQty(math.max(0, free)).toDouble());
+      }
+      for (final k in keys) {
+        add(k, -i.quantity);
+      }
+    }
+  }
+
   /// Add ([direction] 1) or remove ([direction] -1) returned quantity from
   /// sellable stock for every restocked line. Skips unlimited-stock products.
   /// Batch-wise stock (BatchStockPlan.md P5): into / out of the line's batch
@@ -539,13 +589,13 @@ class ReturnService {
       if (await BatchService.tracksProduct(p.id, ex: txn)) {
         await BatchService.reconcileProduct(p.id, ex: txn);
         final batch = await BatchService.pickForReturn(p.id, batchId: item.batchId, ex: txn);
-        await BatchService.moveForSale(batch.id, direction * item.quantity.round(),
+        await BatchService.moveForSale(batch.id, direction * stockQty(item.quantity),
             invoiceId: cn.id, date: direction > 0 ? cn.date : DateTime.now(),
             notes: direction > 0 ? 'credit note' : 'credit note void', ex: txn);
         continue;
       }
       await ProductService.updateProductStock(
-          p.id, p.stock + direction * item.quantity.round(), ex: txn);
+          p.id, stockQty(p.stock + direction * stockQty(item.quantity)), ex: txn);
     }
   }
 

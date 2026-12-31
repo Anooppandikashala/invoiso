@@ -91,7 +91,7 @@ class CustomerStatementPdfService {
           build: (context) => [
             pw.TableHelper.fromTextArray(
               defaultColumnWidth: MeasuredOnceColumnWidth(),
-              headers: ['SL', 'Date', 'Type', 'Reference', 'Description', 'Debit', 'Credit', 'Balance'],
+              headers: ['SL', 'Date', 'Type', 'Document Number', 'Description', 'Debit', 'Credit', 'Balance'],
               data: List<List<String>>.generate(statement.lines.length, (i) {
                 final line = statement.lines[i];
                 return [

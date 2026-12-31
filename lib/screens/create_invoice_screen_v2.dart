@@ -21,6 +21,7 @@ import 'package:invoiso/providers/markup_settings_provider.dart';
 import 'package:invoiso/providers/repositories.dart';
 import 'package:uuid/uuid.dart';
 import 'package:invoiso/models/customer.dart';
+import 'package:invoiso/models/draft_payment.dart';
 import 'package:invoiso/models/invoice.dart';
 import 'package:invoiso/models/invoice_attachment.dart';
 import 'package:invoiso/screens/invoice_attachments_screen.dart';
@@ -51,6 +52,7 @@ import 'package:invoiso/widgets/long_text_expand_button.dart';
 import 'package:invoiso/models/user.dart';
 import 'package:invoiso/services/refund_receipt_service.dart';
 import 'package:invoiso/services/backend_services.dart';
+import 'package:invoiso/utils/stock_qty.dart';
 
 /// Stamped on a credit note that puts at least one line back into stock.
 const salesReturnTitle = 'Credit Note (Sales Return)';
@@ -410,6 +412,13 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
       _customFieldValues = {
         for (final cf in _invoice!.customFields) cf.defId: cf.value,
       };
+      final pay = _invoice!.draftPayment;
+      if (pay != null) {
+        _payStatus = pay.status;
+        if (paymentMethods.contains(pay.method)) _payMethod = pay.method;
+        _payAmountController.text = pay.amount;
+        _applyCustomerCredit = pay.applyCredit;
+      }
       _invoiceDiscountType = _invoice!.invoiceDiscountType;
       if (_invoice!.invoiceDiscountValue > 0) {
         _invoiceDiscountController.text =
@@ -697,6 +706,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
       'payStatus': _payStatus.name,
       'payMethod': _payMethod,
       'payAmount': _payAmountController.text.trim(),
+      'applyCredit': _applyCustomerCredit,
     });
   }
 
@@ -1072,15 +1082,14 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
       }
       if (batch != null) {
         final used = _batchQtyUsed();
-        final free = batch.stock - (used[batch.id] ?? 0);
-        final whole = qty == qty.roundToDouble();
+        final free = stockQty(batch.stock - (used[batch.id] ?? 0));
         Navigator.pop(context);
         if (qty <= free) {
           addInvoiceProduct(makeItem(), insertAt: insertAt);
           return;
         }
-        final parts = whole
-            ? splitAcrossBatches(batches, qty.round(), batch, used: used)
+        final parts = qty == stockQty(qty)
+            ? splitAcrossBatches(batches, stockQty(qty), batch, used: used)
             : const <BatchPart>[];
         final l10n = AppLocalizations.of(context)!;
         final choice = await showDialog<String>(
@@ -1088,7 +1097,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
           builder: (ctx) => AlertDialog(
             title: Text(l10n.createInvoiceInsufficientStockTitle),
             content: Text(l10n.invoiceBatchShortMessage(
-                batch.batchNumber, free < 0 ? 0 : free, qty.round())),
+                batch.batchNumber, free < 0 ? 0 : free, stockQty(qty))),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
@@ -1729,7 +1738,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
             want > left + InvoiceCalculator.moneyEpsilon) {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text(AppLocalizations.of(context)!
-                .returnValidationMaxQty(i.product.name, _fmtQty(left))),
+                .returnValidationMaxQty(i.product.name, '${stockQty(left)}')),
             backgroundColor: Colors.red,
             behavior: SnackBarBehavior.floating,
             showCloseIcon: true,
@@ -1971,6 +1980,25 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
       }
       if (!mounted) return false;
       setState(() => isLoading = false);
+      if (e is ReturnExceedsLeftException) {
+        // Another credit note was saved since this form opened: new Left.
+        final repo = ref.read(returnRepositoryProvider);
+        final returned = await repo.getReturnedQtyByLine(_againstInvoice!.id);
+        final byBatch = await repo.getReturnedQtyByBatch(_againstInvoice!.id);
+        if (!mounted) return false;
+        setState(() {
+          _returnedByProduct = returned;
+          _returnedByBatch = byBatch;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(AppLocalizations.of(context)!
+              .returnValidationMaxQty(e.productName, _fmtQty(e.left))),
+          backgroundColor: Colors.red,
+          behavior: SnackBarBehavior.floating,
+          showCloseIcon: true,
+        ));
+        return false;
+      }
       if (kDebugMode)  print(e);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(AppLocalizations.of(context)!.createInvoiceErrorCreatingMessage(e.toString())),showCloseIcon: true,),
@@ -1978,6 +2006,17 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
       return false;
     }
   }
+
+  /// Payment section as kept on a draft; null when nothing is chosen.
+  DraftPayment? _draftPaymentChoice() => invoiceType != 'Invoice' ||
+          (_payStatus == PaymentStatus.unpaid && !_applyCustomerCredit)
+      ? null
+      : DraftPayment(
+          status: _payStatus,
+          method: _payMethod,
+          amount: _payAmountController.text.trim(),
+          applyCredit: _applyCustomerCredit,
+        );
 
   /// Payment section: amount to record on save, or null (error shown) when
   /// the partial amount is invalid.
@@ -2054,8 +2093,21 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
     if (_finalizing) return;
     _finalizing = true;
     try {
+      final date = _selectedOrderDate, due = _selectedDueDate;
+      final dateText = dateController.text, dueText = dueDateController.text;
       if (!await _confirmFinalizeDate()) return;
-      _isReturnDoc ? await _createInvoice() : await _updateInvoice(finalize: true);
+      final done = _isReturnDoc
+          ? await _createInvoice()
+          : await _updateInvoice(finalize: true);
+      // Not finalized: "Use today" is taken back, or the draft would keep it.
+      if (!done && mounted) {
+        setState(() {
+          _selectedOrderDate = date;
+          _selectedDueDate = due;
+          dateController.text = dateText;
+          dueDateController.text = dueText;
+        });
+      }
     } finally {
       _finalizing = false;
     }
@@ -2196,6 +2248,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
         creditSettlement:
             invoiceType == 'Credit Note' ? _creditSettlement : null,
         isDraft: true,
+        draftPayment: _draftPaymentChoice(),
       );
 
       if (isNewRow) {
@@ -4719,6 +4772,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
         originalInvoiceDate:
             _isDeliveryNote ? _invoice!.originalInvoiceDate : null,
         isDraft: finalize ? false : _invoice!.isDraft,
+        draftPayment: _draftPaymentChoice(),
       );
 
       // Block edits that drop the total below what's already been paid.
@@ -5517,16 +5571,14 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
     }
     // DB search (newest 50 matches) so every invoice is reachable.
     // Drafts have no number and no committed sale yet — nothing to return.
-    Future<List<Invoice>> search(String q) async => (await ref
-            .read(invoiceRepositoryProvider)
-            .getInvoicesPaginated(
-              searchQuery: q.trim(),
-              filterType: 'Invoice',
-              customerId: customerId,
-              filter: const InvoiceListFilter(hideDeclined: true),
-            ))
-        .where((i) => !i.isDraft)
-        .toList();
+    Future<List<Invoice>> search(String q) => ref
+        .read(invoiceRepositoryProvider)
+        .getInvoicesPaginated(
+          searchQuery: q.trim(),
+          filterType: 'Invoice',
+          customerId: customerId,
+          filter: const InvoiceListFilter(hideDeclined: true, hideDrafts: true),
+        );
     var shown = await search('');
     if (!mounted) return;
     var query = '';
@@ -5869,11 +5921,11 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
 
   /// Qty on this form's lines per batch, less what the saved (final) sale
   /// already took — it comes back before the edit is re-deducted.
-  Map<String, int> _batchQtyUsed() {
-    final used = <String, int>{};
+  Map<String, num> _batchQtyUsed() {
+    final used = <String, num>{};
     for (final i in invoiceItems) {
       if (i.batchId != null) {
-        used[i.batchId!] = (used[i.batchId!] ?? 0) + i.quantity.round();
+        used[i.batchId!] = (used[i.batchId!] ?? 0) + i.quantity;
       }
     }
     if (_invoice != null &&
@@ -5881,7 +5933,7 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
         (invoiceType == 'Invoice' || invoiceType == 'Receipt')) {
       for (final i in _invoice!.items) {
         if (i.batchId != null) {
-          used[i.batchId!] = (used[i.batchId!] ?? 0) - i.quantity.round();
+          used[i.batchId!] = (used[i.batchId!] ?? 0) - i.quantity;
         }
       }
     }
@@ -5932,9 +5984,9 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
         out.add(i);
         continue;
       }
-      final parts = i.quantity == i.quantity.roundToDouble()
-          ? splitAcrossBatches(batches, i.quantity.round(), batches.first, used: used)
-          : [(batch: batches.first, qty: i.quantity.round())];
+      final parts = i.quantity == stockQty(i.quantity)
+          ? splitAcrossBatches(batches, stockQty(i.quantity), batches.first, used: used)
+          : [(batch: batches.first, qty: stockQty(i.quantity))];
       // The batch's own cost, unless the line's was typed (differs from the
       // product's).
       final batchCost = _lineCostOn &&
@@ -5975,28 +6027,28 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
         : const <InvoiceItem>[];
     final shortLines = <String>[];
     // Batch-wise stock: lines with a batch are checked per batch (D5 warn).
-    final onForm = <String, int>{}, savedQty = <String, int>{};
+    final onForm = <String, num>{}, savedQty = <String, num>{};
     final batchProducts = <String, Product>{};
     for (final i in invoiceItems) {
       if (i.batchId == null) continue;
-      onForm[i.batchId!] = (onForm[i.batchId!] ?? 0) + i.quantity.round();
+      onForm[i.batchId!] = stockQty((onForm[i.batchId!] ?? 0) + i.quantity);
       batchProducts[i.product.id] = i.product;
     }
     for (final i in saved) {
       if (i.batchId != null) {
-        savedQty[i.batchId!] = (savedQty[i.batchId!] ?? 0) + i.quantity.round();
+        savedQty[i.batchId!] = (savedQty[i.batchId!] ?? 0) + i.quantity;
       }
     }
     for (final p in batchProducts.values) {
       for (final b in await ref.read(batchRepositoryProvider).listForProduct(p.id)) {
         final want = onForm[b.id];
         if (want == null) continue;
-        final available = b.stock + (savedQty[b.id] ?? 0);
+        final available = stockQty(b.stock + (savedQty[b.id] ?? 0));
         if (want > available) {
           final unit = p.unit.trim().isEmpty ? '' : ' ${p.unit.trim()}';
           shortLines.add(l10n.createInvoiceStockShortLine(
               '${p.name} (${b.batchNumber})',
-              '$available$unit', '$want$unit', '${want - available}$unit'));
+              '$available$unit', '$want$unit', '${stockQty(want - available)}$unit'));
         }
       }
     }
@@ -6018,9 +6070,9 @@ class _CreateInvoiceScreenV2State extends ConsumerState<CreateInvoiceScreenV2> {
         final unit = product.unit.trim().isEmpty ? '' : ' ${product.unit.trim()}';
         shortLines.add(l10n.createInvoiceStockShortLine(
             product.name,
-            '${_fmtQty(available)}$unit',
-            '${_fmtQty(e.value)}$unit',
-            '${_fmtQty(e.value - available)}$unit'));
+            '${stockQty(available)}$unit',
+            '${stockQty(e.value)}$unit',
+            '${stockQty(e.value - available)}$unit'));
       }
     }
     if (shortLines.isEmpty || !mounted) return mounted;

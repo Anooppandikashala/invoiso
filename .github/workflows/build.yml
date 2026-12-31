@@ -826,52 +826,57 @@ jobs:
   # ─────────────────────────────────────────────────────────────
   create-release:
     needs: [build-windows, build-linux, build-linux-ubuntu24, build-appimage, build-appimage-ubuntu24, build-macos]
-    if: always() && vars.INVOISO_RELEASE == 'true' # Run even if some builds are skipped; skip entirely if INVOISO_RELEASE is not 'true'
+    # Skip entirely if INVOISO_RELEASE is not 'true'. Builds switched off (skipped) are fine,
+    # but every enabled build must succeed: one failed or cancelled build blocks the release.
+    if: >-
+      always() && vars.INVOISO_RELEASE == 'true'
+      && !contains(needs.*.result, 'failure')
+      && !contains(needs.*.result, 'cancelled')
     runs-on: ubuntu-latest
 
     steps:
       - name: Download Windows artifact
+        if: needs.build-windows.result == 'success' # only enabled builds; a missing file fails the release
         uses: actions/download-artifact@v4
         with:
           name: Invoiso-Windows-Installer
           path: release-assets/
-        continue-on-error: true
 
 
       - name: Download Ubuntu22 .deb
+        if: needs.build-linux.result == 'success' # only enabled builds; a missing file fails the release
         uses: actions/download-artifact@v4
         with:
           name: Invoiso-Ubuntu22.deb
           path: release-assets/
-        continue-on-error: true
 
       - name: Download AppImage
+        if: needs.build-appimage.result == 'success' # only enabled builds; a missing file fails the release
         uses: actions/download-artifact@v4
         with:
           name: Invoiso-AppImage
           path: release-assets/
-        continue-on-error: true
 
       - name: Download Ubuntu24 .deb
+        if: needs.build-linux-ubuntu24.result == 'success' # only enabled builds; a missing file fails the release
         uses: actions/download-artifact@v4
         with:
           name: Invoiso-Ubuntu24.deb
           path: release-assets/
-        continue-on-error: true
 
       - name: Download Ubuntu24 AppImage
+        if: needs.build-appimage-ubuntu24.result == 'success' # only enabled builds; a missing file fails the release
         uses: actions/download-artifact@v4
         with:
           name: Invoiso-AppImage-Ubuntu24
           path: release-assets/
-        continue-on-error: true
 
       - name: Download macOS DMG
+        if: needs.build-macos.result == 'success' # only enabled builds; a missing file fails the release
         uses: actions/download-artifact@v4
         with:
           name: Invoiso-macOS
           path: release-assets/
-        continue-on-error: true
 
       - name: List release assets
         run: find release-assets -type f

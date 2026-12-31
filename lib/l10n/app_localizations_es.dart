@@ -577,7 +577,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get labelProduct => 'Producto';
 
   @override
-  String dashboardStockLabel(int count) {
+  String dashboardStockLabel(num count) {
     return 'Stock: $count';
   }
 
@@ -742,7 +742,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get createInvoiceInsufficientStockTitle => 'Stock insuficiente';
 
   @override
-  String createInvoiceInsufficientStockMessage(int stock, double qty) {
+  String createInvoiceInsufficientStockMessage(num stock, double qty) {
     return 'Solo hay $stock unidad(es) disponible(s). ¿Agregar $qty de todos modos?';
   }
 
@@ -761,7 +761,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get createInvoiceUnlimitedStockLabel => 'Stock ilimitado';
 
   @override
-  String createInvoiceAvailableStockLabel(int stock) {
+  String createInvoiceAvailableStockLabel(num stock) {
     return 'Stock disponible: $stock';
   }
 
@@ -3035,7 +3035,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get reportsInvoiceIdLabel => 'ID de factura';
+  String get reportsInvoiceIdLabel => 'Número de factura';
 
   @override
   String get reportsInvoicedLabel => 'Facturado';
@@ -3295,7 +3295,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get reportsRankByRevenueLabel => 'Clasificación: Ingresos';
 
   @override
-  String get reportsReferenceColumnLabel => 'Referencia';
+  String get reportsReferenceColumnLabel => 'Número de documento';
 
   @override
   String get reportsSalesColumnLabel => 'Ventas';
@@ -5915,7 +5915,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String invoiceBatchShortMessage(String batch, int stock, int qty) {
+  String invoiceBatchShortMessage(String batch, num stock, num qty) {
     return 'El lote $batch solo tiene $stock para $qty. ¿Repartir el resto entre los siguientes lotes (primero el que vence antes) o añadir de todos modos?';
   }
 
@@ -8190,4 +8190,76 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get fieldNotOnInvoiceHelper => 'No aparece en la factura';
+
+  @override
+  String get accessibilityIdleLogoutLabel => 'Cerrar sesión por inactividad';
+
+  @override
+  String get accessibilityIdleLogoutSubtitle =>
+      'Cierra la sesión tras este tiempo sin clics, teclas ni desplazamiento. Se pierde lo no guardado. Ninguno = la sesión sigue abierta.';
+
+  @override
+  String accessibilityIdleLogoutMinutes(int count) {
+    return '$count minutos';
+  }
+
+  @override
+  String get accessibilityIdleLogoutOneHour => '1 hora';
+
+  @override
+  String get backupAutoTitle => 'Copia de seguridad automática';
+
+  @override
+  String get backupAutoOff => 'Desactivada';
+
+  @override
+  String get backupAutoHourly => 'Cada hora';
+
+  @override
+  String get backupAutoDaily => 'Cada día';
+
+  @override
+  String get backupAutoWeekly => 'Cada semana';
+
+  @override
+  String get backupAutoMonthly => 'Cada mes';
+
+  @override
+  String backupAutoDayOfMonth(int day) {
+    return 'Día $day';
+  }
+
+  @override
+  String get backupAutoNote =>
+      'Se ejecuta con la aplicación abierta; si se omite una, se le preguntará en el próximo inicio de sesión. Se conservan las 5 más recientes y una de cada uno de los últimos 7 días. Las copias que usted crea nunca se eliminan.';
+
+  @override
+  String get backupAutoNoneYet => 'Aún no hay copias automáticas';
+
+  @override
+  String backupAutoLast(String date) {
+    return 'Última copia automática: $date';
+  }
+
+  @override
+  String backupAutoFailedMessage(String error) {
+    return 'Error en la copia automática: $error';
+  }
+
+  @override
+  String get backupMissedTitle => 'Copia de seguridad omitida';
+
+  @override
+  String get backupFailedTitle => 'Error en la copia de seguridad';
+
+  @override
+  String backupMissedBody(String date) {
+    return 'La copia automática prevista para $date no se hizo porque esta empresa no estaba abierta en la aplicación en ese momento.';
+  }
+
+  @override
+  String get backupNowQuestion => '¿Quiere hacer una copia ahora?';
+
+  @override
+  String get backupNowButton => 'Hacer copia ahora';
 }

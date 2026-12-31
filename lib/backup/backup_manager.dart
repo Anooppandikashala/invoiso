@@ -1,5 +1,7 @@
 import 'dart:io';
+import 'dart:async';
 import 'dart:convert';
+import 'dart:isolate';
 import 'package:invoiso/database/invoice_total_service.dart';
 import 'package:invoiso/common/app_config.dart';
 import 'package:invoiso/database/company_registry_service.dart';
@@ -28,11 +30,20 @@ class BackupManager {
   static const String _zipDbName = 'invoice.db';
   static const String _zipAttachmentsDir = 'attachments';
   static const String _zipTemplatesDir = 'templates';
+  // Name start of automatic backups; only these are ever cleaned up.
+  static const String _autoPrefix = 'auto_backup_';
+
+  // A restore replaces the files an automatic backup reads, so the two never
+  // run together: the restore waits, the backup is skipped until next time.
+  static bool _restoring = false;
+  static bool get isRestoring => _restoring;
+  static Future<void>? _autoBackup;
 
   // Tables excluded from JSON exports (contain sensitive data).
   static const Set<String> _excludedFromJsonExport = {'users'};
 
-  // Restore order ensures parent tables are inserted before child tables,
+  // The only tables a JSON restore writes; anything else in the file is never
+  // used as a table name. The order inserts parent tables before child tables,
   // preventing foreign-key constraint violations.
   static const List<String> _restoreTableOrder = [
     'customers',
@@ -62,11 +73,12 @@ class BackupManager {
     required String companyName,
     String? customPath,
     BackupType type = BackupType.database,
+    bool automatic = false,
   }) async {
     try {
       final timestamp = DateTime.now().toIso8601String().replaceAll(':', '-');
       final backupName =
-          'invoice_backup_${_sanitizeForFilename(companyName)}_$timestamp';
+          '${automatic ? _autoPrefix : 'invoice_backup_'}${_sanitizeForFilename(companyName)}_$timestamp';
 
       String backupPath;
 
@@ -92,14 +104,19 @@ class BackupManager {
     }
   }
 
-  // Create database file backup — copies the live DB file while it is open.
-  // SQLite WAL mode on desktop keeps the file consistent during a copy.
+  // Copies the live DB file. The transaction keeps every other write waiting,
+  // so the copy never holds half a save (rollback journal, not WAL).
+  Future<void> _copyDatabase(String to) async {
+    final db = await DatabaseHelper().database;
+    await db.transaction((_) => File(DatabaseHelper.path!).copy(to));
+  }
+
+  // Create database file backup.
   Future<String> _createDatabaseBackup(
       String backupName,
       String? customPath,
       String companyId,
       ) async {
-    final dbPath = DatabaseHelper.path!;
     final backupDir = customPath != null
         ? (await ensureDirectory(customPath)).path
         : await _getBackupDirectory(companyId);
@@ -110,34 +127,52 @@ class BackupManager {
     if (photos.isEmpty && template == null) {
       // No photos or template: a bare SQLite file, exactly as before — older
       // app versions can still restore it.
-      return _writeWhole(backupPath, (part) => File(dbPath).copy(part));
+      return _writeWhole(backupPath, _copyDatabase);
     }
 
     // With photos: a zip (same .invoicedb extension) holding the database and
     // this company's attachments folder. Told apart from a bare SQLite file
     // by its first bytes (_isZip).
+    final root = InvoiceAttachmentService.companyDir;
+    final photoPaths = [for (final f in photos) f.path];
     return _writeWhole(backupPath, (part) async {
-      final encoder = ZipFileEncoder();
-      encoder.create(part);
+      final dbCopy = '$part.db';
       try {
-        await encoder.addFile(File(dbPath), _zipDbName);
-        final root = InvoiceAttachmentService.companyDir;
-        for (final f in photos) {
-          await encoder.addFile(
-              f, posix.joinAll([_zipAttachmentsDir, ...split(relative(f.path, from: root))]));
-        }
-        if (template != null) {
-          encoder.addArchiveFile(ArchiveFile(
-              '$_zipTemplatesDir/${template.$1}.invoiso', template.$2.length, template.$2));
-        }
-      } catch (_) {
-        try {
-          await encoder.close(); // or Windows can't delete the file
-        } catch (_) {}
-        rethrow;
+        await _copyDatabase(dbCopy);
+        // Compressing photos takes time: not on the UI isolate.
+        await _zipInBackground(part, dbCopy, root, photoPaths, template);
+      } finally {
+        final copy = File(dbCopy);
+        if (await copy.exists()) await copy.delete();
       }
-      await encoder.close();
     });
+  }
+
+  static Future<void> _zipInBackground(String part, String dbCopy, String root,
+          List<String> photos, (String, List<int>)? template) =>
+      Isolate.run(() => _writeZip(part, dbCopy, root, photos, template));
+
+  static Future<void> _writeZip(String part, String dbCopy, String root,
+      List<String> photos, (String, List<int>)? template) async {
+    final encoder = ZipFileEncoder();
+    encoder.create(part);
+    try {
+      await encoder.addFile(File(dbCopy), _zipDbName);
+      for (final path in photos) {
+        await encoder.addFile(File(path),
+            posix.joinAll([_zipAttachmentsDir, ...split(relative(path, from: root))]));
+      }
+      if (template != null) {
+        encoder.addArchiveFile(ArchiveFile(
+            '$_zipTemplatesDir/${template.$1}.invoiso', template.$2.length, template.$2));
+      }
+    } catch (_) {
+      try {
+        await encoder.close(); // or Windows can't delete the file
+      } catch (_) {}
+      rethrow;
+    }
+    await encoder.close();
   }
 
   // Writes to a .part file, renamed when complete, so a failed backup (disk
@@ -281,7 +316,9 @@ class BackupManager {
   Future<BackupResult> restoreBackup({
     required String backupPath,
   }) async {
+    _restoring = true;
     try {
+      await _autoBackup;
       final backupFile = File(backupPath);
       if (!await backupFile.exists()) {
         return BackupResult(
@@ -322,6 +359,8 @@ class BackupManager {
         success: false,
         message: 'Restore failed: ${e.toString()}',
       );
+    } finally {
+      _restoring = false;
     }
   }
 
@@ -358,7 +397,12 @@ class BackupManager {
     final backupDb =
         await openDatabase(backupPath, readOnly: true, singleInstance: false);
     final backupVersion = await backupDb.getVersion();
+    final ownTables = await backupDb.rawQuery("SELECT name FROM sqlite_master "
+        "WHERE type = 'table' AND name IN ('users', 'customers', 'invoices')");
     await backupDb.close();
+    if (ownTables.length != 3) {
+      throw Exception('This file is not a ${AppConfig.name} backup.');
+    }
     if (backupVersion > DatabaseHelper().dbVersion) {
       throw Exception(
         'This backup was created by a newer version of the app '
@@ -445,9 +489,13 @@ class BackupManager {
     for (final entry in backupData.entries) {
       // android_metadata is sqflite's own table on Android, not app data.
       if (entry.key.startsWith('_') || entry.key == 'android_metadata') continue;
-      final cols = (await database.rawQuery('PRAGMA table_info(${entry.key})'))
-          .map((c) => c['name'] as String)
-          .toSet();
+      // Old exports carried the logins; they are never restored.
+      if (_excludedFromJsonExport.contains(entry.key)) continue;
+      final cols = {
+        if (_restoreTableOrder.contains(entry.key))
+          for (final c in await database.rawQuery('PRAGMA table_info(${entry.key})'))
+            c['name'] as String,
+      };
       final unknown = cols.isEmpty
           ? entry.key
           : (entry.value as List<dynamic>)
@@ -466,8 +514,11 @@ class BackupManager {
     await database.transaction((txn) async {
       // Onboarding is device setup, not company data — a backup taken before
       // the wizard existed must not send the user through it again.
-      final onboarding = await txn.query('settings',
-          where: 'key = ?', whereArgs: ['onboarding_completed']);
+      // Recovery codes open the logins, which a JSON restore doesn't touch:
+      // keep this device's codes, never the file's.
+      final kept = await txn.query('settings',
+          where: 'key IN (?, ?)',
+          whereArgs: ['onboarding_completed', SettingKey.recoveryCodes.key]);
 
       // Clear existing data in reverse FK order
       for (final tableName in _restoreTableOrder.reversed) {
@@ -491,23 +542,11 @@ class BackupManager {
           );
         }
       }
-      if (onboarding.isNotEmpty) {
-        await txn.insert('settings', onboarding.first,
+      await txn.delete('settings',
+          where: 'key = ?', whereArgs: [SettingKey.recoveryCodes.key]);
+      for (final row in kept) {
+        await txn.insert('settings', row,
             conflictAlgorithm: ConflictAlgorithm.replace);
-      }
-
-      // Restore any tables not in the ordered list (excluding metadata keys)
-      for (final entry in backupData.entries) {
-        if (entry.key.startsWith('_') || entry.key == 'android_metadata') continue;
-        if (_restoreTableOrder.contains(entry.key)) continue;
-        final tableData = entry.value as List<dynamic>;
-        for (final row in tableData) {
-          await txn.insert(
-            entry.key,
-            row as Map<String, dynamic>,
-            conflictAlgorithm: ConflictAlgorithm.replace,
-          );
-        }
       }
       // Backups from before v67 have no stored totals.
       await InvoiceTotalService.store(txn);
@@ -544,7 +583,8 @@ class BackupManager {
           fileName: fileName,
           filePath: file.path,
           size: stat.size,
-          createdAt: stat.modified,
+          // Not the file time: Windows keeps the copied database's.
+          createdAt: _timeInName(fileName) ?? stat.modified,
           type: fileName.endsWith(_backupExtension)
               ? BackupType.database
               : BackupType.json,
@@ -579,15 +619,56 @@ class BackupManager {
     }
   }
 
-  // Auto backup (scheduled)
-  Future<void> performAutoBackup(
-      Database database, String companyId, String companyName) async {
-    final backups = await getBackupList(companyId);
+  // The time createBackup put in the file name, or null for other names.
+  static DateTime? _timeInName(String fileName) {
+    final m = RegExp(r'_(\d{4}-\d\d-\d\dT)(\d\d)-(\d\d)-(\d\d(?:\.\d+)?)\.\w+$')
+        .firstMatch(fileName);
+    return m == null ? null : DateTime.tryParse('${m[1]}${m[2]}:${m[3]}:${m[4]}');
+  }
 
-    if (backups.isEmpty ||
-        DateTime.now().difference(backups.first.createdAt).inDays >= 7) {
-      await createBackup(companyId: companyId, companyName: companyName);
-      await _cleanupOldBackups(companyId);
+  bool _isAutomatic(BackupInfo b) => b.fileName.startsWith(_autoPrefix);
+
+  // Time of the newest automatic backup in [backups] (newest first). One ahead
+  // of [now] (clock was wrong) is skipped: it must not stop new backups.
+  DateTime? lastAutoBackup(List<BackupInfo> backups, {DateTime? now}) => backups
+      .where((b) => _isAutomatic(b) && (now == null || !b.createdAt.isAfter(now)))
+      .firstOrNull
+      ?.createdAt;
+
+  // Makes an automatic backup of the company open at [dbPath] when [isDue] for
+  // the last one's time. Null = nothing to do now.
+  Future<BackupResult?> performAutoBackup({
+    required String companyId,
+    required String companyName,
+    required String dbPath,
+    required Future<bool> Function(DateTime? last) isDue,
+    required DateTime now,
+  }) async {
+    if (_restoring) return null;
+    final done = Completer<void>();
+    _autoBackup = done.future;
+    try {
+      final List<BackupInfo> backups;
+      try {
+        backups = await getBackupList(companyId);
+      } catch (e) {
+        if (!await isDue(null)) return null;
+        return BackupResult(success: false, message: 'Backup failed: $e');
+      }
+      if (!await isDue(lastAutoBackup(backups, now: now))) return null;
+      final result = await createBackup(
+          companyId: companyId, companyName: companyName, automatic: true);
+      if (!result.success) return result;
+      if (DatabaseHelper.path != dbPath) {
+        // Company switched meanwhile: may hold the other company's data.
+        await deleteBackup(result.filePath!);
+        return null;
+      }
+      await _cleanupAutoBackups(companyId);
+      return result;
+    } finally {
+      _autoBackup = null;
+      done.complete();
     }
   }
 
@@ -602,14 +683,27 @@ class BackupManager {
     return cleaned.isEmpty ? 'company' : cleaned;
   }
 
-  // Clean up old backups
-  Future<void> _cleanupOldBackups(String companyId) async {
-    final backups = await getBackupList(companyId);
-
-    if (backups.length > 5) {
-      final oldBackups = backups.skip(5);
-      for (final backup in oldBackups) {
-        await deleteBackup(backup.filePath);
+  // Keeps the newest 5 automatic backups and the last one of each of the 7
+  // latest days that have one, so hourly backups don't push out older days.
+  // Backups the user made are never touched.
+  Future<void> _cleanupAutoBackups(String companyId) async {
+    final now = DateTime.now();
+    final days = <String>{};
+    var i = 0;
+    for (final b in (await getBackupList(companyId)).where(_isAutomatic)) {
+      // Dated ahead (clock was set back): must not push out the new ones.
+      if (b.createdAt.isAfter(now)) continue;
+      final newDay = days.length < 7 &&
+          days.add(b.createdAt.toIso8601String().substring(0, 10));
+      if (i++ >= 5 && !newDay) await deleteBackup(b.filePath);
+    }
+    // Left behind when the app was closed during an automatic backup.
+    await for (final f in Directory(await _getBackupDirectory(companyId)).list()) {
+      final name = basename(f.path);
+      if (f is File &&
+          name.startsWith(_autoPrefix) &&
+          (name.endsWith('.part') || name.endsWith('.part.db'))) {
+        await deleteBackup(f.path);
       }
     }
   }

@@ -138,7 +138,8 @@ class InvoiceAttachmentService {
     }
     for (final a in removed) {
       final f = File(filePath(a));
-      if (await f.exists()) await f.delete();
+      // The name can come from a restored backup: never delete outside.
+      if (isWithin(companyDir, f.path) && await f.exists()) await f.delete();
     }
   }
 
@@ -150,7 +151,10 @@ class InvoiceAttachmentService {
     // In-memory test databases have no file, hence no photo folder.
     if (rootOverride == null && DatabaseHelper.path == null) return;
     final dir = Directory(invoiceDir(invoiceId));
-    if (await dir.exists()) await dir.delete(recursive: true);
+    // The id can come from a restored backup: never delete outside.
+    if (isWithin(companyDir, dir.path) && await dir.exists()) {
+      await dir.delete(recursive: true);
+    }
   }
 
   /// A file already in this company's store (e.g. a quotation's photo carried

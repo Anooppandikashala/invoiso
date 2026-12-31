@@ -119,7 +119,7 @@ void main() {
   Future<Set<String>> ids() async =>
       (await InvoiceService.getAllInvoices()).map((i) => i.id).toSet();
 
-  Future<int> stock() async => (await ProductService.getProductById('p1'))!.stock;
+  Future<num> stock() async => (await ProductService.getProductById('p1'))!.stock;
 
   testWidgets(
       'from invoice: linked, lines + discount + charges copied, '

@@ -65,6 +65,7 @@ import 'package:invoiso/screens/reports_screen.dart';
 import 'package:invoiso/screens/purchase_bill_management_screen.dart';
 import 'package:invoiso/screens/supplier_management_screen.dart';
 import 'package:invoiso/widgets/load_error.dart';
+import 'package:invoiso/utils/stock_qty.dart';
 
 // invoice.type is a raw internal value ('Invoice'/'Quotation'/'Receipt') used
 // for comparisons throughout this file — only the displayed label is localized.
@@ -156,6 +157,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     });
     _loadCompanies();
     SessionManager.initialize(_onSessionTimeout);
+    _loadIdleLogoutMinutes();
     if (ref.read(appEditionConfigProvider).enableUpdateCheck) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _checkForUpdates());
     }
@@ -601,6 +603,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   }
 
   // Markup % fields; the toggle lives in Settings → Accessibility.
+  Future<void> _loadIdleLogoutMinutes() async {
+    final v = await ref
+        .read(settingsRepositoryProvider)
+        .getSetting(SettingKey.idleLogoutMinutes);
+    if (!mounted) return;
+    SessionManager.setIdleMinutes(
+        int.tryParse(v ?? '') ?? SessionManager.defaultIdleMinutes);
+  }
+
   Future<void> _loadMarkupEnabled() async {
     final v = await ref
         .read(settingsRepositoryProvider)
@@ -626,6 +637,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       await _loadBatchStockMode();
       await _loadAttachmentsEnabled();
       await _loadMarkupEnabled();
+      await _loadIdleLogoutMinutes();
       await _loadReportsAdminOnly();
       await _loadPurchaseBillsAdminOnly();
     }
@@ -1608,8 +1620,10 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
   int totalCustomers = 0;
   int totalProducts = 0;
   int totalInvoices = 0;
-  double totalRevenue = 0.0;
-  double totalOutstanding = 0.0;
+  // One entry per currency used, the company's own first.
+  List<CurrencyTotals> _currencyTotals = [];
+  // Currency of the charts and Top Customers (picker, only with several).
+  String _chartCurrency = '';
   List<Invoice> recentInvoices = [];
   List<Invoice> dueSoonInvoices = [];
   List<Product> outOfStockProducts = [];
@@ -1759,8 +1773,16 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
           !widget.user.isAdmin();
       _stockLocked = stockLocked;
       totalInvoices = financials.count;
-      totalRevenue = financials.revenue;
-      totalOutstanding = financials.outstanding;
+      _currencyTotals = financials.totals.isEmpty
+          ? [(code: currency.code, symbol: currency.symbol, revenue: 0, outstanding: 0)]
+          : ([...financials.totals]..sort((a, b) => a.code == currency.code
+              ? -1
+              : b.code == currency.code
+                  ? 1
+                  : a.code.compareTo(b.code)));
+      if (!_currencyTotals.any((t) => t.code == _chartCurrency)) {
+        _chartCurrency = _currencyTotals.first.code;
+      }
       recentInvoices = recent;
       dueSoonInvoices = dueSoon;
       overdueInvoices = financials.overdue;
@@ -2169,14 +2191,14 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
                     _buildStatCard(
                       AppLocalizations.of(context)!
                           .dashboardRevenueCollectedLabel,
-                      '$_currencySymbol ${AmountFormat.money(totalRevenue)}',
+                      _perCurrency((t) => t.revenue, AmountFormat.money),
                       const Color(0xFF6A1B9A),
                       Icons.account_balance_wallet_outlined,
                     ),
                     const SizedBox(width: 16),
                     _buildStatCard(
                       AppLocalizations.of(context)!.dashboardOutstandingLabel,
-                      '$_currencySymbol ${AmountFormat.money(totalOutstanding)}',
+                      _perCurrency((t) => t.outstanding, AmountFormat.money),
                       const Color(0xFFC62828),
                       Icons.hourglass_top_outlined,
                       subtitle: overdueInvoices.isNotEmpty
@@ -2893,7 +2915,7 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
-                        '$_currencySymbol ${AmountFormat.money(invoice.outstandingBalance)}',
+                        '${invoice.currencySymbol} ${AmountFormat.money(invoice.outstandingBalance)}',
                         style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
@@ -3071,7 +3093,7 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
-                        '$_currencySymbol ${AmountFormat.money(invoice.outstandingBalance)}',
+                        '${invoice.currencySymbol} ${AmountFormat.money(invoice.outstandingBalance)}',
                         style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
@@ -3146,7 +3168,7 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
           width: 300,
           child: TextField(
             controller: controller,
-            keyboardType: TextInputType.number,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
             autofocus: true,
             decoration: InputDecoration(
               labelText: l10n.dashboardNewStockQuantityLabel,
@@ -3162,7 +3184,7 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
               child: Text(l10n.actionCancel)),
           FilledButton(
             onPressed: () async {
-              final qty = int.tryParse(controller.text.trim());
+              final qty = parseStockQty(controller.text);
               if (qty == null || qty < 0) return;
               await ref
                   .read(productRepositoryProvider)
@@ -3175,7 +3197,8 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
         ],
       ),
     );
-    controller.dispose();
+    // Past the dialog's close animation, which still builds the field.
+    Future.delayed(const Duration(milliseconds: 300), controller.dispose);
   }
 
   // [low]: the same alert for in-stock items at/below their low-stock limit.
@@ -3235,7 +3258,76 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
           ],
         ),
         const SizedBox(height: 16),
-        ...products.map((product) => Container(
+        ...products.take(5).map((product) => _buildStockRow(product, alert)),
+        if (products.length > 5) _buildViewAllStockButton(low),
+      ],
+    );
+  }
+
+  Widget _buildViewAllStockButton(bool low) => Align(
+        alignment: Alignment.centerRight,
+        child: TextButton(
+          onPressed: () => _showStockListDialog(low: low),
+          child: Text(AppLocalizations.of(context)!.dashboardViewAllAction),
+        ),
+      );
+
+  /// Every out-of-stock ([low]: low-stock) product, 10 per page.
+  Future<void> _showStockListDialog({required bool low}) async {
+    const pageSize = 10;
+    final l10n = AppLocalizations.of(context)!;
+    var page = 0;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(builder: (ctx, setDialog) {
+        final products = low ? lowStockProducts : outOfStockProducts;
+        final pages = products.isEmpty ? 1 : (products.length / pageSize).ceil();
+        if (page >= pages) page = pages - 1; // restocked: fewer pages left
+        return AlertDialog(
+          title: Text('${low ? l10n.productMgmtLowStockTabLabel : l10n.dashboardOutOfStockSectionTitle}'
+              ' (${products.length})'),
+          content: SizedBox(
+            width: 720,
+            height: 560,
+            child: ListView(
+              key: ValueKey(page), // each page starts at the top
+              children: [
+                for (final p in products.skip(page * pageSize).take(pageSize))
+                  _buildStockRow(p, low ? Colors.orange : Colors.red,
+                      onUpdate: () async {
+                    await _showUpdateStockDialog(p);
+                    await _loadDashboardData();
+                    if (ctx.mounted) setDialog(() {});
+                  }),
+              ],
+            ),
+          ),
+          actions: [
+            if (pages > 1) ...[
+              TextButton.icon(
+                onPressed: page > 0 ? () => setDialog(() => page--) : null,
+                icon: const Icon(Icons.chevron_left, size: 18),
+                label: Text(l10n.actionPrevious),
+              ),
+              Text(l10n.invoiceMgmtPageOfLabel(page + 1, pages)),
+              TextButton.icon(
+                onPressed: page + 1 < pages ? () => setDialog(() => page++) : null,
+                icon: const Icon(Icons.chevron_right, size: 18),
+                label: Text(l10n.actionNext),
+              ),
+            ],
+            TextButton(
+                onPressed: () => Navigator.pop(ctx), child: Text(l10n.actionClose)),
+          ],
+        );
+      }),
+    );
+  }
+
+  // [onUpdate]: replaces the plain "Update stock" action (list dialog).
+  Widget _buildStockRow(Product product, MaterialColor alert,
+          {VoidCallback? onUpdate}) =>
+      Container(
               margin: const EdgeInsets.only(bottom: 10),
               child: Card(
                 elevation: 2,
@@ -3320,17 +3412,14 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
                         Icons.add_box_outlined,
                         Colors.green,
                         AppLocalizations.of(context)!.actionUpdateStock,
-                        () => _showUpdateStockDialog(product),
+                        onUpdate ?? () => _showUpdateStockDialog(product),
                       ),
                       ],
                     ],
                   ),
                 ),
               ),
-            )),
-      ],
-    );
-  }
+            );
 
   Widget _buildStatCard(String title, String value, Color color, IconData icon,
       {String? subtitle, Color? subtitleColor}) {
@@ -3399,15 +3488,7 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
                     ],
                   ),
                   const SizedBox(height: 4),
-                  Text(
-                    value,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: Theme.of(context).colorScheme.onSurface),
-                  ),
+                  _buildCardValue(value),
                 ],
               ),
             ),
@@ -3689,18 +3770,20 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
               _buildGreetingBanner(),
               const SizedBox(height: 20),
               // KPI row
-              Row(
+              // Same height: the money cards grow with several currencies.
+              IntrinsicHeight(child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _buildKpiCard(
                       AppLocalizations.of(context)!
                           .dashboardRevenueCollectedLabel,
-                      '$_currencySymbol ${_fmtAmt(totalRevenue)}',
+                      _perCurrency((t) => t.revenue, _fmtAmt),
                       Icons.account_balance_wallet_outlined,
                       const Color(0xFF6A1B9A)),
                   const SizedBox(width: 10),
                   _buildKpiCard(
                       AppLocalizations.of(context)!.dashboardOutstandingLabel,
-                      '$_currencySymbol ${_fmtAmt(totalOutstanding)}',
+                      _perCurrency((t) => t.outstanding, _fmtAmt),
                       Icons.hourglass_top_outlined,
                       const Color(0xFFC62828)),
                   const SizedBox(width: 10),
@@ -3722,7 +3805,7 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
                       Icons.inventory_2_outlined,
                       const Color(0xFF2E7D32)),
                 ],
-              ),
+              )),
               const SizedBox(height: 20),
               // Charts row
               IntrinsicHeight(
@@ -3801,18 +3884,20 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
               _buildGreetingBanner(),
               const SizedBox(height: 20),
               // Mini KPI strip
-              Row(
+              // Same height: the money cards grow with several currencies.
+              IntrinsicHeight(child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _buildKpiCard(
                       AppLocalizations.of(context)!
                           .dashboardRevenueCollectedLabel,
-                      '$_currencySymbol ${_fmtAmt(totalRevenue)}',
+                      _perCurrency((t) => t.revenue, _fmtAmt),
                       Icons.account_balance_wallet_outlined,
                       const Color(0xFF6A1B9A)),
                   const SizedBox(width: 12),
                   _buildKpiCard(
                       AppLocalizations.of(context)!.dashboardOutstandingLabel,
-                      '$_currencySymbol ${_fmtAmt(totalOutstanding)}',
+                      _perCurrency((t) => t.outstanding, _fmtAmt),
                       Icons.hourglass_top_outlined,
                       const Color(0xFFC62828)),
                   const SizedBox(width: 12),
@@ -3835,7 +3920,7 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
                     const Color(0xFF2E7D32),
                   ),
                 ],
-              ),
+              )),
               const SizedBox(height: 20),
               // Two-column body
               Row(
@@ -3940,13 +4025,7 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis),
                   const SizedBox(height: 3),
-                  Text(value,
-                      style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: Theme.of(context).colorScheme.onSurface),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis),
+                  _buildCardValue(value),
                 ],
               ),
             ),
@@ -3956,12 +4035,86 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
     );
   }
 
+  // ── Shared: totals per currency ──────────────────────────────────────────────
+
+  CurrencyTotals get _chartTotals =>
+      _currencyTotals.firstWhere((t) => t.code == _chartCurrency);
+
+  /// Symbol, or the code when another used currency has the same symbol.
+  String _currencyLabel(CurrencyTotals t) =>
+      _currencyTotals.where((o) => o.symbol == t.symbol).length > 1
+          ? t.code
+          : t.symbol;
+
+  /// One line per currency — currencies are never added together.
+  String _perCurrency(
+          double Function(CurrencyTotals) amount, String Function(double) format) =>
+      _currencyTotals
+          .map((t) => '${_currencyLabel(t)} ${format(amount(t))}')
+          .join('\n');
+
+  /// Card amount; with several currencies up to 3 smaller lines (more than 3:
+  /// two and "+N", all of them in the tooltip).
+  Widget _buildCardValue(String value) {
+    final lines = value.split('\n');
+    final shown =
+        lines.length > 3 ? [...lines.take(2), '+${lines.length - 2}'] : lines;
+    final column = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final line in shown)
+          Text(line,
+              style: TextStyle(
+                  fontSize: shown.length == 1 ? 16 : (shown.length == 2 ? 13 : 11),
+                  height: shown.length > 2 ? 1.15 : null, // fits the Bento tiles
+                  fontWeight: FontWeight.bold,
+                  color: Theme.of(context).colorScheme.onSurface),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis),
+      ],
+    );
+    return lines.length > 1 ? Tooltip(message: value, child: column) : column;
+  }
+
+  /// Chart / Top Customers title, with a currency picker when invoices use
+  /// more than one currency.
+  Widget _buildChartTitle(String title) {
+    final text = Text(title,
+        style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: Theme.of(context).colorScheme.onSurface));
+    if (_currencyTotals.length < 2) return text;
+    return Row(
+      children: [
+        Expanded(child: text),
+        DropdownButton<String>(
+          value: _chartCurrency,
+          isDense: true,
+          underline: const SizedBox.shrink(),
+          style: Theme.of(context).textTheme.bodySmall,
+          items: [
+            for (final t in _currencyTotals)
+              DropdownMenuItem(value: t.code, child: Text(t.code)),
+          ],
+          onChanged: (code) {
+            if (code != null) setState(() => _chartCurrency = code);
+          },
+        ),
+      ],
+    );
+  }
+
   // ── Shared: Revenue Bar Chart ────────────────────────────────────────────────
 
   Widget _buildRevenueBarChart(Color primary) {
-    final hasData = _monthlyRevenue.isNotEmpty;
+    final monthly = _monthlyRevenue
+        .where((m) => m['currency_code'] == _chartCurrency)
+        .toList();
+    final hasData = monthly.isNotEmpty;
     final maxY = hasData
-        ? _monthlyRevenue
+        ? monthly
                 .map((e) => (e['revenue'] as num).toDouble())
                 .reduce((a, b) => a > b ? a : b) *
             1.25
@@ -3983,11 +4136,7 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(AppLocalizations.of(context)!.dashboardRevenueLast6MonthsTitle,
-              style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: Theme.of(context).colorScheme.onSurface)),
+          _buildChartTitle(AppLocalizations.of(context)!.dashboardRevenueLast6MonthsTitle),
           const SizedBox(height: 16),
           SizedBox(
             height: 190,
@@ -3996,7 +4145,7 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
                     BarChartData(
                       alignment: BarChartAlignment.spaceAround,
                       maxY: maxY,
-                      barGroups: _monthlyRevenue.asMap().entries.map((entry) {
+                      barGroups: monthly.asMap().entries.map((entry) {
                         final rev = (entry.value['revenue'] as num).toDouble();
                         return BarChartGroupData(
                           x: entry.key,
@@ -4030,11 +4179,11 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
                             showTitles: true,
                             getTitlesWidget: (value, meta) {
                               final idx = value.toInt();
-                              if (idx < 0 || idx >= _monthlyRevenue.length) {
+                              if (idx < 0 || idx >= monthly.length) {
                                 return const SizedBox.shrink();
                               }
                               final monthStr =
-                                  _monthlyRevenue[idx]['month'] as String;
+                                  monthly[idx]['month'] as String;
                               try {
                                 final date =
                                     DateFormat('yyyy-MM').parse(monthStr);
@@ -4066,7 +4215,7 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
                       barTouchData: BarTouchData(
                         touchTooltipData: BarTouchTooltipData(
                           getTooltipItem: (group, _, rod, __) => BarTooltipItem(
-                            '$_currencySymbol ${_fmtAmt(rod.toY)}',
+                            '${_currencyLabel(_chartTotals)} ${_fmtAmt(rod.toY)}',
                             const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.bold,
@@ -4105,7 +4254,8 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
   // ── Shared: Revenue Donut ────────────────────────────────────────────────────
 
   Widget _buildRevenueDonut() {
-    final total = totalRevenue + totalOutstanding;
+    final t = _chartTotals;
+    final total = t.revenue + t.outstanding;
     final hasData = total > 0.01;
 
     return Container(
@@ -4124,11 +4274,7 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(AppLocalizations.of(context)!.dashboardFinancialOverviewTitle,
-              style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: Theme.of(context).colorScheme.onSurface)),
+          _buildChartTitle(AppLocalizations.of(context)!.dashboardFinancialOverviewTitle),
           const SizedBox(height: 12),
           SizedBox(
             height: 160,
@@ -4139,13 +4285,13 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
                       sectionsSpace: 3,
                       sections: [
                         PieChartSectionData(
-                          value: totalRevenue,
+                          value: t.revenue,
                           color: const Color(0xFF2E7D32),
                           title: '',
                           radius: 38,
                         ),
                         PieChartSectionData(
-                          value: totalOutstanding,
+                          value: t.outstanding,
                           color: const Color(0xFFC62828),
                           title: '',
                           radius: 38,
@@ -4166,12 +4312,12 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
           _buildDonutLegend(
               AppLocalizations.of(context)!.dashboardCollectedLabel,
               const Color(0xFF2E7D32),
-              '$_currencySymbol ${_fmtAmt(totalRevenue)}'),
+              '${_currencyLabel(t)} ${_fmtAmt(t.revenue)}'),
           const SizedBox(height: 6),
           _buildDonutLegend(
               AppLocalizations.of(context)!.dashboardOutstandingLabel,
               const Color(0xFFC62828),
-              '$_currencySymbol ${_fmtAmt(totalOutstanding)}'),
+              '${_currencyLabel(t)} ${_fmtAmt(t.outstanding)}'),
           if (overdueInvoices.isNotEmpty) ...[
             const SizedBox(height: 10),
             Container(
@@ -4393,7 +4539,7 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
           ),
           Expanded(
             flex: 3,
-            child: Text('$_currencySymbol ${_fmtAmt(inv.total)}',
+            child: Text('${inv.currencySymbol} ${_fmtAmt(inv.total)}',
                 style:
                     const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
                 textAlign: TextAlign.right,
@@ -4507,7 +4653,7 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
                             style: const TextStyle(fontSize: 12),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis)),
-                    Text('$_currencySymbol ${_fmtAmt(inv.outstandingBalance)}',
+                    Text('${inv.currencySymbol} ${_fmtAmt(inv.outstandingBalance)}',
                         style: const TextStyle(
                             fontSize: 12, fontWeight: FontWeight.w600)),
                     const SizedBox(width: 2),
@@ -4714,6 +4860,7 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
                   ],
                 ),
               )),
+          if (products.length > 5) _buildViewAllStockButton(low),
         ],
       ),
     );
@@ -4780,7 +4927,7 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
                             style: const TextStyle(fontSize: 12),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis)),
-                    Text('$_currencySymbol ${_fmtAmt(inv.outstandingBalance)}',
+                    Text('${inv.currencySymbol} ${_fmtAmt(inv.outstandingBalance)}',
                         style: const TextStyle(
                             fontSize: 12,
                             color: Color(0xFFC62828),
@@ -4995,7 +5142,7 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
                                 _buildKpiCard(
                                   AppLocalizations.of(context)!
                                       .dashboardRevenueCollectedLabel,
-                                  '$_currencySymbol ${_fmtAmt(totalRevenue)}',
+                                  _perCurrency((t) => t.revenue, _fmtAmt),
                                   Icons.account_balance_wallet_outlined,
                                   const Color(0xFF6A1B9A),
                                 ),
@@ -5015,7 +5162,7 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
                                 _buildKpiCard(
                                   AppLocalizations.of(context)!
                                       .dashboardOutstandingLabel,
-                                  '$_currencySymbol ${_fmtAmt(totalOutstanding)}',
+                                  _perCurrency((t) => t.outstanding, _fmtAmt),
                                   Icons.hourglass_top_outlined,
                                   const Color(0xFFC62828),
                                 ),
@@ -5249,15 +5396,15 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
                     color: Color(0xFF1565C0), size: 15),
               ),
               const SizedBox(width: 8),
-              Text(AppLocalizations.of(context)!.dashboardTopCustomersTitle,
-                  style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: Theme.of(context).colorScheme.onSurface)),
+              Expanded(
+                  child: _buildChartTitle(
+                      AppLocalizations.of(context)!.dashboardTopCustomersTitle)),
             ],
           ),
           const SizedBox(height: 12),
-          ..._topCustomers.map((c) {
+          ..._topCustomers
+              .where((c) => c['currency_code'] == _chartCurrency)
+              .map((c) {
             final name = c['customer_name'] as String? ?? '';
             final paid = (c['total_paid'] as num).toDouble();
             return Padding(
@@ -5282,7 +5429,7 @@ class _DashboardHomeState extends ConsumerState<DashboardHome> {
                           style: const TextStyle(fontSize: 12),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis)),
-                  Text('$_currencySymbol ${_fmtAmt(paid)}',
+                  Text('${_currencyLabel(_chartTotals)} ${_fmtAmt(paid)}',
                       style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,

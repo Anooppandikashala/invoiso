@@ -97,8 +97,9 @@ class RecoveryLockout {
 /// Admin recovery codes (PasswordRecoveryPlan.md Part 2): 16 characters from
 /// an alphabet without look-alikes (no 0/O, 1/I/L, U), shown as
 /// `K7QM-2XRP-9WDT-HF4C`. Only a salted hash is kept, in one settings entry
-/// (SettingKey.recoveryCodes: userId → {hash, salt, createdAt}), so backup /
-/// restore carries it with no schema change. A new code replaces the old one.
+/// (SettingKey.recoveryCodes: userId → {hash, salt, createdAt}), so a full
+/// (.invoicedb) backup carries it with no schema change; a JSON restore keeps
+/// this device's own. A new code replaces the old one.
 class RecoveryCodes {
   RecoveryCodes(this._settings);
 

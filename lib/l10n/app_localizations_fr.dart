@@ -576,7 +576,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get labelProduct => 'Produit';
 
   @override
-  String dashboardStockLabel(int count) {
+  String dashboardStockLabel(num count) {
     return 'Stock : $count';
   }
 
@@ -743,7 +743,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get createInvoiceInsufficientStockTitle => 'Stock insuffisant';
 
   @override
-  String createInvoiceInsufficientStockMessage(int stock, double qty) {
+  String createInvoiceInsufficientStockMessage(num stock, double qty) {
     return 'Seulement $stock unité(s) disponible(s). Ajouter $qty quand même ?';
   }
 
@@ -762,7 +762,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get createInvoiceUnlimitedStockLabel => 'Stock illimité';
 
   @override
-  String createInvoiceAvailableStockLabel(int stock) {
+  String createInvoiceAvailableStockLabel(num stock) {
     return 'Stock disponible : $stock';
   }
 
@@ -3301,7 +3301,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get reportsRankByRevenueLabel => 'Classement : Revenus';
 
   @override
-  String get reportsReferenceColumnLabel => 'Référence';
+  String get reportsReferenceColumnLabel => 'Numéro de document';
 
   @override
   String get reportsSalesColumnLabel => 'Ventes';
@@ -5929,7 +5929,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String invoiceBatchShortMessage(String batch, int stock, int qty) {
+  String invoiceBatchShortMessage(String batch, num stock, num qty) {
     return 'Le lot $batch n\'a plus que $stock pour $qty. Répartir le reste sur les lots suivants (expiration la plus proche d\'abord) ou ajouter quand même ?';
   }
 
@@ -8209,4 +8209,77 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get fieldNotOnInvoiceHelper => 'Non affiché sur la facture';
+
+  @override
+  String get accessibilityIdleLogoutLabel => 'Déconnexion en cas d\'inactivité';
+
+  @override
+  String get accessibilityIdleLogoutSubtitle =>
+      'Déconnecte après cette durée sans clic, touche ni défilement. Le travail non enregistré est perdu. Aucun = rester connecté.';
+
+  @override
+  String accessibilityIdleLogoutMinutes(int count) {
+    return '$count minutes';
+  }
+
+  @override
+  String get accessibilityIdleLogoutOneHour => '1 heure';
+
+  @override
+  String get backupAutoTitle => 'Sauvegarde automatique';
+
+  @override
+  String get backupAutoOff => 'Désactivée';
+
+  @override
+  String get backupAutoHourly => 'Toutes les heures';
+
+  @override
+  String get backupAutoDaily => 'Tous les jours';
+
+  @override
+  String get backupAutoWeekly => 'Toutes les semaines';
+
+  @override
+  String get backupAutoMonthly => 'Tous les mois';
+
+  @override
+  String backupAutoDayOfMonth(int day) {
+    return 'Jour $day';
+  }
+
+  @override
+  String get backupAutoNote =>
+      'S\'exécute lorsque l\'application est ouverte ; si l\'une est manquée, vous êtes averti à la prochaine connexion. Les 5 plus récentes sont conservées, plus une pour chacun des 7 derniers jours. Les sauvegardes que vous créez ne sont jamais supprimées.';
+
+  @override
+  String get backupAutoNoneYet =>
+      'Aucune sauvegarde automatique pour le moment';
+
+  @override
+  String backupAutoLast(String date) {
+    return 'Dernière sauvegarde automatique : $date';
+  }
+
+  @override
+  String backupAutoFailedMessage(String error) {
+    return 'Échec de la sauvegarde automatique : $error';
+  }
+
+  @override
+  String get backupMissedTitle => 'Sauvegarde manquée';
+
+  @override
+  String get backupFailedTitle => 'Échec de la sauvegarde';
+
+  @override
+  String backupMissedBody(String date) {
+    return 'La sauvegarde automatique prévue pour $date n\'a pas été faite, car cette entreprise n\'était pas ouverte dans l\'application à ce moment-là.';
+  }
+
+  @override
+  String get backupNowQuestion => 'Voulez-vous sauvegarder maintenant ?';
+
+  @override
+  String get backupNowButton => 'Sauvegarder maintenant';
 }

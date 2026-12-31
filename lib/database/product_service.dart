@@ -357,7 +357,7 @@ class ProductService {
     await db.delete('product_metadata', where: 'product_id = ?', whereArgs: [productId]);
   }
 
-  static Future<void> updateProductStock(String id, int newStock,
+  static Future<void> updateProductStock(String id, num newStock,
       {DatabaseExecutor? ex}) async {
     final db = ex ?? await dbHelper.database;
     // Batch-wise stock: the change lands in the product's batches.

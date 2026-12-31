@@ -24,7 +24,7 @@ class DatabaseHelper {
   static String? get path => _path;
   static Database? _database;
   static String _dbFileName = 'invoice_manager.db';
-  final dbVersion = 67;
+  final dbVersion = 68;
 
   /// Startup only, before anything has opened a connection yet — just points
   /// at the right file for the first `_initDB()` call. No close/reopen, so
@@ -187,7 +187,8 @@ class DatabaseHelper {
         payment_qr_id TEXT,
         place_of_supply TEXT,
         reverse_charge INTEGER DEFAULT 0,
-        total_amount REAL
+        total_amount REAL,
+        draft_payment TEXT
       )
     ''');
 
@@ -1184,9 +1185,8 @@ class DatabaseHelper {
             'CREATE INDEX IF NOT EXISTS idx_supplier_payments_supplier ON supplier_payments(supplier_id)');
       });
 
-      // D2: products.stock stays INTEGER (rounds) while purchase_bill_items
-      // .quantity / stock_transactions.quantity_change stay REAL, preserving
-      // full precision in the audit trail even though the stock counter rounds.
+      // products.stock is declared INTEGER but keeps decimals too (SQLite
+      // stores 9.6 in it as is) — see stockQty.
       await _runMigrationStep(db, 53, 'add_last_purchase_date_to_products',
           () async {
         await db.execute(
@@ -1457,6 +1457,12 @@ class DatabaseHelper {
     // Stored invoice total (StoredInvoiceTotalPlan.md). 65 and 66 belong to
     // the bookshop-client branch.
     if (oldVersion < 67) await _upgradeTo67(db);
+
+    // Payment choice kept on a draft invoice (Issues.md #87).
+    if (oldVersion < 68) {
+      await _runMigrationStep(db, 68, 'add_draft_payment_to_invoices',
+          () => db.execute('ALTER TABLE invoices ADD COLUMN draft_payment TEXT'));
+    }
   }
 
   /// v67 body: every total is calculated again, not only missing ones — an
@@ -1549,7 +1555,7 @@ class DatabaseHelper {
       'CREATE INDEX IF NOT EXISTS idx_invoice_attachments_invoice ON invoice_attachments(invoice_id)';
 
   // One row per product + batch number (deleted rows included, so a deleted
-  // batch is revived instead of duplicated). stock is INTEGER like
+  // batch is revived instead of duplicated). stock keeps decimals like
   // products.stock; products.stock = SUM(stock) for batch-tracked products.
   static const _productBatchesSql = [
     '''
